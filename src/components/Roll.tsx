@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-const ROW = 72
+const ROW = 80
 const EXTRA = 8
 
 /** Lista comprida: só as linhas perto da janela existem na página, e a rolagem continua a normal. */

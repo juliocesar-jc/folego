@@ -65,6 +65,26 @@ function mojibake(s: string): string {
 }
 const NOISE = /\b(easy|piano|solo|duet|duo|trio|quartet|version|sheet music|arr(anged|angement|\.)?|for (violin|viola|cello|flute|trumpet|clarinet|recorder|guitar|alto|tenor|soprano|horn|sax\w*|piano|strings?|beginners?).*|satb|ssa|with fingering|lead sheet|transcri\w+|unedited|updated|excerpt|in [A-G]( flat| sharp|[#b♭♯])? ?(major|minor|maj|min)?)\b/gi
 
+const TOOLS = 'violin|viola|cello|flute|piano|guitar|clarinet|recorder|trumpet|sax|horn|ukulele|organ|bass|strings?'
+/** Nome colado sem espaços: separa quando dá para ler, e desiste quando não dá. */
+function unglue(t: string): string {
+  const the = t.replace(/^(.*\p{Ll})(The|Le|La)$/u, '$2 $1')
+  if (/\s/.test(the)) return the
+  const humps = the.match(/\p{Ll}\p{Lu}/gu)?.length ?? 0
+  if (!humps || /^(Mac|Mc|O'|De|La|Le)\p{Lu}\p{Ll}+$/u.test(the)) return the
+  return humps > 2 || /\d/.test(the) ? '' : the.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+}
+/** Autor repetido no título, com iniciais ou nome inteiro, no começo ou no fim. */
+function unsigned(t: string, author: string): string {
+  const last = author.split(' ').at(-1)!
+  if (last.length < 4 || author === 'Tradicional') return t
+  const name = last.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const given = author.split(' ')[0]!.replace(/[^\p{L}]/gu, '') || '-'
+  const first = author.split(' ').slice(0, -1).map((w) => `${w[0]}(?:\\.|${w.slice(1).replace(/[^\p{L}]/gu, '')})?`).join('\\s*')
+  const cut = t.replace(new RegExp(`^(?:${first}\\s*|(?:\\p{Lu}\\.\\s*)+)?${name}(?:,?\\s*(?:\\p{Lu}\\.\\s*)+|\\s+${given})?\\s*(?:\\([\\d\\s–-]*\\))?\\s*[-–:,.]?\\s+(?!with|in |und|et |and|sett)(?=.*\\p{L}{3})`, 'iu'), '')
+  return cut.replace(new RegExp(`(\\d|\\s[-–])\\s*(?:(?:\\p{Lu}\\.?\\s*)+)?(?:${first}\\s*)?${name}$`, 'iu'), (_, d: string) => (/\d/.test(d) ? d : ''))
+}
+
 /** Tira do título o que é do arquivo, e não da música. */
 function clean(title: string, author: string): string {
   let t = mojibake(title).replace(/\\?[\r\n\t]+/g, ' ').replace(/\\['"`^~,]?|_|\{|\}/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
@@ -77,6 +97,10 @@ function clean(title: string, author: string): string {
   t = t.replace(/\((?:[^)]*\b(?:arr|piano|easy|violin|flute|satb|version|solo|trad)[^)]*)\)/gi, '').replace(/\[[^\]]*\]/g, '')
   t = t.replace(/\((?:f[uü]r|for|pour|per|para)[^)]*\)/gi, '').replace(/^\d{1,3}[.)]? (?=\p{L})/u, '')
   t = t.replace(NOISE, '').replace(/\s*--+\s*/g, ' - ')
+  t = t.replace(new RegExp(`\\([^)]*\\b(?:${TOOLS})\\b[^)]*\\)`, 'gi'), '').replace(new RegExp(`(?<=\\S.*\\s)(?:(?:${TOOLS})[\\s,&]*){2,}$`, 'i'), '').replace(/\(A=\d+\)|\(\d{4,8}\)/g, '')
+  t = t.replace(/\.?\s*\b(?!Op|No|Nr|Hob|Anh|BWV)[A-Z][A-Za-z]{1,2}\d?\.\s?\d{2,3}[a-z]?\s*$/, '').replace(/[-\s]*\bv(er)?\.?\s?\d+(\.\d+)*\s*$/i, '').replace(/\s*\b(WIP|final|draft|r0c|F-AF-P.*)\s*$/i, '')
+  t = t.replace(/[.,]?\s+a (reel|strathspey|jig|hornpipe)\s*$/i, '').replace(/\s[-–]\s*\.\s*/g, ' - ')
+  t = unsigned(unglue(t.trim()), author)
   t = t.replace(/\s*[-–,(.]?\s*(slip jig|double jig|jig|reel|hornpipe|strathspey|waltz)\)?\.?\s*$/i, (m) => (/^\s*[-–,(]/.test(m) ? '' : m))
   t = t.replace(/^(\d+[.)]|no\.? ?\d+[.:)]?|[A-Z]?\d{2,})\s+/i, '').replace(/[.;,:]+\s*$/, '').replace(/\(\s*\)/g, '')
   t = t.replace(/^(.{3,}?),\s*(the|a|an|la|le|el|der|die|das|o|os|as)$/i, (_, a: string, b: string) => `${b[0]!.toUpperCase()}${b.slice(1).toLowerCase()} ${a}`)
@@ -160,7 +184,7 @@ function* books(): Generator<Raw> {
         const title = clean(field('T'), '')
         yield {
           key: `${b.dir}/${field('T')}/${field('X') || file}`, title, author: named || 'Tradicional', origin: `${kind ? `${kind}. ` : ''}${b.name}, ${b.year}`,
-          style: CAROL.test(title) ? 'natal' : CHILD.test(title) ? 'infantil' : b.style, tune, part: tune.parts[0]!, rank: 0.4 + (b.strict ? 0.8 : 0), bpm: paceOf(kind, tune),
+          style: CAROL.test(title) ? 'natal' : CHILD.test(title) && !/hornpipe/i.test(kind) ? 'infantil' : b.style, tune, part: tune.parts[0]!, rank: 0.4 + (b.strict ? 0.8 : 0), bpm: paceOf(kind, tune),
         }
       }
     }
@@ -251,7 +275,12 @@ function squeeze(notes: SongNote[], per: number): SongNote[] {
 
 function check(raw: Raw): Song | null {
   const { tune, part } = raw
-  if (!raw.title || !/\p{L}{2}/u.test(raw.title) || raw.title.length > 90 || /untitled|sem t[ií]tulo|exercise|\bscales?\b|\btest\b|etude no|warm.?up|\barsch\b/i.test(raw.title)) return drop('título'), null
+  if (!raw.title || !/\p{L}{2}/u.test(raw.title) || raw.title.length > 90 || /[ÐÑØÙ].?[ÐÑØÙðøù]|\bcopy\b|untitled|sem t[ií]tulo|exercise|\bscales?\b|\btest\b|etude no|warm.?up|\barsch\b/i.test(raw.title)) return drop('título'), null
+  // O arquivo diz um autor e o título diz outro: não dá para confiar em nenhum dos dois.
+  const signed = raw.key.startsWith('pdmx/') && composerIn(raw.title)
+  const surname = (s: string) => words(s.replace(/ \(.*$/, '')).split(' ').at(-1)!
+  if (signed && !words(raw.author).includes(surname(signed))) return drop('autor em conflito'), null
+  if (words(raw.title) === surname(raw.author)) return drop('título'), null
   const per = tune.beatsPerBar
   if (![2, 3, 4, 4.5, 6, 1.5].includes(per)) return drop('compasso raro'), null
   if ((tune.faults ?? 0) > 0.06) return drop('compassos não fecham'), null

@@ -2,6 +2,12 @@ import { BoxGeometry, CapsuleGeometry, CatmullRomCurve3, Group, MeshPhysicalMate
 import { mesh, slab } from './mesh.ts'
 
 const LOW = 53
+
+/**
+ * Medidas da escaleta; as mesmas de scripts/arte/blender/escaleta.py. 1 unidade é 3,1 cm.
+ * `hinge` é o z do eixo das teclas, `front` e `blackFront` onde elas acabam, `white` e `black` a altura do topo.
+ */
+export const MELODICA = { width: 13.6, depth: 3.3, deck: 0.4, hinge: -0.74, front: 1.5, blackFront: 0.66, white: 0.62, black: 0.92, press: 0.062 }
 export const isBlack = (midi: number) => [1, 3, 6, 8, 10].includes(midi % 12)
 
 export interface Key {
@@ -21,7 +27,9 @@ export function keysOf(count: number): Key[] {
   return all.map((midi) => {
     const black = isBlack(midi)
     const white = black ? whites.indexOf(midi - 1) + 0.5 : whites.indexOf(midi)
-    return { midi, black, white, x: (white - (whites.length - 1) / 2) * w, width: black ? w * 0.52 : w - 0.05 }
+    // Como no piano, as pretas das pontas de cada grupo abrem um pouco para fora.
+    const spread = black ? { 1: -0.08, 3: 0.08, 6: -0.08, 10: 0.08 }[midi % 12] ?? 0 : 0
+    return { midi, black, white, x: (white + spread - (whites.length - 1) / 2) * w, width: black ? w * 0.52 : w - 0.05 }
   })
 }
 

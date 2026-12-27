@@ -140,8 +140,9 @@ export const nextGoal = (attempts: Attempt[], inst: InstrumentId = 'gaita'): str
 /** Modo que faz sentido treinar agora. */
 export function nextMode(id: string, attempts: Attempt[], inst: InstrumentId = 'gaita'): SongMode {
   const r = songReport(id, attempts, inst)
-  if ((r.learn ?? 0) < 80) return 'learn'
-  return (r.slow ?? 0) < 80 ? 'slow' : 'play'
+  // Quem já toca no ritmo não precisa voltar atrás só porque pulou uma etapa.
+  if ((r.record ?? 0) >= 80 || (r.slow ?? 0) >= 80) return 'play'
+  return (r.learn ?? 0) >= 80 ? 'slow' : 'learn'
 }
 
 export function trainedDays(practice: Practice[]): Set<string> {

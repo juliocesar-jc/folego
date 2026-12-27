@@ -20,7 +20,9 @@ import { GuitarIcon } from '@phosphor-icons/react/dist/csr/Guitar'
 import { HandsClappingIcon } from '@phosphor-icons/react/dist/csr/HandsClapping'
 import { HandTapIcon } from '@phosphor-icons/react/dist/csr/HandTap'
 import { GlobeIcon } from '@phosphor-icons/react/dist/csr/Globe'
+import { HeartIcon } from '@phosphor-icons/react/dist/csr/Heart'
 import { HouseIcon } from '@phosphor-icons/react/dist/csr/House'
+import { LockSimpleIcon } from '@phosphor-icons/react/dist/csr/LockSimple'
 import { LightningIcon } from '@phosphor-icons/react/dist/csr/Lightning'
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { MicrophoneIcon } from '@phosphor-icons/react/dist/csr/Microphone'
@@ -33,6 +35,7 @@ import { PlayIcon } from '@phosphor-icons/react/dist/csr/Play'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
 import { RepeatIcon } from '@phosphor-icons/react/dist/csr/Repeat'
 import { RewindIcon } from '@phosphor-icons/react/dist/csr/Rewind'
+import { ShuffleIcon } from '@phosphor-icons/react/dist/csr/Shuffle'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react/dist/csr/SlidersHorizontal'
 import { SparkleIcon } from '@phosphor-icons/react/dist/csr/Sparkle'
 import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
@@ -51,7 +54,7 @@ const GLYPHS = {
   out: ArrowSquareOutIcon, wind: WindIcon, target: TargetIcon, lesson: BookOpenTextIcon, eye: EyeIcon, tap: HandTapIcon, ear: EarIcon,
   jam: GuitarIcon, quick: LightningIcon, moon: MoonStarsIcon, edit: PencilSimpleIcon, file: FileArrowUpIcon, paste: ClipboardTextIcon,
   mic: MicrophoneIcon, bell: BellIcon, spark: SparkleIcon, camera: CameraIcon, clap: HandsClappingIcon, friends: UsersThreeIcon, world: GlobeIcon,
-  pause: PauseIcon, rewind: RewindIcon, forward: FastForwardIcon, repeat: RepeatIcon,
+  pause: PauseIcon, heart: HeartIcon, shuffle: ShuffleIcon, lock: LockSimpleIcon, rewind: RewindIcon, forward: FastForwardIcon, repeat: RepeatIcon,
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof GLYPHS

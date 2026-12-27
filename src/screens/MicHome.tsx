@@ -1,4 +1,6 @@
+import { Star } from '../components/Breath.tsx'
 import { HarpPicker } from '../components/HarpPicker.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { buildHarp, type HarpKey } from '../music/harmonica.ts'
 import { score } from '../music/trial.ts'
 import { overall, percent, type Results } from '../results.ts'
@@ -16,12 +18,16 @@ export function MicHome({ harpKey, onPick, onStart, results, onReport, onBack }:
   const harp = buildHarp(harpKey)
   const sum = overall(results)
   return (
-    <main className="page narrow">
-      <header className="page-head">
-        <button className="quiet" onClick={onBack}>Voltar</button>
-        <h1>Tocar livre e testar o ouvido</h1>
+    <main className="page">
+      <header className="placard field-band bleed">
+        <Star of="gaita" />
+        <div>
+          <button className="round" aria-label="Voltar" onClick={onBack}><Icon name="back" /></button>
+          <h1>Tocar livre</h1>
+          <p>Sopre qualquer furo e veja que nota saiu. Depois, teste o ouvido do app em cada gaita.</p>
+        </div>
       </header>
-      <section className="card">
+      <section className="card mic-home">
         <h2 id="pick">Qual gaita está com você?</h2>
         <p className="hint">A letra vem gravada na tampa.</p>
         <HarpPicker

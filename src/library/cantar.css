@@ -1,0 +1,44 @@
+/* Adicionar: a faixa de cor encosta no topo e o título tem o tamanho das outras telas. */
+.page.add:has(> .field-band) { padding-top: 0; }
+.add .builder-head h1 { font-size: clamp(3rem, 1.6rem + 5vw, 6rem); }
+.add .drop .option-icon { display: grid; place-items: center; }
+.page.add.over { outline: 4px dashed var(--ok); outline-offset: -10px; }
+.page.add:has(.ways) { max-width: 1180px; }
+.paste-form { display: grid; gap: 0.9rem; }
+
+/* Cantar, assobiar e ler um áudio: o palco de tocar, com a voz desenhada no lugar do instrumento. */
+.sing h1 { font-size: clamp(2.6rem, 1.4rem + 6vmin, 5.4rem); font-stretch: 62%; font-weight: 900; line-height: 0.88; max-width: 12ch; }
+.sing-ready, .sing-center, .sing-result { flex: 1; min-height: 0; display: grid; align-content: safe center; justify-items: start; gap: 1.1rem; width: min(100%, 760px); margin-inline: auto; overflow-y: auto; }
+.sing-ready > p, .sing-center > p, .sing-result > p { max-width: 48ch; font-size: 1.12rem; color: var(--ink-2); }
+.sing-ready > .primary { min-height: 64px; padding-inline: 2rem; font-size: 1.35rem; }
+.sing .field :is(select, input) { color: #0b2720; }
+.sing-metro { display: grid; gap: 0.7rem; width: 100%; }
+.sing-tempo { display: flex; flex-wrap: wrap; align-items: end; gap: 0.8rem; }
+.sing-tempo .field { min-width: 190px; }
+.sing-tempo .hint { flex-basis: 100%; max-width: 56ch; }
+.sing-live { position: relative; flex: 1; min-height: 0; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left))); }
+.voice-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sing-count { position: absolute; inset: 0; display: grid; place-content: center; font: 900 condensed clamp(8rem, 40vmin, 18rem)/1 var(--display); color: var(--cta); animation: pop 260ms; }
+.sing-foot { display: flex; align-items: center; justify-content: center; gap: 1.2rem; }
+.sing-foot .primary { min-width: min(60vw, 280px); min-height: 60px; font-size: 1.25rem; }
+/* O pulso acende no tempo e apaga devagar; o primeiro do compasso é amarelo. */
+.sing-pulse { width: 44px; height: 44px; border-radius: 50%; background: #fff; opacity: calc(0.15 + var(--beat, 0) * 0.85); }
+.sing-pulse[data-first] { background: var(--cta); }
+.sing-canvas { position: relative; width: 100%; height: clamp(110px, 34vh, 300px); }
+.sing-result h1 { max-width: none; }
+.sing-result .field { width: min(100%, 420px); }
+.sing-progress { display: block; width: min(100%, 420px); height: 10px; border-radius: var(--r); background: var(--fill-2); overflow: clip; }
+.sing-progress i { display: block; height: 100%; background: var(--cta); transform-origin: left; transition: scale 200ms; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .sing h1 { font-size: 2.3rem; max-width: none; }
+  .sing-ready, .sing-center, .sing-result { gap: 0.6rem; }
+  .sing-ready > p, .sing-center > p, .sing-result > p { font-size: 1rem; max-width: 70ch; }
+  .sing-ready > .primary, .sing-foot .primary { min-height: 50px; }
+  .sing-canvas { height: 28vh; }
+  /* Os botões antes do nome: ver tocando não pode ficar escondido. */
+  .sing-result .field { order: 1; }
+  /* Com o metrônomo aberto, o botão vai para o lado: nada pode empurrá-lo para fora da tela. */
+  .sing-ready:has(.sing-tempo) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1.5rem; width: min(100%, 900px); }
+  .sing-ready:has(.sing-tempo) > p { display: none; }
+  .sing-ready:has(.sing-tempo) > h1 { grid-column: 1 / -1; }
+}

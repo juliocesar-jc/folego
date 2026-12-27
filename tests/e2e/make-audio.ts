@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { songById } from '../../src/content/songs.ts'
+import { CLEAN, sing } from '../voz.ts'
 import { reed, TIMBRES, type Timbre, type Tone } from '../synth.ts'
 
 const RATE = 48000
@@ -31,6 +32,13 @@ function tune(id: string, bpm: number, lead: number): Buffer {
     at = n.start + n.beats
   })
   return pack([...parts, hush(20, 5)])
+}
+
+/** A mesma música cantada, uma oitava abaixo, por uma voz sintética com vibrato e respiração. */
+function sung(id: string, bpm: number): Buffer {
+  const beat = 60 / bpm
+  const notes = songById(id).notes.map((n) => ({ midi: n.midi - 12, from: n.start * beat, to: (n.start + n.beats) * beat - 0.06 }))
+  return pack([hush(LEAD, 1), sing(notes, { ...CLEAN, vibrato: 25, breath: 0.04 }, RATE), hush(20, 5)])
 }
 
 function pack(parts: Float32Array[]): Buffer {
@@ -72,6 +80,7 @@ export default function setup() {
   // Primeiro exercício da mão esquerda na flauta, com timbre quase só de fundamental.
   writeFileSync(`${DIR}flauta.wav`, wav([83, 81, 79, 81, 83, 79, 83, 81, 79, 79, 81, 83].map((midi) => [{ midi }]), { rolloff: 2.2, fundamental: 1, breath: 0.04 }))
   writeFileSync(`${DIR}aprender.wav`, tune('mary', 92, LEAD))
+  writeFileSync(`${DIR}cantar.wav`, sung('mary', 100))
   // No modo com ritmo a música precisa entrar junto com o fim da contagem.
   writeFileSync(`${DIR}ritmo.wav`, tune('mary', 55, RHYTHM_LEAD))
 }

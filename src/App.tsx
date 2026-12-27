@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { dailyPlan, type Block, type Plan } from './coach/plan.ts'
+import { loadPages } from './library/pages.ts'
+import { Activity, startTransition, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import type { Block, Plan } from './coach/plan.ts'
 import { Icon } from './components/Icon.tsx'
 import { Shell } from './components/Shell.tsx'
 import { lessonById } from './content/lessons.ts'
@@ -9,10 +10,12 @@ import { isPacked } from './library/pack.ts'
 import { MicProvider } from './practice/mic.tsx'
 import { WatchStage } from './practice/WatchStage.tsx'
 import { pushState, sync } from './push.ts'
-import { back, go, useRoute } from './router.ts'
+import { PlayerProvider } from './player.tsx'
+import { back, go, TABS, useRoute } from './router.ts'
 import { AiCoach } from './screens/AiCoach.tsx'
 import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
+import { askCollection } from './screens/collection.ts'
 import { Friends } from './screens/Friends.tsx'
 import { KnownSong } from './screens/KnownSong.tsx'
 import { LessonPage } from './screens/LessonPage.tsx'
@@ -30,7 +33,7 @@ import { WorkoutEditor } from './screens/Workout.tsx'
 import { AccountProvider } from './store/account.tsx'
 import { StoreProvider, useStore } from './store/store.tsx'
 
-const isMode = (m?: string) => m === 'learn' || m === 'slow' || m === 'play'
+const isMode = (m?: string): m is 'learn' | 'slow' | 'play' => m === 'learn' || m === 'slow' || m === 'play'
 
 /** O servidor de lembretes precisa saber se hoje já teve treino. */
 function useReminderSync() {
@@ -43,16 +46,35 @@ function useReminderSync() {
   }, [state])
 }
 
-/** Abre uma música do acervo: a melodia chega em um arquivo pequeno e fica guardada. */
-function Fetching({ id }: { id: string }) {
-  const [state, setState] = useState<'busy' | 'failed' | 'ready'>('busy')
+/** Deixa o acervo pronto enquanto a pessoa olha a primeira tela: a aba Músicas abre já cheia. */
+function useWarmUp() {
   useEffect(() => {
-    if (state !== 'busy') return
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1200))
+    const cancel = window.cancelIdleCallback ?? clearTimeout
+    const id = idle(() => {
+      askCollection()
+      loadPages().catch(() => {})
+    })
+    return () => cancel(id)
+  }, [])
+}
+
+/** Uma música, do app ou do acervo. A melodia do acervo chega em um arquivo pequeno e fica guardada. */
+function OneSong({ id }: { id: string }) {
+  const [, , mode, options = ''] = useRoute()
+  const [state, setState] = useState<'busy' | 'failed' | 'ready'>('busy')
+  const song = findSong(id)
+  const missing = !song
+  useEffect(() => {
+    if (state !== 'busy' || !missing) return
     let on = true
     loadPacked([id]).then(() => on && setState(findSong(id) ? 'ready' : 'failed'), () => on && setState('failed'))
     return () => { on = false }
-  }, [id, state])
-  if (state === 'ready') return <Screens />
+  }, [id, state, missing])
+  if (song && mode === 'ver') return <WatchStage key={song.id} song={song} />
+  if (song && isMode(mode)) return <SongPractice key={`${id}/${mode}/${options}`} song={song} mode={mode} options={options} />
+  if (song) return <SongPage key={song.id} song={song} />
   return (
     <main className="page fetching" aria-busy={state === 'busy'}>
       <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
@@ -67,12 +89,18 @@ function Fetching({ id }: { id: string }) {
   )
 }
 
-function Screens() {
+interface Draft { id?: string; name: string; blocks: Block[] }
+interface Work {
+  plan: { plan: Plan; key: number } | null
+  workout: Draft | null
+  start: (p: Plan | null) => void
+  edit: (from: Draft) => void
+}
+
+/** Telas cheias, sem o menu. Devolve null quando o endereço é de uma aba. */
+function useFull({ plan, workout, start, edit }: Work) {
   const [page = '', id, mode, options = '', extra] = useRoute()
-  const { settings, coach } = useStore()
-  const [plan, setPlan] = useState<{ plan: Plan; key: number } | null>(null)
-  const [workout, setWorkout] = useState<{ id?: string; name: string; blocks: Block[] } | null>(null)
-  useReminderSync()
+  const { settings } = useStore()
 
   if (page === 'privacidade') return <Privacy />
   if (page === 'termos') return <Terms />
@@ -83,14 +111,8 @@ function Screens() {
     const lesson = lessonById(id ?? '')
     if (lesson) return <LessonPage key={lesson.id} lesson={lesson} />
   }
-  if (page === 'musica') {
-    const song = findSong(id ?? '')
-    if (!song && isPacked(id ?? '')) return <Fetching key={id} id={id!} />
-    if (song && mode === 'ver') return <WatchStage key={song.id} song={song} />
-    if (song && isMode(mode)) return <SongPractice key={`${id}/${mode}/${options}`} song={song} mode={mode} options={options} />
-    if (song) return <SongPage key={song.id} song={song} />
-  }
-  if (page === 'treino') return <Session key={plan?.key} plan={plan?.plan ?? dailyPlan(coach, settings.minutes)} />
+  if (page === 'musica' && id && (findSong(id) || isPacked(id))) return <OneSong key={id} id={id} />
+  if (page === 'treino') return <Session key={plan?.key ?? 'aberto'} plan={plan?.plan ?? null} />
   if (page === 'adicionar') return id === 'editor'
     ? <AddSong key={mode} edit={mode} />
     : <AddSong key={`${id}/${mode}/${options}`} how={id} title={mode?.slice(0, 120)} author={options === '-' ? '' : options.slice(0, 120)} />
@@ -99,22 +121,64 @@ function Screens() {
   }
   if (page === 'microfone') return <MicTest step={id} />
 
-  const start = (p: Plan) => {
-    setPlan({ plan: p, key: Date.now() })
+  if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} />
+  if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />
+  return null
+}
+
+/** As abas ficam montadas depois da primeira visita: trocar é instantâneo e nada recomeça do zero. */
+function Screens() {
+  const route = useRoute()
+  const { today, instrument: { id: inst } } = useStore()
+  const [plan, setPlan] = useState<Work['plan']>(null)
+  const [workout, setWorkout] = useState<Draft | null>(null)
+  useReminderSync()
+  useWarmUp()
+  const start = (p: Plan | null) => {
+    setPlan(p && { plan: p, key: Date.now() })
     go('treino')
   }
-  if (page === 'coach') return <AiCoach onStart={start} onEdit={(from) => { setWorkout(from); go('montar') }} />
-  if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />
-  switch (page) {
-    case 'trilha': return <Shell at="trilha"><Path /></Shell>
-    case 'musicas': return <Shell at="musicas"><Songs /></Shell>
-    case 'progresso': return <Shell at="progresso"><Progress /></Shell>
-    case 'amigos': return <Shell at="amigos"><Friends code={id} /></Shell>
-    case 'ajustes': return <Shell at="ajustes"><SettingsScreen /></Shell>
-    default: return <Shell at=""><Today onStart={start} onEdit={(from) => { setWorkout(from); go('montar') }} /></Shell>
+  const edit = (from: Draft) => {
+    setWorkout(from)
+    go('montar')
   }
+  const full = useFull({ plan, workout, start, edit })
+  // Só as abas reservam o espaço da barra de rolagem; a tela cheia vai de borda a borda.
+  const filled = full !== null
+  useLayoutEffect(() => { document.documentElement.toggleAttribute('data-full', filled) }, [filled])
+  // Enquanto uma tela cheia está aberta, a aba de onde a pessoa veio espera como estava.
+  const [tab, setTab] = useState(route)
+  if (!full && tab !== route) setTab(route)
+  const at = TABS.includes(tab[0] ?? '') ? tab[0] ?? '' : ''
+  const [seen, setSeen] = useState<string[]>([])
+  if (!full && !seen.includes(at)) setSeen([...seen, at])
+  // A estante é a aba mais pesada: monta escondida, em prioridade baixa, para a primeira visita também ser instantânea.
+  useEffect(() => {
+    if (filled) return
+    const id = setTimeout(() => startTransition(() => setSeen((s) => (s.includes('musicas') ? s : [...s, 'musicas']))), 2500)
+    return () => clearTimeout(id)
+  }, [filled])
+
+  const tabs: Record<string, ReactNode> = {
+    '': <Today key={`${inst}${today}${plan?.key}`} onStart={start} onEdit={edit} />,
+    trilha: <Path key={inst} />,
+    musicas: <Songs view={at === 'musicas' ? tab[1] : undefined} />,
+    progresso: <Progress />,
+    amigos: <Friends code={at === 'amigos' ? tab[1] : undefined} />,
+    ajustes: <SettingsScreen />,
+  }
+  return (
+    <>
+      <Activity mode={full ? 'hidden' : 'visible'}>
+        <Shell at={at}>
+          {seen.map((t) => <Activity key={t} mode={t === at ? 'visible' : 'hidden'}><main className="page">{tabs[t]}</main></Activity>)}
+        </Shell>
+      </Activity>
+      {full}
+    </>
+  )
 }
 
 export function App() {
-  return <StoreProvider><AccountProvider><SocialProvider><MicProvider><Screens /></MicProvider></SocialProvider></AccountProvider></StoreProvider>
+  return <StoreProvider><AccountProvider><SocialProvider><MicProvider><PlayerProvider><Screens /></PlayerProvider></MicProvider></SocialProvider></AccountProvider></StoreProvider>
 }

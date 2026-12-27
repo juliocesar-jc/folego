@@ -13,6 +13,29 @@ self.addEventListener('fetch', (e) => {
   }
 })
 
+// Os modelos 3D são grandes: cada um fica guardado na primeira vez que aparece, e não na instalação.
+// O nome do arquivo muda a cada versão, então o guardado nunca fica velho; os antigos saem quando a lista passa do limite.
+const MODELS = 'folego-modelos', KEEP = 8
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url)
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.endsWith('.glb')) return
+  e.respondWith((async () => {
+    const cache = await caches.open(MODELS)
+    const hit = await cache.match(e.request)
+    if (hit) return hit
+    const res = await fetch(e.request)
+    if (res.ok) {
+      const copy = res.clone()
+      e.waitUntil((async () => {
+        await cache.put(e.request, copy)
+        const old = await cache.keys()
+        await Promise.all(old.slice(0, Math.max(0, old.length - KEEP)).map((k) => cache.delete(k)))
+      })().catch(() => {}))
+    }
+    return res
+  })())
+})
+
 interface Notice {
   kind: 'daily' | 'risk' | 'summary' | 'time'
   title: string

@@ -13,6 +13,8 @@ const SCREENS = {
 
 for (const [instrument, paths] of Object.entries(SCREENS)) {
   test(`acessibilidade: ${instrument}`, async ({ page }) => {
+    // Dezessete telas em sequência, cada uma lida inteira.
+    test.setTimeout(90_000)
     const day = new Date().toLocaleDateString('en-CA')
     await skipWelcome(page, { instrument, staff: true }, [{ id: 'a', at: Date.now(), day, kind: 'drill', ref: 'limpa-sopro', skill: 'soprar', score: 90, misses: ['-2'] }])
     for (const path of paths) {

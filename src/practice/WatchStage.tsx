@@ -16,6 +16,8 @@ const SPEEDS = [0.4, 0.6, 0.8, 1]
 /** Compassos de uma repetição. */
 const PART = 4
 const NOTHING: never[] = []
+/** Quanto antes da próxima nota, em tempos, as mãos começam a se ajeitar. */
+const LEAD = 0.75
 
 /** O app toca a música inteira no instrumento 3D, com as mãos no lugar: ver antes de fazer. */
 export function WatchStage({ song }: { song: Song }) {
@@ -32,6 +34,7 @@ export function WatchStage({ song }: { song: Song }) {
   const [index, setIndex] = useState(0)
   const [on, setOn] = useState(false)
   const [bar, setBar] = useState(0)
+  const [soon, setSoon] = useState(false)
   const guide = useRef<Guide | null>(null)
   const track = useRef<HTMLOListElement>(null)
   const slider = useRef<HTMLInputElement>(null)
@@ -39,17 +42,24 @@ export function WatchStage({ song }: { song: Song }) {
 
   const span = useCallback((part: number | null): [number, number] => (part === null ? [0, end] : [part * PART * beatsPerBar, Math.min(end, (part + 1) * PART * beatsPerBar)]), [end, beatsPerBar])
 
+  const steady = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const show = useCallback((at: number, sounding: boolean) => {
-    track.current?.style.setProperty('--at', at.toFixed(3))
-    if (slider.current) slider.current.value = String(at)
     let i = notes.findLastIndex((n) => n.start <= at + 0.02)
     if (i < 0) i = 0
     const n = notes[i]!
+    const then = notes[i + 1]
+    // Com movimento reduzido, a fita troca de nota em vez de correr.
+    track.current?.style.setProperty('--at', (steady ? n.start : at).toFixed(3))
+    if (slider.current) {
+      slider.current.value = String(at)
+      slider.current.parentElement!.style.setProperty('--done', (at / end).toFixed(4))
+    }
+    setSoon(sounding && then !== undefined && then.start - at < Math.min(LEAD, (then.start - n.start) * 0.45))
     setIndex(i)
     setBar(Math.min(total - 1, Math.floor(at / beatsPerBar + 0.01)))
     // Um respiro entre notas iguais: sem ele, duas pareceriam uma só.
     setOn(sounding && at >= n.start - 0.02 && at < n.start + n.beats - Math.min(0.12, n.beats * 0.2))
-  }, [notes, beatsPerBar, total])
+  }, [notes, beatsPerBar, total, end, steady])
 
   const start = useCallback(async (from: number, next: { speed?: number; band?: boolean; loop?: number | null } = {}) => {
     const context = await getAudio()
@@ -116,6 +126,7 @@ export function WatchStage({ song }: { song: Song }) {
   const note = notes[index]!
   const lit = useMemo(() => (on ? voicesOf(note) : NOTHING), [on, note])
   const say = ask(inst, note)
+  const [from, to] = span(loop)
   return (
     <main className="play watch" ref={stage}>
       <header className="bar">
@@ -125,24 +136,32 @@ export function WatchStage({ song }: { song: Song }) {
         <button className="primary" onClick={() => go(`musica/${song.id}/learn`)}>Agora eu toco</button>
       </header>
       <TabStrip notes={notes} index={index} beatsPerBar={beatsPerBar} bars={total} track={track} />
-      <p className="say">{say}</p>
+      <p className="say"><span key={index} data-tone={note.tone}>{say}</span></p>
       <div className="harp-big">
-        <InstrumentView big player inst={inst} lit={lit} held={note} say={playing ? '' : say} />
+        <InstrumentView big player inst={inst} lit={lit} held={note} next={soon ? notes[index + 1] : undefined} say={playing ? '' : say} />
       </div>
       <footer className="transport">
-        <input ref={slider} type="range" min={0} max={end - 0.01} step={0.01} defaultValue={0} aria-label="Posição na música" aria-valuetext={`Compasso ${bar + 1} de ${total}`} onChange={(e) => jump(Number(e.target.value))} />
+        <div className="seek" style={{ '--bars': total, '--group': PART, '--from': from / end, '--to': to / end } as React.CSSProperties}>
+          <i className={loop === null ? '' : 'looped'} aria-hidden="true" />
+          <input ref={slider} type="range" min={0} max={end - 0.01} step={0.01} defaultValue={0} aria-label="Posição na música" aria-valuetext={`Compasso ${bar + 1} de ${total}`} onChange={(e) => jump(Number(e.target.value))} />
+        </div>
         <div className="transport-row">
           <div className="transport-keys">
             <button className="round" aria-label="Um compasso para trás" onClick={() => jump((Math.ceil(place() / beatsPerBar - 0.05) - 1) * beatsPerBar)}><Icon name="rewind" fill /></button>
             <button className="round big" aria-label={playing ? 'Pausar' : 'Tocar'} onClick={() => (playing ? pause() : void start(place()))}><Icon name={playing ? 'pause' : 'play'} fill /></button>
             <button className="round" aria-label="Um compasso para a frente" onClick={() => jump((Math.floor(place() / beatsPerBar + 0.05) + 1) * beatsPerBar)}><Icon name="forward" fill /></button>
-            <span className="count">{bar + 1} de {total}</span>
+            <span className="transport-bar"><span>Compasso </span><b>{bar + 1}</b> de {total}</span>
           </div>
-          <div className="segmented" role="group" aria-label="Velocidade">
-            {SPEEDS.map((s) => <button key={s} aria-pressed={speed === s} onClick={() => change({ speed: s })}>{s * 100}%</button>)}
+          <div className="transport-speed">
+            <div className="segmented" role="group" aria-label="Velocidade">
+              {SPEEDS.map((s) => <button key={s} aria-pressed={speed === s} onClick={() => change({ speed: s })}>{s * 100}%</button>)}
+            </div>
+            <span className="transport-bpm">{Math.round(song.bpm * speed)} por minuto</span>
           </div>
-          <button className="chip-button" aria-pressed={loop !== null} onClick={() => change({ loop: loop === null ? Math.floor(bar / PART) : null })}><Icon name="repeat" />Repetir trecho</button>
-          <button className="chip-button" aria-pressed={band} onClick={() => change({ band: !band })}><Icon name="jam" />Acompanhamento</button>
+          <div className="transport-extra">
+            <button className="chip-button" aria-pressed={loop !== null} onClick={() => change({ loop: loop === null ? Math.floor(bar / PART) : null })}><Icon name="repeat" /><span>Repetir trecho</span></button>
+            <button className="chip-button" aria-pressed={band} onClick={() => change({ band: !band })}><Icon name="jam" /><span>Acompanhamento</span></button>
+          </div>
         </div>
       </footer>
     </main>

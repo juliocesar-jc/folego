@@ -196,7 +196,7 @@ export const TEMPLATES: Template[] = [
     }),
   },
   {
-    id: 'limpa', name: 'Nota limpa', minutes: 10, text: 'Som bonito em cada nota, sem pressa',
+    id: 'limpa', name: 'Nota limpa', minutes: 10, text: 'Som firme, sem pressa',
     build: (ctx, m) => ({
       title: 'Nota limpa', silent: false, why: 'Uma nota de cada vez, com começo claro e som firme.',
       blocks: timed(m, [
@@ -206,7 +206,7 @@ export const TEMPLATES: Template[] = [
     }),
   },
   {
-    id: 'musica', name: 'Dia de música', minutes: 15, text: 'Quase todo o tempo tocando',
+    id: 'musica', name: 'Dia de música', minutes: 15, text: 'Quase tudo tocando',
     build: (ctx, m) => {
       const goal = goalOf(ctx)
       const other = byReach(ctx).find((s) => s.id !== goal && !songReport(s.id, ctx.attempts, ctx.instrument.id).learned) ?? songById('mary')
@@ -216,7 +216,7 @@ export const TEMPLATES: Template[] = [
       }
     },
   },
-  { id: 'silencio', name: 'Silencioso', minutes: 10, text: 'Sem som, com ou sem fone', build: silentPlan },
+  { id: 'silencio', name: 'Silencioso', minutes: 10, text: 'Para tocar sem barulho', build: silentPlan },
 ]
 
 /** Troca um bloco por outro do mesmo tipo, sempre em volta da lista. */

@@ -1,18 +1,21 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { isBlock } from '../coach/blocks.ts'
 import { dayKey, fromKey, weekDays, weekStart } from '../coach/days.ts'
 import {
   CLOSING, dailyPlan, describeBlock, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Focus, type Plan,
 } from '../coach/plan.ts'
 import { DAY_SECONDS, songReport, trainedDays, weeks } from '../coach/progress.ts'
+import { Star, Sticker } from '../components/Breath.tsx'
+import { BlockArt, Timeline } from '../components/BlockArt.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
-import { Photo } from '../components/Photo.tsx'
 import { SongCover } from '../components/SongCover.tsx'
 import { Tip } from '../components/Tip.tsx'
 import { SKILLS, skillsOf, type SkillId } from '../content/lessons.ts'
 import { everySong, songById } from '../content/songs.ts'
 import { INSTRUMENTS } from '../music/instrument.ts'
+import { Listen } from '../player.tsx'
+import { readUnfinished } from '../practice/unfinished.ts'
 import { go } from '../router.ts'
 import { teamWeek } from '../social/milestones.ts'
 import { useSocial } from '../social/social.tsx'
@@ -29,13 +32,14 @@ export const clock = (seconds: number) => `${half(seconds)} min`
 type Source = { kind: 'daily' } | { kind: 'silent' } | { kind: 'template'; id: string } | { kind: 'focus'; focus: Focus }
 
 interface Props {
-  onStart: (p: Plan) => void
+  /** null continua o treino que parou no meio. */
+  onStart: (p: Plan | null) => void
   /** Abre o editor já com estes blocos. */
   onEdit: (from: { id?: string; name: string; blocks: Block[] }) => void
 }
 
 export function Today({ onStart, onEdit }: Props) {
-  const { coach, settings, set, practice, today, instrument: { id: inst }, workouts, saveWorkout } = useStore()
+  const { coach, settings, set, practice, today, instrument: { id: inst }, workouts } = useStore()
   const { info } = useAccount()
   const { social } = useSocial()
   const late = new Date().getHours() >= settings.quietAfter
@@ -51,9 +55,14 @@ export function Today({ onStart, onEdit }: Props) {
       case 'focus': return focusPlan(coach, source.focus, minutes)
     }
   }, [coach, source, minutes])
-  const plan = { ...base, blocks: base.blocks.map((b, i) => swaps[i] ?? b) }
+  const [left, setLeft] = useState(() => readUnfinished(today, inst))
+  // A aba fica montada durante o treino: ao voltar, confere de novo se ficou algo pela metade.
+  useLayoutEffect(() => setLeft(readUnfinished(today, inst)), [today, inst])
+  const plan = left?.plan ?? { ...base, blocks: base.blocks.map((b, i) => swaps[i] ?? b) }
+  const past = left?.index ?? 0
 
   const choose = (s: Source, m = settings.minutes) => {
+    setLeft(null)
     setSource(s)
     setMinutes(m)
     setSwaps({})
@@ -69,52 +78,54 @@ export function Today({ onStart, onEdit }: Props) {
   const report = songReport(goal.id, coach.attempts, inst)
   const team = social && teamWeek([{ week: weekStart(today), days: week.done, goal: settings.goal }, ...social.friends], weekStart(today))
   const paused = settings.pauses.some((p) => p.from <= today && p.to >= today)
-  const total = plan.blocks.reduce((n, b) => n + b.seconds, CLOSING)
+  const total = plan.blocks.slice(past).reduce((n, b) => n + b.seconds, CLOSING)
 
   return (
     <div className="today">
       <section className="plan">
         <div className="hero field-band bleed">
           <div className="today-inst"><InstrumentPicker /></div>
-          <div className="hero-photo"><Photo of={inst} /></div>
+          <Star of={inst} />
+          {week.met && <Sticker big="Meta" small="da semana cumprida" />}
           <header>
-            <p>{doneToday ? 'O treino de hoje já valeu. O que vier agora é bônus.' : late && source.kind === 'silent' ? 'Já é tarde, então sugiro treinar sem barulho.' : greeting()}</p>
+            <p>{left ? `Você parou no bloco ${past + 1} de ${plan.blocks.length}.` : doneToday ? 'O treino de hoje já valeu. O que vier agora é bônus.' : late && source.kind === 'silent' ? 'Já é tarde, então sugiro treinar sem barulho.' : greeting()}</p>
             <h1>{plan.title}</h1>
             <p className="why">{plan.why}</p>
           </header>
-          <button className="primary start" onClick={() => onStart(plan)}><Icon name="play" fill />Começar, {Math.round(total / 60)} min</button>
-          <div className="segmented" role="group" aria-label="Duração">
+          <button className="primary start" onClick={() => onStart(left ? null : plan)}><Icon name="play" fill />{left ? 'Continuar, faltam' : 'Começar,'} {Math.max(1, Math.round(total / 60))} min</button>
+          {left ? <button className="quiet" onClick={() => choose({ kind: late ? 'silent' : 'daily' })}>Começar outro</button> : <div className="segmented" role="group" aria-label="Duração">
             {MINUTES.map((m) => (
               <button key={m} aria-pressed={m === minutes} aria-label={`${m} min`} onClick={() => { setMinutes(m); setSwaps({}) }}>{m}</button>
             ))}
             <span aria-hidden="true">min</span>
-          </div>
+          </div>}
         </div>
         <div className="list">
         <ol className="blocks">
           {plan.blocks.map((b, i) => {
             const { label, title } = describeBlock(b)
             return (
-              <li key={i}>
+              <li key={i} className={i < past ? 'past' : ''}>
                 <span className="block-time">{half(b.seconds)}<small>min</small></span>
+                <BlockArt block={b} />
                 <span className="block-name"><strong>{title}</strong><small>{label}</small></span>
-                <Tip text="Trocar por outro">
+                {left ? <span className="block-state">{i < past ? <><Icon name="check" /><span className="unseen">Feito</span></> : i === past && 'Agora'}</span> : <Tip text="Trocar por outro">
                   <button className="round" aria-label={`Trocar ${title}`} onClick={() => setSwaps({ ...swaps, [i]: swapBlock(b, coach) })}><Icon name="swap" /></button>
-                </Tip>
+                </Tip>}
               </li>
             )
           })}
         </ol>
-        <div className="links">
+        {!left && <div className="links">
           <button className="link" onClick={() => onEdit({ name: '', blocks: plan.blocks })}>Personalizar</button>
           {source.kind !== 'daily' && <button className="link" onClick={() => choose({ kind: 'daily' })}>Voltar ao treino do dia</button>}
-        </div>
+        </div>}
         </div>
       </section>
 
       <div className="side">
         <section className="card week">
-          <h2>{week.met ? 'Meta da semana cumprida' : `${week.done} de ${settings.goal} treinos na semana`}</h2>
+          <h2>{week.done} de {settings.goal} treinos na semana</h2>
           <ol className="days">
             {weekDays(today).map((d) => (
               <li key={d} className={`${trained.has(d) ? 'done' : ''} ${d === today ? 'today-mark' : ''}`}>
@@ -129,7 +140,7 @@ export function Today({ onStart, onEdit }: Props) {
         </section>
 
         <section className="card goal">
-          <SongCover song={goal} wide />
+          <div className="record-art"><SongCover song={goal} wide /><Listen id={goal.id} title={goal.title} /></div>
           <div className="goal-text">
             <p className="hint">Música da meta{inst === 'gaita' ? '' : `, ${INSTRUMENTS[inst].name.toLowerCase()}`}</p>
             <h2>{goal.title}</h2>
@@ -175,25 +186,26 @@ export function Today({ onStart, onEdit }: Props) {
             <ul className="mine">
               {mine.map((w) => (
                 <li key={w.id}>
-                  <button className="song" onClick={() => onStart(planOf(w.name, w.blocks))}>
-                    <span><strong>{w.name}</strong><span>{w.blocks.length} {w.blocks.length === 1 ? 'bloco' : 'blocos'}, {clock(w.blocks.reduce((n, b) => n + b.seconds, 0))}</span></span>
-                    <small>Começar</small>
+                  <button className="mine-go" onClick={() => onStart(planOf(w.name, w.blocks))}>
+                    <i className="mine-play" aria-hidden="true"><Icon name="play" fill /></i>
+                    <strong>{w.name}</strong>{' '}
+                    <span>{w.blocks.length} {w.blocks.length === 1 ? 'bloco' : 'blocos'}, {clock(w.blocks.reduce((n, b) => n + b.seconds, 0))}</span>
+                    <Timeline blocks={w.blocks} />
                   </button>
-                  <button className="quiet" onClick={() => onEdit(w)}>Editar</button>
-                  <button className="quiet" onClick={() => saveWorkout({ id: crypto.randomUUID(), name: `${w.name} (cópia)`, instrument: w.instrument, blocks: w.blocks })}>Duplicar</button>
+                  <button className="quiet" aria-label={`Editar ${w.name}`} onClick={() => onEdit(w)}>Editar</button>
                 </li>
               ))}
             </ul>
           </>
         )}
         <h2>Outros treinos</h2>
-        <div className="tiles">
+        <div className="workouts">
           {TEMPLATES.map((t) => (
-            <button key={t.id} className="option" onClick={() => choose({ kind: 'template', id: t.id }, t.minutes)}>
-              <strong>{t.name}</strong><span>{t.text}</span>
+            <button key={t.id} className={`poster w-${t.id}`} onClick={() => choose({ kind: 'template', id: t.id }, t.minutes)}>
+              <WorkoutArt of={t.id} /><strong>{t.name}</strong><span>{t.text}</span><b>{t.minutes} min</b>
             </button>
           ))}
-          <button className="option" onClick={() => onEdit({ name: '', blocks: [] })}><strong>Montar do zero</strong><span>Bloco por bloco, do seu jeito</span></button>
+          <button className="poster w-novo" onClick={() => onEdit({ name: '', blocks: [] })}><WorkoutArt of="novo" /><strong>Montar do zero</strong><span>Do seu jeito</span></button>
         </div>
         <label className="field">
           <span>Escolher um foco</span>
@@ -214,6 +226,20 @@ export function Today({ onStart, onEdit }: Props) {
         </button>
       </section>
     </div>
+  )
+}
+
+/** Carimbo de cada treino pronto, nas mesmas duas tintas das coleções. */
+function WorkoutArt({ of }: { of: string }) {
+  const times = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i))
+  return (
+    <svg className="style-art" viewBox="0 0 120 120" aria-hidden="true">
+      {of === 'aquecer' && times(4, (i) => <circle key={i} cx="60" cy="60" r={54 - i * 14} fill={i % 2 ? 'var(--c)' : 'var(--b)'} />)}
+      {of === 'limpa' && <><path d="M60 4C88 44 100 60 100 78a40 40 0 0 1-80 0C20 60 32 44 60 4Z" fill="var(--b)" /><path d="M40 80a20 20 0 0 0 20 20" stroke="var(--c)" strokeWidth="9" fill="none" strokeLinecap="round" /></>}
+      {of === 'musica' && <><circle cx="60" cy="60" r="54" fill="var(--b)" /><circle cx="60" cy="60" r="21" fill="var(--c)" /><circle cx="60" cy="60" r="6" fill="var(--a)" /></>}
+      {of === 'silencio' && <path d="M78 8a54 54 0 1 0 34 74A46 46 0 0 1 78 8Z" fill="var(--b)" />}
+      {of === 'novo' && times(3, (i) => <rect key={i} x={12 + i * 14} y={16 + i * 32} width="72" height="24" rx="5" fill={i === 1 ? 'var(--c)' : 'var(--b)'} />)}
+    </svg>
   )
 }
 

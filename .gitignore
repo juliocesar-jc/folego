@@ -7,3 +7,4 @@ tests/.audio
 *.local
 .env*
 scripts/catalogo/.cache
+__pycache__/

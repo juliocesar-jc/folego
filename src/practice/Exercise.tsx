@@ -2,7 +2,9 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { Microphone } from '../audio/microphone.ts'
 import { PASS, playerLevel, songReport, starsFor } from '../coach/progress.ts'
 import { fitOf } from '../coach/reach.ts'
+import { Sticker } from '../components/Breath.tsx'
 import { Stars } from '../components/Icon.tsx'
+import { CountUp, Party } from '../components/Party.tsx'
 import { drillById, jamById } from '../content/lessons.ts'
 import { songById } from '../content/songs.ts'
 import type { Arrangement } from '../music/arrange.ts'
@@ -175,12 +177,15 @@ function Result({ task, result, stuck, partial, header, options, mic, auto }: Re
   return (
     <main className="play result">
       <header className="bar">{header}</header>
+      {!ungraded(task) && !stuck && result.score >= PASS && <Party pieces={record || result.score >= 95 ? 70 : 34} />}
       <section className="result-body">
         {!ungraded(task) && (
-          <div className="score">
-            <strong>{result.score}</strong>
+          <div className="score" style={{ '--part': result.score / 100 } as React.CSSProperties}>
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><circle className="score-on" cx="50" cy="50" r="46" pathLength="1" /></svg>
+            <strong><CountUp to={result.score} /></strong>
             <small>de 100</small>
             {full && <Stars count={starsFor(result.score)} />}
+            {record && result.best !== null && <Sticker big="Recorde" small={`era ${result.best}`} />}
           </div>
         )}
         <div className="result-text">

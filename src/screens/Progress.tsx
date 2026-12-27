@@ -1,9 +1,14 @@
+import { Blank } from '../components/Blank.tsx'
 import { useMemo } from 'react'
+import { badges } from '../coach/badges.ts'
 import { addDays, fromKey, weekStart } from '../coach/days.ts'
 import { allSkills, frequentMisses, playedOn, playerLevel, PASS, songReport, trainedDays, weeks, weekStreak, type SkillReport } from '../coach/progress.ts'
+import { Waves } from '../components/Breath.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
 import { LineChart, type Point } from '../components/LineChart.tsx'
 import { SongCover } from '../components/SongCover.tsx'
+import { CountUp } from '../components/Party.tsx'
+import { Stamps } from '../components/Stamps.tsx'
 import { SKILLS } from '../content/lessons.ts'
 import { everySong } from '../content/songs.ts'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
@@ -15,6 +20,8 @@ import { Recordings } from './SongPage.tsx'
 
 const WEEKS = 5
 const FULL = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+const NAME = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
+const MONTH = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
 const SKILL_STATE: Record<SkillReport['state'], string> = { new: 'Ainda não treinou', training: 'Em treino', mastered: 'Dominada', review: 'Hora de revisar' }
 
 export function Progress() {
@@ -23,7 +30,7 @@ export function Progress() {
   // Dias e minutos somam tudo; técnica e repertório são de cada instrumento.
   const attempts = useMemo(() => every.filter((a) => playedOn(a) === inst), [every, inst])
   const trained = useMemo(() => trainedDays(practice), [practice])
-  const all = weeks(trained, settings.goal, settings.pauses, today, 26)
+  const all = weeks(trained, settings.goal, settings.pauses, today, 104)
   const streak = weekStreak(all)
   const seconds = practice.reduce((n, p) => n + p.seconds, 0)
   const minutes = new Map<string, number>()
@@ -49,35 +56,53 @@ export function Progress() {
 
   if (!every.length && !practice.length) {
     return (
-      <div className="empty">
-        <h1>Seu progresso começa no primeiro treino</h1>
+      <div className="progress">
+      <Blank title="Seu progresso começa no primeiro treino">
         <p>Aqui vão aparecer os dias treinados, as músicas que você aprendeu, cada técnica e a sua precisão.</p>
         <button className="primary" onClick={() => go('')}>Ver o treino de hoje</button>
+      </Blank>
+      <section className="card">
+        <h2>Selos para ganhar</h2>
+        <Stamps list={badges({ attempts: [], practice: [], weeks: [] })} />
+      </section>
       </div>
     )
   }
   const now = all.at(-1)!
+  const stamps = badges({ attempts: every, practice, weeks: all })
+  const missing = stamps.filter((b) => b.have < b.need).toSorted((a, b) => b.have / b.need - a.have / a.need)
+  const got = stamps.filter((b) => b.have >= b.need)
   return (
     <div className="progress">
-      <header className="page-head"><h1>Seu progresso</h1><InstrumentPicker /></header>
+      <header className="progress-head field-band bleed">
+        <InstrumentPicker />
+        <Waves />
+        <h1>Seu progresso</h1>
+      <dl className="stats">
+        <div className="week-stat"><dt>Esta semana</dt><dd><CountUp to={now.done} /> <small>de {settings.goal} treinos</small></dd></div>
+        <div><dt>{streak === 1 ? 'Semana cumprida' : 'Semanas cumpridas em seguida'}</dt><dd><CountUp to={streak} /></dd></div>
+        <div><dt>Tempo total</dt><dd>{seconds >= 3600 ? <><CountUp to={Math.floor(seconds / 3600)} /> <small>h</small> </> : null}<CountUp to={Math.floor((seconds % 3600) / 60)} /> <small>min</small></dd></div>
+        <div><dt>{known.length === 1 ? 'Música aprendida' : 'Músicas aprendidas'}</dt><dd><CountUp to={known.length} /></dd></div>
+      </dl>
+      </header>
       {info?.ready && info.person && <button className="quiet only-narrow" onClick={() => go('amigos')}><Icon name="friends" />Amigos</button>}
       <WeekNote />
-      <dl className="stats">
-        <div className="week-stat"><dt>Esta semana</dt><dd>{now.done} <small>de {settings.goal} treinos</small></dd></div>
-        <div><dt>Semanas cumpridas em seguida</dt><dd>{streak}</dd></div>
-        <div><dt>Tempo total</dt><dd>{seconds >= 3600 ? <>{Math.floor(seconds / 3600)} <small>h</small> </> : null}{Math.floor((seconds % 3600) / 60)} <small>min</small></dd></div>
-        <div><dt>Músicas aprendidas</dt><dd>{known.length}</dd></div>
-      </dl>
+
+      <section className="card stamps-card">
+        <h2>Selos <small>{got.length} de {stamps.length}</small></h2>
+        <Stamps list={[...got, ...missing]} />
+      </section>
 
       <section className="card days-card">
         <h2>Dias treinados</h2>
+        <p className="calendar-names" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d}>{NAME.format(fromKey(d)).replace('.', '')}</span>)}</p>
         <ol className="calendar">
           {days.map((d) => {
             const m = Math.round(minutes.get(d) ?? 0)
             const state = trained.has(d) ? 'done' : m > 0 ? 'some' : ''
             return (
-              <li key={d} className={`${state} ${d === today ? 'today-mark' : ''} ${d > today ? 'future' : ''}`}>
-                <span role="img" aria-label={`${FULL.format(fromKey(d))}: ${m ? `${m} minutos` : 'sem treino'}`}>{fromKey(d).getDate()}</span>
+              <li key={d} className={`${state} ${d === today ? 'today-mark' : ''} ${d > today ? 'future' : ''}`} style={{ '--size': `${Math.min(1, 0.52 + m / 40)}` } as React.CSSProperties}>
+                <span role="img" aria-label={`${FULL.format(fromKey(d))}: ${m ? `${m} minutos` : 'sem treino'}`}>{(d === days[0] || d.endsWith('-01')) && <b>{MONTH.format(fromKey(d)).replace('.', '')}</b>}{fromKey(d).getDate()}</span>
               </li>
             )
           })}

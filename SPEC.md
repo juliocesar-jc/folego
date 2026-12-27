@@ -1,6 +1,6 @@
 # Fôlego: especificação
 
-> Status: **aprovada em 24/12/2026**. Etapa 0 testada com as 7 gaitas. Etapas 1 a 6 construídas, **em teste com você**. Faltam as configurações da seção 11.
+> Status: **aprovada em 24/12/2026**. Etapa 0 testada com as 7 gaitas. Etapas 1 a 7 construídas, **em teste com você**. Faltam as configurações da seção 11.
 
 Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve você tocar, monta o treino do dia, mostra a evolução e lembra você de treinar.
 
@@ -208,6 +208,9 @@ Se uma melodia não couber no instrumento, o app tenta mudar o tom ou a oitava e
 | [The Session](https://thesession.org) | Só link | A [licença dos dados](https://github.com/adactio/TheSession-data/blob/main/LICENSE.md) proíbe o uso em aplicações ligadas a LLMs, e o app terá IA |
 | [HarpTabs](https://www.harptabs.com) | Só link | O site bloqueia robôs na busca e na API |
 | [Musica Brasilis](https://musicabrasilis.org.br) | Só link | O site bloqueia robôs na pasta de arquivos |
+| [OpenScore Lieder](https://github.com/OpenScore/Lieder) | **Tocável no app** | CC0; entra a linha da voz |
+| [Open Hymnal](http://openhymnal.org/) | **Tocável no app** | Hinos em domínio público |
+| [Livros transcritos por John Chambers](http://trillian.mit.edu/~jc/music/book/) | **Tocável no app** | Livros impressos entre 1651 e 1882 |
 | [Wikidata](https://www.wikidata.org) | **Índice da busca** | Dados em CC0: nome, artista, autor e ano, sem notas |
 | [MusicBrainz](https://musicbrainz.org) | Busca ao vivo, só quando você pede | Enciclopédia aberta de gravações |
 | Songsterr, MuseScore, IMSLP e outros | Só link | Termos a conferir antes de qualquer integração |
@@ -225,10 +228,11 @@ A busca é única: primeiro o que toca no app, depois os atalhos que abrem a pes
 | Dessas, marcadas como clássica / folk | 3.552 / 2.084 |
 | Dessas, com termos brasileiros no título, autor ou etiquetas | 17, várias por engano |
 
-**O acervo não pode ser importado em massa.** Entre as músicas rotuladas como livres aparecem títulos como "Can't Help Falling In Love", "Só Danço Samba" e uma de Sam Smith, que são protegidas. Por isso:
+**O acervo não pode ser importado em massa só pelo rótulo.** Entre as músicas rotuladas como livres aparecem títulos como "Can't Help Falling In Love", "Só Danço Samba" e uma de Sam Smith, que são protegidas. Por isso:
 
-- O catálogo começa com uma lista pequena e conferida: autor e data de morte, ou origem tradicional.
-- O restante do PDMX não aparece na busca até passar pela mesma conferência.
+- Quem decide é o autor, não o rótulo: só entra obra de quem morreu até 1955, com a data conferida no Wikidata.
+- "Tradicional" só vale com prova: o título aparece em um livro antigo ou a partitura cita a fonte.
+- O resultado são 13 mil melodias de quatro fontes abertas. O passo a passo está em [scripts/acervo/LEIA.md](scripts/acervo/LEIA.md).
 - **O repertório brasileiro será transcrito para o app**, a partir de cantigas tradicionais e de autores já em domínio público, porque o acervo quase não tem esse material.
 
 **Direitos autorais:** no Brasil, a regra geral é de 70 anos após a morte do autor. Chiquinha Gonzaga e Ernesto Nazareth já estão livres; "Asa Branca" e a maior parte de filmes, games e pop não estão, e entram por importação sua ou link.
@@ -305,6 +309,7 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 | 4. Avançado e IA | Níveis finais, coach com IA e transcrição pelo microfone | O app continua completo com a IA desligada |
 | 5. Outras pessoas | Convites, termos, LGPD e revisão da regra de importações | Um convidado usa sem a sua ajuda |
 | 6. Além da primeira versão | Acordes pelo microfone, foto de partitura, índice de músicas e amigos | Você traz uma música famosa e toca, e um amigo aparece na sua turma |
+| 7. Acervo e visual | 13 mil músicas, guia em 3D para todas, 159 lições, favoritas, cantar para trazer uma música e novo visual | Você abre qualquer música e vê o instrumento tocando |
 
 **Resultado da etapa 0 (24/12/2026):** 140 de 140 notas reconhecidas, 20 em cada gaita, sem nenhuma marcada como erro do app. Em 119 delas, a primeira nota ouvida já era a pedida; nas outras 21, o app ouviu antes um furo vizinho, dois furos juntos ou uma nota dobrada. Falta confirmar no celular, se o teste foi feito no computador.
 
@@ -341,6 +346,17 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 - **Foto de partitura** e **índice de músicas**, descritos na seção 4.
 - **Amigos:** apelido, link de amizade com pedido, meta da turma, conquistas e aplausos. Dá para esconder, bloquear, denunciar e apagar. Não há mensagens nem ranking, e músicas importadas nunca aparecem. Só funciona com a conta configurada.
 - **Código público:** [github.com/juliocesar-jc/folego](https://github.com/juliocesar-jc/folego).
+
+**O que a etapa 7 entrega (27/12/2026):** mais música, mais lição e um visual à altura.
+
+- **Acervo:** 12.972 melodias livres, além do catálogo conferido. Conferi uma por uma: todas cabem inteiras na gaita, na flauta (germânica e barroca) e na escaleta (32 e 37 teclas), então todas abrem em "Ver tocando".
+- **Ver tocando:** instrumentos modelados no Blender, mãos articuladas que fazem a digitação, ar entrando e saindo, velocidade, repetição de trecho e acompanhamento.
+- **Músicas protegidas:** as notas não vêm no app. Você canta, cola, abre, fotografa, toca ou escreve, e o instrumento mostra.
+- **Cantar para trazer uma música:** com voz sintética, de 97% a 99% das notas certas em condições boas e de 89% a 97% com eco, ruído ou desafinação. Na única gravação de pessoa cantando que deu para conferir, 81%, e ela ajudou a regular o reconhecimento. Por isso a tela sempre pede para ouvir e deixa corrigir. Faixa com banda ou coro é recusada.
+- **Trilha:** 159 lições, 69 de gaita, 46 de flauta e 44 de escaleta.
+- **Favoritas:** qualquer música, inclusive as famosas que ainda não têm notas no app.
+- **Uso:** o treino interrompido continua do mesmo bloco, a capa toca sem abrir a música e a troca de abas leva menos de 0,1 s, sem tela vazia (medido na versão final, neste computador).
+- **Sem internet:** as fotos ficam guardadas na instalação, e cada modelo 3D, na primeira vez que aparece.
 
 **Conferido com som sintético e serviços simulados. Falta conferir de verdade:** os três instrumentos reais nos modos novos, o atraso do som e a gaita 3D no seu celular, o lembrete no Android, o login do Google e as respostas da IA.
 

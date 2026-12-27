@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { goalOf } from '../coach/plan.ts'
 import { nextMode, songReport, type SongMode } from '../coach/progress.ts'
 import { fitOf, knownSkills } from '../coach/reach.ts'
+import { FavButton } from '../components/FavButton.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
 import { coverField, SongCover } from '../components/SongCover.tsx'
 import { Staff } from '../components/Staff.tsx'
@@ -12,6 +13,7 @@ import { barsOf, type Song } from '../music/song.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import { MODE_NAME, type Task } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
+import { Listen } from '../player.tsx'
 import { back, go } from '../router.ts'
 import { db, type Recording } from '../store/db.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
@@ -48,12 +50,16 @@ export function SongPage({ song }: { song: Song }) {
     <main className="page song-page">
       <header className="song-hero" style={{ '--ground': ground(coverField(song)) } as React.CSSProperties}>
         <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
-        <SongCover song={song} />
+        <div className="record-art"><i className="vinyl" aria-hidden="true" /><SongCover song={song} /><Listen id={song.id} title={song.title} /></div>
         <div>
           <h1>{song.title}</h1>
           <p>{song.author}. {song.origin}. {INSTRUMENTS[inst.id].name}.</p>
           <Stars count={report.stars} />
-          <button className="primary" onClick={() => go(`musica/${song.id}/ver`)}><Icon name="play" fill />Ver tocando</button>
+          <div className="actions">
+            <button className="primary" onClick={() => start(suggested)}><Icon name="play" fill />Treinar</button>
+            <button className="quiet" onClick={() => go(`musica/${song.id}/ver`)}><Icon name="eye" />Ver tocando</button>
+            <FavButton wide song={{ id: song.id, title: song.title, artist: song.author }} />
+          </div>
         </div>
       </header>
       {arrangement.missing > 0 && (

@@ -14,7 +14,11 @@ export interface Pasted {
   kind: 'tab' | 'notes'
   /** Trechos que o app não entendeu. */
   ignored: string[]
+  /** O que vem depois de cada nota no texto: nada, um espaço maior ou o fim da linha. Serve para supor o ritmo. */
+  gaps?: Gap[]
 }
+
+export type Gap = 'none' | 'space' | 'line'
 
 /** Troca as variações comuns da internet pelo formato do app. */
 const normalize = (t: string) =>
@@ -35,15 +39,18 @@ function noteOf(token: string, before: number): number | null {
 
 /** Lê tablatura ou nomes de notas no meio de um texto, pulando a letra da música. */
 export function readText(source: string): Pasted {
-  const tabs: { midi: number; tab: string }[] = []
-  const names: number[] = []
+  const tabs: { midi: number; tab: string; gap: Gap }[] = []
+  const names: { midi: number; gap: Gap }[] = []
   const ignored: string[] = []
   for (const line of source.split('\n')) {
-    const tokens = line.replace(/[|,;]/g, ' ').split(/\s+/).filter(Boolean)
+    // Barra, vírgula ou espaço maior separam grupos: quem escreveu quis mostrar uma respiração.
+    const parts = [...line.matchAll(/([^\s|,;]+)([\s|,;]*)/g)]
+    const tokens = parts.map((m) => m[1]!)
     if (!tokens.length) continue
+    const gapAt = (i: number): Gap => (i === tokens.length - 1 ? 'line' : /[|,;]|\s{2,}/.test(parts[i]![2]!) ? 'space' : 'none')
     const spots = tokens.map((t) => parseTab(normalize(t)))
     const known = spots.filter((s) => s !== null).length
-    let last = names.at(-1) ?? 72
+    let last = names.at(-1)?.midi ?? 72
     const notes = tokens.map((t) => {
       const midi = noteOf(t, last)
       if (midi !== null) last = midi
@@ -52,9 +59,14 @@ export function readText(source: string): Pasted {
     const named = notes.filter((n) => n !== null).length
     // Linha de letra: quase nada nela é nota.
     if (Math.max(known, named) < tokens.length * 0.6) continue
-    if (known >= named) tabs.push(...spots.flatMap((s) => (s ? [{ midi: midiOn(MODEL, s), tab: tab(s) }] : [])))
-    else names.push(...notes.filter((n) => n !== null))
+    if (known >= named) tabs.push(...spots.flatMap((s, i) => (s ? [{ midi: midiOn(MODEL, s), tab: tab(s), gap: gapAt(i) }] : [])))
+    else names.push(...notes.flatMap((midi, i) => (midi === null ? [] : [{ midi, gap: gapAt(i) }])))
+    // Um trecho ignorado no fim da linha não pode levar o fim da frase embora.
+    const written = known >= named ? tabs : names
+    if (written.length) written.at(-1)!.gap = 'line'
     ignored.push(...tokens.filter((_, i) => (known >= named ? spots[i] : notes[i]) === null))
   }
-  return tabs.length >= names.length ? { midis: tabs.map((t) => t.midi), tabs: tabs.map((t) => t.tab), kind: 'tab', ignored } : { midis: names, kind: 'notes', ignored }
+  const written = tabs.length >= names.length ? tabs : names
+  const found = { midis: written.map((n) => n.midi), gaps: written.map((n) => n.gap), ignored }
+  return written === tabs ? { ...found, tabs: tabs.map((t) => t.tab), kind: 'tab' } : { ...found, kind: 'notes' }
 }

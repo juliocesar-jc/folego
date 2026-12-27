@@ -1,10 +1,12 @@
 import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, MeshPhysicalMaterial, MeshStandardMaterial, TorusGeometry, Vector2, type Material } from 'three'
 import { mesh } from './mesh.ts'
 
-/** Posição dos furos de 1 a 7 ao longo do tubo. */
-export const HOLES = [-1.2, -0.4, 0.4, 1.4, 2.2, 3.1, 5.05]
-/** Raio do tubo em cada altura. */
-export const tubeRadius = (x: number) => (x < 0.5 ? 0.68 - ((x + 1.92) / 2.42) * 0.02 : x < 4 ? 0.66 - ((x - 0.5) / 3.5) * 0.06 : 0.6 - ((x - 4.48) / 0.92) * 0.03)
+/** Posição dos furos de 1 a 7 ao longo do tubo. A flauta tem 13,3 de comprimento, então 1 unidade é 2,48 cm de uma soprano real. */
+export const HOLES = [-0.9, -0.05, 0.8, 1.72, 2.68, 3.49, 4.42]
+/** Furo do polegar, atrás do tubo (-y). */
+export const THUMB = -1.12
+/** Raio do tubo em cada altura; as mesmas contas de scripts/arte/blender/flauta.py. */
+export const tubeRadius = (x: number) => (x < 3.95 ? 0.51 - ((x + 1.9) / 5.85) * 0.055 : 0.455)
 
 /** Flauta doce deitada em x, com o bico em -x e os furos para +y. */
 export function recorderBody(): Group {

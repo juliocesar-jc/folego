@@ -1,11 +1,24 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { CapsuleGeometry, Group, InstancedMesh, Mesh, MeshPhysicalMaterial, Object3D, SphereGeometry, Vector3 } from 'three'
-import { studio } from './harp.ts'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { NeutralToneMapping, DirectionalLight, Euler, Group, PCFShadowMap, PerspectiveCamera, Vector3 } from 'three'
+import { calm, clamp, damp } from './motion.ts'
+import { dprFor, isPinned, lower, qualityOf, QualityContext, startLevel, useQuality } from './quality.ts'
+import { studio } from './studio.ts'
 
 export type Point = readonly [number, number, number]
 
-/** Reflexos do estúdio, gerados no aparelho, sem baixar imagem. */
+/** Como o instrumento se apresenta em cada formato de tela. */
+export interface View {
+  /** Pontos que precisam aparecer. */
+  points: readonly Point[]
+  /** Giro de repouso: primeiro em x, depois em y e por fim no plano da tela. */
+  rest: Point
+  /** Fração da largura que precisa caber. Abaixo de 1, a câmera chega perto e acompanha a região tocada. */
+  crop?: number
+  /** Quanto a câmera acompanha a região tocada quando tudo já cabe. */
+  sway?: number
+}
+
 function Reflections({ power }: { power: number }) {
   const { gl, scene, invalidate } = useThree()
   useEffect(() => {
@@ -21,71 +34,157 @@ function Reflections({ power }: { power: number }) {
   return null
 }
 
-/** Gira com o dedo e volta devagar à posição de tocar. */
-function Turntable({ rest, children }: { rest: Point; children: ReactNode }) {
-  const group = useRef<Group>(null)
-  const [x, y, z] = rest
-  const goal = useRef({ x, y })
-  const { gl, invalidate } = useThree()
-  useEffect(() => {
-    const el = gl.domElement
-    let from: { x: number; y: number } | null = null
-    const down = (e: PointerEvent) => {
-      from = { x: e.clientX, y: e.clientY }
-      el.setPointerCapture(e.pointerId)
-    }
-    const move = (e: PointerEvent) => {
-      if (!from) return
-      goal.current.y = Math.max(y - 0.8, Math.min(y + 0.8, goal.current.y + (e.clientX - from.x) * 0.006))
-      goal.current.x = Math.max(x - 1, Math.min(x + 0.7, goal.current.x + (e.clientY - from.y) * 0.006))
-      from = { x: e.clientX, y: e.clientY }
-      invalidate()
-    }
-    const up = () => {
-      from = null
-      goal.current = { x, y }
-      invalidate()
-    }
-    const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up }
-    for (const [name, act] of Object.entries(events)) el.addEventListener(name, act as EventListener)
-    return () => {
-      for (const [name, act] of Object.entries(events)) el.removeEventListener(name, act as EventListener)
-    }
-  }, [gl, invalidate, x, y])
-  useFrame((_, dt) => {
-    const r = group.current?.rotation
-    if (!r) return
-    const ease = 1 - Math.exp(-dt * 7)
-    r.x += (goal.current.x - r.x) * ease
-    r.y += (goal.current.y - r.y) * ease
-    if (Math.abs(goal.current.x - r.x) + Math.abs(goal.current.y - r.y) > 0.002) invalidate()
-  })
-  return <group ref={group} rotation={[x, y, z]}>{children}</group>
+/** Penumbra na parede do fundo: solta o instrumento do verde sem o contorno duro de uma sombra projetada. */
+const SHADE = {
+  vertex: 'varying vec2 p; void main() { p = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragment: 'varying vec2 p; void main() { float a = smoothstep(1.0, 0.0, length(p)); gl_FragColor = vec4(0.004, 0.03, 0.022, a * a * 0.42); }',
 }
 
-/** Afasta a câmera até o instrumento caber na largura e na altura. */
-function Fit({ box: [width, height, middle] }: { box: Point }) {
-  const { camera, size, invalidate } = useThree()
+/** Luz principal com sombra, recorte frio por trás e luz quente de baixo. */
+function Lights({ power, reach, wall }: { power: number; reach: number; wall: number }) {
+  const { shadow } = useQuality()
+  const key = useRef<DirectionalLight>(null)
+  useLayoutEffect(() => {
+    const light = key.current!
+    const c = light.shadow.camera
+    Object.assign(c, { left: -reach, right: reach, top: reach, bottom: -reach, near: 2, far: 70 })
+    c.updateProjectionMatrix()
+    light.shadow.map?.dispose()
+    light.shadow.map = null
+    light.shadow.mapSize.setScalar(shadow || 256)
+  }, [reach, shadow])
+  return (
+    <>
+      <directionalLight ref={key} position={[-11, 17, 19]} intensity={2.5 * power} color="#ffeeda" castShadow={shadow > 0} shadow-radius={shadow > 1024 ? 5 : 3} shadow-bias={-0.0006} shadow-normalBias={0.03} />
+      <directionalLight position={[13, 8, -14]} intensity={2.2 * power} color="#bfe0ff" />
+      <directionalLight position={[-14, -2, -8]} intensity={0.9 * power} color="#ffd9a8" />
+      <mesh position={[wall * 0.35, -wall * 0.55, -wall]} scale={[reach * 2.7, reach * 1.25, 1]} renderOrder={-1}>
+        <planeGeometry />
+        <shaderMaterial transparent depthWrite={false} vertexShader={SHADE.vertex} fragmentShader={SHADE.fragment} />
+      </mesh>
+    </>
+  )
+}
+
+/** Giro pedido pelo dedo; a mesa persegue e volta devagar à posição de tocar. */
+interface Spin {
+  from: { x: number; y: number } | null
+  x: number
+  y: number
+  wake: () => void
+}
+
+function Turntable({ rest, spin, children }: { rest: Point; spin: RefObject<Spin>; children: ReactNode }) {
+  const group = useRef<Group>(null)
+  const now = useRef({ x: 0, y: 0 })
+  const { invalidate } = useThree()
   useEffect(() => {
-    const half = Math.tan((('fov' in camera ? camera.fov : 30) * Math.PI) / 360) * 2
-    camera.position.set(0, middle + 0.1, Math.max(height / half, width / half / (size.width / size.height)) + 1)
-    camera.lookAt(0, middle, 0)
-    camera.updateProjectionMatrix()
+    spin.current.wake = () => invalidate()
+  }, [spin, invalidate])
+  useFrame((_, dt) => {
+    const s = now.current
+    const goal = spin.current
+    if (!group.current || Math.abs(goal.x - s.x) + Math.abs(goal.y - s.y) < 0.001) return
+    s.x = damp(s.x, goal.x, 7, dt)
+    s.y = damp(s.y, goal.y, 7, dt)
+    group.current.rotation.set(s.x, s.y, 0)
     invalidate()
-  }, [camera, size, width, height, middle, invalidate])
+  })
+  return <group ref={group}><group rotation={[rest[0], rest[1], rest[2], 'ZYX']}>{children}</group></group>
+}
+
+const AWAY = 34
+const spot = new Vector3()
+
+interface Room {
+  /** Retângulo livre dentro da tela desenhada, em pixels: o resto fica atrás dos controles. */
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Enquadra o instrumento na parte livre da tela e acompanha, de leve, a região tocada. */
+function CameraRig({ view, room, focus }: { view: View; room: RefObject<Room | null>; focus?: RefObject<Vector3 | null> }) {
+  const { size, invalidate } = useThree()
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const now = useRef({ x: 0, y: 0, turn: 0, fresh: true })
+  const still = useMemo(calm, [])
+  const frame = useMemo(() => {
+    const turn = new Euler(...view.rest, 'ZYX')
+    const points = view.points.map((p) => new Vector3(...p).applyEuler(turn))
+    let [cx, cy, width, height] = [0, 0, 1, 1]
+    // Duas passadas: a perspectiva aumenta o que está mais perto, e isso muda o centro.
+    for (let i = 0; i < 3; i++) {
+      const xs = points.map((p) => ((p.x - cx) * AWAY) / (AWAY - p.z))
+      const ys = points.map((p) => ((p.y - cy) * AWAY) / (AWAY - p.z))
+      const [l, r, b, t] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+      cx += (l + r) / 2
+      cy += (b + t) / 2
+      width = r - l
+      height = t - b
+    }
+    return { cx, cy, width, height, turn }
+  }, [view])
+  useEffect(() => {
+    now.current.fresh = true
+    invalidate()
+  }, [frame, size, invalidate])
+  useFrame((_, dt) => {
+    const free = room.current ?? { x: 0, y: 0, width: size.width, height: size.height }
+    const crop = view.crop ?? 1
+    const scale = Math.min(free.width / (frame.width * crop), free.height / frame.height)
+    const s = now.current
+    const at = focus?.current
+    let [goalX, goalY, turn] = [0, 0, 0]
+    if (at) {
+      spot.copy(at).applyEuler(frame.turn)
+      // Só anda o que está fora do quadro; nas bordas para, para não mostrar vazio.
+      const slackX = Math.max(0, (frame.width - free.width / scale) / 2)
+      const slackY = Math.max(0, (frame.height - free.height / scale) / 2)
+      const sway = still ? 0 : (view.sway ?? 0.07)
+      goalX = clamp(spot.x - frame.cx, -slackX, slackX) + (slackX ? 0 : (spot.x - frame.cx) * sway)
+      goalY = clamp(spot.y - frame.cy, -slackY, slackY)
+      turn = still ? 0 : (spot.x - frame.cx) / frame.width
+    }
+    if (s.fresh) Object.assign(s, { x: goalX, y: goalY, turn, fresh: false })
+    s.x = damp(s.x, goalX, 2.2, dt)
+    s.y = damp(s.y, goalY, 2.2, dt)
+    s.turn = damp(s.turn, turn, 1.6, dt)
+    if (Math.abs(goalX - s.x) + Math.abs(goalY - s.y) + Math.abs(turn - s.turn) > 0.004) invalidate()
+    const [x, y] = [frame.cx + s.x, frame.cy + s.y]
+    camera.position.set(x + s.turn * 5, y + 0.4, AWAY)
+    camera.lookAt(x, y, 0)
+    camera.fov = (Math.atan(size.height / 2 / (scale * AWAY)) * 360) / Math.PI
+    camera.aspect = size.width / size.height
+    camera.near = 4
+    camera.far = 90
+    camera.setViewOffset(size.width, size.height, size.width / 2 - free.x - free.width / 2, size.height / 2 - free.y - free.height / 2, size.width, size.height)
+  }, -1)
   return null
 }
 
-/** Mede os quadros enquanto algo se mexe. O reconhecimento da nota tem prioridade. */
+/** Quadros por medida; em aparelho muito lento, segundos bastam. */
+const WINDOW = 70
+const PATIENCE = 2.5
+
+/** Mede os quadros enquanto algo se mexe. O reconhecimento da nota tem prioridade: primeiro baixa a qualidade, só depois desiste do 3D. */
 function Watch({ onSlow }: { onSlow: () => void }) {
-  const seen = useRef({ frames: 0, time: 0 })
+  const seen = useRef({ frames: -10, time: 0 })
+  const { level } = useQuality()
+  useEffect(() => {
+    // Trocar de nível custa alguns quadros: eles não contam.
+    seen.current = { frames: -10, time: 0 }
+  }, [level])
   useFrame((_, dt) => {
     const s = seen.current
-    if (dt > 0.5) return
+    if (isPinned()) return
     s.frames++
-    s.time += dt
-    if (s.frames < 90) return
-    if (s.time / s.frames > 0.045) onSlow()
+    if (s.frames <= 0) return
+    // Uma travada isolada, como voltar de outra aba, pesa pouco.
+    s.time += Math.min(dt, 0.25)
+    if (s.frames < WINDOW && (s.time < PATIENCE || s.frames < 8)) return
+    if (s.time / s.frames > (level === 2 ? 0.05 : 0.024)) onSlow()
     seen.current = { frames: 0, time: 0 }
   })
   return null
@@ -93,123 +192,101 @@ function Watch({ onSlow }: { onSlow: () => void }) {
 
 interface StageProps {
   label: string
-  /** Largura, altura e centro vertical do que precisa caber. */
-  box: Point
-  rest: Point
+  /** Enquadramento para cada proporção (largura ÷ altura) do espaço livre. */
+  view: (aspect: number) => View
+  /** Ponto do instrumento que a câmera acompanha. */
+  focus?: RefObject<Vector3 | null>
   light?: number
+  /** Meia largura coberta pelas sombras e distância da parede do fundo. */
+  reach?: number
+  wall?: number
   moving: boolean
-  /** O aparelho não deu conta: trocar pelo desenho simples. */
+  /** O aparelho não deu conta nem no nível mais simples: trocar pelo desenho. */
   onSlow: () => void
   children: ReactNode
 }
 
-export function Stage3D({ label, box, rest, light = 1, moving, onSlow, children }: StageProps) {
+export function Stage3D({ label, view, focus, light = 1, reach = 12, wall = 7, moving, onSlow, children }: StageProps) {
   const [visible, setVisible] = useState(true)
+  const [level, setLevel] = useState(startLevel)
+  const [shape, setShape] = useState({ aspect: 0, width: 1, height: 1 })
+  const area = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLDivElement>(null)
+  const room = useRef<Room | null>(null)
   useEffect(() => {
     const check = () => setVisible(document.visibilityState === 'visible')
     document.addEventListener('visibilitychange', check)
     return () => document.removeEventListener('visibilitychange', check)
   }, [])
-  return (
-    <div className="stage3d" role="img" aria-label={label}>
-      <Canvas dpr={[1, 1.75]} camera={{ fov: 30, position: [0, 0.1, 12] }} frameloop={visible && moving ? 'always' : 'demand'} gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}>
-        <Reflections power={0.95 * light} />
-        <Fit box={box} />
-        <Watch onSlow={onSlow} />
-        <directionalLight position={[-5, 9, 7]} intensity={2.1 * light} color="#fff0d6" />
-        <Turntable rest={rest}>{children}</Turntable>
-      </Canvas>
-    </div>
-  )
-}
-
-const DOTS = 14
-
-/** Ar correndo de um ponto a outro. Abre em leque longe do instrumento. */
-export function Air({ near, far, inward, color, faint = false }: { near: Point; far: Point; inward: boolean; color: string; faint?: boolean }) {
-  const mesh = useRef<InstancedMesh>(null)
-  const dummy = useMemo(() => new Object3D(), [])
-  useFrame(({ clock }) => {
-    if (!mesh.current) return
-    for (let i = 0; i < DOTS; i++) {
-      const phase = (clock.elapsedTime * (faint ? 0.55 : 1.15) + i / DOTS) % 1
-      const away = inward ? 1 - phase : phase
-      const spread = 0.05 + away * 0.3
-      const turn = i * 2.4
-      dummy.position.set(
-        near[0] + (far[0] - near[0]) * away + Math.cos(turn) * spread,
-        near[1] + (far[1] - near[1]) * away + Math.sin(turn) * spread * 0.7,
-        near[2] + (far[2] - near[2]) * away,
-      )
-      dummy.scale.setScalar((faint ? 0.6 : 1) * (0.35 + 0.65 * Math.sin(Math.PI * phase)))
-      dummy.updateMatrix()
-      mesh.current.setMatrixAt(i, dummy.matrix)
+  useLayoutEffect(() => {
+    const measure = () => {
+      // O desenho começa logo abaixo da fita de notas e vai até as bordas da tela. Na lição, sem fita,
+      // começa um pouco acima da caixa quando há texto por cima, e se desfaz ali em vez de ser cortado.
+      const play = area.current!.closest('.play')
+      if (play) {
+        const [box, whole] = [area.current!.getBoundingClientRect(), play.getBoundingClientRect()]
+        const strip = play.querySelector(':scope > .strip')?.getBoundingClientRect().bottom
+        const stacked = strip === undefined && box.width > whole.width * 0.7
+        canvas.current!.style.top = `${(strip ?? (stacked ? box.top - 20 : whole.top)) - whole.top}px`
+        canvas.current!.classList.toggle('soft', stacked)
+      }
+      const [a, c] = [area.current!.getBoundingClientRect(), canvas.current!.getBoundingClientRect()]
+      if (!a.width || !a.height) return
+      // Em pé, a frase por cima do palco ganha a sua faixa.
+      const say = play?.querySelector<HTMLElement>(':scope > .say')
+      const top = say && say.offsetHeight === 0 && a.height > a.width ? 52 : 0
+      room.current = { x: a.left - c.left, y: a.top - c.top + top, width: a.width, height: a.height - top }
+      setShape({ aspect: a.width / (a.height - top), width: c.width, height: c.height })
     }
-    mesh.current.instanceMatrix.needsUpdate = true
-  })
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(area.current!)
+    watch.observe(canvas.current!)
+    return () => watch.disconnect()
+  }, [])
+  const spin = useRef<Spin>({ from: null, x: 0, y: 0, wake: () => {} })
+  const grab = (e: PointerEvent<HTMLElement>) => {
+    spin.current.from = { x: e.clientX, y: e.clientY }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const drag = (e: PointerEvent<HTMLElement>) => {
+    const s = spin.current
+    if (!s.from) return
+    s.y = clamp(s.y + (e.clientX - s.from.x) * 0.006, -0.75, 0.75)
+    s.x = clamp(s.x + (e.clientY - s.from.y) * 0.006, -0.5, 0.8)
+    s.from = { x: e.clientX, y: e.clientY }
+    s.wake()
+  }
+  const drop = () => {
+    Object.assign(spin.current, { from: null, x: 0, y: 0 })
+    spin.current.wake()
+  }
+  const quality = qualityOf(level)
+  const shot = useMemo(() => view(shape.aspect || 1), [view, shape.aspect])
+  const slow = () => {
+    const next = lower(level)
+    if (next === null) onSlow()
+    else setLevel(next)
+  }
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, DOTS]} frustumCulled={false}>
-      <sphereGeometry args={[0.085, 12, 10]} />
-      <meshBasicMaterial color={color} transparent opacity={faint ? 0.55 : 0.95} toneMapped={false} />
-    </instancedMesh>
-  )
-}
-
-const UP = new Vector3(0, 1, 0)
-const [NEAR, FAR] = [1.75, 2.75]
-const wood = new MeshPhysicalMaterial({ color: '#c98f55', roughness: 0.46, clearcoat: 0.35, clearcoatRoughness: 0.35, specularIntensity: 0.4 })
-const ball = new MeshPhysicalMaterial({ color: '#8a5a2e', roughness: 0.5, clearcoat: 0.3, specularIntensity: 0.3 })
-const parts = new Map<string, CapsuleGeometry>()
-const segment = (r: number, length: number) => {
-  const key = `${r}/${length}`
-  if (!parts.has(key)) parts.set(key, new CapsuleGeometry(r, length - r * 1.5, 8, 20))
-  return parts.get(key)!
-}
-const joint = new SphereGeometry(1, 20, 16)
-
-interface FingerProps {
-  /** De onde o dedo vem e onde a ponta encosta. */
-  root: Point
-  tip: Point
-  /** Para onde a junta dobra. */
-  bend?: Point
-  size?: number
-  speed?: number
-}
-
-/** Dedo articulado de madeira, como o das mãos de manequim: a ponta vai ao alvo e a junta acompanha. */
-export function Finger({ root, tip, bend = [0, 1, 0], size = 0.33, speed = 26 }: FingerProps) {
-  const [near, far, mid] = [useRef<Mesh>(null), useRef<Mesh>(null), useRef<Mesh>(null)]
-  const { invalidate } = useThree()
-  const now = useMemo(() => ({ tip: new Vector3(...tip), root: new Vector3(...root), a: new Vector3(), b: new Vector3(), dir: new Vector3() }), []) // eslint-disable-line
-  useEffect(() => invalidate(), [tip, root, invalidate])
-  useFrame((_, dt) => {
-    if (!near.current || !far.current || !mid.current) return
-    const ease = 1 - Math.exp(-dt * speed)
-    now.a.set(...tip)
-    now.b.set(...root)
-    if (now.tip.distanceTo(now.a) + now.root.distanceTo(now.b) > 0.005) invalidate()
-    now.tip.lerp(now.a, ease)
-    now.root.lerp(now.b, ease)
-    // Dois ossos de tamanho fixo: a junta sai da linha entre a raiz e a ponta.
-    now.dir.subVectors(now.root, now.tip)
-    const reach = Math.min(now.dir.length(), NEAR + FAR - 0.02)
-    now.dir.normalize()
-    const along = (NEAR ** 2 - FAR ** 2 + reach ** 2) / (2 * reach)
-    const off = Math.sqrt(Math.max(0, NEAR ** 2 - along ** 2))
-    const side = now.a.set(...bend).addScaledVector(now.dir, -now.dir.dot(now.a.set(...bend))).normalize()
-    const knee = now.b.copy(now.tip).addScaledVector(now.dir, along).addScaledVector(side, off)
-    mid.current.position.copy(knee)
-    near.current.position.lerpVectors(now.tip, knee, 0.5)
-    near.current.quaternion.setFromUnitVectors(UP, now.dir.subVectors(knee, now.tip).normalize())
-    far.current.position.lerpVectors(knee, now.root, 0.5)
-    far.current.quaternion.setFromUnitVectors(UP, now.dir.subVectors(now.root, knee).normalize())
-  })
-  return (
-    <>
-      <mesh ref={near} geometry={segment(size, NEAR)} material={wood} />
-      <mesh ref={far} geometry={segment(size * 1.1, FAR)} material={wood} />
-      <mesh ref={mid} geometry={joint} material={ball} scale={size * 1.12} />
-    </>
+    <div className="stage3d" role="img" aria-label={label} ref={area} onPointerDown={grab} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
+      <div className="stage3d-view" ref={canvas}>
+        {shape.aspect > 0 && (
+          <Canvas
+            dpr={dprFor(quality, shape.width, shape.height)} shadows={{ type: PCFShadowMap }} camera={{ fov: 20, position: [0, 0, AWAY] }}
+            frameloop={visible && moving ? 'always' : 'demand'}
+            gl={{ antialias: true, alpha: true, powerPreference: 'low-power', toneMapping: NeutralToneMapping, toneMappingExposure: 1 }}
+          >
+            <QualityContext value={quality}>
+              <Reflections power={light} />
+              <CameraRig view={shot} room={room} focus={focus} />
+              <Watch onSlow={slow} />
+              <Lights power={light} reach={reach} wall={wall} />
+              <Turntable rest={shot.rest} spin={spin}>{children}</Turntable>
+            </QualityContext>
+          </Canvas>
+        )}
+      </div>
+    </div>
   )
 }

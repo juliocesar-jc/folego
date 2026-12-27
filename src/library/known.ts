@@ -48,6 +48,14 @@ function parse(line: string): Known {
   }
 }
 
+/** A linha do índice com este nome e artista: devolve o compositor e a marca de livre, que o endereço da página não leva. */
+export async function findKnown(title: string, artist: string, read: () => Promise<string> = download): Promise<Known | null> {
+  const { songs } = await loadIndex(read)
+  const start = `${title}\t${artist}\t`
+  const line = songs.find((s) => s.startsWith(start))
+  return line ? parse(line) : null
+}
+
 /** O começo de cada palavra precisa aparecer no título ou em quem toca. O arquivo já vem das mais conhecidas para as menos. */
 export function searchIndex({ songs, titles, rest }: Index, query: string, { limit = 40, brazilian = false } = {}): Known[] {
   const whole = ` ${words(query)}`

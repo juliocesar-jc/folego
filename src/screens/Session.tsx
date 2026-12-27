@@ -1,47 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
+import { dailyPlan, describeBlock, goalOf, type Plan } from '../coach/plan.ts'
 import { songReport, trainedDays, weeks } from '../coach/progress.ts'
+import { Star } from '../components/Breath.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { CountUp, Party } from '../components/Party.tsx'
 import { Sheet } from '../components/Sheet.tsx'
 import { lessonById } from '../content/lessons.ts'
 import { everySong, songById } from '../content/songs.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import { taskOf, ungraded, type Outcome } from '../practice/task.ts'
+import { readUnfinished, saveUnfinished, type Done } from '../practice/unfinished.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
 import { go } from '../router.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 import { LessonFlow } from './LessonPage.tsx'
 import { clock } from './Today.tsx'
 
-interface Done {
-  block: Block
-  score: number | null
-}
-
-/** O treino inteiro, bloco por bloco, sem precisar voltar ao menu. */
-export function Session({ plan: chosen }: { plan: Plan }) {
+/** O treino inteiro, bloco por bloco, sem precisar voltar ao menu. Sem plano, continua o que parou no meio. */
+export function Session({ plan: chosen }: { plan: Plan | null }) {
+  const { settings, coach, today, instrument: { id: inst } } = useStore()
+  const [saved] = useState(() => (chosen ? null : readUnfinished(today, inst)))
   // O plano do dia muda conforme o progresso; o treino em andamento, não.
-  const [plan] = useState(chosen)
-  const [index, setIndex] = useState(0)
-  const [done, setDone] = useState<Done[]>([])
-  const [started] = useState(Date.now)
+  const [plan] = useState(() => chosen ?? saved?.plan ?? dailyPlan(coach, settings.minutes))
+  const [index, setIndex] = useState(saved?.index ?? 0)
+  const [done, setDone] = useState<Done[]>(saved?.done ?? [])
+  const [opened] = useState(Date.now)
+  const since = saved?.since ?? opened
+  const spent = useCallback(() => (saved?.spent ?? 0) + (Date.now() - opened) / 1000, [saved, opened])
   const blockStart = useRef(performance.now())
   const [asking, setAsking] = useState(false)
   const block = plan.blocks[index]
-  const { settings } = useStore()
   useWakeLock(block !== undefined)
   usePracticeClock(plan.silent, block !== undefined)
 
   useEffect(() => {
     blockStart.current = performance.now()
   }, [index])
+  useEffect(() => {
+    const keep = () => saveUnfinished(index > 0 && index < plan.blocks.length ? { day: today, inst, plan, index, done, since, spent: spent() } : null)
+    keep()
+    return keep
+  }, [index, done, plan, today, inst, since, spent])
 
   const next = useCallback((o: Outcome | null) => {
     setDone((d) => [...d, { block: block!, score: o && taskOf(block!) && !ungraded(taskOf(block!)!) ? o.score : null }])
     setIndex((i) => i + 1)
   }, [block])
 
-  if (!block) return <Closing plan={plan} done={done} since={started} seconds={(Date.now() - started) / 1000} />
+  if (!block) return <Closing plan={plan} done={done} since={since} seconds={spent()} />
 
   const header = (
     <>
@@ -63,7 +69,7 @@ export function Session({ plan: chosen }: { plan: Plan }) {
         : <LessonFlow key={index} lesson={lessonById('ref' in block ? block.ref : '')!} header={header} nextLabel={nextLabel} onNext={next} />}
       {asking && (
         <Sheet title="Parar por aqui?" onClose={() => setAsking(false)}>
-          <p>O tempo que você já treinou fica guardado{settings.goal ? ' e conta para a meta a partir de 5 minutos' : ''}.</p>
+          <p>O tempo que você já treinou fica guardado{settings.goal ? ' e conta para a meta a partir de 5 minutos' : ''}.{index > 0 && ' Hoje ainda dá para continuar deste bloco.'}</p>
           <div className="actions">
             <button className="primary" autoFocus onClick={() => setAsking(false)}>Continuar treinando</button>
             <button className="quiet" onClick={() => { setAsking(false); setIndex(index + 1) }}>Pular este bloco</button>
@@ -82,20 +88,27 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
   const learned = everySong().find((s) => songReport(s.id, attempts, inst).learned && !songReport(s.id, before, inst).learned)
   const scored = done.filter((d) => d.score !== null)
   return (
-    <main className="calibrate closing velvet">
-      <h1>{week.met ? 'Meta da semana cumprida!' : 'Treino feito'}</h1>
-      <p>
-        {clock(Math.max(60, Math.round(seconds / 60) * 60))} de {plan.title.toLowerCase()}. {week.met ? `Foram ${week.done} dias nesta semana.` : `Você tem ${week.done} de ${settings.goal} treinos na semana.`}
-      </p>
-      {scored.length > 0 && (
-        <ul className="summary">
-          {scored.map((d, i) => <li key={i}><span>{describeBlock(d.block).title}</span><b>{d.score}</b></li>)}
-        </ul>
-      )}
-      {learned && <p><strong>{learned.title} entrou no seu repertório.</strong> A próxima meta é {songById(goalOf(coach)).title}.</p>}
-      <div className="actions">
-        <button className="primary" onClick={() => go('')}>Concluir</button>
-        <button className="quiet" onClick={() => go('progresso')}>Ver progresso</button>
+    <main className="closing field-band">
+      <Party pieces={week.met ? 80 : 44} />
+      <div className="closing-text">
+        <h1>{week.met ? 'Meta da semana cumprida!' : 'Treino feito'}</h1>
+        <p>
+          {clock(Math.max(60, Math.round(seconds / 60) * 60))} de {plan.title.toLowerCase()}. {week.met ? `Foram ${week.done} dias nesta semana.` : `Você tem ${week.done} de ${settings.goal} treinos na semana.`}
+        </p>
+        <ol className="punches" aria-hidden="true">{Array.from({ length: Math.max(settings.goal, week.done) }, (_, i) => <li key={i} className={i < week.done ? 'on' : ''}>{i < week.done && <Icon name="check" />}</li>)}</ol>
+        {learned && <p><strong>{learned.title} entrou no seu repertório.</strong> A próxima meta é {songById(goalOf(coach)).title}.</p>}
+        <div className="actions">
+          <button className="primary" onClick={() => go('')}>Concluir</button>
+          <button className="quiet" onClick={() => go('progresso')}>Ver progresso</button>
+        </div>
+      </div>
+      <div className="closing-side">
+        <Star of={inst} />
+        {scored.length > 0 && (
+          <ul className="summary">
+            {scored.map((d, i) => <li key={i} style={{ '--part': d.score! / 100, '--i': i } as React.CSSProperties}><span>{describeBlock(d.block).title}</span><b><CountUp to={d.score!} /></b></li>)}
+          </ul>
+        )}
       </div>
     </main>
   )

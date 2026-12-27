@@ -25,7 +25,7 @@ test('treino silencioso inteiro, sem abrir o microfone', async ({ page }) => {
     if (i === 1) await page.screenshot({ path: 'test-results/leitura.png' })
     await page.getByRole('button', { name: `${draw ? 'Aspirar' : 'Soprar'} no furo ${ask!.replace('−', '')}` }).click()
   }
-  await expect(page.locator('.score strong')).toHaveText('90')
+  await expect(page.locator('.score .unseen').first()).toHaveText('90')
   await page.getByRole('button', { name: /Continuar/ }).click()
   await page.waitForTimeout(1500)
   await page.screenshot({ path: 'test-results/bater.png' })
@@ -48,7 +48,6 @@ test('troca um bloco, faz a lição e avisa quando ela está à frente', async (
   await page.getByRole('button', { name: 'Trocar When the Saints Go Marching In' }).click()
   await expect(page.locator('.blocks')).not.toContainText('When the Saints')
   await page.getByRole('link', { name: 'Trilha' }).click()
-  await page.getByText('Nota limpa', { exact: true }).click()
   await page.getByRole('button', { name: /A escala de Dó/ }).click()
   await expect(page.getByRole('dialog')).toContainText('fica mais à frente')
   await page.screenshot({ path: 'test-results/a-frente.png' })

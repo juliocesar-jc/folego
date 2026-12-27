@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import { lessonStates, nextGoal, nextLesson, playerLevel, type LessonState } from '../coach/progress.ts'
+import { lessonStates, nextLesson, playerLevel } from '../coach/progress.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
+import { Scene } from '../components/Photo.tsx'
 import { Sheet } from '../components/Sheet.tsx'
+import { Trail } from '../components/Trail.tsx'
 import { COURSES, type Lesson } from '../content/lessons.ts'
-import { INSTRUMENTS } from '../music/instrument.ts'
 import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
-
-const STATE: Record<LessonState, string> = { open: 'Próxima', ahead: 'Mais à frente', done: 'Feita', mastered: 'Dominada' }
 
 export function Path() {
   const { attempts, instrument: { id: inst } } = useStore()
@@ -20,44 +19,28 @@ export function Path() {
   const enter = (l: Lesson) => (states.get(l.id) === 'ahead' ? setAhead(l) : go(`licao/${l.id}`))
   return (
     <div className="path">
-      <header className="page-head"><h1>Trilha</h1><InstrumentPicker /></header>
-      {inst !== 'gaita' && nextGoal(attempts) !== null && (
-        <p className="card tint">Sua meta agora são as cinco músicas na gaita. Pode explorar {INSTRUMENTS[inst].the} à vontade, só não deixe a gaita parada.</p>
-      )}
-      {open && (
-        <section className="next-up field-band bleed">
-          <p>Lição {lessons.indexOf(open) + 1} de {lessons.length}</p>
+      <header className="next-up field-band bleed">
+        <InstrumentPicker />
+        <Scene of={inst} />
+        <h1>Trilha <small>{open ? `Lição ${lessons.indexOf(open) + 1} de ${lessons.length}` : `${lessons.length} lições feitas`}</small></h1>
+        {open ? <>
           <h2>{open.title}</h2>
           <p>{open.goal}</p>
           <button className="primary" onClick={() => go(`licao/${open.id}`)}><Icon name="play" fill />Começar a lição</button>
-        </section>
-      )}
+        </> : <h2>Trilha completa</h2>}
+      </header>
       {levels.map(({ level, name, text }) => {
         const list = lessons.filter((l) => l.level === level)
         const done = list.filter((l) => ['done', 'mastered'].includes(states.get(l.id)!)).length
         return (
-          <details key={level} className={`level ${level === now ? 'here' : ''}`} open={level === now}>
+          <details key={level} className={`level ${level === now ? 'here' : ''}`} open={done < list.length}>
             <summary>
               <span className="level-mark">{level}</span>
               <span><strong>{name}</strong><span>{text}</span></span>
-              <small>{done} de {list.length}</small>
+              <span className="level-count"><small>{done} de {list.length}</small><i style={{ '--part': done / list.length } as React.CSSProperties} /></span>
               <Icon name="down" />
             </summary>
-            <ol className="lessons">
-              {list.map((l) => {
-                const state = states.get(l.id)!
-                return (
-                  <li key={l.id}>
-                    <button className={`lesson ${state}`} onClick={() => enter(l)}>
-                      <span className="lesson-mark">{state === 'done' || state === 'mastered' ? <Icon name="check" /> : lessons.indexOf(l) + 1}</span>
-                      <span><strong>{l.title}</strong><span>{l.goal}</span></span>
-                      <small>{STATE[state]}</small>
-                      <Icon name="next" />
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
+            <Trail lessons={list} first={lessons.indexOf(list[0]!) + 1} states={states} onEnter={enter} />
           </details>
         )
       })}

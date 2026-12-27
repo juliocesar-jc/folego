@@ -1,44 +1,53 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { FavButton } from '../components/FavButton.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { Sleeve, SongCover } from '../components/SongCover.tsx'
+import { byOf, SongRow } from '../components/SongCard.tsx'
+import { Sleeve } from '../components/SongCover.tsx'
 import type { InstrumentId } from '../music/instrument.ts'
 import { go } from '../router.ts'
-import { useStore } from '../store/store.tsx'
-import { knownPath, loadIndex, searchIndex, searchWorld, type Known } from './known.ts'
 import type { Item } from './items.ts'
+import { knownPath, loadIndex, sameSong, searchIndex, searchWorld, type Known } from './known.ts'
 import { outsideLinks } from './outside.ts'
+import { searchPages, type TabPage } from './pages.ts'
 
 const PAGE = 8
+/** `tab`: já sabemos de uma tablatura em outro site. */
+type Hit = Known & { tab?: boolean }
 
-function KnownRow({ song }: { song: Known }) {
+const surname = (s = '') => s.replace(/ \(.*$/, '').split(' ').at(-1) ?? ''
+const same = (a: Known, b: Known) => sameSong(a.title, b.title) && (!a.artist || !b.artist || sameSong(a.artist, b.artist) || sameSong(a.artist, b.author ?? '') || sameSong(a.author ?? '', b.artist))
+/** A versão livre desta música já está na lista de prontas. */
+const isReady = (k: Known, ready: Item[]) => ready.some((i) => sameSong(i.title, k.title) && (k.free || /^(an[oô]nim|tradici|traditional)/i.test(k.artist) || [k.artist, k.author].some((n) => n && sameSong(surname(n), surname(i.author)))))
+
+function KnownRow({ song }: { song: Hit }) {
   const by = song.author && song.author !== song.artist ? `${song.artist || song.author}${song.artist ? `. De ${song.author}` : ''}` : song.artist
+  const about = [song.free ? 'Domínio público' : '', song.tab ? 'Tem tablatura em outro site' : ''].filter(Boolean).join('. ')
   return (
     <li>
-      <button className="song" onClick={() => go(knownPath(song))}>
-        <Sleeve title={song.title} />
-        <span><strong>{song.title}</strong><span>{[by, song.year].filter(Boolean).join(', ')}</span>{song.free && <small className="tag">Domínio público</small>}</span>
-      </button>
+      <article className="song">
+        <div className="record-art"><Sleeve title={song.title} /></div>
+        <button className="record-open" onClick={(e) => go(knownPath(song), e.currentTarget)}>
+          <strong>{song.title}</strong><span>{[by, song.year].filter(Boolean).join(', ')}</span>{about && <span>{about}</span>}
+        </button>
+        <FavButton song={song} />
+      </article>
     </li>
   )
 }
 
-/** O que a pessoa marcou para aprender e ainda não trouxe. */
-export function WishList() {
-  const { settings: { wishes } } = useStore()
-  if (!wishes.length) return null
-  return (
-    <section>
-      <h2>Quero aprender <small>{wishes.length}</small></h2>
-      <p className="hint">Falta trazer as notas</p>
-      <ul className="song-list">{wishes.map((w) => <KnownRow key={`${w.title}|${w.artist}`} song={w} />)}</ul>
-    </section>
-  )
+interface Props {
+  query: string
+  inst: InstrumentId
+  /** O que a busca já achou pronto para tocar. */
+  ready: Item[]
+  pages: TabPage[]
+  near: Item[]
 }
 
-/** Procura no índice de músicas do mundo o que não está pronto para tocar no app. */
-export function WorldResults({ query, inst, found, near }: { query: string; inst: InstrumentId; found: number; near: Item[] }) {
+/** O que existe no mundo e ainda não está pronto para tocar no app: uma lista só, sem repetir o que já apareceu. */
+export function WorldResults({ query, inst, ready, pages, near }: Props) {
   const text = query.trim()
-  const [list, setList] = useState<{ for: string; songs: Known[] } | 'broken' | null>(null)
+  const [index, setIndex] = useState<{ for: string; songs: Known[] } | 'broken' | null>(null)
   const [live, setLive] = useState<{ for: string; songs: Known[] | 'busy' | 'failed' } | null>(null)
   const [shown, setShown] = useState(PAGE)
 
@@ -47,7 +56,7 @@ export function WorldResults({ query, inst, found, near }: { query: string; inst
     if (text.length < 2) return
     let on = true
     const id = setTimeout(() => {
-      loadIndex().then((index) => on && setList({ for: text, songs: searchIndex(index, text) }), () => on && setList('broken'))
+      loadIndex().then((all) => on && setIndex({ for: text, songs: searchIndex(all, text) }), () => on && setIndex('broken'))
     }, 180)
     return () => {
       on = false
@@ -61,32 +70,36 @@ export function WorldResults({ query, inst, found, near }: { query: string; inst
     return () => stop.abort()
   }, [live])
 
-  if (!text) return null
-  const songs = list && list !== 'broken' ? list.songs : []
-  const waiting = list === null || (list !== 'broken' && list.for !== text)
+  const waiting = index === null || (index !== 'broken' && index.for !== text)
   const world = live?.for === text ? live.songs : null
+  const songs = useMemo(() => {
+    const elsewhere: Hit[] = searchPages(pages, text, 12).map((p) => ({ title: p.title, artist: p.artist, tab: true }))
+    const out: Hit[] = []
+    for (const k of [...(index && index !== 'broken' && index.for === text ? index.songs : []), ...elsewhere, ...(Array.isArray(world) ? world : [])] as Hit[]) {
+      const twin = out.find((o) => same(o, k))
+      if (twin) twin.tab ||= k.tab ?? false
+      else if (!isReady(k, ready)) out.push({ ...k })
+    }
+    return out
+  }, [index, pages, text, world, ready])
+
+  if (!text) return null
   return (
     <>
       <section className="world">
-        <h2>{found ? 'Outras músicas' : `Ainda não tenho “${text}” pronta para tocar`}</h2>
-        {songs.length > 0 && <p className="hint">Escolha uma: mostro onde achar as notas e trago para o treino</p>}
+        <h2>{ready.length ? 'Outras músicas' : `Ainda não tenho “${text}” pronta para tocar`}</h2>
+        {songs.length > 0 && <p className="hint">Escolha uma: mostro como trazer as notas e ver {inst === 'gaita' ? 'a gaita' : inst === 'flauta' ? 'a flauta' : 'a escaleta'} tocando.</p>}
         <ul className="song-list">{songs.slice(0, shown).map((s, i) => <KnownRow key={`${i}|${s.title}`} song={s} />)}</ul>
         {songs.length > shown && <button className="link" onClick={() => setShown(songs.length)}>Ver mais {songs.length - shown}</button>}
-        {!waiting && list === 'broken' && <p className="problem" role="status">Não consegui abrir o índice de músicas. Confira a internet e tente de novo.</p>}
-        {!waiting && list !== 'broken' && songs.length === 0 && <p>Também não está no meu índice. A busca ao vivo procura em um acervo bem maior.</p>}
-        {Array.isArray(world) && world.length > 0 && (
-          <>
-            <h3>Da busca ao vivo</h3>
-            <ul className="song-list">{world.map((s) => <KnownRow key={`${s.title}|${s.artist}`} song={s} />)}</ul>
-          </>
-        )}
+        {!waiting && index === 'broken' && <p className="problem" role="status">Não consegui abrir o índice de músicas. Confira a internet e tente de novo.</p>}
+        {!waiting && index !== 'broken' && !songs.length && !world && <p>{ready.length ? 'Nenhuma outra com esse nome no meu índice.' : 'Também não está no meu índice.'} A busca ao vivo procura em um acervo bem maior.</p>}
         <p role="status" className="hint">
           {world === 'busy' ? 'Procurando no MusicBrainz. Pode levar alguns segundos.' : world === 'failed' ? 'O MusicBrainz está ocupado agora. Tente de novo daqui a pouco.' : Array.isArray(world) && !world.length ? 'O MusicBrainz também não encontrou.' : ''}
         </p>
-        {!waiting && !Array.isArray(world) && (
+        {!waiting && (
           <div className="actions">
-            <button className="quiet" disabled={world === 'busy'} onClick={() => setLive({ for: text, songs: 'busy' })}><Icon name="world" />Não é nenhuma destas? Buscar ao vivo</button>
-            <button className="quiet" onClick={() => go(knownPath({ title: text, artist: '' }))}>Usar “{text}” assim mesmo</button>
+            {!Array.isArray(world) && <button className="quiet" disabled={world === 'busy'} onClick={() => setLive({ for: text, songs: 'busy' })}><Icon name="world" />Buscar ao vivo</button>}
+            <button className="quiet" onClick={() => go(knownPath({ title: text, artist: '' }))}>Trazer “{text}” eu mesmo</button>
           </div>
         )}
       </section>
@@ -97,12 +110,10 @@ export function WorldResults({ query, inst, found, near }: { query: string; inst
           {outsideLinks(text, inst).map((l) => <a key={l.name} className="quiet" target="_blank" rel="noreferrer" href={l.url}>{l.name}<Icon name="out" /></a>)}
         </div>
       </details>
-      {!found && near.length > 0 && (
+      {!ready.length && near.length > 0 && (
         <section>
           <h2>Enquanto isso, prontas e ao seu alcance</h2>
-          <ul className="song-list">
-            {near.map((s) => <li key={s.id}><button className="song" onClick={() => go(`musica/${s.id}`)}><SongCover song={s.cover()} /><span><strong>{s.title}</strong><span>{s.origin}</span></span></button></li>)}
-          </ul>
+          <ul className="song-list">{near.map((s) => <li key={s.id}><SongRow id={s.id} title={s.title} by={byOf(s)} cover={s.cover()} /></li>)}</ul>
         </section>
       )}
     </>

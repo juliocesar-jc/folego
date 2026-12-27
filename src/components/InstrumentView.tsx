@@ -14,6 +14,8 @@ interface Props {
   target?: Play
   /** Posição mantida entre notas, no guia. */
   held?: Play
+  /** Nota que vem logo em seguida, no guia: as mãos se adiantam. */
+  next?: Play
   /** Versão grande, em 3D. */
   big?: boolean
   /** Mostra também as mãos e a boca. */
@@ -38,12 +40,10 @@ const hasWebGL = (() => {
 })()
 
 /** Se o 3D falhar por qualquer motivo, o desenho assume sem parar o treino. */
-class Fallback extends Component<{ flat: ReactNode; onFail: () => void; children: ReactNode }, { failed: boolean }> {
+class Fallback extends Component<{ flat: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
+  // Só nesta tela: uma queda de rede no meio do download não desliga o 3D para sempre.
   static getDerivedStateFromError = () => ({ failed: true })
-  override componentDidCatch() {
-    this.props.onFail()
-  }
   override render() {
     return this.state.failed ? this.props.flat : this.props.children
   }
@@ -52,7 +52,7 @@ class Fallback extends Component<{ flat: ReactNode; onFail: () => void; children
 const THUMB: Record<string, string> = { 0: 'aberto', 0.5: 'só uma fresta', 1: 'fechado' }
 
 /** O instrumento em uso mostrando onde e como tocar. */
-export function InstrumentView({ inst, lit = NOTHING, target, held, big = false, player = false, say = '' }: Props) {
+export function InstrumentView({ inst, lit = NOTHING, target, held, next, big = false, player = false, say = '' }: Props) {
   const { settings, set } = useStore()
   const shown = target ?? held
   const shape = inst.id === 'flauta' && (shown ?? lit[0]) ? fingering(inst.system, (shown ?? lit[0]!).midi) : null
@@ -64,12 +64,13 @@ export function InstrumentView({ inst, lit = NOTHING, target, held, big = false,
     : inst.id === 'escaleta' ? <KeyboardView keys={inst.keys} lit={lit} targets={targets} label={label} />
       : <Harmonica letter={inst.harp.label.letter} lit={lit.flatMap((p) => p.spot ?? [])} targets={targets.flatMap((p) => p.spot ?? [])} label={label} />
   if (!big || settings.flatHarp || !hasWebGL()) return flat
+  // Nem no nível mais simples o aparelho deu conta: fica o desenho, e dá para religar nos ajustes.
   const giveUp = () => set({ flatHarp: true })
   const spoken = shape ? `${label} ${describeFingering(shape)}.` : targets.length ? `${label} ${targets.map((p) => p.label).join(', ')}.` : label
   return (
-    <Fallback flat={flat} onFail={giveUp}>
+    <Fallback flat={flat}>
       <Suspense fallback={flat}>
-        <Model inst={inst} lit={lit} target={target} held={held} player={player} label={spoken} onSlow={giveUp} />
+        <Model inst={inst} lit={lit} target={target} held={held} next={next} player={player} label={spoken} onSlow={giveUp} />
         {shape && <p className={`thumb-note ${shape[0] === 0.5 ? 'half' : ''}`}>Polegar, atrás: <strong>{THUMB[shape[0]!]}</strong></p>}
       </Suspense>
     </Fallback>

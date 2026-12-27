@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { CODE, NICK, REASONS, type Friend, type Post, type Social } from '../../shared/social.ts'
 import { dayKey, daysBetween, weekStart } from '../coach/days.ts'
 import { trainedDays } from '../coach/progress.ts'
+import { Blank } from '../components/Blank.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
 import { Ring } from '../components/Ring.tsx'
 import { Sheet } from '../components/Sheet.tsx'
@@ -43,23 +44,35 @@ export function Friends({ code }: { code?: string }) {
 
   if (!info?.ready || !info.person) {
     return (
-      <div className="empty">
-        <h1>{invited ? 'Um amigo chamou você' : 'Treinar com amigos'}</h1>
+      <div className="friends-join">
+      <Blank title={invited ? 'Um amigo chamou você' : 'Treinar com amigos'}>
         <p>{info?.ready
           ? 'Entre na sua conta para ver a semana dos amigos e as músicas que eles aprenderam. Tudo o que você treina continua funcionando sem conta.'
           : 'Esta parte precisa da conta, que só funciona no endereço publicado do app e com internet.'}</p>
         {info?.ready && <button className="primary" onClick={() => { if (invited) keepCode(invited); go('ajustes') }}>Entrar na conta</button>}
+      </Blank>
+      <Shared />
       </div>
     )
   }
   if (!social) {
     return failed
-      ? <div className="empty"><h1>Amigos</h1><p role="alert">{PROBLEMS['sem conexão']}</p><button className="primary" onClick={() => void refresh()}>Tentar de novo</button></div>
-      : <div className="empty"><h1>Amigos</h1><p role="status">Abrindo.</p></div>
+      ? <Blank title="Amigos"><p role="alert">{PROBLEMS['sem conexão']}</p><button className="primary" onClick={() => void refresh()}>Tentar de novo</button></Blank>
+      : <Blank title="Amigos"><p role="status">Abrindo.</p></Blank>
   }
-  if (social.closed) return <div className="empty"><h1>Perfil fechado</h1><p>Quem cuida do app fechou o seu perfil depois de uma denúncia. O resto do Fôlego funciona normalmente.</p></div>
+  if (social.closed) return <Blank title="Perfil fechado"><p>Quem cuida do app fechou o seu perfil depois de uma denúncia. O resto do Fôlego funciona normalmente.</p></Blank>
   if (!social.profile) return <Join invited={invited} />
   return <Group social={social} profile={social.profile} invited={invited} />
+}
+
+/** O que os amigos veem e o que nunca aparece. */
+function Shared() {
+  return (
+    <div className="see">
+      <div><h2>Seus amigos veem</h2><ul className="facts"><li>Quantos treinos você fez na semana e a sua meta.</li><li>Músicas do catálogo que você aprendeu.</li><li>Metas cumpridas e níveis novos.</li></ul></div>
+      <div><h2>Nunca aparece</h2><ul className="facts"><li>Nome, e-mail e gravações.</li><li>Músicas que você importou.</li><li>Notas baixas, erros e dias sem treino.</li></ul></div>
+    </div>
+  )
 }
 
 function Join({ invited }: { invited?: string }) {
@@ -73,18 +86,16 @@ function Join({ invited }: { invited?: string }) {
   }
   return (
     <form className="friends-join" onSubmit={(e) => void create(e)}>
-      <h1>{invited ? 'Um amigo chamou você' : 'Treinar com amigos'}</h1>
-      <p>Uma meta da semana em grupo e as conquistas de cada um. Sem ranking: ninguém fica em último.</p>
+      <Blank title={invited ? 'Um amigo chamou você' : 'Treinar com amigos'}>
+        <p>Uma meta da semana em grupo e as conquistas de cada um. Sem ranking: ninguém fica em último.</p>
+      </Blank>
       <section className="card">
         <label className="field"><span>Seu apelido</span><input value={nick} maxLength={24} autoComplete="nickname" onChange={(e) => setNick(e.target.value)} aria-describedby="nick-help" /></label>
         <p className="hint" id="nick-help">É o único nome que os amigos veem. Dá para mudar depois.</p>
         {problem && <p className="problem" role="alert">{explain(problem)}</p>}
         <button className="primary">Criar perfil</button>
       </section>
-      <div className="see">
-        <div><h2>Seus amigos veem</h2><ul className="facts"><li>Quantos treinos você fez na semana e a sua meta.</li><li>Músicas do catálogo que você aprendeu.</li><li>Metas cumpridas e níveis novos.</li></ul></div>
-        <div><h2>Nunca aparece</h2><ul className="facts"><li>Nome, e-mail e gravações.</li><li>Músicas que você importou.</li><li>Notas baixas, erros e dias sem treino.</li></ul></div>
-      </div>
+      <Shared />
     </form>
   )
 }

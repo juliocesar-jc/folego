@@ -3,8 +3,11 @@ import {
   PMREMGenerator, Scene, Shape, SRGBColorSpace, type Texture, type WebGLRenderer,
 } from 'three'
 
-/** Medidas da gaita, em centímetros aproximados. A frente (furos) olha para +z. */
-export const HARP = { width: 9.6, depth: 2.5, comb: 0.66, cover: 0.56, step: 0.8, hole: 0.5 }
+/**
+ * Medidas da gaita, em centímetros: as mesmas de scripts/arte/blender/gaita.py. A frente (furos) olha para +z.
+ * `plate` é a espessura do latão, `cover` a altura da tampa acima dele e `mouth` a altura do furo.
+ */
+export const HARP = { width: 10.2, depth: 2.7, comb: 0.66, plate: 0.1, cover: 0.62, step: 0.76, hole: 0.52, mouth: 0.5 }
 const FRONT = HARP.depth / 2
 export const holeX = (hole: number) => (hole - 5.5) * HARP.step
 

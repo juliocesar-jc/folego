@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
 import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
 import { SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf } from '../content/lessons.ts'
+import { BlockArt, Timeline } from '../components/BlockArt.tsx'
 import { blockIcon, Icon } from '../components/Icon.tsx'
 import { INSTRUMENTS } from '../music/instrument.ts'
 import { back, go } from '../router.ts'
@@ -65,9 +66,11 @@ export function WorkoutEditor({ from, onStart }: Props) {
 
   return (
     <main className="page workout">
-      <header className="page-head">
+      <header className="builder-head field-band bleed">
         <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
-        <div><h1>{from.id ? 'Editar treino' : 'Montar treino'}</h1><p className="hint">{INSTRUMENTS[inst].name}</p></div>
+        <h1>{from.id ? 'Editar treino' : 'Montar treino'}</h1>
+        <p>{INSTRUMENTS[inst].name}. {blocks.length ? `${blocks.length === 1 ? '1 bloco' : `${blocks.length} blocos`}, ${minutes(total)}` : 'Escolha as peças e ponha na ordem que quiser.'}</p>
+        <Timeline blocks={blocks} />
       </header>
       <label className="field"><span>Nome</span><input value={name} maxLength={60} placeholder="Meu treino" onChange={(e) => setName(e.target.value)} /></label>
       <ol className="blocks">
@@ -75,7 +78,7 @@ export function WorkoutEditor({ from, onStart }: Props) {
           const { label, title } = describeBlock(b)
           return (
             <li key={i} className={open === i ? 'open' : ''}>
-              <span className={`block-icon k-${b.kind}`}><Icon name={blockIcon(b.kind)} fill /></span>
+              <BlockArt block={b} />
               <button className="block-name" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}><strong>{title}</strong><small>{label}</small></button>
               <span className="block-time">{'reps' in b && b.reps ? `${b.reps}×` : minutes(b.seconds)}</span>
               <span className="block-tools">
@@ -118,16 +121,15 @@ export function WorkoutEditor({ from, onStart }: Props) {
         })}
       </ol>
       {blocks.length < MAX_BLOCKS && (
-        <label className="field"><span>Adicionar bloco</span>
-          <select value="" onChange={(e) => e.target.value && add(e.target.value as BlockKind)}>
-            <option value="">Escolha o que treinar</option>
-            {KINDS(inst).map((k) => <option key={k} value={k}>{KIND_NAME[k]}</option>)}
-          </select>
-        </label>
+        <section className="tray">
+          <h2>Adicionar bloco</h2>
+          <ul>{KINDS(inst).map((k) => <li key={k}><button className={`of-${k}`} onClick={() => add(k)}><Icon name={blockIcon(k)} /><strong>{KIND_NAME[k]}</strong></button></li>)}</ul>
+        </section>
       )}
       <div className="actions">
-        <button className="primary" disabled={!blocks.length} onClick={() => { save(); onStart(planOf(name.trim(), blocks)) }}>Salvar e começar, {minutes(Math.max(60, Math.round(total / 60) * 60))}</button>
+        <button className="primary" disabled={!blocks.length} onClick={() => { save(); onStart(planOf(name.trim(), blocks)) }}>Salvar e começar{total > 0 && `, ${minutes(Math.max(60, Math.round(total / 60) * 60))}`}</button>
         <button className="quiet" disabled={!blocks.length} onClick={() => { save(); go('') }}>Salvar</button>
+        {from.id && <button className="quiet" disabled={!blocks.length} onClick={() => { save(); saveWorkout({ id: crypto.randomUUID(), name: `${name.trim() || 'Meu treino'} (cópia)`, instrument: inst, blocks }); go('') }}>Duplicar</button>}
         {from.id && <button className="quiet" onClick={() => { if (confirm(`Apagar “${name}”?`)) { removeWorkout(from.id!); go('') } }}>Apagar</button>}
       </div>
     </main>

@@ -35,14 +35,14 @@ export function Shell({ at, children }: { at: string; children: ReactNode }) {
       <nav aria-label="Principal">
         <Logo />
         {tabs.map((t) => (
-          <a key={t.path} className={t === FRIENDS ? 'tab only-wide' : 'tab'} href={`#/${t.path}`} aria-current={t.path === at ? 'page' : undefined}>
+          <a key={t.path} className={t === FRIENDS ? 'tab only-wide' : 'tab'} href={`#/${t.path}`} aria-current={t.path === at ? 'page' : undefined} onClick={() => t.path === at && scrollTo({ top: 0, behavior: 'smooth' })}>
             <Icon name={t.icon} fill={t.path === at} />
             <span>{t.name}</span>
           </a>
         ))}
         <InstrumentPicker />
       </nav>
-      <main className="page">{children}</main>
+      <div className="screen">{children}</div>
     </div>
   )
 }

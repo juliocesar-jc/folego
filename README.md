@@ -97,13 +97,25 @@ Som sintético não substitui instrumento de verdade: cada etapa só é aprovada
 
 ## Músicas
 
-- O catálogo tocável só tem obras tradicionais ou de autores em domínio público, com a origem em cada uma.
+- `src/content/songs.ts` tem as músicas conferidas uma a uma. `public/acervo` tem outras 13 mil, de partituras abertas; veja [como ele é feito](scripts/acervo/LEIA.md).
+- Só entram obras tradicionais ou de autores em domínio público, com a origem em cada uma.
+- `public/tablaturas.tsv` lista páginas de tablatura em outros sites: só nome e endereço.
 - `public/catalogo.tsv` é o índice da busca: nome, artista, autor e ano, vindos do Wikidata (CC0), sem nenhuma nota. Para refazer, rode `node scripts/catalogo/gerar.mjs`.
 - O que cada pessoa importa fica só na biblioteca dela. Não envie esses arquivos para o repositório.
 
 ## Visual
 
-- `src/styles.css`: cores, letras e formas. Há duas superfícies, papel (páginas) e veludo (destaques e telas de tocar), e cada cor tem o mesmo nome nas duas.
-- `src/three/harp.ts`: modelo 3D da gaita, usado no app e nas imagens.
-- `scripts/arte/`: gera as imagens dos instrumentos em `src/assets`. Com o `npm run dev` aberto, rode `node scripts/arte/fotografar.mjs`.
+- [DESIGN.md](DESIGN.md) descreve a direção visual, e `src/styles.css` guarda cores, letras e formas.
+- `src/three/`: palco 3D, mãos e instrumentos. Os modelos ficam em `src/assets/modelos`.
+- `scripts/arte/`: gera os modelos e as fotos dos instrumentos no Blender; veja [como](scripts/arte/LEIA.md).
 - `src/components/SongCover.tsx`: desenha a capa de cada música a partir das primeiras notas dela.
+
+## Créditos
+
+| O quê | Fonte | Licença |
+|---|---|---|
+| Letra Archivo | [Omnibus-Type](https://github.com/Omnibus-Type/Archivo) | OFL 1.1 |
+| Ícones | [Phosphor](https://phosphoricons.com) | MIT |
+| Mãos em 3D | [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) | MIT, © 2019 Amazon |
+| Luz de estúdio | [Poly Haven](https://polyhaven.com) | CC0 |
+| Partituras do acervo | [PDMX](https://zenodo.org/records/15571083), [OpenScore Lieder](https://github.com/OpenScore/Lieder), [Open Hymnal](http://openhymnal.org/), [livros de John Chambers](http://trillian.mit.edu/~jc/music/book/) | Domínio público ou CC0 |

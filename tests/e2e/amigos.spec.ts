@@ -75,7 +75,7 @@ test('duas pessoas viram amigas, treinam juntas e aplaudem', async ({ browser })
   await expect(dona.getByText(/tirou três estrelas em Ode à Alegria/)).toBeVisible()
   await dona.getByRole('button', { name: 'Aplaudir Ana' }).first().click()
   await expect(dona.getByRole('button', { name: /aplaudir Ana/, pressed: true })).toHaveCount(1)
-  await expect(dona.getByText(/0 de 10 treinos/)).toBeVisible()
+  await expect(dona.getByText('0 de 10 treinos', { exact: true })).toBeVisible()
   await dona.screenshot({ path: 'test-results/amigos-computador.png', fullPage: true })
   await clean(dona, 'turma')
 

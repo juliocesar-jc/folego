@@ -17,7 +17,7 @@ export function TabSheet({ arrangement, inst }: { arrangement: Arrangement; inst
           const from = bar * beatsPerBar
           const inside = notes.filter((n) => n.start >= from - 0.01 && n.start < from + beatsPerBar - 0.01)
           return (
-            <li key={bar}>
+            <li key={bar} style={{ '--n': Math.max(2, inside.length) } as React.CSSProperties}>
               {inside.length === 0 && <span className="hint">pausa</span>}
               {inside.map((n) => (
                 <span key={n.start} className={`sheet-note ${n.tone}`} style={{ flexGrow: n.beats }}><b>{n.label}</b><small>{n.sub}</small></span>
