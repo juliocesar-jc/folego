@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Heard } from '../audio/listener.ts'
+import { chordKey } from '../audio/chord.ts'
+import type { Heard, Wanted } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
 import { playNotes, type Player } from '../audio/synth.ts'
 import { ask, correct } from '../coach/feedback.ts'
@@ -7,7 +8,7 @@ import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { TabStrip } from '../components/TabStrip.tsx'
 import type { PlayNote } from '../music/arrange.ts'
-import type { Instrument } from '../music/instrument.ts'
+import type { Instrument, Play } from '../music/instrument.ts'
 import { heardKey, heardPlays } from './heard.ts'
 import { follow, followScore, holdProgress, isDone, skipStep, startFollow } from './follow.ts'
 import { missOf, type Outcome } from './task.ts'
@@ -29,9 +30,11 @@ interface Props {
   onDone: (o: Outcome) => void
 }
 
+const midisOf = (p: Play) => (p.chord ?? [p]).map((v) => v.midi)
+
 /** A tablatura espera a nota certa. O desenho grande mostra onde e como tocar. */
 export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, bars, tip, header, onDone }: Props) {
-  const [state, setState] = useState(() => startFollow(notes.map(({ midi, hold }) => ({ midi, hold, tolerance }))))
+  const [state, setState] = useState(() => startFollow(notes.map((n) => ({ midi: n.chord ? chordKey(midisOf(n)) : n.midi, hold: n.hold, tolerance }))))
   const [heard, setHeard] = useState<Heard>({ kind: 'silence' })
   const [quiet, setQuiet] = useState(false)
   const [demo, setDemo] = useState<number | null>(null)
@@ -39,6 +42,9 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
   const stage = useRef<HTMLElement>(null)
   const latest = useRef(state)
   latest.current = state
+
+  const wanted = useMemo(() => notes.map((n): Wanted | null => n.chord
+    ? { chord: midisOf(n), others: notes.filter((o) => o.chord && o.label !== n.label).map(midisOf) } : null), [notes])
 
   useEffect(() => {
     let shown = ''
@@ -52,8 +58,8 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
         setHeard(r.heard)
       }
       setState((s) => follow(s, { now, heard: r.heard, steady: r.steady, attack: r.attack }))
-    })
-  }, [mic, inst])
+    }, () => wanted[latest.current.index] ?? null)
+  }, [mic, inst, wanted])
 
   const done = isDone(state)
   const finish = useRef(onDone)
@@ -91,7 +97,7 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
     const zero = part[0]!.start
     player.current = playNotes(
       mic.context,
-      part.map((n) => ({ midi: n.midi, from: (n.start - zero) * beat, seconds: n.beats * beat })),
+      part.map((n) => ({ midi: n.midi, also: midisOf(n).slice(1), from: (n.start - zero) * beat, seconds: n.beats * beat })),
       (i) => {
         setDemo(i < 0 ? null : from + i)
         if (i < 0) player.current = null
@@ -102,7 +108,7 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
 
   const want = notes[state.index]
   const shownNote = demo !== null ? notes[demo] : want
-  const lit = useMemo(() => (demo !== null ? [notes[demo]!] : heardPlays(inst, heard)), [demo, heard, notes, inst])
+  const lit = useMemo(() => (demo !== null ? (notes[demo]!.chord ?? [notes[demo]!]) : heardPlays(inst, heard, want ? [want, ...notes] : notes)), [demo, heard, notes, inst, want])
   const say = demo !== null
     ? 'Ouça e acompanhe no desenho.'
     : !want

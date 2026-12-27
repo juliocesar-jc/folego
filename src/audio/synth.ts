@@ -71,13 +71,16 @@ export interface Player {
 /** Toca uma sequência e avisa quando cada nota começa; -1 quando termina. */
 export function playNotes(
   context: AudioContext,
-  notes: { midi: number; from: number; seconds: number }[],
+  notes: { midi: number; also?: number[]; from: number; seconds: number }[],
   onNote?: (index: number) => void,
 ): Player {
   const master = context.createGain()
   master.connect(context.destination)
   const start = context.currentTime + 0.08
-  for (const n of notes) reedNote(context, n.midi, { when: start + n.from, seconds: n.seconds * 0.92, gain: 0.2, to: master })
+  for (const n of notes) {
+    const midis = [n.midi, ...(n.also ?? [])]
+    for (const midi of midis) reedNote(context, midi, { when: start + n.from, seconds: n.seconds * 0.92, gain: 0.2 / Math.sqrt(midis.length), to: master })
+  }
   const timers = notes.map((n, i) => setTimeout(() => onNote?.(i), (0.08 + n.from) * 1000))
   const length = Math.max(0, ...notes.map((n) => n.from + n.seconds)) * 1000 + 80
   timers.push(setTimeout(() => onNote?.(-1), length))

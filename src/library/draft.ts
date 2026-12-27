@@ -21,8 +21,14 @@ export interface Draft {
 
 export const newId = () => `minha-${crypto.randomUUID()}`
 
-export const blankDraft = (origin: string, items: Item[] = [], bpm = 90): Draft => ({
-  id: newId(), title: '', author: '', origin, bpm, beatsPerBar: 4, items,
+/** Nome e autor de uma música que a pessoa escolheu na busca. */
+export interface About {
+  title: string
+  author: string
+}
+
+export const blankDraft = (origin: string, items: Item[] = [], bpm = 90, about: About = { title: '', author: '' }): Draft => ({
+  id: newId(), ...about, origin, bpm, beatsPerBar: 4, items,
 })
 
 export function itemsOf(notes: SongNote[]): Item[] {

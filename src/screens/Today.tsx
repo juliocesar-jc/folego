@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { isBlock } from '../coach/blocks.ts'
-import { dayKey, fromKey, weekDays } from '../coach/days.ts'
+import { dayKey, fromKey, weekDays, weekStart } from '../coach/days.ts'
 import {
   CLOSING, dailyPlan, describeBlock, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Focus, type Plan,
 } from '../coach/plan.ts'
@@ -13,6 +13,8 @@ import { SKILLS, skillsOf, type SkillId } from '../content/lessons.ts'
 import { allSongs, songById } from '../content/songs.ts'
 import { INSTRUMENTS } from '../music/instrument.ts'
 import { go } from '../router.ts'
+import { teamWeek } from '../social/milestones.ts'
+import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { planOf } from './Workout.tsx'
@@ -35,6 +37,7 @@ interface Props {
 export function Today({ onStart, onEdit }: Props) {
   const { coach, settings, set, practice, today, instrument: { id: inst }, workouts, saveWorkout } = useStore()
   const { info } = useAccount()
+  const { social } = useSocial()
   const late = new Date().getHours() >= settings.quietAfter
   const [source, setSource] = useState<Source>({ kind: late ? 'silent' : 'daily' })
   const [minutes, setMinutes] = useState(settings.minutes)
@@ -64,6 +67,7 @@ export function Today({ onStart, onEdit }: Props) {
   const doneToday = trained.has(today)
   const goal = songById(goalOf(coach))
   const report = songReport(goal.id, coach.attempts, inst)
+  const team = social && teamWeek([{ week: weekStart(today), days: week.done, goal: settings.goal }, ...social.friends], weekStart(today))
   const paused = settings.pauses.some((p) => p.from <= today && p.to >= today)
   const total = plan.blocks.reduce((n, b) => n + b.seconds, CLOSING)
 
@@ -132,6 +136,15 @@ export function Today({ onStart, onEdit }: Props) {
             <button className="quiet" onClick={() => go(`musica/${goal.id}`)}>Abrir a música</button>
           </div>
         </section>
+
+        {social?.profile && team && (
+          <section className="card friends-card">
+            <h2>{social.friends.length ? 'A semana da turma' : 'Treinar com amigos'}</h2>
+            <p>{social.friends.length ? `${team.done} de ${team.goal} treinos, somando todo mundo.` : 'Mande o seu link para alguém que também toca.'}</p>
+            {social.asks.length > 0 && <p><strong>{social.asks.length === 1 ? `${social.asks[0]!.nick} pediu a sua amizade.` : `${social.asks.length} pedidos de amizade.`}</strong></p>}
+            <button className="quiet" onClick={() => go('amigos')}><Icon name="friends" />Ver amigos</button>
+          </section>
+        )}
 
         {info?.ready && info.ai && (
           <section className="card tint">

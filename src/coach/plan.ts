@@ -175,7 +175,7 @@ export function focusPlan(ctx: Context, focus: Focus, minutes: number): Plan {
           [5, (seconds) => ({ kind: 'song', ref: goalOf(ctx), mode: 'slow', seconds })]])
       : jam && !ids.length
         ? timed(minutes, [[1, breath], [5, (seconds) => ({ kind: 'jam', ref: jam, seconds })]])
-        : timed(minutes, [[1, breath], ...ids.map((id): [number, (s: number) => Block] => [3, drillBlock(id)]), [2, songBlock(goalOf(ctx), ctx)]]),
+        : timed(minutes, [[1, breath], ...ids.map((id): [number, (s: number) => Block] => [3, drillBlock(id)]), [2, jam ? (seconds) => ({ kind: 'jam', ref: jam, seconds }) : songBlock(goalOf(ctx), ctx)]]),
   }
 }
 

@@ -4,7 +4,7 @@ import { noteName } from '../music/notes.ts'
 interface Props {
   keys: number
   lit: Play[]
-  target?: Play
+  targets?: Play[]
   label: string
   /** Quando as teclas servem para escolher uma nota. */
   onPick?: (midi: number) => void
@@ -13,7 +13,7 @@ interface Props {
 const isBlack = (midi: number) => [1, 3, 6, 8, 10].includes(midi % 12)
 
 /** Teclado inteiro da escaleta, com o dedo sugerido na tecla pedida. */
-export function KeyboardView({ keys, lit, target, label, onPick }: Props) {
+export function KeyboardView({ keys, lit, targets = [], label, onPick }: Props) {
   const all = Array.from({ length: keys }, (_, i) => KEYS_LOW + i)
   const whites = all.filter((m) => !isBlack(m))
   const w = 960 / whites.length
@@ -21,11 +21,11 @@ export function KeyboardView({ keys, lit, target, label, onPick }: Props) {
   const key = (midi: number) => {
     const black = isBlack(midi)
     const on = lit.find((p) => p.midi === midi)
-    const wanted = target?.midi === midi
+    const wanted = targets.find((p) => p.midi === midi)
     const width = black ? w * 0.62 : w - 3
     const left = black ? x(midi) - width / 2 - 1 : x(midi)
     const height = black ? 118 : 190
-    const finger = (wanted ? target : on)?.finger
+    const finger = (wanted ?? on)?.finger
     const { name } = noteName(midi)
     return (
       <g key={midi} className={`pkey ${black ? 'black' : 'white'} ${on ? 'on' : ''} ${wanted ? 'wanted' : ''}`} onPointerDown={onPick && (() => onPick(midi))}>
@@ -41,7 +41,7 @@ export function KeyboardView({ keys, lit, target, label, onPick }: Props) {
     )
   }
   return (
-    <svg className="keyboard" viewBox="0 0 1000 256" role="img" aria-label={target ? `${label} Tecla ${target.label}.` : label}>
+    <svg className="keyboard" viewBox="0 0 1000 256" role="img" aria-label={targets.length ? `${label} Tecla ${targets.map((p) => p.label).join(', ')}.` : label}>
       <defs>
         <linearGradient id="case" x2="0" y2="1"><stop offset="0" stopColor="#f05a3c" /><stop offset=".16" stopColor="#d23c20" /><stop offset="1" stopColor="#9c2410" /></linearGradient>
         <linearGradient id="ivory" x2="0" y2="1"><stop offset="0" stopColor="#d9d4c6" /><stop offset=".1" stopColor="#f8f5ec" /><stop offset=".93" stopColor="#fffefa" /><stop offset="1" stopColor="#cfc9b8" /></linearGradient>

@@ -1,3 +1,4 @@
+import { plain } from '../text.ts'
 import { buildHarp, midiOn, parseTab, tab } from '../music/harmonica.ts'
 
 const SOLFEGE: Record<string, number> = { do: 0, re: 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 }
@@ -21,7 +22,6 @@ const normalize = (t: string) =>
     .replace(/^\((-?\d+)\)$/, '$1').replace(/^(\d+)-$/, '-$1').replace(/^(\d+)([BD])$/i, (_, n, d) => (d.toUpperCase() === 'D' ? `-${n}` : n))
     .replace(/^(-?\d+)(b{1,3})$/, (_, n, b) => n + "'".repeat(b.length))
 
-const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 function noteOf(token: string, before: number): number | null {
   const m = /^([a-g]|do|re|mi|fa|sol|la|si)([#♯b♭]?)(\d?)$/.exec(plain(token))

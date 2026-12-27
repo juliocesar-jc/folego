@@ -1,6 +1,7 @@
 import type { Heard } from '../audio/listener.ts'
 import type { Direction, HarpNote } from '../music/harmonica.ts'
 import { playOf, type Instrument, type Play } from '../music/instrument.ts'
+import { chordOf } from '../music/chords.ts'
 
 const how = (dir: Direction) => (dir === 'blow' ? 'soprado' : 'aspirado')
 
@@ -12,8 +13,34 @@ export function describe(h: Heard): string | null {
   return null
 }
 
+const list = (items: (string | number)[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`)
+const holesOf = (chord: Play[]) => chord.map((p) => p.spot!.hole)
+
+function askChord(inst: Instrument, chord: Play[]): string {
+  if (inst.id === 'gaita') return `${chord[0]!.tone === 'blow' ? 'Sopre' : 'Aspire'} no ${list(holesOf(chord))} ao mesmo tempo.`
+  const name = chordOf(chord.map((p) => p.midi))
+  return `${name ? `${name.name}: ` : ''}${list(chord.map((p) => p.label))} juntos.`
+}
+
+function correctChord(inst: Instrument, h: Heard, chord: Play[]): string {
+  if (h.kind !== 'chord') return describe(h) ?? 'Ouvi uma nota só. Toque todas juntas.'
+  if (h.instead) {
+    const other = chordOf(h.instead)
+    return `${other ? `Esse foi ${other.name}. ` : 'Esse foi outro acorde. '}${askChord(inst, chord)}`
+  }
+  if (h.missing.length) {
+    const out = chord.filter((p) => h.missing.includes(p.midi))
+    if (inst.id === 'gaita') return `Faltou o ${list(holesOf(out))}. Abra um pouco a boca e mire no meio do acorde.`
+    return `Faltou ${list(out.map((p) => p.label))}. Afunde as teclas juntas e use mais ar.`
+  }
+  const extra = h.extra === null ? null : playOf(inst, h.extra)
+  if (inst.id === 'gaita') return 'Entrou um furo a mais. Feche um pouco os cantos da boca.'
+  return `${extra?.label ?? 'Outra nota'} entrou junto. Confira os dedos.`
+}
+
 /** O que fazer para tirar a nota, em uma frase curta. */
 export function ask(inst: Instrument, want: Play): string {
+  if (want.chord) return askChord(inst, want.chord)
   if (inst.id === 'flauta') return `Agora ${want.label}.`
   if (inst.id === 'escaleta') return want.finger ? `${want.label} com o dedo ${want.finger}.` : `Toque ${want.label}.`
   const { hole, dir, bend, over } = want.spot!
@@ -42,6 +69,7 @@ function correctHarp(h: Heard, want: Required<Pick<Play, 'spot'>>, midi: number)
 
 /** Diz o que houve e o que tentar, sempre em relação à nota pedida. */
 export function correct(inst: Instrument, h: Heard, want: Play): string {
+  if (want.chord) return correctChord(inst, h, want.chord)
   if ('midi' in h && h.midi === want.midi) {
     return h.cents > 0 ? 'É essa nota, só que um pouco alta. Alivie até ela assentar.' : 'É essa nota, só que um pouco baixa. Suba devagar.'
   }

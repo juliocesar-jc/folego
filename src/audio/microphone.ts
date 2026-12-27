@@ -1,6 +1,7 @@
 import type { Instrument } from '../music/instrument.ts'
 import { getAudio } from './context.ts'
-import { Listener, rms, WINDOW, type Reading } from './listener.ts'
+import { CHORD_WINDOW } from './chord.ts'
+import { Listener, rms, WINDOW, type Reading, type Wanted } from './listener.ts'
 
 export type MicProblem = 'denied' | 'missing' | 'insecure' | 'busy'
 
@@ -19,6 +20,8 @@ export class Microphone {
   private analyser: AnalyserNode
   private stream: MediaStream
   private buffer = new Float32Array(WINDOW)
+  private wide: AnalyserNode
+  private wideBuffer = new Float32Array(CHORD_WINDOW)
   private mutedUntil = 0
   private recorder: AnalyserNode
   private lastSound: Float32Array | null = null
@@ -32,10 +35,13 @@ export class Microphone {
     this.sampleRate = context.sampleRate
     this.analyser = context.createAnalyser()
     this.analyser.fftSize = WINDOW
+    this.wide = context.createAnalyser()
+    this.wide.fftSize = CHORD_WINDOW
     this.recorder = context.createAnalyser()
     this.recorder.fftSize = 32768
     const source = context.createMediaStreamSource(stream)
     source.connect(this.analyser)
+    source.connect(this.wide)
     source.connect(this.recorder)
   }
 
@@ -102,14 +108,17 @@ export class Microphone {
     this.mutedUntil = performance.now() + ms
   }
 
-  listen(inst: Instrument, onReading: (r: Reading) => void): () => void {
+  /** `wanted` diz a cada quadro se há um acorde a conferir. */
+  listen(inst: Instrument, onReading: (r: Reading) => void, wanted?: () => Wanted | null): () => void {
     const listener = new Listener(inst, this.noise)
     let frame = 0
     const loop = () => {
       const now = performance.now()
-      if (now < this.mutedUntil) this.buffer.fill(0)
-      else this.analyser.getFloatTimeDomainData(this.buffer)
-      const reading = listener.push(this.buffer, this.sampleRate, now)
+      listener.wanted = wanted?.() ?? null
+      const [node, samples] = listener.wanted ? [this.wide, this.wideBuffer] : [this.analyser, this.buffer]
+      if (now < this.mutedUntil) samples.fill(0)
+      else node.getFloatTimeDomainData(samples)
+      const reading = listener.push(samples, this.sampleRate, now)
       if (this.keepSounds && reading.heard.kind !== 'silence' && now - this.lastSnap > 300) {
         this.lastSnap = now
         this.lastSound = this.snapshot()

@@ -1,4 +1,4 @@
-import type { Instrument, Play } from '../music/instrument.ts'
+import { voicesOf, type Instrument, type Play } from '../music/instrument.ts'
 import { Harmonica } from './Harmonica.tsx'
 import { HarpView } from './HarpView.tsx'
 import { KeyboardView } from './KeyboardView.tsx'
@@ -21,11 +21,12 @@ const NOTHING: Play[] = []
 /** O instrumento em uso mostrando onde e como tocar. */
 export function InstrumentView({ inst, lit = NOTHING, target, big = false, say = '' }: Props) {
   if (inst.id === 'flauta') return <RecorderView system={inst.system} lit={lit} target={target} label={`Flauta doce. ${say}`} />
-  if (inst.id === 'escaleta') return <KeyboardView keys={inst.keys} lit={lit} target={target} label={`Escaleta. ${say}`} />
+  const targets = target ? voicesOf(target) : NOTHING
+  if (inst.id === 'escaleta') return <KeyboardView keys={inst.keys} lit={lit} targets={targets} label={`Escaleta. ${say}`} />
   const props = {
     letter: inst.harp.label.letter,
     lit: lit.flatMap((p) => p.spot ?? []),
-    target: target?.spot,
+    targets: targets.flatMap((p) => p.spot ?? []),
     label: `Gaita em ${inst.harp.label.name}. ${say}`,
   }
   return big ? <HarpView {...props} /> : <Harmonica {...props} />

@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { page as sheet } from '../partituras/foto.ts'
 import { micFrom, saved, skipWelcome } from './helpers.ts'
+import { png } from './png.ts'
 
 test.use({ launchOptions: micFrom('escala.wav') })
 
@@ -15,10 +17,11 @@ test('busca, filtra por estilo e oferece caminhos quando não tem a música', as
   await page.getByRole('searchbox').fill('ode a ale')
   await expect(page.getByRole('button', { name: /Ode à Alegria/ })).toBeVisible()
   await page.getByRole('searchbox').fill('piano man')
-  await expect(page.getByText('Não tenho “piano man” aqui')).toBeVisible()
+  await expect(page.getByText('Ainda não tenho “piano man” pronta para tocar')).toBeVisible()
+  await page.getByText('Procurar direto em outros sites').click()
   const link = page.getByRole('link', { name: 'The Session' })
   await expect(link).toHaveAttribute('href', 'https://thesession.org/tunes/search?q=piano%20man')
-  await expect(page.getByRole('heading', { name: /livres e ao seu alcance/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Enquanto isso, prontas e ao seu alcance' })).toBeVisible()
   await page.screenshot({ path: 'test-results/nao-achou.png', fullPage: true })
 })
 
@@ -103,4 +106,30 @@ test('monta um treino, salva, duplica e começa', async ({ page }) => {
   expect(rows[0]!.blocks).toEqual([{ kind: 'song', ref: 'ode', mode: 'slow', speed: 0.8, reps: 3, seconds: 240 }, { kind: 'breath', seconds: 60 }])
   await page.getByRole('button', { name: /Sexta de bends 2 blocos/ }).click()
   await expect(page.locator('.segments li')).toHaveCount(2)
+})
+
+test('acha uma música famosa no índice e mostra como trazer a tablatura', async ({ page }) => {
+  await skipWelcome(page)
+  await page.goto('/#/musicas')
+  await page.getByRole('searchbox').fill('garota de ipanema')
+  await page.getByRole('button', { name: /Garota de Ipanema.*Jobim/ }).first().click()
+  await expect(page.getByRole('heading', { name: 'Garota de Ipanema' })).toBeVisible()
+  await page.screenshot({ path: 'test-results/conhecida.png', fullPage: true })
+  await page.getByRole('button', { name: /Colar tablatura/ }).click()
+  await page.getByRole('textbox', { name: 'Texto da tablatura' }).fill('4 -4 5 6')
+  await page.getByRole('button', { name: 'Ler as notas' }).click()
+  await page.getByRole('button', { name: /Deixar tudo igual/ }).click()
+  await expect(page.getByRole('textbox', { name: 'Nome' })).toHaveValue('Garota de Ipanema')
+})
+
+test('lê a foto de uma partitura e leva as notas ao editor', async ({ page }) => {
+  await skipWelcome(page)
+  await page.goto('/#/adicionar/foto')
+  await page.locator('input[type=file]').last().setInputFiles({ name: 'folha.png', mimeType: 'image/png', buffer: png(sheet('auld-verovio')) })
+  await expect(page.getByRole('heading', { name: 'Confira a leitura' })).toBeVisible({ timeout: 20_000 })
+  await page.screenshot({ path: 'test-results/foto.png', fullPage: true })
+  await page.getByRole('button', { name: 'Continuar no editor' }).click()
+  const wanted = (JSON.parse(readFileSync(new URL('../partituras/notas.json', import.meta.url), 'utf8')) as Record<string, { notes: unknown[] }>)['auld-verovio']!.notes.length
+  const got = await page.locator('.edit-note').count()
+  expect(Math.abs(got - wanted)).toBeLessThanOrEqual(3)
 })

@@ -4,6 +4,7 @@ import { ArrowsClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowsClockw
 import { ArrowSquareOutIcon } from '@phosphor-icons/react/dist/csr/ArrowSquareOut'
 import { BellIcon } from '@phosphor-icons/react/dist/csr/Bell'
 import { BookOpenTextIcon } from '@phosphor-icons/react/dist/csr/BookOpenText'
+import { CameraIcon } from '@phosphor-icons/react/dist/csr/Camera'
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown'
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight'
 import { CaretUpIcon } from '@phosphor-icons/react/dist/csr/CaretUp'
@@ -15,7 +16,9 @@ import { EarIcon } from '@phosphor-icons/react/dist/csr/Ear'
 import { EyeIcon } from '@phosphor-icons/react/dist/csr/Eye'
 import { FileArrowUpIcon } from '@phosphor-icons/react/dist/csr/FileArrowUp'
 import { GuitarIcon } from '@phosphor-icons/react/dist/csr/Guitar'
+import { HandsClappingIcon } from '@phosphor-icons/react/dist/csr/HandsClapping'
 import { HandTapIcon } from '@phosphor-icons/react/dist/csr/HandTap'
+import { GlobeIcon } from '@phosphor-icons/react/dist/csr/Globe'
 import { HouseIcon } from '@phosphor-icons/react/dist/csr/House'
 import { LightningIcon } from '@phosphor-icons/react/dist/csr/Lightning'
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
@@ -32,6 +35,7 @@ import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
 import { StarIcon } from '@phosphor-icons/react/dist/csr/Star'
 import { TargetIcon } from '@phosphor-icons/react/dist/csr/Target'
 import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash'
+import { UsersThreeIcon } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { WindIcon } from '@phosphor-icons/react/dist/csr/Wind'
 import { XIcon } from '@phosphor-icons/react/dist/csr/X'
 import type { Block } from '../coach/plan.ts'
@@ -42,7 +46,7 @@ const GLYPHS = {
   up: CaretUpIcon, down: CaretDownIcon, next: CaretRightIcon, chat: ChatCircleIcon, trash: TrashIcon, play: PlayIcon, search: MagnifyingGlassIcon,
   out: ArrowSquareOutIcon, wind: WindIcon, target: TargetIcon, lesson: BookOpenTextIcon, eye: EyeIcon, tap: HandTapIcon, ear: EarIcon,
   jam: GuitarIcon, quick: LightningIcon, moon: MoonStarsIcon, edit: PencilSimpleIcon, file: FileArrowUpIcon, paste: ClipboardTextIcon,
-  mic: MicrophoneIcon, bell: BellIcon, spark: SparkleIcon,
+  mic: MicrophoneIcon, bell: BellIcon, spark: SparkleIcon, camera: CameraIcon, clap: HandsClappingIcon, friends: UsersThreeIcon, world: GlobeIcon,
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof GLYPHS

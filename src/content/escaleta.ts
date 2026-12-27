@@ -25,6 +25,10 @@ export const KEYS_DRILLS: Drill[] = [
   drill('e-fa-maior', 'e-pretas', 'Escala de Fá', 'O Si bemol vai no quarto dedo.', 'F4@1 G4@2 A4@3 Bb4@4 C5@1 D5@2 E5@3 F5@4 E5@3 D5@2 C5@1 Bb4@4 A4@3 G4@2 F4@1'),
   drill('e-arpejo', 'e-saltos', 'Acorde nota por nota', 'Abra a mão antes de tocar.', 'C4@1 E4@2 G4@3 C5@5 G4@3 E4@2 C4@1 F4@1 A4@2 C5@4 A4@2 F4@1'),
   drill('e-oitavas', 'e-saltos', 'Saltos de oitava', 'Polegar e mínimo viram um compasso.', 'C4@1 C5@5 D4@1 D5@5 E4@1 E5@5 F4@1 F5@5'),
+  drill('e-triades', 'e-acordes', 'Três acordes', 'As três teclas descem juntas, no mesmo sopro.', 'C4@1+E4@3+G4@5 F4@1+A4@3+C5@5 C4@1+E4@3+G4@5 G4@1+B4@3+D5@5 C4@1+E4@3+G4@5'),
+  drill('e-menores', 'e-acordes', 'Acordes menores', 'A mesma forma da mão, com um som mais triste.', 'A3@1+C4@3+E4@5 D4@1+F4@3+A4@5 E4@1+G4@3+B4@5 A3@1+C4@3+E4@5'),
+  drill('e-vizinhos', 'e-acordes', 'Trocar sem saltar', 'Procure os dedos que já estão perto do próximo acorde.', 'C4@1+E4@3+G4@5 C4@1+F4@3+A4@5 C4@1+E4@3+G4@5 B3@1+D4@2+G4@5 C4@1+E4@3+G4@5'),
+  drill('e-tercas-juntas', 'e-acordes', 'Duas vozes em terças', 'Os dois dedos andam juntos, uma tecla por vez.', 'C4@1+E4@3 D4@2+F4@4 E4@3+G4@5 D4@2+F4@4 C4@1+E4@3'),
   drill('e-crescer', 'e-dinamica', 'Crescer e diminuir', 'Comece quase sem som, cresça e volte.', 'C4@1*3000 E4@3*3000 G4@5*3000 C5@5*3500'),
 ]
 
@@ -139,18 +143,18 @@ export const KEYS: Course = {
       cards: [
         { title: 'Uma sim, uma não', text: 'Dó, Mi e Sol com 1, 3 e 5 formam o acorde de Dó. A mesma forma em outras teclas dá outros acordes.', demo: 'C4@1 E4@3 G4@5' },
         { title: 'Mais notas, mais ar', text: 'Três palhetas dividem o seu sopro. Use um pouco mais de ar e acordes curtos.' },
-        { title: 'O app não dá nota aqui', text: 'O microfone reconhece uma nota por vez. No exercício, as teclas acendem e você confere de ouvido.' },
+        { title: 'O app confere as três', text: 'O microfone diz qual nota faltou ou qual entrou a mais. Segure o acorde por um instante até ele acender.', demo: 'C4@1+E4@3+G4@5 F4@1+A4@3+C5@5 G4@1+B4@3+D5@5' },
       ],
       checklist: ['As três notas começam juntas'],
-      exercise: { kind: 'jam', jam: 'e-acordes' }, source: WORLD, video: 'escaleta acordes dó fá sol',
+      exercise: { kind: 'drill', drill: 'e-triades' }, source: WORLD, video: 'escaleta acordes dó fá sol',
     },
     {
       id: 'e-duas-vozes', instrument: 'escaleta', level: 5, title: 'Duas vozes', goal: 'Somar uma terça à melodia',
       cards: [
-        { title: 'Terças acompanham', text: 'Toque a melodia e, ao mesmo tempo, a nota duas teclas brancas abaixo. É o som de dupla sertaneja.', demo: 'E4 C4 F4 D4 G4 E4' },
+        { title: 'Terças acompanham', text: 'Toque a melodia e, ao mesmo tempo, a nota duas teclas brancas abaixo. É o som de dupla sertaneja.', demo: 'C4@1+E4@3 D4@2+F4@4 E4@3+G4@5' },
       ],
       checklist: ['As duas notas soam com o mesmo volume'],
-      exercise: { kind: 'jam', jam: 'e-tercas' }, source: WORLD, video: 'tocar em terças teclado',
+      exercise: { kind: 'drill', drill: 'e-tercas-juntas' }, source: WORLD, video: 'tocar em terças teclado',
     },
     {
       id: 'e-criar', instrument: 'escaleta', level: 5, title: 'Improvisar', goal: 'Inventar frases sobre uma base',

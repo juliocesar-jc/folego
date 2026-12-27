@@ -5,8 +5,8 @@ interface Props {
   letter: string
   /** Furos soando agora. */
   lit?: Spot[]
-  /** Furo que a pessoa deve tocar. */
-  target?: Spot
+  /** Furos que a pessoa deve tocar. */
+  targets?: Spot[]
   marks?: { hole: number; dir: Direction; outcome: Outcome | null }[]
   label: string
 }
@@ -24,8 +24,8 @@ function Air({ spot }: { spot: Spot }) {
   )
 }
 
-export function Harmonica({ letter, lit = [], target, marks, label }: Props) {
-  const arrows = [...lit, ...(target && !lit.some((s) => s.hole === target.hole && s.dir === target.dir) ? [target] : [])]
+export function Harmonica({ letter, lit = [], targets = [], marks, label }: Props) {
+  const arrows = [...lit, ...targets.filter((t) => !lit.some((s) => s.hole === t.hole && s.dir === t.dir))]
   return (
     <svg className="harmonica" viewBox="0 0 1000 256" role="img" aria-label={label}>
       <defs>
@@ -69,12 +69,12 @@ export function Harmonica({ letter, lit = [], target, marks, label }: Props) {
 
       {Array.from({ length: 10 }, (_, i) => i + 1).map((hole) => {
         const on = lit.find((s) => s.hole === hole)
-        const wanted = target?.hole === hole
+        const wanted = targets.find((t) => t.hole === hole)
         const of = marks?.filter((m) => m.hole === hole) ?? []
         return (
-          <g key={hole} className={`hole ${on ? `on ${on.dir}` : ''} ${wanted ? `wanted ${target.dir}` : ''}`}>
+          <g key={hole} className={`hole ${on ? `on ${on.dir}` : ''} ${wanted ? `wanted ${wanted.dir}` : ''}`}>
             <text x={x(hole)} y="62" textAnchor="middle" className="hole-number">{hole}</text>
-            {wanted && <rect className="ring" x={x(hole) - 35} y="87" width="70" height="70" rx="13" />}
+            {wanted && <rect className="halo" x={x(hole) - 35} y="87" width="70" height="70" rx="13" />}
             <rect className="slot" x={x(hole) - 27} y="95" width="54" height="54" rx="7" />
             {of.map((m) => (
               <rect

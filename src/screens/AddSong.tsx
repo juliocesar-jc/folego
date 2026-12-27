@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { findSong } from '../content/songs.ts'
 import { ImportError, type Tune } from '../import/tune.ts'
@@ -14,22 +14,28 @@ import { MicGate } from '../practice/mic.tsx'
 import { back, go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 
+const Photo = lazy(() => import('../library/Photo.tsx'))
+
 type Step =
   | { at: 'choose' }
   | { at: 'paste' }
   | { at: 'preview'; tune: Tune; origin: string }
   | { at: 'rhythm'; pasted: Pasted }
   | { at: 'mic' }
+  | { at: 'photo' }
   | { at: 'edit'; draft: Draft }
 
 const EXAMPLE = '6 6 6 -5 5 5\n6 6 6 -5 5 5'
 
-/** Uma música nova: arquivo, texto, microfone ou nota por nota. */
-export function AddSong({ edit }: { edit?: string }) {
+const START: Record<string, Step> = { colar: { at: 'paste' }, microfone: { at: 'mic' }, foto: { at: 'photo' } }
+
+/** Uma música nova: arquivo, texto, foto, microfone ou nota por nota. Quem veio da busca já traz nome e artista. */
+export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: string; how?: string; title?: string; author?: string }) {
+  const about = useMemo(() => ({ title, author }), [title, author])
   const { instrument: inst, saveSong } = useStore()
   const [step, setStep] = useState<Step>(() => {
     const song = edit ? findSong(edit) : undefined
-    return song?.own ? { at: 'edit', draft: draftOf(song) } : { at: 'choose' }
+    return song?.own ? { at: 'edit', draft: draftOf(song) } : START[how] ?? { at: 'choose' }
   })
   const [text, setText] = useState('')
   const [problem, setProblem] = useState('')
@@ -66,11 +72,12 @@ export function AddSong({ edit }: { edit?: string }) {
           <Editor inst={inst} draft={step.draft} onSave={save} onCancel={home} />
         </>
       )
-      case 'preview': return <Preview tune={step.tune} origin={step.origin} onSave={save} onEdit={(song) => setStep({ at: 'edit', draft: draftOf(song) })} onCancel={home} />
-      case 'rhythm': return <TapRhythm pasted={step.pasted} onDone={(items, bpm) => setStep({ at: 'edit', draft: blankDraft('Colada como texto', items, bpm) })} />
+      case 'preview': return <Preview tune={step.tune} origin={step.origin} about={about} onSave={save} onEdit={(song) => setStep({ at: 'edit', draft: draftOf(song) })} onCancel={home} />
+      case 'rhythm': return <TapRhythm pasted={step.pasted} onDone={(items, bpm) => setStep({ at: 'edit', draft: blankDraft('Colada como texto', items, bpm, about) })} />
       case 'mic': return (
-        <MicGate>{(mic) => <Transcribe mic={mic} inst={inst} onCancel={home} onDone={(items, bpm) => setStep({ at: 'edit', draft: blankDraft('Anotada pelo microfone', items, bpm) })} />}</MicGate>
+        <MicGate>{(mic) => <Transcribe mic={mic} inst={inst} onCancel={home} onDone={(items, bpm) => setStep({ at: 'edit', draft: blankDraft('Anotada pelo microfone', items, bpm, about) })} />}</MicGate>
       )
+      case 'photo': return <Suspense fallback={<p className="hint">Preparando o leitor…</p>}><Photo inst={inst} about={about} onCancel={home} onDone={(draft) => setStep({ at: 'edit', draft })} /></Suspense>
       case 'paste': return (
         <section className="card paste">
           <h1>Colar tablatura</h1>
@@ -84,7 +91,7 @@ export function AddSong({ edit }: { edit?: string }) {
       )
       default: return (
         <>
-          <h1>Adicionar música</h1>
+          <h1>{title ? `Trazer “${title}”` : 'Adicionar música'}</h1>
           <button
             className={`drop ${over ? 'over' : ''}`}
             onClick={() => input.current?.click()}
@@ -100,10 +107,11 @@ export function AddSong({ edit }: { edit?: string }) {
             open(e.target.files?.[0])
             e.target.value = ''
           }} />
-          <div className="tiles three">
+          <div className="tiles">
             <button className="option" onClick={() => setStep({ at: 'paste' })}><span className="option-icon"><Icon name="paste" /></span><strong>Colar tablatura</strong><span>De um site ou de um caderno. Depois você bate o ritmo.</span></button>
+            <button className="option" onClick={() => setStep({ at: 'photo' })}><span className="option-icon"><Icon name="camera" fill /></span><strong>Fotografar partitura</strong><span>Melodia impressa, com uma pauta por vez.</span></button>
             <button className="option" onClick={() => setStep({ at: 'mic' })}><span className="option-icon"><Icon name="mic" fill /></span><strong>Tocar no microfone</strong><span>Você toca, eu anoto, e você corrige.</span></button>
-            <button className="option" onClick={() => setStep({ at: 'edit', draft: blankDraft('Escrita por você') })}><span className="option-icon"><Icon name="edit" fill /></span><strong>Escrever nota por nota</strong><span>Com o instrumento desenhado na tela.</span></button>
+            <button className="option" onClick={() => setStep({ at: 'edit', draft: blankDraft('Escrita por você', [], 90, about) })}><span className="option-icon"><Icon name="edit" fill /></span><strong>Escrever nota por nota</strong><span>Com o instrumento desenhado na tela.</span></button>
           </div>
         </>
       )

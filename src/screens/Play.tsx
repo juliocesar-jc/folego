@@ -169,7 +169,7 @@ export function Play({ mic, harp, results, onResult, onSwitch, onHome }: Props) 
           <Harmonica
             letter={letter}
             lit={heardPlays(inst, heard).flatMap((p) => p.spot ?? [])}
-            target={want}
+            targets={want && [want]}
             label={`Gaita em ${harp.label.name} com o furo tocado aceso`}
           />
         </div>

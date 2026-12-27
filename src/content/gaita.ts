@@ -12,6 +12,7 @@ export const HARP_SKILLS = {
   saltos: { name: 'Saltar furos', tip: 'Pular furos e cair no lugar certo', level: 2 },
   agudos: { name: 'Furos agudos', tip: 'Do 7 ao 10, com pouco ar', level: 2 },
   graves: { name: 'Furos graves', tip: 'Do 1 ao 3, com a boca aberta por dentro', level: 2 },
+  acordes: { name: 'Acordes e trem', tip: 'Dois ou três furos juntos, de propósito', level: 2 },
   maos: { name: 'Vibrato de mãos', tip: 'Abrir e fechar a concha', level: 2 },
   segunda: { name: 'Segunda posição', tip: 'Tocar em Sol na gaita em Dó', level: 3 },
   bends: { name: 'Primeiros bends', tip: 'Descer meio tom nos furos 4, 6 e 3', level: 3 },
@@ -65,6 +66,9 @@ export const HARP_DRILLS: Drill[] = [
   drill('bend-ataque', 'precisao', 'Já nascer dobrada', 'Forme a boca antes de puxar o ar.', "4 -4' 4 -4' -3 -3'' -3 -3''", 30),
   drill('vibrato', 'garganta', 'Vibrato em notas longas', 'Um "ha ha ha" sem voz, de leve.', '-4*3000 -3*3000 -2*3000 4*3000 -4*3500'),
   drill('lingua-simples', 'lingua', 'Melodia pelo canto da boca', 'A língua tapa os furos da esquerda.', '4 -4 5 -5 6 -5 5 -4 4 5 6 7'),
+  drill('acorde-sopro', 'acordes', 'Três furos juntos', 'Boca larga e relaxada, como quem diz "ó".', '1+2+3*900 2+3+4*900 4+5+6*900 1+2+3*900'),
+  drill('acorde-troca', 'acordes', 'Soprar e aspirar o acorde', 'A gaita fica parada. Só o ar muda de lado.', '1+2+3 -1+-2+-3 1+2+3 -1+-2+-3 4+5+6 -4+-5+-6 4+5+6'),
+  drill('acorde-trem', 'acordes', 'O trem', 'Devagar primeiro: aspira, aspira, sopra, sopra.', '-1+-2+-3 -1+-2+-3 1+2+3 1+2+3 -1+-2+-3 -1+-2+-3 1+2+3 1+2+3'),
   drill('oitava-sopro', 'oitavas', 'Oitavas sopradas', 'Boca em quatro furos, língua nos dois do meio.', '4*1200 5*1200 6*1200 7*1200 4*1500'),
   drill('bend-9', 'bends-soprados', 'Bends no 8 e no 9', 'Comece no 8, que é o mais fácil dos três.', "8*600 8'*450 8*600 9*600 9'*450 9*600"),
   drill('bend-10', 'bends-soprados', 'Descer no furo 10', 'Boca pequena e língua para a frente.', "10*600 10'*400 10''*500 10*600 9 8 7"),
@@ -89,6 +93,7 @@ const BENDING = { name: 'Wikibooks, bends', url: 'https://en.wikibooks.org/wiki/
 const POSITIONS = { name: 'Wikibooks, posições', url: 'https://en.wikibooks.org/wiki/Harmonica/Positions' }
 const BLUES = { name: 'Dummies, blues de 12 compassos', url: DUMMIES + 'play-the-12-bar-blues-on-the-harmonica-with-second-position-146616' }
 const TONGUE = { name: 'Dummies, bloqueio de língua', url: DUMMIES + 'how-to-form-a-tongue-block-embouchure-on-the-harmonica-146639' }
+const TRAIN = { name: 'Learn the Harmonica, ritmo de trem', url: 'https://www.learntheharmonica.com/post/train-rhythms-chugging-harmonica-lesson-tabs' }
 const SPLITS = { name: 'Dummies, intervalos com a língua', url: DUMMIES + 'how-to-play-variable-splits-on-the-harmonica-146604' }
 const OVER = { name: 'Dummies, primeiros overblows', url: DUMMIES + 'how-to-play-your-first-overblows-on-the-harmonica-146600' }
 const VIBRATO = { name: 'Dummies, vibrato', url: DUMMIES + 'academics-the-arts/music/instruments/harmonica/how-to-pulsate-notes-on-the-harmonica-with-vibrato-146630' }
@@ -233,6 +238,16 @@ export const HARP: Course = {
     ],
     checklist: ['A mandíbula está solta'],
     exercise: { kind: 'drill', drill: 'graves-escala' }, source: DRAW2, video: 'gaita furos graves 1 2 3 som limpo',
+  },
+  {
+    id: 'acordes-trem', instrument: 'gaita', level: 2, title: 'Acordes e o trem', goal: 'Tocar três furos juntos e marcar um ritmo',
+    cards: [
+      { title: 'Agora pode juntar', text: 'Abra a boca até cobrir os furos 1, 2 e 3. Soprando, a gaita em Dó dá o acorde de Dó. Aspirando nos mesmos furos, dá Sol.', demo: '1+2+3 -1+-2+-3' },
+      { title: 'O trem', text: 'Aspire duas vezes e sopre duas vezes, sem parar o ar entre elas. Comece bem devagar e deixe o trem ganhar velocidade.', demo: '-1+-2+-3 -1+-2+-3 1+2+3 1+2+3' },
+      { title: 'O app confere o acorde', text: 'O microfone diz se faltou um furo ou se entrou outro. Uma nota que só repete outra mais aguda, como o 4 junto do 1, ele não separa.' },
+    ],
+    checklist: ['Os lábios estão relaxados', 'Os três furos têm a mesma força', 'O ar não falta no meio'],
+    exercise: { kind: 'drill', drill: 'acorde-troca' }, source: TRAIN, video: 'gaita ritmo de trem acordes iniciante',
   },
   {
     id: 'vibrato-maos', instrument: 'gaita', level: 2, title: 'Vibrato de mãos', goal: 'Dar movimento às notas longas',

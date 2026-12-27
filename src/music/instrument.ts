@@ -43,7 +43,12 @@ export interface Play {
   spot?: Spot
   /** Dedo sugerido na escaleta, de 1 (polegar) a 5. */
   finger?: number
+  /** Várias notas ao mesmo tempo: `midi` é a mais grave, e aqui estão todas. */
+  chord?: Play[]
 }
+
+/** Todas as notas de um jeito de tocar, sejam uma ou várias. */
+export const voicesOf = (p: Play): Play[] => p.chord ?? [p]
 
 export const usesFlats = (inst: Instrument) => (inst.id === 'gaita' ? inst.harp.flats : inst.id === 'flauta')
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { AccountInfo } from '../shared/account.ts'
+import type { Social } from '../shared/social.ts'
 import type { Change, SyncAnswer } from '../shared/sync.ts'
 import type { Env } from '../worker/env.ts'
 import worker from '../worker/index.ts'
@@ -201,4 +202,130 @@ test('baixar tudo e apagar a conta', async () => {
   expect((await b.go('/api/mine', { method: 'DELETE' })).status).toBe(200)
   for (const t of ['user', 'account', 'session', 'records']) expect((await env.DB.prepare(`SELECT * FROM "${t}"`).all()).results, t).toEqual([])
   expect((await b.info()).person).toBeNull()
+})
+
+/** Entra com um convite novo da dona e já cria o apelido. */
+async function guest(owner: Browser, email: string, nick: string) {
+  google('dona@exemplo.test')
+  const { link } = (await (await owner.go('/api/invites', { body: {} })).json()) as { link: string }
+  const b = new Browser()
+  await b.go(link)
+  google(email)
+  await b.login()
+  await b.go('/api/social/profile', { method: 'PUT', body: { nick } })
+  return b
+}
+const social = async (b: Browser, path = '', body?: object, method?: string) => {
+  const r = await b.go(`/api/social${path}`, { ...(body ? { body } : {}), ...(method ? { method } : {}) })
+  return { status: r.status, ...((await r.json()) as Social) }
+}
+async function trio() {
+  google('dona@exemplo.test')
+  const owner = new Browser()
+  await owner.login()
+  await social(owner, '/profile', { nick: 'Dona' }, 'PUT')
+  return { owner, ana: await guest(owner, 'ana@exemplo.test', 'Ana'), beto: await guest(owner, 'beto@exemplo.test', 'Beto') }
+}
+const befriend = async (a: Browser, b: Browser) => {
+  await social(a, '/ask', { code: (await social(b)).profile!.code })
+  const { asks } = await social(b)
+  return social(b, '/answer', { pid: asks[0]!.pid, yes: true })
+}
+const post = (over: object = {}) => ({ week: '2026-12-21', days: 3, goal: 5, posts: [{ kind: 'musica', ref: 'ode', value: 2, at: Date.now() - 1000 }], ...over })
+
+test('amigos: só depois de aceitar um vê o outro, e nada de nome ou e-mail', async () => {
+  const { owner, ana, beto } = await trio()
+  await social(ana, '/post', post())
+  expect((await social(beto)).feed).toEqual([])
+  await social(beto, '/ask', { code: (await social(ana)).profile!.code })
+  expect((await social(beto)).friends).toEqual([])
+  expect((await social(ana)).asks.map((a) => a.nick)).toEqual(['Beto'])
+  const [ask] = (await social(ana)).asks
+  // Quem não recebeu o pedido não pode aceitar.
+  expect((await social(owner, '/answer', { pid: ask!.pid, yes: true })).status).toBe(404)
+  await social(ana, '/answer', { pid: ask!.pid, yes: true })
+  const seen = await social(beto)
+  expect(seen.friends).toMatchObject([{ nick: 'Ana', week: '2026-12-21', days: 3, goal: 5 }])
+  expect(seen.feed).toMatchObject([{ kind: 'musica', ref: 'ode', value: 2, who: 'Ana', claps: 0, clapped: false }])
+  expect(JSON.stringify(seen)).not.toMatch(/exemplo\.test|Pessoa/)
+  expect((await social(owner)).feed).toEqual([])
+})
+
+test('conquista repetida não duplica; aplauso só de amigo e uma vez', async () => {
+  const { owner, ana, beto } = await trio()
+  await befriend(ana, beto)
+  await social(ana, '/post', post())
+  const { feed } = await social(ana, '/post', post())
+  expect(feed).toHaveLength(1)
+  const id = feed[0]!.id
+  await social(owner, '/clap', { id, on: true })
+  await social(ana, '/clap', { id, on: true })
+  await social(beto, '/clap', { id, on: true })
+  expect((await social(beto, '/clap', { id, on: true })).feed[0]).toMatchObject({ claps: 1, clapped: true })
+  expect((await social(ana)).feed[0]).toMatchObject({ claps: 1, clapped: false, who: null })
+  expect((await social(beto, '/clap', { id, on: false })).feed[0]).toMatchObject({ claps: 0 })
+})
+
+test('esconder, desfazer, bloquear e trocar o link', async () => {
+  const { ana, beto } = await trio()
+  await befriend(ana, beto)
+  await social(ana, '/post', post())
+  await social(ana, '/profile', { nick: 'Ana', share: false }, 'PUT')
+  expect(await social(beto)).toMatchObject({ feed: [], friends: [{ nick: 'Ana', week: null, days: 0 }] })
+  await social(ana, '/profile', { nick: 'Ana', share: true }, 'PUT')
+  const old = (await social(ana)).profile!.code
+  await social(ana, '/code', {})
+  const { pid } = (await social(ana)).friends[0]!
+  await social(ana, '/leave', { pid, how: 'block' })
+  expect(await social(beto)).toMatchObject({ friends: [], feed: [] })
+  expect((await social(beto, '/ask', { code: old })).status).toBe(404)
+  // O bloqueado recebe a resposta de sempre, e o pedido não chega.
+  expect((await social(beto, '/ask', { code: (await social(ana)).profile!.code })).status).toBe(200)
+  expect(await social(ana)).toMatchObject({ asks: [], blocked: [{ nick: 'Beto' }] })
+  await social(ana, '/leave', { pid, how: 'unblock' })
+  await befriend(beto, ana)
+  expect((await social(ana)).friends).toHaveLength(1)
+  await social(beto, '/leave', { pid: (await social(beto)).friends[0]!.pid, how: 'remove' })
+  expect((await social(ana)).friends).toEqual([])
+})
+
+test('denúncia bloqueia, chega só à dona e pode fechar o perfil', async () => {
+  const { owner, ana, beto } = await trio()
+  await befriend(ana, beto)
+  const { pid } = (await social(ana)).friends[0]!
+  expect((await social(ana, '/leave', { pid, how: 'report', reason: 'texto livre' })).status).toBe(400)
+  expect((await social(ana, '/leave', { pid, how: 'report', reason: 'apelido ofensivo' })).reports).toEqual([])
+  const { reports } = await social(owner)
+  expect(reports).toMatchObject([{ nick: 'Beto', reason: 'apelido ofensivo' }])
+  expect((await social(ana, '/judge', { id: reports[0]!.id, close: true })).status).toBe(403)
+  expect((await social(owner, '/judge', { id: reports[0]!.id, close: true })).reports).toEqual([])
+  expect(await social(beto)).toMatchObject({ profile: null, closed: true })
+  expect((await social(beto, '/profile', { nick: 'Outro' }, 'PUT')).status).toBe(403)
+  expect((await social(beto, '/post', post())).status).toBe(403)
+})
+
+test('dados ruins, outra origem e quem não entrou são recusados', async () => {
+  const { ana, beto } = await trio()
+  for (const bad of [{ posts: [{ kind: 'musica', ref: 'minha-123', value: 2, at: 1 }] }, { posts: [{ kind: 'recado', ref: 'oi', value: 1, at: 1 }] }, { days: 9 }, { week: 'hoje' }, { goal: 0 }]) {
+    expect((await social(ana, '/post', post(bad))).status).toBe(400)
+  }
+  expect((await social(ana, '/profile', { nick: '<b>' }, 'PUT')).status).toBe(400)
+  expect((await social(ana, '/ask', { code: (await social(ana)).profile!.code })).status).toBe(400)
+  const stranger = (await social(beto)).profile!
+  expect((await social(ana, '/leave', { pid: stranger.code, how: 'block' })).status).toBe(404)
+  expect((await ana.go('/api/social/post', { body: post(), origin: 'https://outro.exemplo' })).status).toBe(403)
+  expect((await new Browser().go('/api/social')).status).toBe(401)
+})
+
+test('baixar traz a parte social, e apagar a conta ou o perfil não deixa rastro', async () => {
+  const { ana, beto } = await trio()
+  await befriend(ana, beto)
+  await social(ana, '/post', post())
+  await social(beto, '/clap', { id: (await social(beto)).feed[0]!.id, on: true })
+  expect(await (await ana.go('/api/mine')).json()).toMatchObject({ social: { profile: { nick: 'Ana' }, friends: ['Beto'], posts: [{ ref: 'ode' }] } })
+  expect(await social(beto, '/profile', {}, 'DELETE')).toMatchObject({ profile: null, closed: false })
+  expect(await social(ana)).toMatchObject({ friends: [], feed: [{ claps: 0 }] })
+  await ana.go('/api/mine', { method: 'DELETE' })
+  const left = async (table: string) => (await env.DB.prepare(`SELECT * FROM ${table}`).all()).results.length
+  expect([await left('social_profiles'), await left('social_links'), await left('social_posts'), await left('social_claps')]).toEqual([1, 0, 0, 0])
 })

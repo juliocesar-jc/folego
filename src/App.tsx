@@ -7,7 +7,10 @@ import { MicProvider } from './practice/mic.tsx'
 import { pushState, sync } from './push.ts'
 import { go, useRoute } from './router.ts'
 import { AiCoach } from './screens/AiCoach.tsx'
+import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
+import { Friends } from './screens/Friends.tsx'
+import { KnownSong } from './screens/KnownSong.tsx'
 import { LessonPage } from './screens/LessonPage.tsx'
 import { Privacy, Terms } from './screens/Legal.tsx'
 import { MicTest } from './screens/MicTest.tsx'
@@ -37,7 +40,7 @@ function useReminderSync() {
 }
 
 function Screens() {
-  const [page = '', id, mode, options = ''] = useRoute()
+  const [page = '', id, mode, options = '', extra] = useRoute()
   const { settings, coach } = useStore()
   const [plan, setPlan] = useState<{ plan: Plan; key: number } | null>(null)
   const [workout, setWorkout] = useState<{ id?: string; name: string; blocks: Block[] } | null>(null)
@@ -46,7 +49,7 @@ function Screens() {
   if (page === 'privacidade') return <Privacy />
   if (page === 'termos') return <Terms />
   // Quem volta do login ou chega por convite precisa ver a conta antes da primeira lição.
-  if (!settings.welcomed && page !== 'microfone' && page !== 'ajustes') return <Welcome />
+  if (!settings.welcomed && page !== 'microfone' && page !== 'ajustes' && page !== 'amigos') return <Welcome />
 
   if (page === 'licao') {
     const lesson = lessonById(id ?? '')
@@ -58,7 +61,12 @@ function Screens() {
     if (song) return <SongPage key={song.id} song={song} />
   }
   if (page === 'treino') return <Session key={plan?.key} plan={plan?.plan ?? dailyPlan(coach, settings.minutes)} />
-  if (page === 'adicionar') return <AddSong key={mode} edit={id === 'editor' ? mode : undefined} />
+  if (page === 'adicionar') return id === 'editor'
+    ? <AddSong key={mode} edit={mode} />
+    : <AddSong key={`${id}/${mode}/${options}`} how={id} title={mode?.slice(0, 120)} author={options === '-' ? '' : options.slice(0, 120)} />
+  if (page === 'conhecida' && id) {
+    return <KnownSong key={`${id}/${mode}`} title={id} artist={!mode || mode === '-' ? '' : mode} year={Number(options) || undefined} free={extra === 'livre'} />
+  }
   if (page === 'microfone') return <MicTest step={id} />
 
   const start = (p: Plan) => {
@@ -71,11 +79,12 @@ function Screens() {
     case 'trilha': return <Shell at="trilha"><Path /></Shell>
     case 'musicas': return <Shell at="musicas"><Songs /></Shell>
     case 'progresso': return <Shell at="progresso"><Progress /></Shell>
+    case 'amigos': return <Shell at="amigos"><Friends code={id} /></Shell>
     case 'ajustes': return <Shell at="ajustes"><SettingsScreen /></Shell>
     default: return <Shell at=""><Today onStart={start} onEdit={(from) => { setWorkout(from); go('montar') }} /></Shell>
   }
 }
 
 export function App() {
-  return <StoreProvider><AccountProvider><MicProvider><Screens /></MicProvider></AccountProvider></StoreProvider>
+  return <StoreProvider><AccountProvider><SocialProvider><MicProvider><Screens /></MicProvider></SocialProvider></AccountProvider></StoreProvider>
 }

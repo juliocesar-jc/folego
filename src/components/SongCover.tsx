@@ -42,3 +42,25 @@ export function SongCover({ song, wide = false }: { song: Song; wide?: boolean }
     </svg>
   )
 }
+
+const SLEEVES: [string, string, string][] = [
+  ['#26365f', '#86a7ee', '#ff9a6b'], ['#8f3a22', '#f0a27f', '#ffe0a3'], ['#17614a', '#a9e0c4', '#ffc93f'], ['#5a2a55', '#e3a9d8', '#ffd98a'],
+  ['#2b5f9e', '#c5dfff', '#ffd98a'], ['#7a5210', '#f4cf7e', '#fff3d1'], ['#33433f', '#9db5ad', '#f4b73f'], ['#7c1c2b', '#f0929a', '#fff0c2'],
+]
+const sleeveOf = (title: string) => SLEEVES[[...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % SLEEVES.length]!
+export const sleeveField = (title: string) => sleeveOf(title)[0]
+
+/** Música que o app conhece de nome, mas ainda sem melodia: um disco esperando para tocar. */
+export function Sleeve({ title }: { title: string }) {
+  const [field, ring, dot] = sleeveOf(title)
+  return (
+    <svg className="cover" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width={W} height={H} fill={field} />
+      <g fill="none" stroke={ring} strokeWidth="2.4">
+        {[44, 36, 28, 20].map((r, i) => <circle key={r} cx={W * 0.62} cy={H / 2} r={r} opacity={0.35 + i * 0.18} />)}
+      </g>
+      <circle cx={W * 0.62} cy={H / 2} r="11" fill={dot} />
+      <circle cx={W * 0.62} cy={H / 2} r="2.6" fill={field} />
+    </svg>
+  )
+}

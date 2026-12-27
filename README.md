@@ -2,7 +2,7 @@
 
 Um coach para aprender gaita, flauta doce e escaleta. O plano completo está em [SPEC.md](SPEC.md).
 
-Lições do zero ao avançado, biblioteca de músicas, treino diário, progresso, lembretes, conta e coach com IA. A conta e a IA só aparecem depois de configuradas.
+Lições do zero ao avançado, biblioteca de músicas, busca por músicas do mundo todo, leitura de partitura por foto, treino diário, progresso, lembretes, conta, amigos e coach com IA. A conta, os amigos e a IA só aparecem depois de configurados.
 
 ## Usar no computador
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Funcionam as lições, as músicas, os treinos e o progresso. Lembretes, conta e IA precisam do app publicado.
+Funcionam as lições, as músicas, os treinos e o progresso. Lembretes, conta, amigos e IA precisam do app publicado.
 
 ## 1. Publicar
 
@@ -41,7 +41,7 @@ npm run configurar -- conta
 
 Se o primeiro login falhar, tente de novo. Se continuar, veja o erro com `npx wrangler tail`: o plano gratuito limita o processamento de cada pedido, e isso só dá para medir publicado.
 
-Só o e-mail que você informar entra sem convite. O cartão "Conta" aparece em Ajustes.
+Só o e-mail que você informar entra sem convite. O cartão "Conta" aparece em Ajustes, e a parte de amigos passa a funcionar.
 
 ## 3. Ligar o coach com IA (opcional, pago)
 
@@ -75,7 +75,7 @@ npm run test:e2e
 - `npm test`: músicas, importação, regras do coach, ritmo, reconhecimento com som sintético, lembretes, conta e limite de gasto da IA.
 - `npm run test:e2e`: o app no navegador, com som sintético no lugar do microfone e Google e Anthropic simulados. Exige `npx playwright install --with-deps chromium`.
 
-`node tests/bench/sopro.ts` mede a flauta e a escaleta, e `node tests/bench/run.ts` mede a gaita, em salas com ruído, microfone sem graves e furo vizinho vazando.
+`node tests/bench/sopro.ts` mede a flauta e a escaleta, e `node tests/bench/run.ts` mede a gaita, e `node tests/bench/acordes.ts` mede os acordes, em salas com ruído, microfone sem graves e furo vizinho vazando.
 
 Som sintético não substitui instrumento de verdade: cada etapa só é aprovada depois do teste com os instrumentos.
 
@@ -88,10 +88,18 @@ Som sintético não substitui instrumento de verdade: cada etapa só é aprovada
 | `src/practice` | Exercícios: seguir a tablatura, ritmo e treino silencioso |
 | `src/audio` | Microfone, reconhecimento das notas, metrônomo e acompanhamento |
 | `src/music` | Notas, afinação das gaitas e estrutura das músicas |
-| `src/import`, `src/library` | Leitura de arquivos, editor e transcrição |
+| `src/import`, `src/library` | Leitura de arquivos, editor, transcrição e índice de músicas |
+| `src/omr` | Leitura de partitura por foto, no próprio aparelho |
+| `src/social` | Amigos e conquistas |
 | `src/store` | Dados guardados no aparelho e sincronização |
 | `src/screens`, `src/components` | Telas e gaita 3D |
-| `worker`, `shared` | Servidor: lembretes, conta, sincronização e IA |
+| `worker`, `shared` | Servidor: lembretes, conta, sincronização, amigos e IA |
+
+## Músicas
+
+- O catálogo tocável só tem obras tradicionais ou de autores em domínio público, com a origem em cada uma.
+- `public/catalogo.tsv` é o índice da busca: nome, artista, autor e ano, vindos do Wikidata (CC0), sem nenhuma nota. Para refazer, rode `node scripts/catalogo/gerar.mjs`.
+- O que cada pessoa importa fica só na biblioteca dela. Não envie esses arquivos para o repositório.
 
 ## Visual
 

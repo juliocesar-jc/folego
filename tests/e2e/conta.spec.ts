@@ -63,8 +63,8 @@ test('sair, apagar e entrar com outra conta sem misturar', async ({ page }) => {
   await page.screenshot({ path: 'test-results/outra-conta.png' })
   const rows = async (email: string) => (await app.env.DB.prepare('SELECT r.id FROM records r JOIN "user" u ON u.id = r.user_id WHERE u.email = ? AND r.kind = ?').bind(email, 'attempt').all()).results.map((r: { id: string }) => r.id) as string[]
   expect(await rows('ana@exemplo.test')).toEqual([])
-  await page.getByRole('button', { name: /Apagar daqui/ }).click()
-  await page.waitForLoadState()
+  // Apagar recarrega a página: espera essa volta antes de seguir.
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: /Apagar daqui/ }).click()])
   await page.goto(`${app.home}/#/ajustes`)
   await expect(page.getByText(/Tudo sincronizado/)).toBeVisible({ timeout: 10_000 })
   expect(await rows('ana@exemplo.test')).toEqual([])

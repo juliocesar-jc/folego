@@ -6,12 +6,11 @@ import { Icon, Stars } from '../components/Icon.tsx'
 import { SongCover } from '../components/SongCover.tsx'
 import { SKILLS } from '../content/lessons.ts'
 import { allSongs } from '../content/songs.ts'
-import { INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
+import { WorldResults, WishList } from '../library/World.tsx'
 import { STYLES, type Song, type Style } from '../music/song.ts'
 import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
-
-export const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+import { plain } from '../text.ts'
 
 const GROUPS: Record<Distance, { name: string; text: string }> = {
   near: { name: 'Ao seu alcance', text: 'Você já tem tudo o que elas pedem' },
@@ -19,21 +18,6 @@ const GROUPS: Record<Distance, { name: string; text: string }> = {
   far: { name: 'Mais à frente', text: 'Pedem duas técnicas novas ou mais' },
 }
 const FIRST = 12
-
-/** Sites que não permitem trazer o conteúdo para dentro do app: só abrimos a busca neles. */
-export function outsideLinks(query: string, inst: InstrumentId): { name: string; url: string }[] {
-  const q = encodeURIComponent(query)
-  const what = { gaita: 'tablatura gaita diatônica', flauta: 'partitura flauta doce soprano', escaleta: 'partitura escaleta' }[inst]
-  return [
-    { name: 'Google', url: `https://www.google.com/search?q=${q}+${encodeURIComponent(what)}` },
-    ...(inst === 'gaita' ? [{ name: 'HarpTabs', url: `https://www.google.com/search?q=site%3Aharptabs.com+${q}` }] : []),
-    { name: 'MuseScore', url: `https://musescore.com/sheetmusic?text=${q}` },
-    { name: 'The Session', url: `https://thesession.org/tunes/search?q=${q}` },
-    { name: 'Musica Brasilis', url: `https://www.google.com/search?q=site%3Amusicabrasilis.org.br+${q}` },
-    { name: 'IMSLP', url: `https://imslp.org/index.php?search=${q}` },
-    { name: 'YouTube', url: `https://www.youtube.com/results?search_query=${q}+${encodeURIComponent(INSTRUMENTS[inst].name.toLowerCase())}` },
-  ]
-}
 
 interface Row extends Fit {
   song: Song
@@ -70,9 +54,10 @@ export function Songs() {
     <div className="songs">
       <header className="page-head">
         <h1>Músicas</h1>
-        <label className="search"><Icon name="search" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome, autor ou origem" aria-label="Buscar música" /></label>
+        <label className="search"><Icon name="search" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Qualquer música ou artista" aria-label="Buscar música" /></label>
         <button className="primary" onClick={() => go('adicionar')}><Icon name="plus" />Adicionar</button>
       </header>
+      {!searching && <WishList />}
       <div className="chips" role="group" aria-label="Estilo">
         <button className="chip-button" aria-pressed={!style} onClick={() => setStyle(null)}>Todos</button>
         {styles.map((s) => <button key={s} className="chip-button" aria-pressed={style === s} onClick={() => setStyle(style === s ? null : s)}>{STYLES[s]}</button>)}
@@ -106,26 +91,7 @@ export function Songs() {
           </section>
         )
       })}
-      {searching && (
-        <section className="card">
-          <h2>{found ? 'Procurar também em outros sites' : `Não tenho “${query.trim()}” aqui`}</h2>
-          <p>Eles abrem fora do app. Achou uma tablatura ou um arquivo MIDI, MusicXML ou ABC? Traga para cá e pratique com o microfone.</p>
-          <div className="actions">
-            {outsideLinks(query.trim(), inst.id).map((l) => <a key={l.name} className="quiet" target="_blank" rel="noreferrer" href={l.url}>{l.name}<Icon name="out" /></a>)}
-          </div>
-          <div className="actions"><button className="primary" onClick={() => go('adicionar')}>Adicionar a minha</button></div>
-          {!found && (
-            <>
-              <h2>Enquanto isso, livres e ao seu alcance</h2>
-              <ul className="song-list">
-                {rows.near.slice(0, 4).map(({ song: s }) => (
-                  <li key={s.id}><button className="song" onClick={() => go(`musica/${s.id}`)}><SongCover song={s} /><span><strong>{s.title}</strong><span>{s.origin}</span></span></button></li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-      )}
+      <WorldResults query={query} inst={inst.id} found={found} near={rows.near.slice(0, 4).map((r) => r.song)} />
     </div>
   )
 }

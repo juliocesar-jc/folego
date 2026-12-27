@@ -5,31 +5,35 @@ import { rankParts, toSong, ImportError, type Tune } from '../import/tune.ts'
 import { INSTRUMENTS } from '../music/instrument.ts'
 import { barsOf, type Song } from '../music/song.ts'
 import { useStore } from '../store/store.tsx'
-import { newId } from './draft.ts'
+import { newId, type About } from './draft.ts'
 
 interface Props {
   tune: Tune
   origin: string
+  /** Nome e autor escolhidos na busca valem mais que os do arquivo. */
+  about?: About
   onSave: (song: Song) => void
   onEdit: (song: Song) => void
   onCancel: () => void
 }
 
+const NONE: About = { title: '', author: '' }
+
 /** Mostra o que veio do arquivo antes de guardar: qual voz, que nível pede e se cabe no instrumento. */
-export function Preview({ tune, origin, onSave, onEdit, onCancel }: Props) {
+export function Preview({ tune, origin, about = NONE, onSave, onEdit, onCancel }: Props) {
   const { instrument: inst, attempts } = useStore()
   const parts = useMemo(() => rankParts(tune.parts), [tune])
   const [at, setAt] = useState(0)
-  const [title, setTitle] = useState(tune.title.trim())
+  const [title, setTitle] = useState(about.title || tune.title.trim())
   const [id] = useState(newId)
   const song = useMemo(() => {
     try {
-      return parts[at] ? { ...toSong(tune, parts[at], { id, origin }), title: title.trim() || 'Sem título' } : null
+      return parts[at] ? { ...toSong(tune, parts[at], { id, origin }), title: title.trim() || 'Sem título', ...(about.author ? { author: about.author } : {}) } : null
     } catch (e) {
       if (e instanceof ImportError) return null
       throw e
     }
-  }, [tune, parts, at, id, origin, title])
+  }, [tune, parts, at, id, origin, title, about.author])
 
   if (!song) {
     return (

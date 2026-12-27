@@ -1,5 +1,6 @@
+import { chordOf } from './chords.ts'
 import { parseTab } from './harmonica.ts'
-import { playOf, spotPlay, type Instrument, type Play } from './instrument.ts'
+import { playOf, spotPlay, usesFlats, type Instrument, type Play } from './instrument.ts'
 import { pitch } from './song.ts'
 
 export interface DrillNote extends Play {
@@ -7,9 +8,25 @@ export interface DrillNote extends Play {
   hold?: number
 }
 
-/** "4 -4*1500" na gaita e "C4@1 E4@3*900" nos outros viram notas do instrumento. */
+function chordPlay(inst: Instrument, notes: DrillNote[]): DrillNote {
+  const midis = notes.map((n) => n.midi)
+  const name = chordOf(midis, usesFlats(inst))
+  const holes = notes.flatMap((n) => n.spot?.hole ?? [])
+  const label = holes.length
+    ? `${notes[0]!.tone === 'draw' ? '−' : ''}${holes.join(holes.includes(10) ? ' ' : '')}`
+    : name?.letter ?? notes.map((n) => n.label).join(' ')
+  const hold = notes.find((n) => n.hold)?.hold
+  return { midi: Math.min(...midis), label, sub: (holes.length ? name?.letter : name?.name) ?? '', tone: notes[0]!.tone, chord: notes, ...(hold ? { hold } : {}) }
+}
+
+/** "4 -4*1500" na gaita e "C4@1 E4@3*900" nos outros viram notas do instrumento. Com "+", soam juntas. */
 export function playsOf(inst: Instrument, text: string): DrillNote[] {
   return text.trim().split(/\s+/).filter(Boolean).flatMap((token) => {
+    if (token.includes('+')) {
+      const parts = token.split('+')
+      const notes = parts.flatMap((t) => playsOf(inst, t))
+      return notes.length === parts.length ? [chordPlay(inst, notes)] : []
+    }
     const [body, hold] = token.split('*') as [string, string?]
     const [name, finger] = body.split('@') as [string, string?]
     const spot = inst.id === 'gaita' ? parseTab(name) : null

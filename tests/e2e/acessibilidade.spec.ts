@@ -4,11 +4,11 @@ import { micFrom, skipWelcome } from './helpers.ts'
 
 test.use({ launchOptions: micFrom('escala.wav'), viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } })
 
-const COMMON = ['', 'trilha', 'musicas', 'progresso', 'musica/saints', 'musica/saints/learn', 'musica/saints/slow', 'adicionar']
+const COMMON = ['', 'trilha', 'musicas', 'progresso', 'musica/saints', 'musica/saints/learn', 'musica/saints/slow', 'adicionar', 'adicionar/foto', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947']
 const SCREENS = {
   gaita: [...COMMON, 'ajustes', 'microfone', 'montar', 'privacidade', 'termos', 'licao/um-furo', 'treino'],
   flauta: [...COMMON, 'licao/f-si'],
-  escaleta: [...COMMON, 'licao/e-cinco-notas'],
+  escaleta: [...COMMON, 'licao/e-cinco-notas', 'licao/e-tres-notas'],
 }
 
 for (const [instrument, paths] of Object.entries(SCREENS)) {
@@ -22,6 +22,7 @@ for (const [instrument, paths] of Object.entries(SCREENS)) {
       if (await mic.isVisible()) await mic.click()
       // Ao tocar, a tela só aparece depois de medir o ruído da sala.
       if (/learn|slow/.test(path)) await page.locator('.strip').waitFor()
+      if (path === 'adicionar/foto') await page.getByRole('heading', { name: 'Fotografar partitura' }).waitFor()
       if (path === 'treino') await page.locator('.play').waitFor()
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
       const found = violations.flatMap((v) => v.nodes.slice(0, 4).map((n) => `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`))

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { INSTRUMENTS } from '../music/instrument.ts'
+import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { Icon, type IconName } from './Icon.tsx'
 import { Photo } from './Photo.tsx'
@@ -11,6 +12,8 @@ const TABS: { path: string; name: string; icon: IconName }[] = [
   { path: 'progresso', name: 'Progresso', icon: 'progress' },
   { path: 'ajustes', name: 'Ajustes', icon: 'settings' },
 ]
+/** No celular a barra já está cheia: lá, a entrada fica em Hoje, em Progresso e em Ajustes. */
+const FRIENDS = { path: 'amigos', name: 'Amigos', icon: 'friends' as const }
 
 /** Marca: três sopros saindo de um furo. */
 export function Logo() {
@@ -28,19 +31,21 @@ export function Logo() {
 
 export function Shell({ at, children }: { at: string; children: ReactNode }) {
   const { instrument: inst } = useStore()
+  const { info } = useAccount()
+  const tabs = info?.ready && info.person ? [...TABS.slice(0, 4), FRIENDS, ...TABS.slice(4)] : TABS
   return (
     <div className="shell">
       <nav aria-label="Principal">
         <Logo />
-        {TABS.map((t) => (
-          <a key={t.path} className="tab" href={`#/${t.path}`} aria-current={t.path === at ? 'page' : undefined}>
+        {tabs.map((t) => (
+          <a key={t.path} className={t === FRIENDS ? 'tab only-wide' : 'tab'} href={`#/${t.path}`} aria-current={t.path === at ? 'page' : undefined}>
             <Icon name={t.icon} fill={t.path === at} />
             <span>{t.name}</span>
           </a>
         ))}
-        <a className="with" href="#/ajustes" aria-label={`Tocando ${INSTRUMENTS[inst.id].name.toLowerCase()}. Trocar instrumento`}>
+        <a className="with" href="#/ajustes">
           <Photo of={inst.id} mini />
-          <span><strong>{INSTRUMENTS[inst.id].name}</strong>{inst.id === 'gaita' ? `em ${inst.harp.label.name} (${inst.harp.label.letter})` : 'Trocar'}</span>
+          <span><strong>{INSTRUMENTS[inst.id].name}</strong> {inst.id === 'gaita' && `em ${inst.harp.label.name} (${inst.harp.label.letter})`}<span className={inst.id === 'gaita' ? 'unseen' : ''}> Trocar</span></span>
         </a>
       </nav>
       <main className="page">{children}</main>

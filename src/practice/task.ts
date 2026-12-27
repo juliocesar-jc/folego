@@ -26,7 +26,7 @@ export interface Outcome {
 export const needsMic = (t: Task) => t.kind === 'drill' || t.kind === 'song'
 /** Feito é feito: não tem nota. */
 export const ungraded = (t: Task) => t.kind === 'breath' || t.kind === 'jam'
-export const missOf = (p: Play) => (p.spot ? tab(p.spot) : p.label)
+export const missOf = (p: Play) => (!p.chord && p.spot ? tab(p.spot) : p.label)
 
 export function taskOf(block: Block): Task | null {
   switch (block.kind) {

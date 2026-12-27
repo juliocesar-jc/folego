@@ -1,7 +1,9 @@
+import { chordKey } from '../audio/chord.ts'
 import type { Heard } from '../audio/listener.ts'
 import { describeHeard } from '../music/trial.ts'
 
 export interface Step {
+  /** Nota, ou a chave do acorde. */
   midi: number
   /** Tempo de som limpo e contínuo para valer, em ms. */
   hold?: number
@@ -24,6 +26,12 @@ export interface Follow {
   skipped: number
   /** Houve um ataque depois da última nota aceita. */
   fresh: boolean
+}
+
+/** O que soou, em um número: a nota, ou a chave do acorde quando ele está completo. */
+export function soundOf(h: Heard): number | null {
+  if ('midi' in h) return h.midi
+  return h.kind === 'chord' && (h.instead || (!h.missing.length && h.extra === null)) ? chordKey(h.midis) : null
 }
 
 /** Nota repetida também vale se a pessoa continuar soprando por este tempo. */
@@ -64,8 +72,8 @@ export function follow(f: Follow, { now, heard, steady, attack }: Cue): Follow {
   // O ataque chega alguns quadros antes de a nota ser reconhecida: fica anotado até lá.
   if (attack) f = { ...f, fresh: true }
   const { midi: want, hold, tolerance = 100 } = f.steps[f.index]!
-  const inTune = (h: Heard) => 'midi' in h && h.midi === want && Math.abs(h.cents) <= tolerance
-  const sounding = 'midi' in heard && (heard.midi !== want || inTune(heard)) ? heard.midi : null
+  const inTune = (h: Heard) => soundOf(h) === want && (!('cents' in h) || Math.abs(h.cents) <= tolerance)
+  const sounding = soundOf(heard) !== want || inTune(heard) ? soundOf(heard) : null
 
   if (f.since !== null && hold) {
     if (sounding === want) return now - f.since >= hold ? accept(f, now) : f
@@ -78,7 +86,7 @@ export function follow(f: Follow, { now, heard, steady, attack }: Cue): Follow {
   }
   if (heard.kind === 'silence' && f.holding !== null) return { ...f, holding: null }
   if (!steady) return f
-  const midi = 'midi' in steady ? steady.midi : null
+  const midi = soundOf(steady)
   if (inTune(steady)) return hold ? { ...f, since: now, last: null, holding: null } : accept(f, now)
   if (midi !== null && midi === f.holding) return f
   return { ...addWrong(f, describeHeard(steady)), last: steady, holding: null }

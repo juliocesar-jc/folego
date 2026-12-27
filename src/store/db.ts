@@ -31,6 +31,13 @@ export interface Workout {
   deleted?: boolean
 }
 
+export interface Wish {
+  title: string
+  artist: string
+  year?: number
+  free?: boolean
+}
+
 export interface Settings {
   welcomed: boolean
   instrument: InstrumentId
@@ -53,6 +60,8 @@ export interface Settings {
   flatHarp: boolean
   /** Mostrar partitura junto da tablatura. */
   staff: boolean
+  /** Músicas que a pessoa quer aprender e ainda não trouxe para o app. */
+  wishes: Wish[]
   /** Coach com IA: desligado até a pessoa ativar. */
   ai: boolean
   /** Comentário da IA sobre a semana que começou neste dia. */
@@ -62,7 +71,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, lag: 0, minutes: 15, goal: 5,
   goalSong: null, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
-  flatHarp: false, staff: false, ai: false, weekNote: null,
+  flatHarp: false, staff: false, wishes: [], ai: false, weekNote: null,
 }
 
 /** Dependem do aparelho, então não acompanham a conta. */

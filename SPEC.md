@@ -1,6 +1,6 @@
 # Fôlego: especificação
 
-> Status: **aprovada em 24/12/2026**. Etapa 0 testada com as 7 gaitas. Etapas 1 a 5 construídas, **em teste com você**. Faltam as configurações da seção 11.
+> Status: **aprovada em 24/12/2026**. Etapa 0 testada com as 7 gaitas. Etapas 1 a 6 construídas, **em teste com você**. Faltam as configurações da seção 11.
 
 Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve você tocar, monta o treino do dia, mostra a evolução e lembra você de treinar.
 
@@ -10,8 +10,8 @@ Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve
 |---|---|
 | Público | Você primeiro; estrutura pronta para receber outras pessoas depois |
 | Plataforma | App web instalável (PWA), com foco em celular Android |
-| Microfone | Reconhece uma nota por vez; acordes ficam para depois |
-| Biblioteca | Híbrida: acervo aberto tocável, importação e links externos |
+| Microfone | Reconhece uma nota por vez e confere acordes nas lições de gaita e escaleta |
+| Biblioteca | Híbrida: acervo aberto tocável, índice com músicas do mundo todo, importação e links externos |
 | Gaita | 7 diatônicas de 10 furos: C, D, E, F, G, A e Bb |
 | Flauta | Yamaha soprano, digitação **germânica** |
 | Escaleta | 32 teclas (suposição; ajustável para 37) |
@@ -49,8 +49,9 @@ Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve
 | Tom do coach | Direto e gentil: o que houve e o que tentar |
 | Flauta e escaleta | Entram nos treinos depois das cinco músicas na gaita |
 | Montar treinos | Modelos prontos, escolha de foco e edição bloco por bloco |
-| Adicionar músicas | Arquivo, tablatura colada, microfone e editor |
+| Adicionar músicas | Arquivo, tablatura colada, foto de partitura, microfone e editor |
 | IA | Claude Opus 5.6, limite de US$ 10 por mês, só com resumo do progresso |
+| Amigos | Meta da semana em grupo, conquistas e aplausos; sem ranking e sem mensagens |
 | Construção | Etapas 1b a 5 feitas em sequência, a seu pedido; você testa o conjunto |
 | Nome | Fôlego (disponibilidade como marca ainda não verificada) |
 
@@ -164,7 +165,7 @@ A trilha é guiada por repertório: cada técnica aparece quando uma música pre
 
 São melodias tradicionais ou de autores mortos há mais de 70 anos. A versão de cada uma será transcrita para o app e conferida.
 
-**Famosas e protegidas,** como "Piano Man", "Love Me Do", "Heart of Gold" e "Blowin' in the Wind", não podem vir no app. Entram quando você importar o arquivo ou por link externo, e o app indica o nível necessário para cada importação.
+**Famosas e protegidas,** como "Piano Man", "Love Me Do", "Heart of Gold" e "Blowin' in the Wind", não podem vir no app com as notas. A busca acha essas músicas, mostra onde procurar a tablatura e traz para a sua biblioteca o que você colar, fotografar ou importar. O app indica o nível necessário para cada uma.
 
 ### Flauta doce
 
@@ -174,7 +175,7 @@ A digitação germânica atende bem ao começo. Em peças com muitos sustenidos 
 
 ### Escaleta
 
-Sopro e posição da mão → cinco notas → passagem do polegar → escalas → dinâmica com o sopro → acordes → duas vozes e improviso. Os acordes serão ensinados, mas não avaliados pelo microfone no início.
+Sopro e posição da mão → cinco notas → passagem do polegar → escalas → dinâmica com o sopro → acordes → duas vozes e improviso. O microfone confere os acordes e diz qual nota faltou ou sobrou.
 
 ## 4. Biblioteca
 
@@ -190,10 +191,11 @@ Se uma melodia não couber no instrumento, o app tenta mudar o tom ou a oitava e
 ### Encontrar e adicionar músicas
 
 - **Descobrir:** o app destaca o que você já consegue tocar e o que exige só uma técnica nova, com filtros de estilo e instrumento.
-- **Não está no catálogo:** aparecem os links para os sites externos, o botão de adicionar e músicas livres de estilo e nível parecidos.
+- **Não está no catálogo:** a busca segue por um índice de 74.717 músicas do mundo todo, com nome, artista e ano. Cada uma abre uma página com os sites onde procurar e as formas de trazer a tablatura. Se ainda faltar, dá para buscar ao vivo no MusicBrainz.
 - **Adicionar para uso próprio:**
   - Arquivo MIDI, MusicXML ou ABC.
   - Tablatura colada em texto. Como ela não traz o ritmo, você marca batendo na tela.
+  - Foto de partitura impressa, lida no próprio aparelho.
   - Tocando no microfone, com correção depois no editor.
   - Editor nota por nota, com a gaita desenhada.
 
@@ -206,7 +208,9 @@ Se uma melodia não couber no instrumento, o app tenta mudar o tom ou a oitava e
 | [The Session](https://thesession.org) | Só link | A [licença dos dados](https://github.com/adactio/TheSession-data/blob/main/LICENSE.md) proíbe o uso em aplicações ligadas a LLMs, e o app terá IA |
 | [HarpTabs](https://www.harptabs.com) | Só link | O site bloqueia robôs na busca e na API |
 | [Musica Brasilis](https://musicabrasilis.org.br) | Só link | O site bloqueia robôs na pasta de arquivos |
-| MuseScore, IMSLP e outros | Só link | Termos a conferir antes de qualquer integração |
+| [Wikidata](https://www.wikidata.org) | **Índice da busca** | Dados em CC0: nome, artista, autor e ano, sem notas |
+| [MusicBrainz](https://musicbrainz.org) | Busca ao vivo, só quando você pede | Enciclopédia aberta de gravações |
+| Songsterr, MuseScore, IMSLP e outros | Só link | Termos a conferir antes de qualquer integração |
 
 A busca é única: primeiro o que toca no app, depois os atalhos que abrem a pesquisa em cada site externo. O app não copia o conteúdo desses sites.
 
@@ -228,6 +232,10 @@ A busca é única: primeiro o que toca no app, depois os atalhos que abrem a pes
 - **O repertório brasileiro será transcrito para o app**, a partir de cantigas tradicionais e de autores já em domínio público, porque o acervo quase não tem esse material.
 
 **Direitos autorais:** no Brasil, a regra geral é de 70 anos após a morte do autor. Chiquinha Gonzaga e Ernesto Nazareth já estão livres; "Asa Branca" e a maior parte de filmes, games e pop não estão, e entram por importação sua ou link.
+
+**Por que o catálogo não traz as notas das protegidas:** aceitar as condições vale para o seu uso, mas não substitui a autorização dos autores. Distribuir essas melodias no app e em um repositório público seria publicar a obra de outra pessoa. O índice resolve a parte de achar qualquer música, e a tablatura entra só na sua biblioteca.
+
+**Leitura de foto:** partitura impressa, em clave de sol e com uma voz. Em 25 músicas de teste, cada uma com dois tipos de impressão, a altura e a duração saíram certas em 96% a 98% das notas em imagem limpa e em 93% a 95% em fotos simuladas. Com imagem em baixa resolução, caiu para 88% a 95%. Ainda não foi testada com foto de celular de verdade. Quiálteras e ligaduras longas são os erros mais comuns, e tudo passa pelo editor antes de salvar.
 
 **Importações na sua conta:** o servidor guardará cópias de arquivos que podem ser protegidos. Enquanto só você usa, eles ficam privados e podem ser apagados a qualquer momento. Essa regra precisa ser revista antes de abrir o app para outras pessoas.
 
@@ -296,6 +304,7 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 | 3. Flauta e escaleta | As duas trilhas, do início ao intermediário | A mesma música toca nos três instrumentos |
 | 4. Avançado e IA | Níveis finais, coach com IA e transcrição pelo microfone | O app continua completo com a IA desligada |
 | 5. Outras pessoas | Convites, termos, LGPD e revisão da regra de importações | Um convidado usa sem a sua ajuda |
+| 6. Além da primeira versão | Acordes pelo microfone, foto de partitura, índice de músicas e amigos | Você traz uma música famosa e toca, e um amigo aparece na sua turma |
 
 **Resultado da etapa 0 (24/12/2026):** 140 de 140 notas reconhecidas, 20 em cada gaita, sem nenhuma marcada como erro do app. Em 119 delas, a primeira nota ouvida já era a pedida; nas outras 21, o app ouviu antes um furo vizinho, dois furos juntos ou uma nota dobrada. Falta confirmar no celular, se o teste foi feito no computador.
 
@@ -326,6 +335,13 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 - Três falhas de sincronização corrigidas antes de chegar a uma conta de verdade.
 - Telas principais conferidas com o axe nas regras WCAG 2.2 AA, sem falhas.
 
+**O que a etapa 6 entrega (26/12/2026):** o que estava fora da primeira versão, menos lojas e pagamentos.
+
+- **Acordes:** o microfone confere duas ou três notas juntas. Em salas simuladas comuns, reconheceu o acorde certo e a nota que faltou em 100% dos casos; nota vizinha sobrando, em 80% a 100%. Com ruído forte, o acerto do acorde cai para 58% a 100%.
+- **Foto de partitura** e **índice de músicas**, descritos na seção 4.
+- **Amigos:** apelido, link de amizade com pedido, meta da turma, conquistas e aplausos. Dá para esconder, bloquear, denunciar e apagar. Não há mensagens nem ranking, e músicas importadas nunca aparecem. Só funciona com a conta configurada.
+- **Código público:** [github.com/juliocesar-jc/folego](https://github.com/juliocesar-jc/folego).
+
 **Conferido com som sintético e serviços simulados. Falta conferir de verdade:** os três instrumentos reais nos modos novos, o atraso do som e a gaita 3D no seu celular, o lembrete no Android, o login do Google e as respostas da IA.
 
 ## 9. Riscos
@@ -336,15 +352,17 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 | Música protegida entrar no catálogo por rótulo errado | Só publicar o que foi conferido; registrar a fonte de cada música |
 | O metrônomo vazar para o microfone | Fone de ouvido ou marcação visual e por vibração |
 | O 3D atrasar o reconhecimento das notas ou gastar muita bateria | Medir os dois juntos no seu celular; trocar para o desenho simples |
+| Apelido ofensivo ou pedido indesejado entre amigos | Sem texto livre além do apelido; bloqueio, denúncia e fechamento do perfil por você |
+| A leitura da foto errar uma nota | Mostrar a leitura sobre a folha, marcar compassos que não fecham e passar pelo editor |
 | Lição ensinar técnica errada | Conferir em métodos reconhecidos e citar a fonte; tabela da flauta conferida com o folheto da Yamaha |
 | O app escutar uma nota do exercício como se fosse uma escolha | Aceitar o furo só na tela de escolha e depois de meio segundo de silêncio, porque a última nota da música ainda pode estar soando |
 | O plano gratuito mudar ou o limite de CPU não bastar | Medir na etapa 1b; código em padrões comuns, para poder trocar de hospedagem |
 | O primeiro login passar do limite de processamento do plano gratuito | Conferir ao publicar. Os pedidos comuns gastaram de 2 a 3 ms em teste local; o primeiro login, a frio, 66 ms |
 | O Android atrasar notificações | Testar no seu aparelho e orientar o ajuste de bateria |
 
-## 10. Fora da primeira versão
+## 10. Fora do projeto
 
-Avaliação de acordes, leitura de partitura por foto, lojas de aplicativos, pagamentos, rede social e cópia automática de sites de tablatura.
+Lojas de aplicativos e pagamentos, por decisão sua. Cópia automática de sites de tablatura e notas de músicas protegidas dentro do catálogo, porque os sites e a lei não permitem.
 
 ## 11. O que depende de você
 
@@ -354,5 +372,6 @@ O passo a passo está no [README.md](README.md). Nada disso impede o uso no comp
 2. **Conta:** credenciais do Google. Libera a sincronização e é necessária para a IA.
 3. **IA, se quiser:** conta e créditos na Anthropic, com limite de gasto também no painel deles.
 4. **Escaleta:** conferir se tem 32 ou 37 teclas e ajustar no app.
-5. **Testar com os instrumentos:** gaita nos modos com ritmo, flauta, escaleta, gaita 3D e lembrete no celular.
+5. **Testar com os instrumentos:** gaita nos modos com ritmo, acordes, flauta, escaleta, foto de uma partitura, gaita 3D e lembrete no celular.
 6. **Antes de convidar alguém:** revisar as páginas de privacidade e termos com quem entenda de direito, incluir nelas um contato seu e decidir sobre as músicas importadas. Os textos são um rascunho meu, não orientação jurídica.
+7. **Licença do código:** o repositório é público, mas não tem licença. Sem uma, outras pessoas podem ver o código, mas não têm permissão para reutilizar.

@@ -4,6 +4,7 @@ import { playNotes, type Player } from '../audio/synth.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import type { Lesson } from '../content/lessons.ts'
+import { voicesOf } from '../music/instrument.ts'
 import { playsOf } from '../music/plays.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import type { Outcome, Task } from '../practice/task.ts'
@@ -91,12 +92,12 @@ function CardView({ card }: { card: Lesson['cards'][number] }) {
   const play = async () => {
     if (player.current) return stop()
     const context = await getAudio()
-    player.current = playNotes(context, notes.map((n, i) => ({ midi: n.midi, from: i * 0.62, seconds: 0.6 })), (i) => {
+    player.current = playNotes(context, notes.map((n, i) => ({ midi: n.midi, also: voicesOf(n).slice(1).map((v) => v.midi), from: i * 0.62, seconds: 0.6 })), (i) => {
       setAt(i < 0 ? null : i)
       if (i < 0) player.current = null
     })
   }
-  const lit = at !== null ? [notes[at]!] : []
+  const lit = at !== null ? voicesOf(notes[at]!) : []
   return (
     <section className={`lesson-card ${notes.length ? 'demo' : ''}`}>
       <div className="lesson-text">

@@ -23,8 +23,10 @@ export const VERDICT: Record<Verdict, { sign: string; name: string }> = {
 /** Tablatura que corre da direita para a esquerda, com a nota atual sempre no mesmo lugar. */
 export function TabStrip({ notes, index, verdicts, beatsPerBar, bars = 0, track }: Props) {
   const at = notes[index]?.start ?? (notes.at(-1)?.start ?? 0) + 1
+  // Acordes têm nomes mais longos: “−123”, “Dó maior”.
+  const wide = notes.some((n) => n.label.length > 3 || n.sub.includes(' '))
   return (
-    <div className="strip" role="group" aria-label="Tablatura">
+    <div className={wide ? 'strip wide' : 'strip'} role="group" aria-label="Tablatura">
       <span className="playhead" aria-hidden="true" />
       <ol ref={track} className={track ? 'clocked' : ''} style={{ '--at': track ? 0 : at } as React.CSSProperties}>
         {beatsPerBar && Array.from({ length: bars + 1 }, (_, i) => (

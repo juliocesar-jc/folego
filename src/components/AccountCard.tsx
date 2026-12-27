@@ -123,6 +123,7 @@ export function AccountCard() {
         </>
       )}
       <div className="links">
+        <a className="link" href="#/amigos">Amigos</a>
         <a className="link" href="/api/mine" download>Baixar o que está na conta</a>
         <button className="link" onClick={() => setAsking('delete')}>Apagar a conta</button>
         <a className="link" href="#/privacidade">Privacidade</a>

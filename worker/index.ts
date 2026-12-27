@@ -5,6 +5,7 @@ import { accountsReady, authFor, INVITE_COOKIE, whoIs, type Person } from './aut
 import { coach, spentThisMonth, validRequest } from './coach.ts'
 import { hash, type Env } from './env.ts'
 import { push, remind } from './push.ts'
+import { social, socialErase, socialExport } from './social.ts'
 import { parseSync, sync } from './sync.ts'
 
 export { remind }
@@ -65,13 +66,14 @@ signedIn.get('/mine', async (c) => {
   const user = await c.env.DB.prepare('SELECT "createdAt" FROM "user" WHERE id = ?').bind(id).first<{ createdAt: string }>()
   const { results } = await c.env.DB.prepare('SELECT kind, id, updated, data FROM records WHERE user_id = ? ORDER BY seq').bind(id).all<{ data: string }>()
   c.header('content-disposition', 'attachment; filename="folego-conta.json"')
-  return c.json({ app: 'folego-conta', name, email, since: user?.createdAt, records: results.map((r) => ({ ...r, data: JSON.parse(r.data) as unknown })) })
+  return c.json({ app: 'folego-conta', name, email, since: user?.createdAt, social: await socialExport(c.env.DB, c.var.person), records: results.map((r) => ({ ...r, data: JSON.parse(r.data) as unknown })) })
 })
 
 signedIn.delete('/mine', async (c) => {
   const { id } = c.var.person
   // Apaga cada tabela por nome, sem depender só da exclusão em cascata.
   await c.env.DB.batch([
+    ...socialErase(c.env.DB, id),
     c.env.DB.prepare('DELETE FROM records WHERE user_id = ?').bind(id),
     c.env.DB.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(id),
     c.env.DB.prepare('DELETE FROM "account" WHERE "userId" = ?').bind(id),
@@ -102,6 +104,7 @@ signedIn.post('/coach', async (c) => {
   if (!validRequest(body)) return c.json({ error: 'dados inválidos' }, 400)
   return c.json(await coach(c.env, body))
 })
+signedIn.route('/social', social)
 app.route('/', signedIn)
 
 export default {

@@ -1,7 +1,8 @@
 import { guessOtherHarp, matchFrequency, type Direction, type Harp, type HarpKey, type Match } from '../music/harmonica.ts'
 import { matchNote, rangeHz, type Instrument } from '../music/instrument.ts'
 import { freqToMidi } from '../music/notes.ts'
-import { bestVoice, findPeaks, secondVoice, spectrumDb, type Voice } from './spectrum.ts'
+import { checkChord } from './chord.ts'
+import { bestVoice, findPeaks, secondVoice, spectrumDb, type Peak, type Voice } from './spectrum.ts'
 
 export const WINDOW = 4096
 const VOLUME_WINDOW = 2048
@@ -14,7 +15,15 @@ export type Heard =
   | { kind: 'silence' }
   | { kind: 'unclear' }
   | { kind: 'two'; holes: [number, number]; dir: Direction }
+  /** Só quando há um acorde pedido. `instead` é outro acorde do exercício que soou no lugar. */
+  | { kind: 'chord'; midis: number[]; missing: number[]; extra: number | null; instead?: number[] }
   | Match
+
+/** Acorde que se espera ouvir e os outros do mesmo exercício. */
+export interface Wanted {
+  chord: number[]
+  others: number[][]
+}
 
 export interface Reading {
   /** Volume de 0 a 1, para o medidor. */
@@ -35,7 +44,8 @@ const STEADY_MS = 220
 const GLITCH_MS = { silence: 70, unclear: 160, other: 45 }
 
 const keyOf = (h: Heard): string =>
-  h.kind === 'two' ? `two:${h.dir}:${h.holes[0]}` : 'midi' in h ? `${h.kind}:${h.midi}` : h.kind
+  h.kind === 'chord' ? `chord:${h.midis}:${h.missing}:${h.extra}:${h.instead ?? ''}`
+    : h.kind === 'two' ? `two:${h.dir}:${h.holes[0]}` : 'midi' in h ? `${h.kind}:${h.midi}` : h.kind
 
 export function rms(samples: Float32Array): number {
   let sum = 0
@@ -63,6 +73,8 @@ export class Listener {
   private harp: Harp | null
   private range: [number, number]
   private gate: number
+  /** Com um acorde pedido, a pergunta muda de "que nota é?" para "as notas do acorde estão aí?". */
+  wanted: Wanted | null = null
 
   constructor(inst: Instrument, noise: number) {
     this.inst = inst
@@ -78,6 +90,7 @@ export class Listener {
 
     const binHz = sampleRate / samples.length
     const peaks = findPeaks(spectrumDb(samples), sampleRate)
+    if (this.wanted) return { heard: this.chord(this.wanted, peaks, binHz), volume }
     const voice = bestVoice(peaks, binHz, this.range)
     if (!voice || voice.score < MIN_SCORE) {
       // Dois furos com a mesma força dividem o som: nenhum explica tudo sozinho.
@@ -85,6 +98,17 @@ export class Listener {
     }
     const heard = this.pair(voice, secondVoice(voice, peaks, binHz)) ?? matchNote(this.inst, voice.freq)
     return { heard: heard ?? { kind: 'unclear' }, volume, freq: heard?.kind === 'two' ? undefined : voice.freq }
+  }
+
+  private chord({ chord, others }: Wanted, peaks: Peak[], binHz: number): Heard {
+    const { heard, missing, extra } = checkChord(peaks, chord, binHz, this.range)
+    if (!missing.length && extra === null) return { kind: 'chord', midis: heard, missing, extra }
+    const instead = others.find((o) => {
+      const c = checkChord(peaks, o, binHz, this.range)
+      return !c.missing.length && c.extra === null
+    })
+    if (instead) return { kind: 'chord', midis: instead, missing, extra: null, instead }
+    return heard.length ? { kind: 'chord', midis: heard, missing, extra } : { kind: 'unclear' }
   }
 
   /** O som precisa cair pela metade e voltar a crescer: só variar de volume não é ataque. */

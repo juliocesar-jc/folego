@@ -7,7 +7,7 @@ import type { Direction, Spot } from '../music/harmonica.ts'
 export interface Harp3DProps {
   letter: string
   lit: Spot[]
-  target?: Spot
+  targets?: Spot[]
   label: string
   /** O aparelho não deu conta: trocar pelo desenho simples. */
   onSlow: () => void
@@ -92,7 +92,7 @@ function Hole({ hole, on, wanted }: { hole: number; on?: Direction; wanted?: Dir
   )
 }
 
-function Body({ letter, lit, target }: Pick<Harp3DProps, 'letter' | 'lit' | 'target'>) {
+function Body({ letter, lit, targets }: Pick<Harp3DProps, 'letter' | 'lit'> & { targets: Spot[] }) {
   const { invalidate } = useThree()
   const comb = useMemo(combGeometry, [])
   const cover = useMemo(coverGeometry, [])
@@ -124,7 +124,7 @@ function Body({ letter, lit, target }: Pick<Harp3DProps, 'letter' | 'lit' | 'tar
           key={hole}
           hole={hole}
           on={lit.find((s) => s.hole === hole)?.dir}
-          wanted={target?.hole === hole ? target.dir : undefined}
+          wanted={targets.find((t) => t.hole === hole)?.dir}
         />
       ))}
     </>
@@ -209,15 +209,15 @@ function Watch({ onSlow }: { onSlow: () => void }) {
   return null
 }
 
-export default function Harp3D({ letter, lit, target, label, onSlow }: Harp3DProps) {
+export default function Harp3D({ letter, lit, targets = [], label, onSlow }: Harp3DProps) {
   const [visible, setVisible] = useState(true)
   useEffect(() => {
     const check = () => setVisible(document.visibilityState === 'visible')
     document.addEventListener('visibilitychange', check)
     return () => document.removeEventListener('visibilitychange', check)
   }, [])
-  const playing = lit.some((s) => s.hole === target?.hole && s.dir === target.dir)
-  const moving = lit.length > 0 || target !== undefined
+  const waiting = targets.filter((t) => !lit.some((s) => s.hole === t.hole && s.dir === t.dir))
+  const moving = lit.length > 0 || targets.length > 0
   return (
     <div className="harp3d" role="img" aria-label={label}>
       <Canvas
@@ -231,9 +231,9 @@ export default function Harp3D({ letter, lit, target, label, onSlow }: Harp3DPro
         <Watch onSlow={onSlow} />
         <directionalLight position={[-5, 9, 7]} intensity={2.1} color="#fff0d6" />
         <Turntable>
-          <Body letter={letter} lit={lit} target={target} />
+          <Body letter={letter} lit={lit} targets={targets} />
           {lit.map((s) => <Air key={`${s.dir}${s.hole}`} spot={s} faint={false} />)}
-          {target && !playing && <Air spot={target} faint />}
+          {waiting.map((s) => <Air key={`w${s.dir}${s.hole}`} spot={s} faint />)}
         </Turntable>
       </Canvas>
     </div>

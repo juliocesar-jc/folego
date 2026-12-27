@@ -1,5 +1,6 @@
 import type { Heard } from '../audio/listener.ts'
 import { tab, type Harp, type HarpNote } from './harmonica.ts'
+import { chordOf } from './chords.ts'
 import { noteName } from './notes.ts'
 
 export type TrialKind = 'quick' | 'full'
@@ -38,6 +39,7 @@ export const target = (t: Trial): TrialItem | undefined => t.items[t.index]
 
 export function describeHeard(h: Heard): string {
   if (h.kind === 'two') return `${h.holes.map((hole) => tab({ hole, dir: h.dir })).join('+')}`
+  if (h.kind === 'chord') return chordOf(h.midis)?.letter ?? h.midis.map((m) => noteName(m).letter).join('+')
   const cents = 'cents' in h ? ` (${h.cents > 0 ? '+' : ''}${h.cents})` : ''
   if (h.kind === 'note') return h.notes.map(tab).join(' ou ') + cents
   if (h.kind === 'bend') return `${tab(h.from)} dobrada para ${noteName(h.midi).letter}${cents}`

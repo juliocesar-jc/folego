@@ -51,16 +51,17 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
   })
 }
 
-const TABS = ['', 'trilha', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'microfone', 'adicionar', 'montar']
+const TABS = ['', 'trilha', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'microfone', 'adicionar', 'adicionar/foto', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947', 'montar']
 /** Telas de treino: cabem sem rolar, porque as mãos estão na gaita. */
-const STAGES = ['licao/um-furo', 'licao/dois-aspirado', 'musica/saints/learn', 'musica/susanna/slow', 'treino']
+const STAGES = ['licao/um-furo', 'licao/dois-aspirado', 'licao/acordes-trem', 'musica/saints/learn', 'musica/susanna/slow', 'treino']
 
 async function check(page: Page, name: string, path: string, stage: boolean, prefix = 'gaita') {
   await page.goto(`/#/${path}`)
   await page.waitForTimeout(stage ? 600 : 250)
   if (await page.getByRole('button', { name: 'Ligar o microfone' }).isVisible()) await page.getByRole('button', { name: 'Ligar o microfone' }).click()
+  if (path === 'adicionar/foto') await page.getByRole('heading', { name: 'Fotografar partitura' }).waitFor()
   if (path.startsWith('musica/') && stage) await page.locator('.strip').waitFor()
-  await page.screenshot({ path: `test-results/${name}-${prefix}-${path.replaceAll('/', '-') || 'hoje'}.png` })
+  await page.screenshot({ path: `test-results/${name}-${prefix}-${path.replaceAll(/[/%]/g, '-') || 'hoje'}.png` })
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   expect(wide, path).toBeLessThanOrEqual(0)
   if (!stage) return
@@ -74,7 +75,7 @@ async function check(page: Page, name: string, path: string, stage: boolean, pre
 /** Uma tela de cada tipo nos outros dois instrumentos. */
 const OTHERS = {
   flauta: ['trilha', 'musicas', 'progresso', 'licao/f-si', 'musica/ode/learn', 'musica/ode/slow'],
-  escaleta: ['trilha', 'licao/e-cinco-notas', 'licao/e-criar', 'musica/saints/learn', 'musica/saints/slow'],
+  escaleta: ['trilha', 'licao/e-cinco-notas', 'licao/e-criar', 'licao/e-tres-notas', 'musica/saints/learn', 'musica/saints/slow'],
 }
 for (const [name, [width, height]] of Object.entries(SIZES)) {
   for (const [instrument, paths] of Object.entries(OTHERS)) {
@@ -95,5 +96,37 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
       id: `${i}${j}`, at: Date.now() - 1e6, day: d, kind: 'drill', ref: 'limpa-sopro', skill, score: 70 + i * 20, misses: ['-2'],
     }))))
     for (const path of [...TABS, ...STAGES]) await check(page, name, path, STAGES.includes(path))
+  })
+}
+
+for (const [instrument, lesson, cards] of [['gaita', 'acordes-trem', 3], ['escaleta', 'e-tres-notas', 3], ['escaleta', 'e-duas-vozes', 1]] as const) {
+  test(`acordes na fita e no instrumento: ${lesson}`, async ({ page }) => {
+    await skipWelcome(page, { instrument })
+    for (const [width, height] of [SIZES.deitado, SIZES['em-pe']]) {
+      await page.setViewportSize({ width, height })
+      await page.goto(`/#/licao/${lesson}`)
+      await page.reload()
+      for (let i = 0; i < cards; i++) await page.getByRole('button', { name: 'Próximo' }).click()
+      await page.getByRole('button', { name: 'Praticar' }).click()
+      await page.locator('.strip').waitFor()
+      await page.screenshot({ path: `test-results/acorde-${lesson}-${width}.png` })
+      const cut = await page.evaluate(() => [...document.querySelectorAll('.strip .cell')].filter((c) => {
+        const box = c.getBoundingClientRect()
+        return [...c.children].filter((e) => e.textContent).some((e) => {
+          const r = document.createRange()
+          r.selectNodeContents(e)
+          const t = r.getBoundingClientRect()
+          return t.right > box.right || t.bottom > box.bottom + 1 || t.top < box.top - 1
+        })
+      }).map((c) => c.textContent))
+      expect(cut, `texto cortado em ${width}`).toEqual([])
+      if (instrument !== 'gaita') continue
+      // Os três furos pedidos precisam aparecer: contorno e seta inteiros na tela.
+      const seen = await page.evaluate(() => [...document.querySelectorAll('.halo, .harmonica .air')].filter((e) => {
+        const b = e.getBoundingClientRect()
+        return b.width > 5 && b.height > 5 && b.bottom <= innerHeight && b.right <= innerWidth
+      }).length)
+      expect(seen, `furos visíveis em ${width}`).toBe(6)
+    }
   })
 }

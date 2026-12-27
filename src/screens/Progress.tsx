@@ -9,6 +9,7 @@ import { SKILLS } from '../content/lessons.ts'
 import { allSongs } from '../content/songs.ts'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
 import { go } from '../router.ts'
+import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { WeekNote } from './AiCoach.tsx'
 import { Recordings } from './SongPage.tsx'
@@ -19,6 +20,7 @@ const SKILL_STATE: Record<SkillReport['state'], string> = { new: 'Ainda não tre
 
 export function Progress() {
   const { attempts: every, practice, settings, today, instrument: { id: inst } } = useStore()
+  const { info } = useAccount()
   // Dias e minutos somam tudo; técnica e repertório são de cada instrumento.
   const attempts = useMemo(() => every.filter((a) => playedOn(a) === inst), [every, inst])
   const trained = useMemo(() => trainedDays(practice), [practice])
@@ -59,6 +61,7 @@ export function Progress() {
   return (
     <div className="progress">
       <header className="page-head"><h1>Seu progresso</h1><InstrumentPicker /></header>
+      {info?.ready && info.person && <button className="quiet only-narrow" onClick={() => go('amigos')}><Icon name="friends" />Amigos</button>}
       <WeekNote />
       <dl className="stats velvet">
         <div className="week-stat"><dt>Esta semana</dt><dd><Ring value={now.done / settings.goal} />{now.done} <small>de {settings.goal} treinos</small></dd></div>

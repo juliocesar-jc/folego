@@ -6,3 +6,4 @@ playwright-report
 tests/.audio
 *.local
 .env*
+scripts/catalogo/.cache
