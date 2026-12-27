@@ -1,0 +1,168 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { dayKey } from '../coach/days.ts'
+import type { Attempt, Practice } from '../coach/progress.ts'
+import type { Context as CoachContext } from '../coach/plan.ts'
+import { setOwnSongs } from '../content/songs.ts'
+import { buildInstrument, type Instrument } from '../music/instrument.ts'
+import type { Song } from '../music/song.ts'
+import { DEFAULTS, loadAll, put, type Settings, type Workout } from './db.ts'
+
+interface Data {
+  attempts: Attempt[]
+  practice: Practice[]
+  settings: Settings
+  /** Músicas adicionadas pela pessoa. */
+  songs: Song[]
+  workouts: Workout[]
+}
+
+interface Store extends Data {
+  instrument: Instrument
+  today: string
+  coach: CoachContext
+  addAttempt: (a: Omit<Attempt, 'id' | 'at' | 'day'>) => void
+  addPractice: (seconds: number, silent: boolean) => void
+  set: (change: Partial<Settings>) => void
+  saveSong: (song: Song) => void
+  removeSong: (id: string) => void
+  saveWorkout: (w: Omit<Workout, 'updated'>) => void
+  removeWorkout: (id: string) => void
+  reload: () => Promise<void>
+}
+
+const StoreContext = createContext<Store | null>(null)
+
+export function useStore(): Store {
+  const store = useContext(StoreContext)
+  if (!store) throw new Error('useStore fora do StoreProvider')
+  return store
+}
+
+function useToday(): string {
+  const [today, setToday] = useState(() => dayKey(new Date()))
+  useEffect(() => {
+    const check = () => setToday(dayKey(new Date()))
+    const id = setInterval(check, 60_000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [])
+  return today
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<Data | null>(null)
+  const [broken, setBroken] = useState(false)
+  const today = useToday()
+
+  /** Gravações em andamento: reler o banco no meio delas apagaria da tela o que acabou de entrar. */
+  const writing = useRef<Promise<unknown>>(Promise.resolve())
+  const reload = useCallback(async () => {
+    for (;;) {
+      const before = writing.current
+      await before
+      const next = await loadAll()
+      if (writing.current === before) return setData(next)
+    }
+  }, [])
+  useEffect(() => {
+    reload().catch(() => {
+      // Navegação privada pode bloquear o banco: o app funciona, mas não guarda.
+      setBroken(true)
+      setData({ attempts: [], practice: [], settings: DEFAULTS, songs: [], workouts: [] })
+    })
+  }, [reload])
+
+  const stamp = () => ({ id: crypto.randomUUID(), at: Date.now(), day: dayKey(new Date()) })
+  const save = useCallback((work: Promise<unknown>) => {
+    writing.current = Promise.all([writing.current, work.catch(() => setBroken(true))])
+  }, [])
+
+  const addAttempt = useCallback<Store['addAttempt']>((a) => {
+    const row = { ...a, ...stamp() }
+    setData((d) => d && { ...d, attempts: [...d.attempts, row] })
+    save(put('attempt', [row]))
+  }, [save])
+
+  const addPractice = useCallback<Store['addPractice']>((seconds, silent) => {
+    if (seconds < 5) return
+    const row = { seconds: Math.round(seconds), silent, ...stamp() }
+    setData((d) => d && { ...d, practice: [...d.practice, row] })
+    save(put('practice', [row]))
+  }, [save])
+
+  const set = useCallback<Store['set']>((change) => {
+    setData((d) => d && { ...d, settings: { ...d.settings, ...change } })
+    save(put('setting', Object.entries(change).map(([key, value]) => ({ key, value, updated: Date.now() }))))
+  }, [save])
+
+  const saveSong = useCallback<Store['saveSong']>((song) => {
+    setData((d) => d && { ...d, songs: [song, ...d.songs.filter((s) => s.id !== song.id)] })
+    save(put('song', [{ id: song.id, song, updated: Date.now() }]))
+  }, [save])
+  const removeSong = useCallback<Store['removeSong']>((id) => {
+    setData((d) => d && { ...d, songs: d.songs.filter((s) => s.id !== id) })
+    save(put('song', [{ id, song: null, updated: Date.now() }]))
+  }, [save])
+
+  const saveWorkout = useCallback<Store['saveWorkout']>((w) => {
+    const row = { ...w, updated: Date.now() }
+    setData((d) => d && { ...d, workouts: [row, ...d.workouts.filter((o) => o.id !== w.id)] })
+    save(put('workout', [row]))
+  }, [save])
+  const removeWorkout = useCallback<Store['removeWorkout']>((id) => {
+    setData((d) => d && { ...d, workouts: d.workouts.filter((o) => o.id !== id) })
+    save(put('workout', [{ id, name: '', instrument: 'gaita', blocks: [], updated: Date.now(), deleted: true }]))
+  }, [save])
+
+  const { instrument: kind, harp, flute, keys } = data?.settings ?? DEFAULTS
+  const instrument = useMemo(() => buildInstrument(kind, { harp, flute, keys }), [kind, harp, flute, keys])
+  const songs = data?.songs
+  // Antes de desenhar as telas: elas procuram as músicas pelo id.
+  useMemo(() => setOwnSongs(songs ?? []), [songs])
+
+  const value = useMemo<Store | null>(() => data && {
+    ...data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout,
+    coach: { attempts: data.attempts, practice: data.practice, today, goalSong: data.settings.goalSong, instrument },
+  }, [data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout])
+
+  if (!value) return <main className="loading" aria-busy="true"><p className="logo">Fôlego</p></main>
+  return (
+    <StoreContext value={value}>
+      {broken && <p className="problem banner" role="alert">Este navegador não está deixando guardar o progresso. Saia do modo privado para não perder os treinos.</p>}
+      {children}
+    </StoreContext>
+  )
+}
+
+/** Conta o tempo de treino da tela enquanto ela está visível e grava ao sair. */
+export function usePracticeClock(silent: boolean, active = true) {
+  const { addPractice } = useStore()
+  const seconds = useRef(0)
+  useEffect(() => {
+    if (!active) return
+    let last = performance.now()
+    const tick = () => {
+      const now = performance.now()
+      if (document.visibilityState === 'visible') seconds.current += Math.min(2, (now - last) / 1000)
+      last = now
+    }
+    const flush = () => {
+      tick()
+      const total = seconds.current
+      seconds.current = 0
+      addPractice(total, silent)
+    }
+    const id = setInterval(tick, 1000)
+    // No celular o app pode ser encerrado em segundo plano: grava ao esconder.
+    const hide = () => document.visibilityState === 'hidden' && flush()
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', hide)
+      flush()
+    }
+  }, [silent, active, addPractice])
+}

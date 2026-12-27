@@ -1,0 +1,139 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Heard } from '../audio/listener.ts'
+import type { Microphone } from '../audio/microphone.ts'
+import { playNotes, type Player } from '../audio/synth.ts'
+import { ask, correct } from '../coach/feedback.ts'
+import { Icon } from '../components/Icon.tsx'
+import { InstrumentView } from '../components/InstrumentView.tsx'
+import { TabStrip } from '../components/TabStrip.tsx'
+import type { PlayNote } from '../music/arrange.ts'
+import type { Instrument } from '../music/instrument.ts'
+import { heardKey, heardPlays } from './heard.ts'
+import { follow, followScore, holdProgress, isDone, skipStep, startFollow } from './follow.ts'
+import { missOf, type Outcome } from './task.ts'
+
+const QUIET_MS = 7000
+
+interface Props {
+  mic: Microphone
+  inst: Instrument
+  notes: (PlayNote & { hold?: number })[]
+  /** Desvio máximo de afinação aceito. */
+  tolerance?: number
+  /** Segundos por tempo, para ouvir o exemplo. */
+  beat: number
+  beatsPerBar?: number
+  bars?: number
+  tip: string
+  header: ReactNode
+  onDone: (o: Outcome) => void
+}
+
+/** A tablatura espera a nota certa. O desenho grande mostra onde e como tocar. */
+export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, bars, tip, header, onDone }: Props) {
+  const [state, setState] = useState(() => startFollow(notes.map(({ midi, hold }) => ({ midi, hold, tolerance }))))
+  const [heard, setHeard] = useState<Heard>({ kind: 'silence' })
+  const [quiet, setQuiet] = useState(false)
+  const [demo, setDemo] = useState<number | null>(null)
+  const player = useRef<Player | null>(null)
+  const stage = useRef<HTMLElement>(null)
+  const latest = useRef(state)
+  latest.current = state
+
+  useEffect(() => {
+    let shown = ''
+    return mic.listen(inst, (r) => {
+      const now = performance.now()
+      stage.current?.style.setProperty('--level', r.level.toFixed(2))
+      stage.current?.style.setProperty('--hold', holdProgress(latest.current, now).toFixed(3))
+      const key = heardKey(r.heard)
+      if (key !== shown) {
+        shown = key
+        setHeard(r.heard)
+      }
+      setState((s) => follow(s, { now, heard: r.heard, steady: r.steady, attack: r.attack }))
+    })
+  }, [mic, inst])
+
+  const done = isDone(state)
+  const finish = useRef(onDone)
+  finish.current = onDone
+  useEffect(() => {
+    if (!done) return
+    const s = latest.current
+    // Deixa a última nota aparecer acesa antes de trocar de tela.
+    const id = setTimeout(() => finish.current({
+      score: followScore(s),
+      misses: s.wrong.flatMap((w, i) => (w.length ? [missOf(notes[i]!)] : [])),
+    }), 500)
+    return () => clearTimeout(id)
+  }, [done, notes])
+
+  const silent = heard.kind === 'silence'
+  useEffect(() => {
+    setQuiet(false)
+    if (!silent) return
+    const id = setTimeout(() => setQuiet(true), QUIET_MS)
+    return () => clearTimeout(id)
+  }, [silent, state.index])
+
+  const stop = useCallback(() => {
+    player.current?.stop()
+    player.current = null
+    mic.mute(0)
+  }, [mic])
+  useEffect(() => stop, [stop])
+
+  const listen = () => {
+    if (player.current) return stop()
+    const from = Math.min(state.index, notes.length - 1)
+    const part = notes.slice(from, from + 8)
+    const zero = part[0]!.start
+    player.current = playNotes(
+      mic.context,
+      part.map((n) => ({ midi: n.midi, from: (n.start - zero) * beat, seconds: n.beats * beat })),
+      (i) => {
+        setDemo(i < 0 ? null : from + i)
+        if (i < 0) player.current = null
+      },
+    )
+    mic.mute(player.current.length + 350)
+  }
+
+  const want = notes[state.index]
+  const shownNote = demo !== null ? notes[demo] : want
+  const lit = useMemo(() => (demo !== null ? [notes[demo]!] : heardPlays(inst, heard)), [demo, heard, notes, inst])
+  const say = demo !== null
+    ? 'Ouça e acompanhe no desenho.'
+    : !want
+      ? 'Isso!'
+      : state.last
+        ? correct(inst, state.last, want)
+        : quiet
+          ? 'Ainda não ouvi nada. Chegue mais perto do celular.'
+          : state.index === 0
+            ? tip
+            : want.hold
+              ? `${ask(inst, want).slice(0, -1)} e segure.`
+              : ask(inst, want)
+
+  return (
+    <main className="play follow" ref={stage}>
+      <header className="bar">
+        {header}
+        <span className="grow" />
+        <button className="quiet" onClick={listen}><Icon name={demo !== null ? 'close' : 'sound'} />{demo !== null ? 'Parar' : 'Ouvir'}</button>
+        <button className="quiet" onClick={() => setState(skipStep)}>Pular nota</button>
+        <span className="count">{Math.min(state.index + 1, notes.length)} de {notes.length}</span>
+      </header>
+      <TabStrip notes={notes} index={demo ?? state.index} beatsPerBar={beatsPerBar} bars={bars} />
+      <p className={`say ${state.last && demo === null ? 'fix' : ''}`} role="status">
+        {want?.hold && <span className="hold" aria-hidden="true"><i /></span>}
+        {say}
+      </p>
+      <div className="harp-big">
+        <InstrumentView big inst={inst} lit={lit} target={demo !== null ? undefined : shownNote} say={want ? ask(inst, want) : ''} />
+      </div>
+    </main>
+  )
+}

@@ -1,0 +1,18 @@
+import type { Heard } from '../audio/listener.ts'
+import { playOf, spotPlay, type Instrument, type Play } from '../music/instrument.ts'
+
+/** Só muda quando a tela precisa mudar, para não redesenhar a cada quadro. */
+export const heardKey = (h: Heard) =>
+  h.kind === 'two' ? `two${h.dir}${h.holes[0]}` : 'midi' in h ? `${h.kind}${h.midi}:${Math.round(h.cents / 5)}` : h.kind
+
+/** O que acender no desenho. */
+export function heardPlays(inst: Instrument, h: Heard): Play[] {
+  if (inst.id === 'gaita') {
+    if (h.kind === 'two') return h.holes.map((hole) => spotPlay(inst.harp, { hole, dir: h.dir }))
+    if (h.kind === 'note') return h.notes.map((n) => spotPlay(inst.harp, { hole: n.hole, dir: n.dir }))
+    if (h.kind === 'bend' || h.kind === 'over') return [spotPlay(inst.harp, { hole: h.from.hole, dir: h.from.dir })]
+    return []
+  }
+  const play = 'midi' in h ? playOf(inst, h.midi) : null
+  return play ? [play] : []
+}

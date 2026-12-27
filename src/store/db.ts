@@ -1,0 +1,150 @@
+import Dexie, { type EntityTable } from 'dexie'
+import type { Kind } from '../../shared/sync.ts'
+import type { Block } from '../coach/plan.ts'
+import type { Attempt, Pause, Practice } from '../coach/progress.ts'
+import type { HarpKey } from '../music/harmonica.ts'
+import type { InstrumentId, MelodicaKeys } from '../music/instrument.ts'
+import type { FluteSystem } from '../music/recorder.ts'
+import type { Song } from '../music/song.ts'
+
+export interface Recording {
+  id: string
+  at: number
+  song: string
+  score: number
+  audio: Blob
+}
+
+/** Música da pessoa. Sem `song`, foi apagada: a marca avisa os outros aparelhos. */
+export interface OwnSong {
+  id: string
+  song: Song | null
+  updated: number
+}
+
+export interface Workout {
+  id: string
+  name: string
+  instrument: InstrumentId
+  blocks: Block[]
+  updated: number
+  deleted?: boolean
+}
+
+export interface Settings {
+  welcomed: boolean
+  instrument: InstrumentId
+  harp: HarpKey
+  flute: FluteSystem
+  keys: MelodicaKeys
+  headphones: boolean
+  /** Atraso extra do som neste aparelho, em segundos. */
+  lag: number
+  minutes: number
+  /** Treinos por semana. */
+  goal: number
+  goalSong: string | null
+  goalSince: string | null
+  /** Depois desta hora, o treino silencioso vem primeiro. */
+  quietAfter: number
+  pauses: Pause[]
+  reminder: { on: boolean; time: string; days: number[] }
+  /** 3D pesou neste aparelho: usar o desenho. */
+  flatHarp: boolean
+  /** Mostrar partitura junto da tablatura. */
+  staff: boolean
+  /** Coach com IA: desligado até a pessoa ativar. */
+  ai: boolean
+  /** Comentário da IA sobre a semana que começou neste dia. */
+  weekNote: { week: string; text: string } | null
+}
+
+export const DEFAULTS: Settings = {
+  welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, lag: 0, minutes: 15, goal: 5,
+  goalSong: null, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
+  flatHarp: false, staff: false, ai: false, weekNote: null,
+}
+
+/** Dependem do aparelho, então não acompanham a conta. */
+export const LOCAL_SETTINGS: (keyof Settings)[] = ['flatHarp', 'headphones', 'lag', 'reminder', 'welcomed']
+
+export interface SettingRow {
+  key: string
+  value: unknown
+  updated?: number
+}
+
+
+export const db = new Dexie('folego') as Dexie & {
+  attempts: EntityTable<Attempt, 'id'>
+  practice: EntityTable<Practice, 'id'>
+  recordings: EntityTable<Recording, 'id'>
+  settings: EntityTable<SettingRow, 'key'>
+  songs: EntityTable<OwnSong, 'id'>
+  workouts: EntityTable<Workout, 'id'>
+  /** O que mudou aqui e ainda não foi para a conta. */
+  pending: EntityTable<{ key: string; kind: Kind; id: string }, 'key'>
+}
+
+// Cada treino é um registro novo com id próprio: dois aparelhos nunca apagam o do outro.
+db.version(1).stores({
+  attempts: 'id, day, at',
+  practice: 'id, day',
+  recordings: 'id, song, at',
+  settings: 'key',
+})
+db.version(2).stores({ songs: 'id', workouts: 'id', pending: 'key' })
+
+export const TABLE_OF = { attempt: 'attempts', practice: 'practice', song: 'songs', workout: 'workouts', setting: 'settings' } as const
+
+/** Grava e anota que a conta ainda não tem esta versão. */
+export async function put(kind: Kind, rows: object[]): Promise<void> {
+  const table = db.table(TABLE_OF[kind])
+  const idOf = (row: object) => (kind === 'setting' ? (row as SettingRow).key : (row as { id: string }).id)
+  const shared = rows.filter((r) => kind !== 'setting' || !LOCAL_SETTINGS.includes(idOf(r) as keyof Settings))
+  await db.transaction('rw', table, db.pending, async () => {
+    await table.bulkPut(rows)
+    await db.pending.bulkPut(shared.map((r) => ({ key: `${kind}:${idOf(r)}`, kind, id: idOf(r) })))
+  })
+}
+
+export async function loadAll() {
+  const [attempts, practice, saved, songs, workouts] = await Promise.all([
+    db.attempts.toArray(), db.practice.toArray(), db.settings.toArray(), db.songs.toArray(), db.workouts.toArray(),
+  ])
+  const settings = { ...DEFAULTS, ...Object.fromEntries(saved.map((s) => [s.key, s.value])) } as Settings
+  return {
+    attempts, practice, settings,
+    songs: songs.toSorted((a, b) => b.updated - a.updated).flatMap((s) => s.song ?? []),
+    workouts: workouts.filter((w) => !w.deleted).toSorted((a, b) => b.updated - a.updated),
+  }
+}
+
+export async function exportData(): Promise<Blob> {
+  const data = await loadAll()
+  return new Blob([JSON.stringify({ app: 'folego', version: 2, ...data }, null, 1)], { type: 'application/json' })
+}
+
+export const isSong = (s: unknown): s is Song => {
+  const song = s as Song
+  return typeof song?.id === 'string' && typeof song.title === 'string' && song.beats > 0 && song.beatsPerBar > 0 && Array.isArray(song.chords) &&
+    Array.isArray(song.notes) && song.notes.every((n) => Number.isFinite(n?.midi) && Number.isFinite(n.start) && n.beats > 0)
+}
+
+/** Soma os registros do arquivo aos que já existem; nada é apagado. */
+export async function importData(file: File): Promise<number> {
+  const data = JSON.parse(await file.text()) as Partial<Record<string, unknown>>
+  const valid = (list: unknown, amount: 'score' | 'seconds'): list is { id: string; day: string }[] =>
+    Array.isArray(list) && list.every((r) => typeof r?.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r?.day) && Number.isFinite(r[amount]) && Number.isFinite(r.at))
+  if (data.app !== 'folego' || !valid(data.attempts, 'score') || !valid(data.practice, 'seconds')) throw new Error('arquivo inválido')
+  const songs = Array.isArray(data.songs) ? data.songs.filter(isSong) : []
+  const workouts = Array.isArray(data.workouts) ? (data.workouts as Workout[]).filter((w) => typeof w?.id === 'string' && Array.isArray(w.blocks)) : []
+  await put('attempt', data.attempts)
+  await put('practice', data.practice)
+  await put('song', songs.map((song) => ({ id: song.id, song: { ...song, own: true }, updated: Date.now() })))
+  await put('workout', workouts)
+  return data.attempts.length + data.practice.length + songs.length + workouts.length
+}
+
+/** Limpa este aparelho por completo. */
+export const wipe = () => db.delete()

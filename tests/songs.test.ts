@@ -1,0 +1,122 @@
+import { describe, expect, test } from 'vitest'
+import { fitOf } from '../src/coach/reach.ts'
+import { drillsOf, instrumentOfDrill, jamById, jamsOf, lessonsOf, SKILLS, skillsOf } from '../src/content/lessons.ts'
+import { findSong, GOAL_SONGS, SONGS, songById } from '../src/content/songs.ts'
+import { toAbc } from '../src/music/abc.ts'
+import { HARP_KEYS } from '../src/music/harmonica.ts'
+import { buildInstrument, INSTRUMENT_IDS, range, type Instrument } from '../src/music/instrument.ts'
+import { playsOf } from '../src/music/plays.ts'
+import { barsOf, chordName, sliceBars, STYLES } from '../src/music/song.ts'
+
+const gear = { harp: 'C', flute: 'german', keys: 32 } as const
+const C = buildInstrument('gaita', gear)
+const ALL: Instrument[] = [
+  ...HARP_KEYS.map((harp) => buildInstrument('gaita', { ...gear, harp })),
+  buildInstrument('flauta', gear), buildInstrument('flauta', { ...gear, flute: 'baroque' }), buildInstrument('escaleta', gear), buildInstrument('escaleta', { ...gear, keys: 37 }),
+]
+const tabs = (id: string) => fitOf(songById(id), C).arrangement.notes.map((n) => n.label.replace('−', '-')).join(' ')
+
+describe('músicas', () => {
+  test('cem músicas, trinta ou mais brasileiras, sem ids repetidos e com origem', () => {
+    expect(SONGS.length).toBeGreaterThanOrEqual(100)
+    expect(new Set(SONGS.map((s) => s.id)).size).toBe(SONGS.length)
+    expect(SONGS.filter((s) => s.style === 'brasileira').length).toBeGreaterThanOrEqual(30)
+    for (const s of SONGS) {
+      expect(STYLES[s.style], s.id).toBeTruthy()
+      expect(s.origin.length, s.id).toBeGreaterThan(3)
+      expect(s.chords.length, s.id).toBeGreaterThan(0)
+    }
+  })
+  test('compassos completos e notas sem sobreposição', () => {
+    for (const song of SONGS) {
+      expect(barsOf(song) * song.beatsPerBar, song.id).toBeCloseTo(song.beats, 5)
+      song.notes.forEach((n, i) => {
+        const next = song.notes[i + 1]
+        if (next) expect(n.start + n.beats, `${song.id} nota ${i}`).toBeLessThanOrEqual(next.start + 1e-6)
+      })
+    }
+  })
+  test('tocam inteiras nos três instrumentos, dentro da extensão', () => {
+    const lost: string[] = []
+    for (const inst of ALL) {
+      const [low, high] = range(inst)
+      for (const song of SONGS) {
+        const { arrangement } = fitOf(song, inst)
+        if (arrangement.missing) lost.push(`${inst.id} ${song.id}: ${arrangement.missing}`)
+        for (const n of arrangement.notes) if (n.midi < low || n.midi > high) lost.push(`${inst.id} ${song.id} fora: ${n.midi}`)
+      }
+    }
+    expect(lost).toEqual([])
+  })
+  test('a melodia mantém os intervalos em qualquer instrumento', () => {
+    for (const inst of ALL) for (const song of SONGS) {
+      const { notes } = fitOf(song, inst).arrangement
+      const shift = notes[0]!.midi - song.notes[0]!.midi
+      notes.forEach((n, i) => expect(n.midi - song.notes[i]!.midi, `${song.id} ${inst.id}`).toBe(shift))
+    }
+  })
+  test('tablaturas conferidas à mão', () => {
+    expect(tabs('saints')).toMatch(/^4 5 -5 6 4 5 -5 6 4 5 -5 6 5 4 5 -4 5 5 -4 4 4 5 6 6 6 -5 5 -5 6 5 4 -4 4$/)
+    expect(tabs('ode')).toMatch(/^5 5 -5 6 6 -5 5 -4 4 4 -4 5 5 -4 -4 /)
+    expect(tabs('amazing')).toBe('6 7 8 7 8 -8 7 -6 6 6 7 8 7 8 -8 9 8 9 8 7 8 -8 7 -6 6 6 7 8 7 8 -8 7')
+    expect(tabs('susanna')).toMatch(/^4 -4 5 6 6 -6 6 5 4 -4 5 5 -4 4 -4 /)
+  })
+  test('as cinco da meta existem e são do nível certo', () => {
+    for (const id of GOAL_SONGS) {
+      expect(findSong(id)).toBeDefined()
+      expect(fitOf(songById(id), C).level, id).toBeLessThanOrEqual(2)
+    }
+  })
+  test('trecho recomeça do zero', () => {
+    const part = sliceBars(songById('saints'), 4, 8)
+    expect(part.beats).toBe(16)
+    expect(part.notes[0]!.start).toBe(1)
+    expect(part.notes.every((n) => n.start < 16)).toBe(true)
+  })
+  test('quase todas têm partitura', () => {
+    const none = SONGS.filter((s) => toAbc(s, fitOf(s, C).arrangement, 'gaita') === null)
+    expect(none.map((s) => s.id).length).toBeLessThanOrEqual(5)
+  })
+})
+
+describe('trilhas', () => {
+  test('todo exercício e toda demonstração existem no instrumento', () => {
+    for (const inst of ALL) {
+      for (const d of drillsOf(inst.id)) expect(playsOf(inst, d.notes).length, `${inst.id} ${d.id}`).toBe(d.notes.trim().split(/\s+/).length)
+      for (const l of lessonsOf(inst.id)) for (const c of l.cards) if (c.demo) expect(playsOf(inst, c.demo).length, `${l.id}: ${c.demo}`).toBe(c.demo.trim().split(/\s+/).length)
+      for (const j of jamsOf(inst.id)) if (jamById(j.id).notes) expect(playsOf(inst, jamById(j.id).notes).length).toBeGreaterThan(2)
+    }
+  })
+  test('as lições apontam para o que existe, em ordem de nível e com fonte', () => {
+    for (const inst of INSTRUMENT_IDS) {
+      const lessons = lessonsOf(inst)
+      expect(new Set(lessons.map((l) => l.level)), inst).toEqual(new Set([0, 1, 2, 3, 4, 5]))
+      lessons.forEach((l, i) => {
+        expect(l.instrument).toBe(inst)
+        expect(l.source.url).toMatch(/^https:/)
+        if (i) expect(l.level, l.id).toBeGreaterThanOrEqual(lessons[i - 1]!.level)
+        const e = l.exercise
+        if (e.kind === 'drill') expect(drillsOf(inst).map((d) => d.id), l.id).toContain(e.drill)
+        if (e.kind === 'song' || e.kind === 'tap') expect(findSong(e.song), l.id).toBeDefined()
+        if (e.kind === 'jam') expect(['improviso', ...jamsOf(inst).map((j) => j.id)], l.id).toContain(e.jam)
+      })
+    }
+  })
+  test('todo exercício treina uma técnica conhecida do próprio instrumento', () => {
+    for (const inst of INSTRUMENT_IDS) for (const d of drillsOf(inst)) {
+      expect(skillsOf(inst) as string[], d.id).toContain(d.skill)
+      expect(instrumentOfDrill(d.id)).toBe(inst)
+      expect(SKILLS[d.skill as keyof typeof SKILLS].name).toBeTruthy()
+    }
+  })
+  test('tempo e dedo escritos no exercício', () => {
+    expect(playsOf(C, "-4*900 5 -3''")).toMatchObject([{ hold: 900, midi: 74 }, { midi: 76 }, { midi: 69, spot: { hole: 3, dir: 'draw', bend: 2 } }])
+    expect(playsOf(buildInstrument('escaleta', gear), 'C4@1*2000')).toMatchObject([{ midi: 60, finger: 1, hold: 2000 }])
+  })
+})
+
+test('cifra acompanha o tom da gaita', () => {
+  expect(chordName('G7', 0, false)).toBe('G7')
+  expect(chordName('C', 10, true)).toBe('B♭')
+  expect(chordName('Dm', 4, false)).toBe('F♯m')
+})

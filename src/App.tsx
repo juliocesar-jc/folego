@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react'
+import { dailyPlan, type Block, type Plan } from './coach/plan.ts'
+import { Shell } from './components/Shell.tsx'
+import { lessonById } from './content/lessons.ts'
+import { findSong } from './content/songs.ts'
+import { MicProvider } from './practice/mic.tsx'
+import { pushState, sync } from './push.ts'
+import { go, useRoute } from './router.ts'
+import { AiCoach } from './screens/AiCoach.tsx'
+import { AddSong } from './screens/AddSong.tsx'
+import { LessonPage } from './screens/LessonPage.tsx'
+import { Privacy, Terms } from './screens/Legal.tsx'
+import { MicTest } from './screens/MicTest.tsx'
+import { Path } from './screens/Path.tsx'
+import { Progress } from './screens/Progress.tsx'
+import { Session } from './screens/Session.tsx'
+import { SettingsScreen } from './screens/Settings.tsx'
+import { SongPage, SongPractice } from './screens/SongPage.tsx'
+import { Songs } from './screens/Songs.tsx'
+import { Today } from './screens/Today.tsx'
+import { Welcome } from './screens/Welcome.tsx'
+import { WorkoutEditor } from './screens/Workout.tsx'
+import { AccountProvider } from './store/account.tsx'
+import { StoreProvider, useStore } from './store/store.tsx'
+
+const isMode = (m?: string) => m === 'learn' || m === 'slow' || m === 'play'
+
+/** O servidor de lembretes precisa saber se hoje já teve treino. */
+function useReminderSync() {
+  const { settings, attempts, practice } = useStore()
+  const state = settings.reminder.on ? JSON.stringify(pushState(settings, attempts, practice)) : null
+  useEffect(() => {
+    if (!state) return
+    const id = setTimeout(() => sync(JSON.parse(state)), 1500)
+    return () => clearTimeout(id)
+  }, [state])
+}
+
+function Screens() {
+  const [page = '', id, mode, options = ''] = useRoute()
+  const { settings, coach } = useStore()
+  const [plan, setPlan] = useState<{ plan: Plan; key: number } | null>(null)
+  const [workout, setWorkout] = useState<{ id?: string; name: string; blocks: Block[] } | null>(null)
+  useReminderSync()
+
+  if (page === 'privacidade') return <Privacy />
+  if (page === 'termos') return <Terms />
+  // Quem volta do login ou chega por convite precisa ver a conta antes da primeira lição.
+  if (!settings.welcomed && page !== 'microfone' && page !== 'ajustes') return <Welcome />
+
+  if (page === 'licao') {
+    const lesson = lessonById(id ?? '')
+    if (lesson) return <LessonPage key={lesson.id} lesson={lesson} />
+  }
+  if (page === 'musica') {
+    const song = findSong(id ?? '')
+    if (song && isMode(mode)) return <SongPractice key={`${id}/${mode}/${options}`} song={song} mode={mode} options={options} />
+    if (song) return <SongPage key={song.id} song={song} />
+  }
+  if (page === 'treino') return <Session key={plan?.key} plan={plan?.plan ?? dailyPlan(coach, settings.minutes)} />
+  if (page === 'adicionar') return <AddSong key={mode} edit={id === 'editor' ? mode : undefined} />
+  if (page === 'microfone') return <MicTest step={id} />
+
+  const start = (p: Plan) => {
+    setPlan({ plan: p, key: Date.now() })
+    go('treino')
+  }
+  if (page === 'coach') return <AiCoach onStart={start} onEdit={(from) => { setWorkout(from); go('montar') }} />
+  if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />
+  switch (page) {
+    case 'trilha': return <Shell at="trilha"><Path /></Shell>
+    case 'musicas': return <Shell at="musicas"><Songs /></Shell>
+    case 'progresso': return <Shell at="progresso"><Progress /></Shell>
+    case 'ajustes': return <Shell at="ajustes"><SettingsScreen /></Shell>
+    default: return <Shell at=""><Today onStart={start} onEdit={(from) => { setWorkout(from); go('montar') }} /></Shell>
+  }
+}
+
+export function App() {
+  return <StoreProvider><AccountProvider><MicProvider><Screens /></MicProvider></AccountProvider></StoreProvider>
+}

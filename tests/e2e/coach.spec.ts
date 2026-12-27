@@ -1,0 +1,93 @@
+import { expect, test } from '@playwright/test'
+import { micFrom, saved, skipWelcome } from './helpers.ts'
+
+test.use({ launchOptions: micFrom('escala.wav') })
+
+test('treino silencioso inteiro, sem abrir o microfone', async ({ page }) => {
+  test.setTimeout(75_000)
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => {
+      document.title = 'ABRIU O MICROFONE'
+      return Promise.reject(new Error('não devia'))
+    }
+  })
+  await skipWelcome(page)
+  await page.getByRole('button', { name: /^Silencioso/ }).click()
+  await page.getByRole('button', { name: /^Começar/ }).click()
+  await page.screenshot({ path: 'test-results/respirar.png' })
+  await page.getByRole('button', { name: 'Já aqueci' }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  for (let i = 0; i < 10; i++) {
+    await expect(page.getByText(`${i + 1} de 10`)).toBeVisible()
+    const ask = await page.locator('.ask-tab').textContent()
+    const draw = ask!.startsWith('−')
+    if (i === 1) await page.getByRole('button', { name: `${draw ? 'Soprar' : 'Aspirar'} no furo ${ask!.replace('−', '')}` }).click()
+    if (i === 1) await page.screenshot({ path: 'test-results/leitura.png' })
+    await page.getByRole('button', { name: `${draw ? 'Aspirar' : 'Soprar'} no furo ${ask!.replace('−', '')}` }).click()
+  }
+  await expect(page.locator('.score strong')).toHaveText('90')
+  await page.getByRole('button', { name: /Continuar/ }).click()
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: 'test-results/bater.png' })
+  await page.getByRole('button', { name: 'Sair do treino' }).click()
+  await page.getByRole('button', { name: 'Pular este bloco' }).click()
+  await expect(page.getByText(/mais aguda ou mais grave/)).toBeVisible()
+  await page.screenshot({ path: 'test-results/ouvido.png' })
+  await page.getByRole('button', { name: 'Sair do treino' }).click()
+  await page.getByRole('button', { name: 'Pular este bloco' }).click()
+  await expect(page.getByRole('heading', { name: 'Treino feito' })).toBeVisible()
+  await page.screenshot({ path: 'test-results/fim-treino.png' })
+  expect(await page.title()).toBe('Fôlego')
+  const practice = await saved(page, 'practice')
+  expect(practice.length).toBeGreaterThan(0)
+  expect(practice.every((p) => p.silent === true)).toBe(true)
+})
+
+test('troca um bloco, faz a lição e avisa quando ela está à frente', async ({ page }) => {
+  await skipWelcome(page)
+  await page.getByRole('button', { name: 'Trocar When the Saints Go Marching In' }).click()
+  await expect(page.locator('.blocks')).not.toContainText('When the Saints')
+  await page.getByRole('link', { name: 'Trilha' }).click()
+  await page.getByText('Nota limpa', { exact: true }).click()
+  await page.getByRole('button', { name: /A escala de Dó/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('fica mais à frente')
+  await page.screenshot({ path: 'test-results/a-frente.png' })
+  await page.getByRole('button', { name: 'Cancelar' }).click()
+  await page.getByRole('button', { name: /Segurar e respirar/ }).click()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Próximo' }).click()
+  await expect(page.getByRole('checkbox')).toHaveCount(3)
+  await page.screenshot({ path: 'test-results/conferir.png' })
+  await page.getByRole('button', { name: 'Praticar' }).click()
+  await page.getByRole('button', { name: 'Já aqueci' }).click()
+  await page.getByRole('button', { name: 'Concluir' }).click()
+  await expect(page.getByRole('button', { name: /Segurar e respirar.*Feita/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Ler a tablatura.*Próxima/ })).toBeVisible()
+})
+
+test('cópia dos dados vai e volta', async ({ page }) => {
+  await skipWelcome(page, {}, [{ id: 'x', at: 1, day: '2026-12-20', kind: 'song', ref: 'ode', mode: 'play', score: 91 }])
+  await page.goto('/#/ajustes')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Baixar cópia' }).click()
+  const path = await (await download).path()
+  await page.evaluate(() => new Promise((ok) => { indexedDB.open('folego').onsuccess = (e) => { const t = (e.target as IDBOpenDBRequest).result.transaction('attempts', 'readwrite'); t.objectStore('attempts').clear(); t.oncomplete = ok } }))
+  await page.reload()
+  await page.locator('input[type=file]').setInputFiles({ name: 'ruim.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  await expect(page.getByText('não é uma cópia do Fôlego')).toBeVisible()
+  await page.locator('input[type=file]').setInputFiles(path)
+  await expect(page.getByText('1 registros lidos')).toBeVisible()
+  await page.goto('/#/musica/ode')
+  await expect(page.getByText('Melhor: 91')).toBeVisible()
+})
+
+test('abre sem internet depois da primeira visita', async ({ page, context }) => {
+  await skipWelcome(page)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.waitForFunction(async () => (await caches.keys()).some((k) => k.includes('precache')))
+  await page.reload()
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Treino do dia' })).toBeVisible()
+  await page.goto('/#/licao/ler')
+  await expect(page.getByRole('heading', { name: 'O número é o furo' })).toBeVisible()
+})

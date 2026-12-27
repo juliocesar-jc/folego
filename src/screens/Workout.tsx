@@ -1,0 +1,135 @@
+import { useState } from 'react'
+import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
+import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
+import { SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf } from '../content/lessons.ts'
+import { blockIcon, Icon } from '../components/Icon.tsx'
+import { INSTRUMENTS } from '../music/instrument.ts'
+import { back, go } from '../router.ts'
+import { useStore } from '../store/store.tsx'
+
+const TIMES = [30, 60, 90, 120, 180, 240, 300, 420, 600, 900]
+const SPEEDS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
+const minutes = (s: number) => (s < 60 ? `${s} s` : `${(s / 60).toLocaleString('pt-BR')} min`)
+
+export const planOf = (name: string, blocks: Block[]): Plan => ({
+  title: name || 'Meu treino', why: 'Montado por você.', blocks,
+  silent: blocks.every((b) => ['read', 'tap', 'ear', 'breath'].includes(b.kind)),
+})
+
+interface Props {
+  /** Treino salvo, ou blocos para começar a partir de um pronto. */
+  from: { id?: string; name: string; blocks: Block[] }
+  onStart: (p: Plan) => void
+}
+
+/** Monta um treino bloco por bloco: exercício, tempo, andamento e repetições. */
+export function WorkoutEditor({ from, onStart }: Props) {
+  const { coach, instrument: { id: inst }, saveWorkout, removeWorkout } = useStore()
+  const [id] = useState(() => from.id ?? crypto.randomUUID())
+  const [name, setName] = useState(from.name)
+  const [blocks, setBlocks] = useState(from.blocks)
+  const [open, setOpen] = useState(from.blocks.length ? -1 : 0)
+  const goal = goalOf(coach)
+  const [songs] = useState(() => byReach(coach))
+  const total = blocks.reduce((n, b) => n + b.seconds, 0)
+
+  const patch = (i: number, change: object) => setBlocks(blocks.map((b, n) => (n === i ? ({ ...b, ...change } as Block) : b)))
+  const add = (kind: BlockKind) => {
+    setBlocks([...blocks, newBlock(kind, inst, goal)])
+    setOpen(blocks.length)
+  }
+  const move = (i: number, by: number) => {
+    const next = [...blocks]
+    next.splice(i + by, 0, ...next.splice(i, 1))
+    setBlocks(next)
+    setOpen(-1)
+  }
+  const save = () => saveWorkout({ id, name: name.trim() || 'Meu treino', instrument: inst, blocks })
+
+  const target = (b: Block, i: number) => {
+    const pick = (value: string, label: string, options: React.ReactNode) => (
+      <label className="field"><span>{label}</span><select value={value} onChange={(e) => patch(i, { ref: e.target.value })}>{options}</select></label>
+    )
+    switch (b.kind) {
+      case 'drill': return pick(b.ref, 'Exercício', skillsOf(inst).map((s) => {
+        const list = drillsOf(inst).filter((d) => d.skill === s)
+        return list.length > 0 && <optgroup key={s} label={SKILLS[s].name}>{list.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</optgroup>
+      }))
+      case 'lesson': return pick(b.ref, 'Lição', lessonsOf(inst).map((l) => <option key={l.id} value={l.id}>{l.title}</option>))
+      case 'jam': return pick(b.ref, 'Base', jamsOf(inst).map((j) => <option key={j.id} value={j.id}>{j.name}</option>))
+      case 'song':
+      case 'tap': return pick(b.ref, 'Música', songs.map((s) => <option key={s.id} value={s.id}>{s.title}</option>))
+      default: return null
+    }
+  }
+
+  return (
+    <main className="page workout">
+      <header className="page-head">
+        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <div><h1>{from.id ? 'Editar treino' : 'Montar treino'}</h1><p className="hint">{INSTRUMENTS[inst].name}</p></div>
+      </header>
+      <label className="field"><span>Nome</span><input value={name} maxLength={60} placeholder="Meu treino" onChange={(e) => setName(e.target.value)} /></label>
+      <ol className="blocks">
+        {blocks.map((b, i) => {
+          const { label, title } = describeBlock(b)
+          return (
+            <li key={i} className={open === i ? 'open' : ''}>
+              <span className={`block-icon k-${b.kind}`}><Icon name={blockIcon(b.kind)} fill /></span>
+              <button className="block-name" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}><strong>{title}</strong><small>{label}</small></button>
+              <span className="block-time">{'reps' in b && b.reps ? `${b.reps}×` : minutes(b.seconds)}</span>
+              <span className="block-tools">
+                <button className="round" aria-label={`Subir ${title}`} disabled={i === 0} onClick={() => move(i, -1)}><Icon name="up" /></button>
+                <button className="round" aria-label={`Descer ${title}`} disabled={i === blocks.length - 1} onClick={() => move(i, 1)}><Icon name="down" /></button>
+                <button className="round" aria-label={`Tirar ${title}`} onClick={() => { setBlocks(blocks.filter((_, n) => n !== i)); setOpen(-1) }}><Icon name="trash" /></button>
+              </span>
+              {open === i && (
+                <div className="block-form">
+                  {target(b, i)}
+                  <label className="field"><span>Tempo</span>
+                    <select value={b.seconds} onChange={(e) => patch(i, { seconds: Number(e.target.value) })}>
+                      {[...new Set([...TIMES, b.seconds])].toSorted((x, y) => x - y).map((s) => <option key={s} value={s}>{minutes(s)}</option>)}
+                    </select>
+                  </label>
+                  {b.kind === 'song' && (
+                    <label className="field"><span>Como tocar</span>
+                      <select value={b.mode === 'learn' ? 'learn' : String(b.speed ?? (b.mode === 'slow' ? 0.6 : 1))} onChange={(e) => {
+                        const v = e.target.value
+                        const speed = Number(v)
+                        patch(i, v === 'learn' ? { mode: 'learn', speed: undefined } : speed === 1 ? { mode: 'play', speed: undefined } : { mode: 'slow', speed })
+                      }}>
+                        <option value="learn">Aprender, sem tempo</option>
+                        {SPEEDS.map((s) => <option key={s} value={String(s)}>{s === 1 ? 'Andamento normal' : `No ritmo, a ${s * 100}%`}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  {(b.kind === 'song' || b.kind === 'drill') && (
+                    <label className="field"><span>Repetições</span>
+                      <select value={b.reps ?? 0} onChange={(e) => patch(i, { reps: Number(e.target.value) || undefined })}>
+                        <option value={0}>Até acabar o tempo</option>
+                        {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => <option key={n} value={n}>{n === 1 ? '1 vez' : `${n} vezes`}</option>)}
+                      </select>
+                    </label>
+                  )}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      {blocks.length < MAX_BLOCKS && (
+        <label className="field"><span>Adicionar bloco</span>
+          <select value="" onChange={(e) => e.target.value && add(e.target.value as BlockKind)}>
+            <option value="">Escolha o que treinar</option>
+            {KINDS(inst).map((k) => <option key={k} value={k}>{KIND_NAME[k]}</option>)}
+          </select>
+        </label>
+      )}
+      <div className="actions">
+        <button className="primary" disabled={!blocks.length} onClick={() => { save(); onStart(planOf(name.trim(), blocks)) }}>Salvar e começar, {minutes(Math.max(60, Math.round(total / 60) * 60))}</button>
+        <button className="quiet" disabled={!blocks.length} onClick={() => { save(); go('') }}>Salvar</button>
+        {from.id && <button className="quiet" onClick={() => { if (confirm(`Apagar “${name}”?`)) { removeWorkout(from.id!); go('') } }}>Apagar</button>}
+      </div>
+    </main>
+  )
+}

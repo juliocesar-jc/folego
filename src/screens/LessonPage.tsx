@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { getAudio } from '../audio/context.ts'
+import { playNotes, type Player } from '../audio/synth.ts'
+import { Icon } from '../components/Icon.tsx'
+import { InstrumentView } from '../components/InstrumentView.tsx'
+import type { Lesson } from '../content/lessons.ts'
+import { playsOf } from '../music/plays.ts'
+import { Exercise } from '../practice/Exercise.tsx'
+import type { Outcome, Task } from '../practice/task.ts'
+import { useWakeLock } from '../practice/wakelock.ts'
+import { back } from '../router.ts'
+import { usePracticeClock, useStore } from '../store/store.tsx'
+
+function taskFor({ exercise: e }: Lesson): Task {
+  switch (e.kind) {
+    case 'drill': return { kind: 'drill', ref: e.drill }
+    case 'read': return { kind: 'read' }
+    case 'breath': return { kind: 'breath', seconds: 60 }
+    case 'tap': return { kind: 'tap', ref: e.song }
+    case 'song': return { kind: 'song', ref: e.song, mode: 'learn' }
+    case 'jam': return { kind: 'jam', ref: e.jam, seconds: 180 }
+  }
+}
+
+interface FlowProps {
+  lesson: Lesson
+  header: ReactNode
+  nextLabel: string
+  onNext: (o: Outcome | null) => void
+}
+
+/** Explicação em passos curtos, conferência do corpo e exercício. */
+export function LessonFlow({ lesson, header, nextLabel, onNext }: FlowProps) {
+  const [step, setStep] = useState(0)
+  const [checked, setChecked] = useState<number[]>([])
+  const steps = lesson.cards.length + (lesson.checklist.length ? 1 : 0)
+  const task = useMemo(() => taskFor(lesson), [lesson])
+  if (step >= steps) return <Exercise task={task} lesson={lesson.id} header={header} nextLabel={nextLabel} onNext={onNext} />
+
+  const card = lesson.cards[step]
+  return (
+    <main className="play lesson-page">
+      <header className="bar">
+        {header}
+        <span className="grow" />
+        <button className="quiet" onClick={() => setStep(steps)}>Já sei isso</button>
+      </header>
+      {card ? <CardView key={step} card={card} /> : (
+        <section className="lesson-card">
+          <div className="lesson-text">
+            <h1>Antes de tocar, confira</h1>
+            <p>O microfone não enxerga isto, só você.</p>
+            <ul className="checks">
+              {lesson.checklist.map((c, i) => (
+                <li key={c}>
+                  <label className="keep">
+                    <input type="checkbox" checked={checked.includes(i)} onChange={() => setChecked(checked.includes(i) ? checked.filter((n) => n !== i) : [...checked, i])} />
+                    <span>{c}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+      <footer className="lesson-nav">
+        {step > 0 && <button className="quiet" onClick={() => setStep(step - 1)}>Voltar</button>}
+        <ol className="segments" aria-label={`Passo ${step + 1} de ${steps}`}>{Array.from({ length: steps }, (_, i) => <li key={i} className={i < step ? 'past' : i === step ? 'now' : ''} />)}</ol>
+        <button className="primary" onClick={() => setStep(step + 1)}>{step + 1 < steps ? 'Próximo' : 'Praticar'}</button>
+      </footer>
+      <p className="lesson-more">
+        <a href={lesson.source.url} target="_blank" rel="noreferrer">Fonte: {lesson.source.name}</a>
+        <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(lesson.video)}`} target="_blank" rel="noreferrer">Buscar vídeos</a>
+      </p>
+    </main>
+  )
+}
+
+function CardView({ card }: { card: Lesson['cards'][number] }) {
+  const { instrument: inst } = useStore()
+  const notes = useMemo(() => (card.demo ? playsOf(inst, card.demo) : []), [card, inst])
+  const [at, setAt] = useState<number | null>(null)
+  const player = useRef<Player | null>(null)
+
+  const stop = useCallback(() => {
+    player.current?.stop()
+    player.current = null
+  }, [])
+  useEffect(() => stop, [stop])
+
+  const play = async () => {
+    if (player.current) return stop()
+    const context = await getAudio()
+    player.current = playNotes(context, notes.map((n, i) => ({ midi: n.midi, from: i * 0.62, seconds: 0.6 })), (i) => {
+      setAt(i < 0 ? null : i)
+      if (i < 0) player.current = null
+    })
+  }
+  const lit = at !== null ? [notes[at]!] : []
+  return (
+    <section className={`lesson-card ${notes.length ? 'demo' : ''}`}>
+      <div className="lesson-text">
+        <h1>{card.title}</h1>
+        <p>{card.text}</p>
+        {notes.length > 0 && (
+          <button className="quiet" onClick={play}><Icon name={at !== null ? 'close' : 'sound'} />{at !== null ? 'Parar' : 'Ver e ouvir'}</button>
+        )}
+      </div>
+      <div className="harp-big">
+        <InstrumentView big inst={inst} lit={lit} target={at === null ? notes[0] : undefined} say="Mostrando a nota do exemplo." />
+      </div>
+    </section>
+  )
+}
+
+export function LessonPage({ lesson }: { lesson: Lesson }) {
+  const { settings, set } = useStore()
+  // Abrir a lição de um instrumento é pegar esse instrumento.
+  useEffect(() => {
+    if (settings.instrument !== lesson.instrument) set({ instrument: lesson.instrument })
+  }, [settings.instrument, lesson.instrument, set])
+  useWakeLock()
+  usePracticeClock(['read', 'breath', 'tap'].includes(lesson.exercise.kind))
+  if (settings.instrument !== lesson.instrument) return null
+  return (
+    <LessonFlow
+      lesson={lesson}
+      header={<><button className="round" aria-label="Sair da lição" onClick={back}><Icon name="close" /></button><span className="chip">{lesson.title}</span></>}
+      nextLabel="Concluir"
+      onNext={back}
+    />
+  )
+}

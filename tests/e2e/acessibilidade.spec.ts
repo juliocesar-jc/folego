@@ -1,0 +1,31 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { micFrom, skipWelcome } from './helpers.ts'
+
+test.use({ launchOptions: micFrom('escala.wav'), viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } })
+
+const COMMON = ['', 'trilha', 'musicas', 'progresso', 'musica/saints', 'musica/saints/learn', 'musica/saints/slow', 'adicionar']
+const SCREENS = {
+  gaita: [...COMMON, 'ajustes', 'microfone', 'montar', 'privacidade', 'termos', 'licao/um-furo', 'treino'],
+  flauta: [...COMMON, 'licao/f-si'],
+  escaleta: [...COMMON, 'licao/e-cinco-notas'],
+}
+
+for (const [instrument, paths] of Object.entries(SCREENS)) {
+  test(`acessibilidade: ${instrument}`, async ({ page }) => {
+    const day = new Date().toLocaleDateString('en-CA')
+    await skipWelcome(page, { instrument, staff: true }, [{ id: 'a', at: Date.now(), day, kind: 'drill', ref: 'limpa-sopro', skill: 'soprar', score: 90, misses: ['-2'] }])
+    for (const path of paths) {
+      await page.goto(`/#/${path}`)
+      await page.waitForTimeout(300)
+      const mic = page.getByRole('button', { name: 'Ligar o microfone' })
+      if (await mic.isVisible()) await mic.click()
+      // Ao tocar, a tela só aparece depois de medir o ruído da sala.
+      if (/learn|slow/.test(path)) await page.locator('.strip').waitFor()
+      if (path === 'treino') await page.locator('.play').waitFor()
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+      const found = violations.flatMap((v) => v.nodes.slice(0, 4).map((n) => `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`))
+      expect.soft(found, path || 'hoje').toEqual([])
+    }
+  })
+}

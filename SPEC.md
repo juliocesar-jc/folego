@@ -1,0 +1,358 @@
+# Fôlego: especificação
+
+> Status: **aprovada em 24/12/2026**. Etapa 0 testada com as 7 gaitas. Etapas 1 a 5 construídas, **em teste com você**. Faltam as configurações da seção 11.
+
+Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve você tocar, monta o treino do dia, mostra a evolução e lembra você de treinar.
+
+## 1. Decisões do grill me
+
+| Tema | Decisão |
+|---|---|
+| Público | Você primeiro; estrutura pronta para receber outras pessoas depois |
+| Plataforma | App web instalável (PWA), com foco em celular Android |
+| Microfone | Reconhece uma nota por vez; acordes ficam para depois |
+| Biblioteca | Híbrida: acervo aberto tocável, importação e links externos |
+| Gaita | 7 diatônicas de 10 furos: C, D, E, F, G, A e Bb |
+| Flauta | Yamaha soprano, digitação **germânica** |
+| Escaleta | 32 teclas (suposição; ajustável para 37) |
+| Nível inicial | Do zero |
+| Rotina | 15 minutos, 5 vezes por semana |
+| Ordem | **Gaita primeiro**, depois flauta e escaleta |
+| Repertório | Brasileira, blues/folk/rock, clássica/celta, filmes/games/pop |
+| Motivação | Meta semanal flexível; perder um dia não zera nada |
+| Papel da IA | Opcional, por cima de uma trilha fixa que funciona sem ela |
+| Objetivo em 3 meses | Tocar cerca de cinco músicas inteiras na gaita |
+| Primeiras músicas | Famosas na gaita e clássicas simples |
+| Tocar junto | Primeiro espera a nota certa; depois corre no ritmo |
+| Lições | Texto curto, desenho animado e som, tudo offline; vídeo externo como apoio |
+| Nome das notas | Dó, Ré, Mi com a cifra ao lado: Sol (G) |
+| Ambiente | Silencioso, com fone; às vezes é preciso tocar baixo |
+| Conta | Login com Google e vários aparelhos desde a primeira versão |
+| Gravações | Opcionais e só no aparelho; o áudio nunca vai para o servidor |
+| Músicas importadas | Sincronizadas na sua conta, visíveis só para você |
+| Custo | Zero de hospedagem; IA paga por uso, desligada até você ativar e com limite mensal |
+| Visual | Acolhedor e musical, como um estojo de instrumento: veludo verde, latão e instrumentos em 3D (refeito em 26/12/2026, porque o primeiro parecia amador) |
+| Horário | Noite, entre 19h e 21h |
+| Rigor | Cresce com o nível |
+| Autonomia | O coach propõe o treino e você ajusta |
+| Teoria | Em doses curtas, quando uma música precisa |
+| No fone | Guia que some aos poucos: melodia, metrônomo, acompanhamento |
+| Pausas | Retomada leve, sem perder nada |
+| Pontuação | De 0 a 100 e até três estrelas por música; você compete só com o seu recorde |
+| Depois da novidade | Uma música como meta a cada ciclo de duas ou três semanas |
+| Quando travar | Você escolhe: repetir, facilitar ou pular |
+| Controle | Botões grandes ou soprar o furo indicado |
+| Primeira vez | Tocar logo e configurar depois |
+| Semana | Segunda a sexta, com o fim de semana para repor |
+| Tablatura da gaita | Padrão da internet (`6` soprar, `-6` aspirar) com uma gaita 3D |
+| Posição do celular | Deitado, apoiado na mesa, sem precisar tocar na tela |
+| Tom do coach | Direto e gentil: o que houve e o que tentar |
+| Flauta e escaleta | Entram nos treinos depois das cinco músicas na gaita |
+| Montar treinos | Modelos prontos, escolha de foco e edição bloco por bloco |
+| Adicionar músicas | Arquivo, tablatura colada, microfone e editor |
+| IA | Claude Opus 5.6, limite de US$ 10 por mês, só com resumo do progresso |
+| Construção | Etapas 1b a 5 feitas em sequência, a seu pedido; você testa o conjunto |
+| Nome | Fôlego (disponibilidade como marca ainda não verificada) |
+
+### O que aprendemos com o mercado
+
+Comparação feita por resenhas e páginas das lojas, sem testar os apps. As páginas das lojas são escritas pelos próprios desenvolvedores.
+
+| O que se vê hoje | O que o Fôlego faz |
+|---|---|
+| [tonestro](https://apps.apple.com/us/app/id1447013514) e [HarpMaster](https://apps.apple.com/app/id6760230580) já mostram na hora a nota ou o furo tocado | Trata isso como o mínimo esperado, não como diferencial |
+| Resenha critica o [Simply Piano](https://americansongwriter.com/simply-piano-review/) por não deixar pular o básico | Cada lição tem um "já sei isso", com um teste curto |
+| No [Simply Piano](https://www.musicradar.com/reviews/simply-piano-review), o acompanhamento não pode ser desligado | Guia, metrônomo e acompanhamento podem ser desligados |
+| A empolgação cai quando a novidade passa | Ciclos com uma música como meta |
+| Nesta busca não apareceu um app que junte gaita, flauta doce e escaleta | Uma melodia serve para gaita, flauta e escaleta, com repertório brasileiro e em português |
+
+## 2. Como funciona um dia de treino
+
+**Na primeira vez,** você calibra o microfone e já toca as primeiras notas de uma melodia conhecida. Horário, lembretes e conta aparecem depois, quando forem necessários.
+
+**Nos outros dias:**
+
+1. O lembrete chega no horário escolhido, só se você ainda não treinou.
+2. O app abre direto no treino do dia, já montado para 15 minutos:
+
+| Bloco | Tempo | Conteúdo |
+|---|---|---|
+| Aquecimento | 2 min | Respiração e notas longas |
+| Revisão | 3 min | O que você errou ou está prestes a esquecer |
+| Técnica | 5 min | A habilidade nova da trilha |
+| Música | 4 min | Um trecho de uma música do seu nível |
+| Fechamento | 1 min | Resultado e o que vem no próximo treino |
+
+3. Cada música passa por três modos:
+   - **Aprender:** a tablatura espera você acertar a nota.
+   - **Ritmo lento:** corre no tempo, em andamento reduzido.
+   - **Tocar:** andamento normal, do começo ao fim.
+
+   Nos modos com ritmo, cada nota fica marcada como certa, errada ou fora do tempo.
+
+**Ciclos:** a cada duas ou três semanas, uma música é a meta. O ciclo termina com você tocando a música inteira e, se quiser, gravando no aparelho para comparar depois.
+
+**Pontuação:** cada execução nos modos com ritmo vale de 0 a 100, usando o que conta para o seu nível. Valores iniciais: uma estrela a partir de 60, duas de 80 e três de 95. O app mostra o seu recorde e quanto falta para superá-lo. Treinar pouco nunca tira pontos.
+
+**Sem soltar a gaita:** as escolhas aparecem em botões grandes, cada um com um furo indicado. Você toca na tela ou sopra o furo. Sem resposta, o app repete o exercício.
+
+**No fone:** no modo Aprender, você ouve a melodia de exemplo. No Ritmo lento, só o metrônomo. No Tocar, um acompanhamento simples gerado a partir dos acordes da música. Se a música não tiver acordes, como em algumas importações, fica o metrônomo.
+
+**Treino silencioso:** para quando não dá para fazer barulho. Traz respiração, leitura de tablatura, ritmo por toque na tela e escuta no fone. Conta para a meta semanal, mas não para o avanço de técnica. Depois das 22h (horário ajustável), o app o sugere primeiro.
+
+**Tela de treino:** na horizontal, com tablatura grande, fundo de veludo verde escuro e poucos elementos. Laranja é soprar, azul é aspirar e dourado é nota de flauta ou escaleta. Como a gaita ocupa as mãos, os exercícios avançam sozinhos, com contagem antes de começar.
+
+**Gaita 3D:** mostra o furo aceso e o ar entrando ou saindo.
+- Nas lições e no modo Aprender, fica grande e pode ser girada.
+- Nos modos com ritmo, encolhe e dá espaço à tablatura.
+- Se o celular não der conta, um desenho simples assume. O reconhecimento das notas tem prioridade sobre o 3D.
+- O modelo será próprio, sem a marca Fender.
+
+Metrônomo e acompanhamento tocam no fone para não atrapalhar o microfone.
+
+**Personalização:** o treino sempre vem pronto, e trocar um bloco ou a música leva um toque. Para criar o seu, há três caminhos que levam ao mesmo editor:
+
+1. **Modelo pronto:** iniciar ou duplicar, como "aquecimento rápido" ou "dia de blues".
+2. **Foco:** escolher uma técnica ou música e o tempo (5 a 45 min); o app monta os blocos.
+3. **Bloco por bloco:** definir exercícios, duração, andamento e repetições.
+
+Dá para salvar os treinos e abrir lições adiante, com um aviso do que falta treinar antes.
+
+### Regras do coach (sem IA)
+
+Valores iniciais, a calibrar com o seu uso:
+
+- **Avaliar:** o rigor cresce com o nível.
+
+  | Níveis | O que conta |
+  |---|---|
+  | 0 e 1 | Acertar a nota; o tempo é mostrado, mas não reprova |
+  | 2 e 3 | Nota e ritmo; nota limpa e afinação dos bends aparecem como dica |
+  | 4 e 5 | Nota, ritmo, limpeza e afinação |
+
+- **Técnicas que o microfone não confere,** como postura e posição da língua: checklist curto, somado aos sinais do som, como nota fraca ou dois furos juntos.
+- **Atraso do aparelho:** celular e fone Bluetooth atrasam o som, cada um de um jeito. Se todas as entradas chegam com o mesmo atraso, o app entende que é o aparelho, desconta e guarda para a próxima música. Entradas desencontradas continuam valendo como erro de ritmo.
+- **Corrigir:** dizer o que houve e o que tentar. Exemplo: "O furo 5 soou junto com o 4. Feche um pouco mais os lábios."
+- **Avançar:** 85% de acerto, no que conta para o nível, em dois dias diferentes.
+- **Quando travar:** após duas tentativas seguidas abaixo de 60%, o app pergunta se você quer repetir, facilitar (mais lento e só o trecho difícil) ou pular. O que for pulado volta em outro dia.
+- **Revisar:** cada habilidade volta em intervalos crescentes, que encurtam quando você erra, e a revisão mistura habilidades diferentes. A [pesquisa com músicos](https://pmc.ncbi.nlm.nih.gov/articles/PMC4989027/) sobre isso ainda é limitada, então vamos ajustar pelo seu resultado.
+- **Retomar:** após 7 dias sem treinar, o primeiro treino é mais curto e só revisa o que você já sabia.
+- **Descansar:** o app lembra de fazer pausas e nunca incentiva a tocar com tontura ou dor.
+
+## 3. Trilhas
+
+A trilha é guiada por repertório: cada técnica aparece quando uma música precisa dela, e cada nível termina com uma música tocada por inteiro.
+
+### Gaita (primeira a ser construída, na gaita em C)
+
+| Nível | Habilidades |
+|---|---|
+| 0. Primeiros sons | Segurar, respirar pelo diafragma, soprar e aspirar, ler a tablatura |
+| 1. Nota limpa | Um furo por vez, escala de Dó nos furos 4 a 7, primeiras melodias |
+| 2. Fluência | Ritmo, saltos, articulação com a língua, vibrato de mão, outros tons |
+| 3. Blues | Segunda posição, bends aspirados, blues de 12 compassos |
+| 4. Expressão | Precisão dos bends, vibrato de garganta, tongue blocking, oitavas |
+| 5. Avançado | Bends soprados, terceira posição, improviso, introdução a overblows |
+
+**Meta dos primeiros três meses,** em ordem provável de dificuldade:
+
+1. When the Saints Go Marching In
+2. Ode à Alegria (Beethoven)
+3. Oh! Susanna (Stephen Foster)
+4. Largo da Sinfonia do Novo Mundo (Dvořák), tema simplificado
+5. Amazing Grace
+
+São melodias tradicionais ou de autores mortos há mais de 70 anos. A versão de cada uma será transcrita para o app e conferida.
+
+**Famosas e protegidas,** como "Piano Man", "Love Me Do", "Heart of Gold" e "Blowin' in the Wind", não podem vir no app. Entram quando você importar o arquivo ou por link externo, e o app indica o nível necessário para cada importação.
+
+### Flauta doce
+
+Sopro e postura → notas da mão esquerda (Si, Lá, Sol) → mão direita → articulação → registro agudo → alterações → ornamentos e repertório.
+
+A digitação germânica atende bem ao começo. Em peças com muitos sustenidos e bemóis ela fica limitada, e o app avisará quando valer a pena considerar uma flauta barroca.
+
+### Escaleta
+
+Sopro e posição da mão → cinco notas → passagem do polegar → escalas → dinâmica com o sopro → acordes → duas vozes e improviso. Os acordes serão ensinados, mas não avaliados pelo microfone no início.
+
+## 4. Biblioteca
+
+As músicas são guardadas como **notas**, não como tablatura pronta. A partir da mesma melodia, o app gera:
+
+- **Gaita:** furos no padrão da internet (`4` soprar, `-4` aspirar), a gaita 3D e a indicação de qual das 7 gaitas usar.
+- **Flauta:** desenho dos furos cobertos.
+- **Escaleta:** teclas destacadas.
+- **Partitura:** sempre opcional, introduzida aos poucos.
+
+Se uma melodia não couber no instrumento, o app tenta mudar o tom ou a oitava e avisa quando não houver solução.
+
+### Encontrar e adicionar músicas
+
+- **Descobrir:** o app destaca o que você já consegue tocar e o que exige só uma técnica nova, com filtros de estilo e instrumento.
+- **Não está no catálogo:** aparecem os links para os sites externos, o botão de adicionar e músicas livres de estilo e nível parecidos.
+- **Adicionar para uso próprio:**
+  - Arquivo MIDI, MusicXML ou ABC.
+  - Tablatura colada em texto. Como ela não traz o ritmo, você marca batendo na tela.
+  - Tocando no microfone, com correção depois no editor.
+  - Editor nota por nota, com a gaita desenhada.
+
+### Fontes verificadas
+
+| Fonte | Uso no app | Motivo |
+|---|---|---|
+| [PDMX](https://zenodo.org/records/15571083) | **Tocável no app, após conferência** | Rotulado como domínio público ou CC0, mas o rótulo tem erros; dar crédito |
+| Arquivos seus (MIDI, MusicXML, ABC) | **Tocável no app** | Privados e sincronizados na sua conta; nunca entram no catálogo |
+| [The Session](https://thesession.org) | Só link | A [licença dos dados](https://github.com/adactio/TheSession-data/blob/main/LICENSE.md) proíbe o uso em aplicações ligadas a LLMs, e o app terá IA |
+| [HarpTabs](https://www.harptabs.com) | Só link | O site bloqueia robôs na busca e na API |
+| [Musica Brasilis](https://musicabrasilis.org.br) | Só link | O site bloqueia robôs na pasta de arquivos |
+| MuseScore, IMSLP e outros | Só link | Termos a conferir antes de qualquer integração |
+
+A busca é única: primeiro o que toca no app, depois os atalhos que abrem a pesquisa em cada site externo. O app não copia o conteúdo desses sites.
+
+**Tamanho do acervo aberto** (medido no índice do PDMX, sem abrir as partituras):
+
+| Filtro | Músicas |
+|---|---|
+| Sem conflito de licença | 222.856 |
+| Arquivos válidos e sem repetição | 77.321 |
+| Uma única faixa | 42.411 |
+| Curtas e com poucas notas por compasso | 20.091 |
+| Dessas, marcadas como clássica / folk | 3.552 / 2.084 |
+| Dessas, com termos brasileiros no título, autor ou etiquetas | 17, várias por engano |
+
+**O acervo não pode ser importado em massa.** Entre as músicas rotuladas como livres aparecem títulos como "Can't Help Falling In Love", "Só Danço Samba" e uma de Sam Smith, que são protegidas. Por isso:
+
+- O catálogo começa com uma lista pequena e conferida: autor e data de morte, ou origem tradicional.
+- O restante do PDMX não aparece na busca até passar pela mesma conferência.
+- **O repertório brasileiro será transcrito para o app**, a partir de cantigas tradicionais e de autores já em domínio público, porque o acervo quase não tem esse material.
+
+**Direitos autorais:** no Brasil, a regra geral é de 70 anos após a morte do autor. Chiquinha Gonzaga e Ernesto Nazareth já estão livres; "Asa Branca" e a maior parte de filmes, games e pop não estão, e entram por importação sua ou link.
+
+**Importações na sua conta:** o servidor guardará cópias de arquivos que podem ser protegidos. Enquanto só você usa, eles ficam privados e podem ser apagados a qualquer momento. Essa regra precisa ser revista antes de abrir o app para outras pessoas.
+
+## 5. Progresso e lembretes
+
+A tela abre com um resumo das quatro visões, e cada uma leva aos detalhes:
+
+- **Calendário:** dias treinados, meta da semana e tempo total. O padrão é de segunda a sexta. O fim de semana serve para repor, e um treino a mais é bônus.
+- **Gráficos de precisão:** notas certas, afinação e ritmo ao longo das semanas.
+- **Mapa de técnicas:** dominadas, em treino e a revisar.
+- **Repertório:** músicas aprendidas e gravações opcionais, guardadas só no aparelho, para comparar o antes e o depois.
+- **Lembretes:** no máximo um por dia, nenhum depois do treino feito ou da meta cumprida. No fim de semana, só se faltar treino para a meta. O horário inicial é 19h, com uma segunda chance às 21h só se você pedir para adiar. Se você ignorar vários, o app sugere outro horário.
+- **Outros avisos:** resumo da semana e meta em risco, que substitui o lembrete daquele dia. Conquistas aparecem no app após o treino, sem notificação.
+- **Pausa:** você pode avisar uma viagem ou doença. Os lembretes param, e a semana não conta como meta perdida.
+
+## 6. Coach com IA
+
+Desligado até você ativar. Quatro funções:
+
+| Função | Limite |
+|---|---|
+| Tirar dúvidas | Responde com base nas lições do app e no resumo do seu progresso |
+| Comentar o progresso | Um texto por semana |
+| Sugerir treinos | Usa só exercícios que já existem no app |
+| Criar exercícios | Melodias curtas; o app confere extensão e técnica antes de mostrar |
+
+- **Custo:** cerca de US$ 3,20 por 100 perguntas, estimado com 4 mil tokens de entrada e 800 de saída cada, pelos [preços atuais](https://platform.claude.com/docs/en/about-claude/pricing) do Opus 5.6. Comentários, treinos e exercícios somam a isso. A compra mínima de créditos é de US$ 5.
+- **Limite de US$ 10 por mês:** contado pelo app e também travado em um [espaço próprio](https://platform.claude.com/docs/en/manage-claude/workspaces) no painel da Anthropic. Ao atingir, só a IA pausa.
+- **O que é enviado:** sua pergunta, nível, técnicas em treino, erros frequentes e músicas do catálogo. Nunca vão áudio, nome, e-mail ou músicas importadas. O Opus 5.6 exige que a Anthropic retenha os dados enviados por 30 dias.
+- **Saúde:** dor, tontura ou falta de ar não viram conselho técnico; o coach orienta parar e procurar um profissional.
+
+## 7. Arquitetura
+
+| Parte | Escolha | Motivo |
+|---|---|---|
+| Interface | React, TypeScript e Vite | O app é interativo e quase todo local |
+| Instalação e offline | vite-plugin-pwa | Treino funciona sem internet |
+| Dados no aparelho | IndexedDB (Dexie), com exportação | Treina offline e sincroniza quando a internet volta |
+| Reconhecimento de nota | Análise de harmônicos própria | Som de gaita real raramente é puro; o detector da pitchy desistia com ruído ou com o furo vizinho vazando |
+| Partitura | abcjs | Mais leve, e só carrega quando a partitura é aberta |
+| Gaita 3D | Three.js com React Three Fiber | Roda no navegador, sem instalar nada |
+| Sons e metrônomo | Web Audio | Precisão de tempo |
+| Servidor | Hono em Cloudflare Workers | O [plano gratuito](https://developers.cloudflare.com/workers/platform/limits/) inclui 100 mil requisições por dia e 5 tarefas agendadas |
+| Banco | Cloudflare D1, com SQL direto | Até 5 GB no plano gratuito; são poucas consultas |
+| Login | Better Auth com Google | Sem senhas para guardar; também poupa o limite de 10 ms de CPU por requisição |
+| Envio de lembretes | Implementação própria do padrão Web Push | O pacote web-push tradicional não é adequado ao Workers |
+| IA | Claude Opus 5.6 pelo SDK oficial | Se o filtro de segurança recusar um pedido, a API pode tentar em outro modelo |
+| Testes | Vitest e Playwright | Regras musicais e fluxos principais |
+
+- **Lembretes precisam de servidor:** o navegador ainda não tem uma forma lançada de agendar notificações locais. Uma tarefa agendada verifica quem ainda não treinou e envia.
+- **Sincronização:** cada treino é um registro novo, então dois aparelhos nunca apagam o treino um do outro. Nas configurações, vale a mudança mais recente.
+- **O que o servidor guarda:** nome e e-mail da conta Google, progresso, configurações, músicas importadas e inscrição para lembretes. Você pode exportar e apagar tudo.
+- **Privacidade:** o áudio é analisado no aparelho e nunca é enviado.
+- **Novos instrumentos:** cada um é um módulo com extensão, tablatura, digitação e trilha.
+
+## 8. Etapas
+
+Uma etapa só está aprovada depois do seu teste com os instrumentos.
+
+| Etapa | Entrega | Pronta quando |
+|---|---|---|
+| 0. Prova do microfone | Tela que mostra a nota e o furo tocados | Reconhece corretamente pelo menos 95% das notas limpas nas suas 7 gaitas, no seu celular |
+| 1. Gaita treinável | Níveis 0 e 1, três modos de música com pontuação, gaita 3D, treino diário e silencioso, modelos prontos e foco, progresso e lembretes | Você completa uma semana de treinos só com o app |
+| 1b. Conta | Login com Google e sincronização, logo após o treino funcionar | Um treino feito offline no celular aparece no computador |
+| 2. Biblioteca | Busca, catálogo conferido (meta inicial: 100 músicas, 30 brasileiras), importação de arquivos, tablatura colada, editor, treino bloco por bloco, links e níveis 2 e 3 da gaita | Uma música importada vira tablatura tocável |
+| 3. Flauta e escaleta | As duas trilhas, do início ao intermediário | A mesma música toca nos três instrumentos |
+| 4. Avançado e IA | Níveis finais, coach com IA e transcrição pelo microfone | O app continua completo com a IA desligada |
+| 5. Outras pessoas | Convites, termos, LGPD e revisão da regra de importações | Um convidado usa sem a sua ajuda |
+
+**Resultado da etapa 0 (24/12/2026):** 140 de 140 notas reconhecidas, 20 em cada gaita, sem nenhuma marcada como erro do app. Em 119 delas, a primeira nota ouvida já era a pedida; nas outras 21, o app ouviu antes um furo vizinho, dois furos juntos ou uma nota dobrada. Falta confirmar no celular, se o teste foi feito no computador.
+
+**O que isso ensina para a etapa 1:** os furos 1 e 2 aspirados saíram dobrados (graves demais) em cinco gaitas. Aspirar sem dobrar a nota entra cedo na trilha, junto com acertar um furo por vez.
+
+**O que a etapa 1 entrega (24/12/2026):**
+
+- 9 lições dos níveis 0 e 1, e 9 músicas livres de direitos, entre elas as cinco da meta.
+- Aprender, Ritmo lento e Tocar, com pontuação, estrelas, recorde e gravação opcional.
+- Treino do dia de 5 a 45 minutos, treino silencioso, três modelos prontos e escolha de foco.
+- Progresso com calendário, precisão, técnicas e repertório, mais uma cópia dos dados em arquivo até a conta existir.
+- Lembretes e uso sem internet. Os lembretes só funcionam depois de publicar.
+
+**O que as etapas 1b a 5 entregam (24/12/2026):** a pedido seu, foram construídas em sequência, e a configuração ficou para o fim.
+
+- **Conta (1b):** login com Google, sincronização offline, baixar e apagar tudo. Aparece só depois de configurar as chaves.
+- **Biblioteca (2):** catálogo conferido, busca, filtros, músicas ao seu alcance, links externos, importação, tablatura colada, editor e treino bloco por bloco.
+- **Flauta e escaleta (3):** trilhas do início ao avançado. O mesmo catálogo toca nos três instrumentos.
+- **Avançado e IA (4):** níveis 2 a 5 da gaita, tocar livre sobre bases, transcrição pelo microfone e coach com IA. Só a sua conta usa a IA, porque a cobrança vai para você.
+- **Outras pessoas (5):** convite por link, para uma pessoa e por 14 dias, páginas de privacidade e termos.
+
+**Regra das músicas importadas, revista:** cada pessoa só vê as suas, não há compartilhamento, e os termos pedem que se adicione só o que se pode usar. O servidor ainda guarda cópias. Se isso incomodar ao convidar outras pessoas, a alternativa é deixar de sincronizar músicas.
+
+**Revisão feita sem você (24/12/2026):**
+
+- Flauta e escaleta reconhecidas em 100% das notas simuladas, em cinco tipos de sala, inclusive com ruído forte. Em cinco gravações reais de flauta doce, as notas bateram com um segundo método de medição em 95% a 100% do tempo.
+- O atraso do aparelho deixou de contar como erro de ritmo. Com 0,3 s de atraso, uma execução certa valia 58 pontos; agora vale 100.
+- Três falhas de sincronização corrigidas antes de chegar a uma conta de verdade.
+- Telas principais conferidas com o axe nas regras WCAG 2.2 AA, sem falhas.
+
+**Conferido com som sintético e serviços simulados. Falta conferir de verdade:** os três instrumentos reais nos modos novos, o atraso do som e a gaita 3D no seu celular, o lembrete no Android, o login do Google e as respostas da IA.
+
+## 9. Riscos
+
+| Risco | Resposta |
+|---|---|
+| O microfone confundir notas da gaita, sobretudo com dois furos soando | Testar na etapa 0, antes de construir o resto |
+| Música protegida entrar no catálogo por rótulo errado | Só publicar o que foi conferido; registrar a fonte de cada música |
+| O metrônomo vazar para o microfone | Fone de ouvido ou marcação visual e por vibração |
+| O 3D atrasar o reconhecimento das notas ou gastar muita bateria | Medir os dois juntos no seu celular; trocar para o desenho simples |
+| Lição ensinar técnica errada | Conferir em métodos reconhecidos e citar a fonte; tabela da flauta conferida com o folheto da Yamaha |
+| O app escutar uma nota do exercício como se fosse uma escolha | Aceitar o furo só na tela de escolha e depois de meio segundo de silêncio, porque a última nota da música ainda pode estar soando |
+| O plano gratuito mudar ou o limite de CPU não bastar | Medir na etapa 1b; código em padrões comuns, para poder trocar de hospedagem |
+| O primeiro login passar do limite de processamento do plano gratuito | Conferir ao publicar. Os pedidos comuns gastaram de 2 a 3 ms em teste local; o primeiro login, a frio, 66 ms |
+| O Android atrasar notificações | Testar no seu aparelho e orientar o ajuste de bateria |
+
+## 10. Fora da primeira versão
+
+Avaliação de acordes, leitura de partitura por foto, lojas de aplicativos, pagamentos, rede social e cópia automática de sites de tablatura.
+
+## 11. O que depende de você
+
+O passo a passo está no [README.md](README.md). Nada disso impede o uso no computador.
+
+1. **Publicar:** conta gratuita na Cloudflare. Libera o celular, os lembretes e a conta.
+2. **Conta:** credenciais do Google. Libera a sincronização e é necessária para a IA.
+3. **IA, se quiser:** conta e créditos na Anthropic, com limite de gasto também no painel deles.
+4. **Escaleta:** conferir se tem 32 ou 37 teclas e ajustar no app.
+5. **Testar com os instrumentos:** gaita nos modos com ritmo, flauta, escaleta, gaita 3D e lembrete no celular.
+6. **Antes de convidar alguém:** revisar as páginas de privacidade e termos com quem entenda de direito, incluir nelas um contato seu e decidir sobre as músicas importadas. Os textos são um rascunho meu, não orientação jurídica.

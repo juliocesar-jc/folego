@@ -1,0 +1,72 @@
+import { drillById, jamName, type SkillId } from '../content/lessons.ts'
+import { songById } from '../content/songs.ts'
+import type { Attempt, SongMode } from '../coach/progress.ts'
+import type { Block } from '../coach/plan.ts'
+import { tab } from '../music/harmonica.ts'
+import type { InstrumentId, Play } from '../music/instrument.ts'
+
+/** O que a pessoa vai fazer agora, sem depender de treino, lição ou música avulsa. */
+export type Task =
+  | { kind: 'drill'; ref: string }
+  | { kind: 'song'; ref: string; mode: SongMode; bars?: [number, number]; record?: boolean; speed?: number }
+  | { kind: 'breath'; seconds: number }
+  | { kind: 'read' }
+  | { kind: 'tap'; ref: string }
+  | { kind: 'ear' }
+  | { kind: 'jam'; ref: string; seconds: number }
+
+export interface Outcome {
+  score: number
+  misses: string[]
+  /** Trecho com mais erros, em compassos. */
+  hard?: [number, number]
+  recording?: Blob
+}
+
+export const needsMic = (t: Task) => t.kind === 'drill' || t.kind === 'song'
+/** Feito é feito: não tem nota. */
+export const ungraded = (t: Task) => t.kind === 'breath' || t.kind === 'jam'
+export const missOf = (p: Play) => (p.spot ? tab(p.spot) : p.label)
+
+export function taskOf(block: Block): Task | null {
+  switch (block.kind) {
+    case 'lesson': return null
+    case 'breath': return { kind: 'breath', seconds: Math.min(block.seconds, 90) }
+    case 'drill': return { kind: 'drill', ref: block.ref }
+    case 'song': return { kind: 'song', ref: block.ref, mode: block.mode, ...(block.speed ? { speed: block.speed } : {}) }
+    case 'tap': return { kind: 'tap', ref: block.ref }
+    case 'read': return { kind: 'read' }
+    case 'ear': return { kind: 'ear' }
+    case 'jam': return { kind: 'jam', ref: block.ref, seconds: block.seconds }
+  }
+}
+
+export const MODE_NAME: Record<SongMode, string> = { learn: 'Aprender', slow: 'Ritmo lento', play: 'Tocar' }
+
+export function taskTitle(t: Task): string {
+  switch (t.kind) {
+    case 'drill': return drillById(t.ref).title
+    case 'song': return `${songById(t.ref).title}, ${MODE_NAME[t.mode].toLowerCase()}`
+    case 'tap': return `Ritmo: ${songById(t.ref).title}`
+    case 'breath': return 'Respiração'
+    case 'read': return 'Ler e encontrar a nota'
+    case 'ear': return 'Ouvido'
+    case 'jam': return jamName(t.ref)
+  }
+}
+
+export function attemptOf(t: Task, o: Outcome, ease: number, instrument: InstrumentId, lesson?: string): Omit<Attempt, 'id' | 'at' | 'day'> {
+  const base = { score: o.score, misses: o.misses, instrument, ...(lesson ? { lesson } : {}) }
+  const partial = ease > 0
+  switch (t.kind) {
+    case 'drill': return { ...base, kind: 'drill', ref: t.ref, skill: drillById(t.ref).skill as SkillId, partial }
+    case 'song': {
+      // Mais devagar que o original não vale recorde.
+      const reduced = t.bars !== undefined || (t.mode === 'play' && t.speed !== undefined && t.speed < 1) || (t.mode === 'slow' && t.speed !== undefined && t.speed < 0.6)
+      return { ...base, kind: 'song', ref: t.ref, mode: t.mode, partial: partial || reduced, ...(t.mode === 'learn' ? {} : { skill: 'ritmo' as const }) }
+    }
+    case 'tap': return { ...base, kind: 'tap', ref: t.ref, skill: 'ritmo', partial }
+    case 'jam': return { ...base, kind: 'jam', ref: t.ref }
+    default: return { ...base, kind: t.kind, ref: t.kind }
+  }
+}
