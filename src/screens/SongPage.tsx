@@ -22,6 +22,8 @@ const MODES: { mode: SongMode; text: string }[] = [
   { mode: 'play', text: 'No andamento normal, valendo recorde' },
 ]
 const PART = 4
+/** O fundo do cartaz: a cor da capa, escura o bastante para o texto branco. */
+export const ground = (field: string) => `color-mix(in oklab, ${field} 34%, #071a15)`
 
 export function SongPage({ song }: { song: Song }) {
   const { attempts, coach, settings, set, today, instrument: inst, removeSong } = useStore()
@@ -44,13 +46,14 @@ export function SongPage({ song }: { song: Song }) {
 
   return (
     <main className="page song-page">
-      <header className="song-hero" style={{ '--field': coverField(song) } as React.CSSProperties}>
-        <SongCover song={song} />
+      <header className="song-hero" style={{ '--ground': ground(coverField(song)) } as React.CSSProperties}>
         <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <SongCover song={song} />
         <div>
           <h1>{song.title}</h1>
           <p>{song.author}. {song.origin}. {INSTRUMENTS[inst.id].name}.</p>
           <Stars count={report.stars} />
+          <button className="primary" onClick={() => go(`musica/${song.id}/ver`)}><Icon name="play" fill />Ver tocando</button>
         </div>
       </header>
       {arrangement.missing > 0 && (

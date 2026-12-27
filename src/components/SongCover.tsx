@@ -11,15 +11,19 @@ const INK: Record<Style, [Ink, Ink, Ink]> = {
   celta: [['#7c9a2e', '#f0f6cf', '#27370a'], ['#37611f', '#b9dc86', '#ffe28a'], ['#cfd98a', '#4c6a16', '#1d2c05']],
   blues: [['#26365f', '#86a7ee', '#ff9a6b'], ['#3d57a8', '#cfdcff', '#ffd98a'], ['#182443', '#5f82d6', '#ffb48f']],
   natal: [['#a82a35', '#ffc9c4', '#ffe08a'], ['#17614a', '#a9e0c4', '#ff9d8f'], ['#7c1c2b', '#f0929a', '#fff0c2']],
-  propria: [['#4a5c58', '#cfe0da', '#f4b73f'], ['#6d7f7a', '#eef5f2', '#ffd98a'], ['#33433f', '#9db5ad', '#ffb48f']],
+  hinos: [['#5a4a8a', '#cdbff2', '#ffd98a'], ['#8c7cc0', '#f1ebff', '#2c1f5c'], ['#3a2f63', '#a392dc', '#ffc3a0']],
+  dancas: [['#8a5a1f', '#f3d49a', '#fff6dc'], ['#c99a4b', '#4d2d07', '#fff3d1'], ['#5f3a10', '#d9a964', '#ffe28a']],
+  propria: [['#4a5c58', '#cfe0da', '#ffc629'], ['#6d7f7a', '#eef5f2', '#ffd98a'], ['#33433f', '#9db5ad', '#ffb48f']],
 }
-const inkOf = ({ id, style }: Song): Ink => INK[style][[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 3]!
-export const coverField = (song: Song) => inkOf(song)[0]
+/** O que a capa precisa: serve para uma música inteira ou só para a linha do índice. */
+export type CoverOf = Pick<Song, 'id' | 'style' | 'beatsPerBar' | 'notes'>
+const inkOf = ({ id, style }: Pick<Song, 'id' | 'style'>): Ink => INK[style][[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 3]!
+export const coverField = (song: Pick<Song, 'id' | 'style'>) => inkOf(song)[0]
 
 const [W, H, LANES] = [160, 100, 6]
 
 /** A capa é o começo da própria melodia: comprimento é duração, altura é a nota. */
-export function SongCover({ song, wide = false }: { song: Song; wide?: boolean }) {
+export function SongCover({ song, wide = false }: { song: CoverOf; wide?: boolean }) {
   const [field, notes, accent] = inkOf(song)
   const width = wide ? 240 : W
   const bars = useMemo(() => {
@@ -38,7 +42,7 @@ export function SongCover({ song, wide = false }: { song: Song; wide?: boolean }
   return (
     <svg className="cover" viewBox={`0 0 ${width} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width={width} height={H} fill={field} />
-      {bars.map((b, i) => <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={b.h / 2} fill={b.top ? accent : notes} />)}
+      {bars.map((b, i) => <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx="1.5" fill={b.top ? accent : notes} />)}
     </svg>
   )
 }

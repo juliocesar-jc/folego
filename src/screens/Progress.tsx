@@ -3,10 +3,9 @@ import { addDays, fromKey, weekStart } from '../coach/days.ts'
 import { allSkills, frequentMisses, playedOn, playerLevel, PASS, songReport, trainedDays, weeks, weekStreak, type SkillReport } from '../coach/progress.ts'
 import { Icon, Stars } from '../components/Icon.tsx'
 import { LineChart, type Point } from '../components/LineChart.tsx'
-import { Ring } from '../components/Ring.tsx'
 import { SongCover } from '../components/SongCover.tsx'
 import { SKILLS } from '../content/lessons.ts'
-import { allSongs } from '../content/songs.ts'
+import { everySong } from '../content/songs.ts'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
 import { go } from '../router.ts'
 import { useAccount } from '../store/account.tsx'
@@ -43,7 +42,7 @@ export function Progress() {
   const level = playerLevel(attempts, inst)
   const near = (s: SkillReport) => s.state !== 'new' || SKILLS[s.id].level <= Math.max(1, level)
   const misses = frequentMisses(attempts)
-  const songs = allSongs().map((s) => ({ s, r: songReport(s.id, attempts, inst) }))
+  const songs = everySong().map((s) => ({ s, r: songReport(s.id, attempts, inst) }))
   const known = songs.filter(({ r }) => r.learned)
   const going = songs.filter(({ r }) => !r.learned && (r.learn !== null || r.slow !== null || r.record !== null))
   const days = Array.from({ length: WEEKS * 7 }, (_, i) => addDays(weekStart(today), i - (WEEKS - 1) * 7))
@@ -63,8 +62,8 @@ export function Progress() {
       <header className="page-head"><h1>Seu progresso</h1><InstrumentPicker /></header>
       {info?.ready && info.person && <button className="quiet only-narrow" onClick={() => go('amigos')}><Icon name="friends" />Amigos</button>}
       <WeekNote />
-      <dl className="stats velvet">
-        <div className="week-stat"><dt>Esta semana</dt><dd><Ring value={now.done / settings.goal} />{now.done} <small>de {settings.goal} treinos</small></dd></div>
+      <dl className="stats">
+        <div className="week-stat"><dt>Esta semana</dt><dd>{now.done} <small>de {settings.goal} treinos</small></dd></div>
         <div><dt>Semanas cumpridas em seguida</dt><dd>{streak}</dd></div>
         <div><dt>Tempo total</dt><dd>{seconds >= 3600 ? <>{Math.floor(seconds / 3600)} <small>h</small> </> : null}{Math.floor((seconds % 3600) / 60)} <small>min</small></dd></div>
         <div><dt>Músicas aprendidas</dt><dd>{known.length}</dd></div>

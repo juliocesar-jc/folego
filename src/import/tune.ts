@@ -18,6 +18,8 @@ export interface Tune {
   pulse?: number
   parts: Part[]
   chords: Chord[]
+  /** Fração de compassos com duração errada, quando o formato tem barras: serve para conferir a transcrição. */
+  faults?: number
 }
 
 export class ImportError extends Error {}

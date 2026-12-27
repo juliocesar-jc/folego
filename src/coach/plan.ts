@@ -1,7 +1,7 @@
 import {
   drillById, drillsOf, jamName, lessonById, lessonsOf, SKILLS, type SkillId,
 } from '../content/lessons.ts'
-import { allSongs, songById } from '../content/songs.ts'
+import { allSongs, everySong, songById } from '../content/songs.ts'
 import type { Instrument, InstrumentId } from '../music/instrument.ts'
 import {
   allSkills, daysAway, nextGoal, nextLesson, nextMode, songReport, trainedDays, type Attempt, type Practice, type SongMode,
@@ -123,7 +123,7 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
   const review = reviewSkills(ctx)
   const away = daysAway(trainedDays(ctx.practice), ctx.today)
   if (away !== null && away > 7 && review.length) {
-    const known = allSongs().find((s) => songReport(s.id, ctx.attempts, inst).learned)?.id ?? song
+    const known = everySong().find((s) => songReport(s.id, ctx.attempts, inst).learned)?.id ?? song
     return {
       title: 'Retomada leve', silent: false,
       why: `Faz ${away} dias desde o último treino. Hoje é curto e só com o que você já conhece.`,

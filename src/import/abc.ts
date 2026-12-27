@@ -48,6 +48,12 @@ export function readAbc(source: string): Tune {
   for (const [i, raw] of lines.slice(from).entries()) {
     const line = raw.replace(/(^|[^\\])%.*$/, '$1')
     if (i > 0 && /^X:/.test(line)) break
+    // Partituras com várias vozes marcam cada linha: "[V: S1] G A B".
+    const inline = /^\[V:\s*([^\]\s]+)[^\]]*\]/.exec(line)
+    if (inline && key) {
+      voice ??= inline[1]!
+      skip = inline[1] !== voice
+    }
     const field = /^([A-Za-z]):\s*(.*)$/.exec(line)
     if (!field) {
       if (key && line.trim() && !skip) body.push(line.replace(/\\\s*$/, ''))
@@ -75,6 +81,7 @@ export function readAbc(source: string): Tune {
 
   const notes: SongNote[] = []
   const chords: Chord[] = []
+  const barlines: Barline[] = []
   let sign = signature(key)
   let bar: Record<string, number> = {}
   let at = 0
@@ -82,7 +89,7 @@ export function readAbc(source: string): Tune {
   let broken = 1
   let tie = false
   /** Primeira casa: descartada quando existe outra. */
-  let ending: { notes: number; chords: number; at: number } | null = null
+  let ending: { notes: number; chords: number; bars: number; at: number } | null = null
 
   const add = (pitches: number[], length: number) => {
     let beats = length * base * broken
@@ -109,10 +116,11 @@ export function readAbc(source: string): Tune {
     return 60 + STEP[step]! + (letter === step ? 0 : 12) + marks * 12 + shift
   }
   const endingAt = (n: string) => {
-    if (n === '1') ending = { notes: notes.length, chords: chords.length, at }
+    if (n === '1') ending = { notes: notes.length, chords: chords.length, bars: barlines.length, at }
     else if (ending) {
       notes.length = ending.notes
       chords.length = ending.chords
+      barlines.length = ending.bars
       at = ending.at
       ending = null
     }
@@ -148,33 +156,56 @@ export function readAbc(source: string): Tune {
     } else if (tieMark) tie = true
     else if (barMark) {
       bar = {}
+      barlines.push({ at, section: /[:\]]|\|\|/.test(barMark) })
       if (barEnding) endingAt(barEnding)
     } else if (loneEnding) endingAt(loneEnding)
   }
   if (notes.length < 2) throw new ImportError('Não encontrei notas neste texto ABC.')
 
-  // Compasso inicial incompleto: a música entra depois de uma pausa.
-  const firstBar = /^[^|]*/.exec(body.join(' ').replace(/^\s*\|[:|]*/, ''))![0]
-  const lead = pickup(firstBar, base, beatsPerBar)
-  for (const n of [...notes, ...chords]) n.start += lead
-  chords.forEach((c, i) => { c.beats = Math.max(0.5, (chords[i + 1]?.start ?? at + lead) - c.start) })
+  const faults = align([...notes, ...chords], barlines, at, beatsPerBar)
+  const end = Math.max(...notes.map((n) => n.start + n.beats))
+  chords.forEach((c, i) => { c.beats = Math.max(0.5, (chords[i + 1]?.start ?? end) - c.start) })
 
   const q = /(?:(\d+)\/(\d+)\s*=\s*)?(\d+)/.exec(tempo)
   const compound = meter[1] === 8 && meter[0] % 3 === 0 && meter[0] > 3
   const bpm = q ? Number(q[3]) * (q[1] ? (4 * Number(q[1])) / Number(q[2]) : compound ? 1.5 : 1) : compound ? 150 : 110
-  return { title, author, bpm, beatsPerBar, ...(compound ? { pulse: 1.5 } : {}), parts: [{ name: 'Melodia', notes }], chords: chords.filter((c) => c.beats > 0) }
+  return { title, author, bpm, beatsPerBar, ...(compound ? { pulse: 1.5 } : {}), parts: [{ name: 'Melodia', notes }], chords: chords.filter((c) => c.beats > 0), faults }
 }
 
-function pickup(first: string, base: number, beatsPerBar: number): number {
-  let beats = 0
-  let tuplet = 0
-  for (const m of first.replace(/"[^"]*"|!.*?!|\{[^}]*\}|\[[A-Z]:[^\]]*\]/g, '').matchAll(/\((\d)|\[[^\]]*\]([\d/]*)|[\^_=]{0,2}[A-Ga-gzx][,']*([\d/]*)/g)) {
-    if (m[1]) tuplet = Number(m[1])
-    else {
-      beats += fraction(m[2] ?? m[3] ?? '') * base * (tuplet > 0 ? 2 / 3 : 1)
-      tuplet--
-    }
+interface Barline {
+  at: number
+  section: boolean
+}
+
+/**
+ * Põe cada compasso no lugar. Uma parte pode começar com anacruse e terminar com compasso curto;
+ * quando os dois não se completam, entra uma pausa. Devolve a fração de compassos com duração errada.
+ */
+function align(items: { start: number }[], lines: Barline[], end: number, per: number): number {
+  const edges = [...lines, { at: end, section: true }]
+  const moves: { from: number; by: number }[] = []
+  let from = 0
+  let opens = true
+  let place = 0
+  let count = 0
+  let wrong = 0
+  for (const { at, section } of edges) {
+    const length = at - from
+    if (length > 0.01) {
+      const full = Math.abs(length - per) < 0.02
+      count++
+      let pad = 0
+      if (place > 0.01 && place + length > per + 0.02) pad = per - place
+      else if (place < 0.01 && opens && length < per - 0.02) pad = per - length
+      if (!full && !opens && !section && !(place > 0.01 && Math.abs(place + length - per) < 0.02)) wrong++
+      if (length > per + 0.02) wrong++
+      if (pad) moves.push({ from, by: pad })
+      place = (place + pad + length) % per
+      if (per - place < 0.02) place = 0
+      opens = section
+    } else if (section) opens = true
+    from = at
   }
-  const missing = beatsPerBar - beats
-  return beats > 0 && missing > 0.05 && missing < beatsPerBar ? missing : 0
+  for (const item of items) item.start += moves.reduce((n, m) => (item.start > m.from - 0.001 ? n + m.by : n), 0)
+  return wrong / Math.max(1, count)
 }

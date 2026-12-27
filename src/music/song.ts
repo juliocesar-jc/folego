@@ -14,10 +14,10 @@ export interface Chord {
   beats: number
 }
 
-export type Style = 'infantil' | 'brasileira' | 'folk' | 'classica' | 'celta' | 'blues' | 'natal' | 'propria'
+export type Style = 'infantil' | 'brasileira' | 'folk' | 'classica' | 'celta' | 'blues' | 'natal' | 'hinos' | 'dancas' | 'propria'
 
 export const STYLES: Record<Style, string> = {
-  infantil: 'Infantis', brasileira: 'Brasileiras', folk: 'Folk', classica: 'Clássicas', celta: 'Celtas', blues: 'Blues', natal: 'Natal', propria: 'Minhas',
+  infantil: 'Infantis', brasileira: 'Brasileiras', folk: 'Folk', classica: 'Clássicas', celta: 'Celtas', blues: 'Blues', natal: 'Natal', hinos: 'Hinos', dancas: 'Danças antigas', propria: 'Minhas',
 }
 
 export type Level = 0 | 1 | 2 | 3 | 4 | 5

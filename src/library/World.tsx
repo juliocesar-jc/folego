@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { Sleeve, SongCover } from '../components/SongCover.tsx'
 import type { InstrumentId } from '../music/instrument.ts'
-import type { Song } from '../music/song.ts'
 import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 import { knownPath, loadIndex, searchIndex, searchWorld, type Known } from './known.ts'
+import type { Item } from './items.ts'
 import { outsideLinks } from './outside.ts'
 
 const PAGE = 8
@@ -36,7 +36,7 @@ export function WishList() {
 }
 
 /** Procura no índice de músicas do mundo o que não está pronto para tocar no app. */
-export function WorldResults({ query, inst, found, near }: { query: string; inst: InstrumentId; found: number; near: Song[] }) {
+export function WorldResults({ query, inst, found, near }: { query: string; inst: InstrumentId; found: number; near: Item[] }) {
   const text = query.trim()
   const [list, setList] = useState<{ for: string; songs: Known[] } | 'broken' | null>(null)
   const [live, setLive] = useState<{ for: string; songs: Known[] | 'busy' | 'failed' } | null>(null)
@@ -101,7 +101,7 @@ export function WorldResults({ query, inst, found, near }: { query: string; inst
         <section>
           <h2>Enquanto isso, prontas e ao seu alcance</h2>
           <ul className="song-list">
-            {near.map((s) => <li key={s.id}><button className="song" onClick={() => go(`musica/${s.id}`)}><SongCover song={s} /><span><strong>{s.title}</strong><span>{s.origin}</span></span></button></li>)}
+            {near.map((s) => <li key={s.id}><button className="song" onClick={() => go(`musica/${s.id}`)}><SongCover song={s.cover()} /><span><strong>{s.title}</strong><span>{s.origin}</span></span></button></li>)}
           </ul>
         </section>
       )}

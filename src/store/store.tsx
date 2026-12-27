@@ -3,6 +3,8 @@ import { dayKey } from '../coach/days.ts'
 import type { Attempt, Practice } from '../coach/progress.ts'
 import type { Context as CoachContext } from '../coach/plan.ts'
 import { setOwnSongs } from '../content/songs.ts'
+import { loadPacked } from '../library/acervo.ts'
+import { isPacked } from '../library/pack.ts'
 import { buildInstrument, type Instrument } from '../music/instrument.ts'
 import type { Song } from '../music/song.ts'
 import { DEFAULTS, loadAll, put, type Settings, type Workout } from './db.ts'
@@ -38,6 +40,19 @@ export function useStore(): Store {
   return store
 }
 
+/** Músicas do acervo citadas no histórico, na meta e nos treinos: o coach fala delas pelo nome. */
+async function bringSongs({ attempts, settings, workouts }: Data) {
+  const ids = [settings.goalSong ?? '', ...attempts.map((a) => a.ref), ...workouts.flatMap((w) => w.blocks.map((b) => ('ref' in b ? b.ref : '')))]
+  if (!ids.some(isPacked)) return
+  // Sem internet e sem cópia no aparelho, o app abre assim mesmo.
+  await Promise.race([loadPacked(ids).catch(() => undefined), new Promise((ok) => setTimeout(ok, 4000))])
+}
+
+/** A cor do instrumento vale para a página inteira, inclusive as janelas. */
+function useField(inst: string | undefined) {
+  useEffect(() => { if (inst) document.documentElement.dataset.inst = inst }, [inst])
+}
+
 function useToday(): string {
   const [today, setToday] = useState(() => dayKey(new Date()))
   useEffect(() => {
@@ -56,6 +71,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Data | null>(null)
   const [broken, setBroken] = useState(false)
   const today = useToday()
+  useField(data?.settings.instrument)
 
   /** Gravações em andamento: reler o banco no meio delas apagaria da tela o que acabou de entrar. */
   const writing = useRef<Promise<unknown>>(Promise.resolve())
@@ -64,7 +80,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const before = writing.current
       await before
       const next = await loadAll()
-      if (writing.current === before) return setData(next)
+      if (writing.current !== before) continue
+      await bringSongs(next)
+      return setData(next)
     }
   }, [])
   useEffect(() => {

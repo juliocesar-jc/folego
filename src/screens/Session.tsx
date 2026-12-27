@@ -4,7 +4,7 @@ import { songReport, trainedDays, weeks } from '../coach/progress.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Sheet } from '../components/Sheet.tsx'
 import { lessonById } from '../content/lessons.ts'
-import { allSongs, songById } from '../content/songs.ts'
+import { everySong, songById } from '../content/songs.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import { taskOf, ungraded, type Outcome } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
@@ -79,7 +79,7 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
   const { practice, settings, today, attempts, coach, instrument: { id: inst } } = useStore()
   const week = weeks(trainedDays(practice), settings.goal, settings.pauses, today, 1)[0]!
   const before = attempts.filter((a) => a.at < since)
-  const learned = allSongs().find((s) => songReport(s.id, attempts, inst).learned && !songReport(s.id, before, inst).learned)
+  const learned = everySong().find((s) => songReport(s.id, attempts, inst).learned && !songReport(s.id, before, inst).learned)
   const scored = done.filter((d) => d.score !== null)
   return (
     <main className="calibrate closing velvet">

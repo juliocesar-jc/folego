@@ -74,7 +74,7 @@ export function coverGeometry(): BufferGeometry {
 }
 
 /** Metal da tampa com os números e o nome gravados. Serve também de máscara: tinta não reflete como metal. */
-export function engraving(letter: string, font = '"Gabarito Variable", sans-serif'): CanvasTexture {
+export function engraving(letter: string, font = '"Archivo Variable", sans-serif'): CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = 2048
   canvas.height = 640

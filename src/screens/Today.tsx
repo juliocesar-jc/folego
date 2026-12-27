@@ -5,12 +5,13 @@ import {
   CLOSING, dailyPlan, describeBlock, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Focus, type Plan,
 } from '../coach/plan.ts'
 import { DAY_SECONDS, songReport, trainedDays, weeks } from '../coach/progress.ts'
-import { blockIcon, Icon, Stars, type IconName } from '../components/Icon.tsx'
+import { Icon, Stars } from '../components/Icon.tsx'
+import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
 import { Photo } from '../components/Photo.tsx'
 import { SongCover } from '../components/SongCover.tsx'
 import { Tip } from '../components/Tip.tsx'
 import { SKILLS, skillsOf, type SkillId } from '../content/lessons.ts'
-import { allSongs, songById } from '../content/songs.ts'
+import { everySong, songById } from '../content/songs.ts'
 import { INSTRUMENTS } from '../music/instrument.ts'
 import { go } from '../router.ts'
 import { teamWeek } from '../social/milestones.ts'
@@ -22,9 +23,8 @@ import { planOf } from './Workout.tsx'
 const MINUTES = [5, 10, 15, 20, 30, 45]
 const DAY = new Intl.DateTimeFormat('pt-BR', { weekday: 'narrow' })
 const DAY_LONG = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' })
-export const clock = (seconds: number) => `${(Math.round(seconds / 30) / 2).toLocaleString('pt-BR')} min`
-
-const LOOK: Record<string, IconName> = { aquecer: 'quick', limpa: 'target', musica: 'songs', silencio: 'moon' }
+const half = (seconds: number) => (Math.round(seconds / 30) / 2).toLocaleString('pt-BR')
+export const clock = (seconds: number) => `${half(seconds)} min`
 
 type Source = { kind: 'daily' } | { kind: 'silent' } | { kind: 'template'; id: string } | { kind: 'focus'; focus: Focus }
 
@@ -74,7 +74,8 @@ export function Today({ onStart, onEdit }: Props) {
   return (
     <div className="today">
       <section className="plan">
-        <div className="hero velvet">
+        <div className="hero field-band bleed">
+          <div className="today-inst"><InstrumentPicker /></div>
           <div className="hero-photo"><Photo of={inst} /></div>
           <header>
             <p>{doneToday ? 'O treino de hoje já valeu. O que vier agora é bônus.' : late && source.kind === 'silent' ? 'Já é tarde, então sugiro treinar sem barulho.' : greeting()}</p>
@@ -89,14 +90,14 @@ export function Today({ onStart, onEdit }: Props) {
             <span aria-hidden="true">min</span>
           </div>
         </div>
+        <div className="list">
         <ol className="blocks">
           {plan.blocks.map((b, i) => {
             const { label, title } = describeBlock(b)
             return (
               <li key={i}>
-                <span className={`block-icon k-${b.kind}`}><Icon name={blockIcon(b.kind)} fill /></span>
+                <span className="block-time">{half(b.seconds)}<small>min</small></span>
                 <span className="block-name"><strong>{title}</strong><small>{label}</small></span>
-                <span className="block-time">{clock(b.seconds)}</span>
                 <Tip text="Trocar por outro">
                   <button className="round" aria-label={`Trocar ${title}`} onClick={() => setSwaps({ ...swaps, [i]: swapBlock(b, coach) })}><Icon name="swap" /></button>
                 </Tip>
@@ -107,6 +108,7 @@ export function Today({ onStart, onEdit }: Props) {
         <div className="links">
           <button className="link" onClick={() => onEdit({ name: '', blocks: plan.blocks })}>Personalizar</button>
           {source.kind !== 'daily' && <button className="link" onClick={() => choose({ kind: 'daily' })}>Voltar ao treino do dia</button>}
+        </div>
         </div>
       </section>
 
@@ -133,7 +135,10 @@ export function Today({ onStart, onEdit }: Props) {
             <h2>{goal.title}</h2>
             <Stars count={report.stars} />
             <p>{report.record !== null ? `Seu recorde é ${report.record}. Com 80, ela entra no seu repertório.` : report.slow !== null ? 'Você já toca devagar. Falta o andamento normal.' : report.learn !== null ? 'As notas estão saindo. O próximo passo é o ritmo.' : 'Comece pelo modo Aprender, que espera por você.'}</p>
-            <button className="quiet" onClick={() => go(`musica/${goal.id}`)}>Abrir a música</button>
+            <div className="actions">
+              <button className="quiet" onClick={() => go(`musica/${goal.id}/ver`)}><Icon name="play" fill />Ver tocando</button>
+              <button className="quiet" onClick={() => go(`musica/${goal.id}`)}>Abrir a música</button>
+            </div>
           </div>
         </section>
 
@@ -185,10 +190,10 @@ export function Today({ onStart, onEdit }: Props) {
         <div className="tiles">
           {TEMPLATES.map((t) => (
             <button key={t.id} className="option" onClick={() => choose({ kind: 'template', id: t.id }, t.minutes)}>
-              <span className="option-icon"><Icon name={LOOK[t.id] ?? 'target'} fill /></span><strong>{t.name}</strong><span>{t.text}</span>
+              <strong>{t.name}</strong><span>{t.text}</span>
             </button>
           ))}
-          <button className="option" onClick={() => onEdit({ name: '', blocks: [] })}><span className="option-icon"><Icon name="plus" /></span><strong>Montar do zero</strong><span>Bloco por bloco, do seu jeito</span></button>
+          <button className="option" onClick={() => onEdit({ name: '', blocks: [] })}><strong>Montar do zero</strong><span>Bloco por bloco, do seu jeito</span></button>
         </div>
         <label className="field">
           <span>Escolher um foco</span>
@@ -201,7 +206,7 @@ export function Today({ onStart, onEdit }: Props) {
           >
             <option value="">O que você quer melhorar?</option>
             <optgroup label="Técnica">{skillsOf(inst).map((id) => <option key={id} value={`skill:${id}`}>{SKILLS[id].name}</option>)}</optgroup>
-            <optgroup label="Música">{allSongs().map((s) => <option key={s.id} value={`song:${s.id}`}>{s.title}</option>)}</optgroup>
+            <optgroup label="Música">{everySong().map((s) => <option key={s.id} value={`song:${s.id}`}>{s.title}</option>)}</optgroup>
           </select>
         </label>
         <button className="link" onClick={() => set({ minutes })} hidden={minutes === settings.minutes || source.kind === 'template'}>

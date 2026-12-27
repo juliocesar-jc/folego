@@ -14,6 +14,7 @@ import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check'
 import { ClipboardTextIcon } from '@phosphor-icons/react/dist/csr/ClipboardText'
 import { EarIcon } from '@phosphor-icons/react/dist/csr/Ear'
 import { EyeIcon } from '@phosphor-icons/react/dist/csr/Eye'
+import { FastForwardIcon } from '@phosphor-icons/react/dist/csr/FastForward'
 import { FileArrowUpIcon } from '@phosphor-icons/react/dist/csr/FileArrowUp'
 import { GuitarIcon } from '@phosphor-icons/react/dist/csr/Guitar'
 import { HandsClappingIcon } from '@phosphor-icons/react/dist/csr/HandsClapping'
@@ -26,9 +27,12 @@ import { MicrophoneIcon } from '@phosphor-icons/react/dist/csr/Microphone'
 import { MoonStarsIcon } from '@phosphor-icons/react/dist/csr/MoonStars'
 import { MusicNotesIcon } from '@phosphor-icons/react/dist/csr/MusicNotes'
 import { PathIcon } from '@phosphor-icons/react/dist/csr/Path'
+import { PauseIcon } from '@phosphor-icons/react/dist/csr/Pause'
 import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple'
 import { PlayIcon } from '@phosphor-icons/react/dist/csr/Play'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
+import { RepeatIcon } from '@phosphor-icons/react/dist/csr/Repeat'
+import { RewindIcon } from '@phosphor-icons/react/dist/csr/Rewind'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react/dist/csr/SlidersHorizontal'
 import { SparkleIcon } from '@phosphor-icons/react/dist/csr/Sparkle'
 import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
@@ -47,6 +51,7 @@ const GLYPHS = {
   out: ArrowSquareOutIcon, wind: WindIcon, target: TargetIcon, lesson: BookOpenTextIcon, eye: EyeIcon, tap: HandTapIcon, ear: EarIcon,
   jam: GuitarIcon, quick: LightningIcon, moon: MoonStarsIcon, edit: PencilSimpleIcon, file: FileArrowUpIcon, paste: ClipboardTextIcon,
   mic: MicrophoneIcon, bell: BellIcon, spark: SparkleIcon, camera: CameraIcon, clap: HandsClappingIcon, friends: UsersThreeIcon, world: GlobeIcon,
+  pause: PauseIcon, rewind: RewindIcon, forward: FastForwardIcon, repeat: RepeatIcon,
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof GLYPHS

@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
-import { INSTRUMENTS } from '../music/instrument.ts'
 import { useAccount } from '../store/account.tsx'
-import { useStore } from '../store/store.tsx'
 import { Icon, type IconName } from './Icon.tsx'
-import { Photo } from './Photo.tsx'
+import { InstrumentPicker } from './InstrumentPicker.tsx'
 
 const TABS: { path: string; name: string; icon: IconName }[] = [
   { path: '', name: 'Hoje', icon: 'today' },
@@ -20,9 +18,9 @@ export function Logo() {
   return (
     <span className="logo">
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#0e3b31" />
-        <rect x="6" y="11" width="7" height="10" rx="2.2" fill="#f4b73f" />
-        <path d="M17 11.500h8M17 16h5.500M17 20.500h8" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" />
+        <rect width="32" height="32" rx="4" fill="#0b2720" />
+        <rect x="6" y="10" width="7" height="12" fill="#ffc629" />
+        <path d="M17 11.500h9M17 16h5.500M17 20.500h9" stroke="#fff" strokeWidth="2.800" />
       </svg>
       Fôlego
     </span>
@@ -30,7 +28,6 @@ export function Logo() {
 }
 
 export function Shell({ at, children }: { at: string; children: ReactNode }) {
-  const { instrument: inst } = useStore()
   const { info } = useAccount()
   const tabs = info?.ready && info.person ? [...TABS.slice(0, 4), FRIENDS, ...TABS.slice(4)] : TABS
   return (
@@ -43,10 +40,7 @@ export function Shell({ at, children }: { at: string; children: ReactNode }) {
             <span>{t.name}</span>
           </a>
         ))}
-        <a className="with" href="#/ajustes">
-          <Photo of={inst.id} mini />
-          <span><strong>{INSTRUMENTS[inst.id].name}</strong> {inst.id === 'gaita' && `em ${inst.harp.label.name} (${inst.harp.label.letter})`}<span className={inst.id === 'gaita' ? 'unseen' : ''}> Trocar</span></span>
-        </a>
+        <InstrumentPicker />
       </nav>
       <main className="page">{children}</main>
     </div>

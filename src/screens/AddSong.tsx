@@ -12,6 +12,7 @@ import { Transcribe } from '../library/Transcribe.tsx'
 import type { Song } from '../music/song.ts'
 import { MicGate } from '../practice/mic.tsx'
 import { back, go } from '../router.ts'
+import { takeShared } from '../shared.ts'
 import { useStore } from '../store/store.tsx'
 
 const Photo = lazy(() => import('../library/Photo.tsx'))
@@ -37,7 +38,7 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
     const song = edit ? findSong(edit) : undefined
     return song?.own ? { at: 'edit', draft: draftOf(song) } : START[how] ?? { at: 'choose' }
   })
-  const [text, setText] = useState('')
+  const [text, setText] = useState(() => (how === 'colar' ? takeShared() : ''))
   const [problem, setProblem] = useState('')
   const [skipped, setSkipped] = useState<string[]>([])
   const [over, setOver] = useState(false)
@@ -61,6 +62,15 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
     }
   }
   const open = (file: File | undefined) => file && void attempt(() => readFile(file), 'Arquivo importado')
+  const paste = async () => {
+    try {
+      const copied = await navigator.clipboard.readText()
+      setProblem(copied.trim() ? '' : 'Não há texto copiado. Copie a tablatura no site e volte aqui.')
+      if (copied.trim()) setText(copied)
+    } catch {
+      setProblem('O navegador não deixou ler o que você copiou. Toque no campo e cole por lá.')
+    }
+  }
   const home = () => (edit ? back() : setStep({ at: 'choose' }))
 
   const body = () => {
@@ -84,6 +94,7 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
           <p>Serve tablatura de gaita, como 4 −4 5, nomes de notas, como Dó Ré Mi, ou ABC. A letra no meio não atrapalha.</p>
           <textarea value={text} rows={8} aria-label="Texto da tablatura" placeholder={EXAMPLE} onChange={(e) => setText(e.target.value)} />
           <div className="actions">
+            {!text.trim() && <button className="quiet" onClick={() => void paste()}><Icon name="paste" />Colar o que copiei</button>}
             <button className="primary" disabled={!text.trim()} onClick={() => void attempt(() => readAnyText(text), 'Colada como texto')}>Ler as notas</button>
             <button className="quiet" onClick={home}>Cancelar</button>
           </div>

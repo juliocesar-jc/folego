@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { lessonStates, nextGoal, nextLesson, playerLevel, type LessonState } from '../coach/progress.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
-import { Ring } from '../components/Ring.tsx'
 import { Sheet } from '../components/Sheet.tsx'
 import { COURSES, type Lesson } from '../content/lessons.ts'
 import { INSTRUMENTS } from '../music/instrument.ts'
@@ -25,13 +24,21 @@ export function Path() {
       {inst !== 'gaita' && nextGoal(attempts) !== null && (
         <p className="card tint">Sua meta agora são as cinco músicas na gaita. Pode explorar {INSTRUMENTS[inst].the} à vontade, só não deixe a gaita parada.</p>
       )}
+      {open && (
+        <section className="next-up field-band bleed">
+          <p>Lição {lessons.indexOf(open) + 1} de {lessons.length}</p>
+          <h2>{open.title}</h2>
+          <p>{open.goal}</p>
+          <button className="primary" onClick={() => go(`licao/${open.id}`)}><Icon name="play" fill />Começar a lição</button>
+        </section>
+      )}
       {levels.map(({ level, name, text }) => {
         const list = lessons.filter((l) => l.level === level)
         const done = list.filter((l) => ['done', 'mastered'].includes(states.get(l.id)!)).length
         return (
           <details key={level} className={`level ${level === now ? 'here' : ''}`} open={level === now}>
             <summary>
-              <Ring value={done / list.length}>{level}</Ring>
+              <span className="level-mark">{level}</span>
               <span><strong>{name}</strong><span>{text}</span></span>
               <small>{done} de {list.length}</small>
               <Icon name="down" />

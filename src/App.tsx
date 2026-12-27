@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import { dailyPlan, type Block, type Plan } from './coach/plan.ts'
+import { Icon } from './components/Icon.tsx'
 import { Shell } from './components/Shell.tsx'
 import { lessonById } from './content/lessons.ts'
 import { findSong } from './content/songs.ts'
+import { loadPacked } from './library/acervo.ts'
+import { isPacked } from './library/pack.ts'
 import { MicProvider } from './practice/mic.tsx'
+import { WatchStage } from './practice/WatchStage.tsx'
 import { pushState, sync } from './push.ts'
-import { go, useRoute } from './router.ts'
+import { back, go, useRoute } from './router.ts'
 import { AiCoach } from './screens/AiCoach.tsx'
 import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
@@ -39,6 +43,30 @@ function useReminderSync() {
   }, [state])
 }
 
+/** Abre uma música do acervo: a melodia chega em um arquivo pequeno e fica guardada. */
+function Fetching({ id }: { id: string }) {
+  const [state, setState] = useState<'busy' | 'failed' | 'ready'>('busy')
+  useEffect(() => {
+    if (state !== 'busy') return
+    let on = true
+    loadPacked([id]).then(() => on && setState(findSong(id) ? 'ready' : 'failed'), () => on && setState('failed'))
+    return () => { on = false }
+  }, [id, state])
+  if (state === 'ready') return <Screens />
+  return (
+    <main className="page fetching" aria-busy={state === 'busy'}>
+      <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+      {state === 'busy' ? <p role="status">Abrindo a música</p> : (
+        <>
+          <h1>Não consegui abrir esta música</h1>
+          <p role="alert">Ela ainda não está guardada neste aparelho. Confira a internet e tente de novo.</p>
+          <button className="primary" onClick={() => setState('busy')}>Tentar de novo</button>
+        </>
+      )}
+    </main>
+  )
+}
+
 function Screens() {
   const [page = '', id, mode, options = '', extra] = useRoute()
   const { settings, coach } = useStore()
@@ -57,6 +85,8 @@ function Screens() {
   }
   if (page === 'musica') {
     const song = findSong(id ?? '')
+    if (!song && isPacked(id ?? '')) return <Fetching key={id} id={id!} />
+    if (song && mode === 'ver') return <WatchStage key={song.id} song={song} />
     if (song && isMode(mode)) return <SongPractice key={`${id}/${mode}/${options}`} song={song} mode={mode} options={options} />
     if (song) return <SongPage key={song.id} song={song} />
   }

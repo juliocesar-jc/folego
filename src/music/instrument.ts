@@ -10,10 +10,10 @@ export type Instrument =
   | { id: 'flauta'; system: FluteSystem }
   | { id: 'escaleta'; keys: MelodicaKeys }
 
-export const INSTRUMENTS: Record<InstrumentId, { name: string; the: string; verb: string }> = {
-  gaita: { name: 'Gaita', the: 'a gaita', verb: 'tablatura' },
-  flauta: { name: 'Flauta doce', the: 'a flauta', verb: 'digitação' },
-  escaleta: { name: 'Escaleta', the: 'a escaleta', verb: 'teclas' },
+export const INSTRUMENTS: Record<InstrumentId, { name: string; the: string; on: string; verb: string }> = {
+  gaita: { name: 'Gaita', the: 'a gaita', on: 'na gaita', verb: 'tablatura' },
+  flauta: { name: 'Flauta doce', the: 'a flauta', on: 'na flauta', verb: 'digitação' },
+  escaleta: { name: 'Escaleta', the: 'a escaleta', on: 'na escaleta', verb: 'teclas' },
 }
 export const INSTRUMENT_IDS = Object.keys(INSTRUMENTS) as InstrumentId[]
 

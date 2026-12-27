@@ -85,6 +85,15 @@ export const GOAL_SONGS = ['saints', 'ode', 'susanna', 'largo', 'amazing']
 let own: Song[] = []
 export const setOwnSongs = (songs: Song[]) => void (own = songs)
 export const allSongs = (): Song[] => [...own, ...SONGS]
-export const findSong = (id: string): Song | undefined => own.find((s) => s.id === id) ?? SONGS.find((s) => s.id === id)
-export const songById = (id: string): Song => findSong(id) ?? SONGS[0]!
 
+/** Músicas do acervo que alguma tela já abriu. O acervo inteiro não cabe na memória de uma vez. */
+const packed = new Map<string, Song>()
+export const addPacked = (songs: Song[]) => songs.forEach((s) => packed.set(s.id, s))
+export const hasPacked = (id: string) => packed.has(id)
+export const packedSongs = (): Song[] => [...packed.values()]
+
+/** As prontas e as do acervo já abertas: onde o histórico da pessoa pode estar. */
+export const everySong = (): Song[] => [...allSongs(), ...packedSongs()]
+
+export const findSong = (id: string): Song | undefined => own.find((s) => s.id === id) ?? SONGS.find((s) => s.id === id) ?? packed.get(id)
+export const songById = (id: string): Song => findSong(id) ?? SONGS[0]!

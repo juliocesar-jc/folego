@@ -1,3 +1,5 @@
+import { MORE_HARP, MORE_HARP_DRILLS } from './mais/gaita.ts'
+import { byLevel } from './mais/make.ts'
 import type { Course, Drill, Jam, Skill } from './types.ts'
 
 export const HARP_SKILLS = {
@@ -76,6 +78,7 @@ export const HARP_DRILLS: Drill[] = [
   drill('terceira-frase', 'terceira', 'Frase em Ré menor', 'Descanse no 4 aspirado.', '-4 -5 -6 6 -6 -8 -6 -5 5 -4'),
   drill('overblow-6', 'overblow', 'O primeiro overblow', 'Aspire o 6 com bend, guarde a boca e sopre.', "-6 -6' 6*500 6o*400 6*500 6o*600"),
   drill('overblow-5-4', 'overblow', 'Overblow no 5 e no 4', 'Pouco ar. A palheta aspirada precisa responder.', '6o*400 5*500 5o*400 5*500 4*500 4o*400'),
+  ...MORE_HARP_DRILLS,
 ]
 
 export const HARP_JAMS: Record<string, Jam> = {
@@ -110,7 +113,7 @@ export const HARP: Course = {
     { level: 4, name: 'Controle do som', text: 'Bends afinados, vibrato, língua e oitavas' },
     { level: 5, name: 'Linguagem própria', text: 'Agudos dobrados, terceira posição, improviso e overblow' },
   ],
-  lessons: [
+  lessons: byLevel([
   {
     id: 'segurar', instrument: 'gaita', level: 0, title: 'Segurar e respirar', goal: 'Ficar confortável com a gaita na mão',
     cards: [
@@ -394,5 +397,6 @@ export const HARP: Course = {
     checklist: ['O ar é firme, mas não forte'],
     exercise: { kind: 'drill', drill: 'overblow-6' }, source: OVER, video: 'gaita overblow furo 6 iniciante',
   },
-  ],
+    ...MORE_HARP,
+  ]),
 }

@@ -42,7 +42,7 @@ export function Welcome() {
     )
   }
   return (
-    <main className="home velvet">
+    <main className="home field-band">
       <section className="hero">
         <Logo />
         <h1>Toque, que eu escuto.</h1>

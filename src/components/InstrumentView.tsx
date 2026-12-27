@@ -1,6 +1,8 @@
+import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { voicesOf, type Instrument, type Play } from '../music/instrument.ts'
+import { describeFingering, fingering } from '../music/recorder.ts'
+import { useStore } from '../store/store.tsx'
 import { Harmonica } from './Harmonica.tsx'
-import { HarpView } from './HarpView.tsx'
 import { KeyboardView } from './KeyboardView.tsx'
 import { RecorderView } from './RecorderView.tsx'
 
@@ -10,24 +12,66 @@ interface Props {
   lit?: Play[]
   /** Nota pedida. */
   target?: Play
-  /** Versão grande, com a gaita em 3D. */
+  /** Posição mantida entre notas, no guia. */
+  held?: Play
+  /** Versão grande, em 3D. */
   big?: boolean
+  /** Mostra também as mãos e a boca. */
+  player?: boolean
   /** Frase para leitores de tela. */
   say?: string
 }
 
 const NOTHING: Play[] = []
+const Model = lazy(() => import('../three/models.tsx'))
+
+const hasWebGL = (() => {
+  let answer: boolean | null = null
+  return () => {
+    if (answer === null) {
+      const gl = document.createElement('canvas').getContext('webgl2')
+      answer = gl !== null
+      gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    }
+    return answer
+  }
+})()
+
+/** Se o 3D falhar por qualquer motivo, o desenho assume sem parar o treino. */
+class Fallback extends Component<{ flat: ReactNode; onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+  static getDerivedStateFromError = () => ({ failed: true })
+  override componentDidCatch() {
+    this.props.onFail()
+  }
+  override render() {
+    return this.state.failed ? this.props.flat : this.props.children
+  }
+}
+
+const THUMB: Record<string, string> = { 0: 'aberto', 0.5: 'só uma fresta', 1: 'fechado' }
 
 /** O instrumento em uso mostrando onde e como tocar. */
-export function InstrumentView({ inst, lit = NOTHING, target, big = false, say = '' }: Props) {
-  if (inst.id === 'flauta') return <RecorderView system={inst.system} lit={lit} target={target} label={`Flauta doce. ${say}`} />
+export function InstrumentView({ inst, lit = NOTHING, target, held, big = false, player = false, say = '' }: Props) {
+  const { settings, set } = useStore()
+  const shown = target ?? held
+  const shape = inst.id === 'flauta' && (shown ?? lit[0]) ? fingering(inst.system, (shown ?? lit[0]!).midi) : null
   const targets = target ? voicesOf(target) : NOTHING
-  if (inst.id === 'escaleta') return <KeyboardView keys={inst.keys} lit={lit} targets={targets} label={`Escaleta. ${say}`} />
-  const props = {
-    letter: inst.harp.label.letter,
-    lit: lit.flatMap((p) => p.spot ?? []),
-    targets: targets.flatMap((p) => p.spot ?? []),
-    label: `Gaita em ${inst.harp.label.name}. ${say}`,
-  }
-  return big ? <HarpView {...props} /> : <Harmonica {...props} />
+  const label = inst.id === 'gaita' ? `Gaita em ${inst.harp.label.name}. ${say}`
+    : inst.id === 'flauta' ? `Flauta doce. ${say}` : `Escaleta. ${say}`
+
+  const flat = inst.id === 'flauta' ? <RecorderView system={inst.system} lit={lit} target={target ?? (lit.length ? undefined : held)} label={label} />
+    : inst.id === 'escaleta' ? <KeyboardView keys={inst.keys} lit={lit} targets={targets} label={label} />
+      : <Harmonica letter={inst.harp.label.letter} lit={lit.flatMap((p) => p.spot ?? [])} targets={targets.flatMap((p) => p.spot ?? [])} label={label} />
+  if (!big || settings.flatHarp || !hasWebGL()) return flat
+  const giveUp = () => set({ flatHarp: true })
+  const spoken = shape ? `${label} ${describeFingering(shape)}.` : targets.length ? `${label} ${targets.map((p) => p.label).join(', ')}.` : label
+  return (
+    <Fallback flat={flat} onFail={giveUp}>
+      <Suspense fallback={flat}>
+        <Model inst={inst} lit={lit} target={target} held={held} player={player} label={spoken} onSlow={giveUp} />
+        {shape && <p className={`thumb-note ${shape[0] === 0.5 ? 'half' : ''}`}>Polegar, atrás: <strong>{THUMB[shape[0]!]}</strong></p>}
+      </Suspense>
+    </Fallback>
+  )
 }

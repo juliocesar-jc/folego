@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { saveAll } from '../library/acervo.ts'
 import { addDays } from '../coach/days.ts'
 import { AccountCard } from '../components/AccountCard.tsx'
 import { HarpPicker } from '../components/HarpPicker.tsx'
@@ -27,6 +28,8 @@ export function SettingsScreen() {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [data, setData] = useState('')
+  const [saving, setSaving] = useState<number | null>(null)
+  const [kept, setKept] = useState('')
   const [from, setFrom] = useState(today)
   const [to, setTo] = useState(addDays(today, 7))
   const file = useRef<HTMLInputElement>(null)
@@ -65,6 +68,17 @@ export function SettingsScreen() {
     }
   }
 
+  const keepAll = async () => {
+    setSaving(0)
+    setKept('')
+    try {
+      await saveAll(setSaving)
+      setKept('Pronto. Todas as músicas do acervo estão neste aparelho.')
+    } catch {
+      setKept('A conexão caiu no meio. O que já baixou ficou guardado: toque de novo para continuar.')
+    }
+    setSaving(null)
+  }
   return (
     <div className="settings">
       <header className="page-head"><h1>Ajustes</h1></header>
@@ -128,7 +142,7 @@ export function SettingsScreen() {
           <select value={settings.quietAfter} onChange={(e) => set({ quietAfter: Number(e.target.value) })}>{[19, 20, 21, 22, 23, 24].map((h) => <option key={h} value={h}>{h === 24 ? 'Nunca' : `${h}h`}</option>)}</select>
         </label>
         <Check on={settings.headphones} onChange={(headphones) => set({ headphones })}>Uso fone para treinar</Check>
-        <Check on={!settings.flatHarp} onChange={(on) => set({ flatHarp: !on })}>Mostrar a gaita em 3D</Check>
+        <Check on={!settings.flatHarp} onChange={(on) => set({ flatHarp: !on })}>Mostrar os instrumentos em 3D</Check>
       </section>
 
       <section className="card">
@@ -154,6 +168,15 @@ export function SettingsScreen() {
           <button className="quiet" onClick={() => go('coach')}>Abrir</button>
         </section>
       )}
+
+      <section className="card">
+        <h2>Músicas sem internet</h2>
+        <p>Cada música que você abre fica guardada. Para ter o acervo inteiro sem internet, baixe tudo de uma vez.</p>
+        {saving === null
+          ? <div className="actions"><button className="quiet" onClick={() => void keepAll()}>Baixar todas as músicas</button></div>
+          : <div className="load-bar" role="progressbar" aria-label="Baixando as músicas" aria-valuenow={Math.round(saving * 100)}><i style={{ transform: `scaleX(${saving})` }} /></div>}
+        <p role="status">{kept}</p>
+      </section>
 
       <section className="card">
         <h2>Seus dados</h2>

@@ -36,7 +36,7 @@ function first(inst: Instrument, sound: Float32Array, chord: number[], others: n
 const midisOf = (p: Play) => p.chord!.map((v) => v.midi)
 /** Os acordes diferentes de cada exercício do instrumento. */
 export function setsOf(inst: Instrument): number[][][] {
-  return drillsOf(inst.id).filter((d) => d.notes.includes('+')).map((d) => [...new Map(playsOf(inst, d.notes).map((p) => [chordKey(midisOf(p)), midisOf(p)])).values()])
+  return drillsOf(inst.id).filter((d) => d.notes.includes('+')).map((d) => [...new Map(playsOf(inst, d.notes).filter((p) => p.chord).map((p) => [chordKey(midisOf(p)), midisOf(p)])).values()])
 }
 
 export function measure(inst: Instrument, name: string, repeat: number) {

@@ -1,0 +1,150 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { getAudio } from '../audio/context.ts'
+import { Guide } from '../audio/guide.ts'
+import { ask } from '../coach/feedback.ts'
+import { fitOf } from '../coach/reach.ts'
+import { Icon } from '../components/Icon.tsx'
+import { InstrumentView } from '../components/InstrumentView.tsx'
+import { TabStrip } from '../components/TabStrip.tsx'
+import { voicesOf } from '../music/instrument.ts'
+import { barsOf, type Song } from '../music/song.ts'
+import { back, go } from '../router.ts'
+import { useStore } from '../store/store.tsx'
+import { useWakeLock } from './wakelock.ts'
+
+const SPEEDS = [0.4, 0.6, 0.8, 1]
+/** Compassos de uma repetição. */
+const PART = 4
+const NOTHING: never[] = []
+
+/** O app toca a música inteira no instrumento 3D, com as mãos no lugar: ver antes de fazer. */
+export function WatchStage({ song }: { song: Song }) {
+  const { instrument: inst } = useStore()
+  useWakeLock()
+  const { arrangement } = useMemo(() => fitOf(song, inst), [song, inst])
+  const { notes, beatsPerBar } = arrangement
+  const total = barsOf(arrangement)
+  const end = total * beatsPerBar
+  const [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState(0.6)
+  const [band, setBand] = useState(false)
+  const [loop, setLoop] = useState<number | null>(null)
+  const [index, setIndex] = useState(0)
+  const [on, setOn] = useState(false)
+  const [bar, setBar] = useState(0)
+  const guide = useRef<Guide | null>(null)
+  const track = useRef<HTMLOListElement>(null)
+  const slider = useRef<HTMLInputElement>(null)
+  const stage = useRef<HTMLElement>(null)
+
+  const span = useCallback((part: number | null): [number, number] => (part === null ? [0, end] : [part * PART * beatsPerBar, Math.min(end, (part + 1) * PART * beatsPerBar)]), [end, beatsPerBar])
+
+  const show = useCallback((at: number, sounding: boolean) => {
+    track.current?.style.setProperty('--at', at.toFixed(3))
+    if (slider.current) slider.current.value = String(at)
+    let i = notes.findLastIndex((n) => n.start <= at + 0.02)
+    if (i < 0) i = 0
+    const n = notes[i]!
+    setIndex(i)
+    setBar(Math.min(total - 1, Math.floor(at / beatsPerBar + 0.01)))
+    // Um respiro entre notas iguais: sem ele, duas pareceriam uma só.
+    setOn(sounding && at >= n.start - 0.02 && at < n.start + n.beats - Math.min(0.12, n.beats * 0.2))
+  }, [notes, beatsPerBar, total])
+
+  const start = useCallback(async (from: number, next: { speed?: number; band?: boolean; loop?: number | null } = {}) => {
+    const context = await getAudio()
+    guide.current ??= new Guide(context, { ...arrangement, ...(song.pulse ? { pulse: song.pulse } : {}) })
+    const [a, b] = span(next.loop === undefined ? loop : next.loop)
+    guide.current.play(from >= b - 0.05 || from < a ? a : from, b, song.bpm * (next.speed ?? speed), next.band ?? band)
+    setPlaying(true)
+  }, [arrangement, song, span, loop, speed, band])
+
+  const pause = useCallback(() => {
+    guide.current?.pause()
+    setPlaying(false)
+    setOn(false)
+  }, [])
+  useEffect(() => () => {
+    guide.current?.pause()
+    guide.current = null
+  }, [arrangement])
+
+  useEffect(() => {
+    if (!playing) return
+    let frame = 0
+    const tick = () => {
+      const g = guide.current
+      if (g?.done) {
+        if (loop !== null) void start(span(loop)[0])
+        else {
+          pause()
+          show(end - 0.01, false)
+          return
+        }
+      } else if (g) show(g.position, true)
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, loop, start, span, pause, show, end])
+
+  const place = () => Number(slider.current?.value ?? 0)
+  const jump = (to: number) => {
+    const at = Math.max(0, Math.min(end - 0.01, to))
+    show(at, false)
+    if (playing) void start(at)
+  }
+  const change = (next: { speed?: number; band?: boolean; loop?: number | null }) => {
+    if (next.speed !== undefined) setSpeed(next.speed)
+    if (next.band !== undefined) setBand(next.band)
+    if (next.loop !== undefined) setLoop(next.loop)
+    if (next.loop != null && !playing) show(span(next.loop)[0], false)
+    if (playing) void start(place(), next)
+  }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('button, input, select, a')) return
+      if (e.key !== ' ') return
+      e.preventDefault()
+      if (playing) pause()
+      else void start(place())
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [playing, pause, start])
+
+  const note = notes[index]!
+  const lit = useMemo(() => (on ? voicesOf(note) : NOTHING), [on, note])
+  const say = ask(inst, note)
+  return (
+    <main className="play watch" ref={stage}>
+      <header className="bar">
+        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <span className="chip">{song.title}</span>
+        <span className="grow" />
+        <button className="primary" onClick={() => go(`musica/${song.id}/learn`)}>Agora eu toco</button>
+      </header>
+      <TabStrip notes={notes} index={index} beatsPerBar={beatsPerBar} bars={total} track={track} />
+      <p className="say">{say}</p>
+      <div className="harp-big">
+        <InstrumentView big player inst={inst} lit={lit} held={note} say={playing ? '' : say} />
+      </div>
+      <footer className="transport">
+        <input ref={slider} type="range" min={0} max={end - 0.01} step={0.01} defaultValue={0} aria-label="Posição na música" aria-valuetext={`Compasso ${bar + 1} de ${total}`} onChange={(e) => jump(Number(e.target.value))} />
+        <div className="transport-row">
+          <div className="transport-keys">
+            <button className="round" aria-label="Um compasso para trás" onClick={() => jump((Math.ceil(place() / beatsPerBar - 0.05) - 1) * beatsPerBar)}><Icon name="rewind" fill /></button>
+            <button className="round big" aria-label={playing ? 'Pausar' : 'Tocar'} onClick={() => (playing ? pause() : void start(place()))}><Icon name={playing ? 'pause' : 'play'} fill /></button>
+            <button className="round" aria-label="Um compasso para a frente" onClick={() => jump((Math.floor(place() / beatsPerBar + 0.05) + 1) * beatsPerBar)}><Icon name="forward" fill /></button>
+            <span className="count">{bar + 1} de {total}</span>
+          </div>
+          <div className="segmented" role="group" aria-label="Velocidade">
+            {SPEEDS.map((s) => <button key={s} aria-pressed={speed === s} onClick={() => change({ speed: s })}>{s * 100}%</button>)}
+          </div>
+          <button className="chip-button" aria-pressed={loop !== null} onClick={() => change({ loop: loop === null ? Math.floor(bar / PART) : null })}><Icon name="repeat" />Repetir trecho</button>
+          <button className="chip-button" aria-pressed={band} onClick={() => change({ band: !band })}><Icon name="jam" />Acompanhamento</button>
+        </div>
+      </footer>
+    </main>
+  )
+}

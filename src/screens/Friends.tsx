@@ -151,7 +151,7 @@ function Group({ social, profile, invited }: { social: Social; profile: NonNulla
         </section>
       )}
 
-      <section className="hero velvet team">
+      <section className="card team">
         <div className="team-sum">
           <Ring value={team.goal ? team.done / team.goal : 0}>{team.done}</Ring>
           <div><h2>{alone ? 'A sua semana' : team.done >= team.goal ? 'A turma fechou a semana' : 'A semana da turma'}</h2><p>{team.done} de {team.goal} treinos</p></div>

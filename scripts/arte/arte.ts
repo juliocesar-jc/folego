@@ -1,18 +1,13 @@
 // Fotografa os instrumentos em 3D para as imagens do app. Uso: node scripts/arte/fotografar.mjs
 import '@fontsource-variable/gabarito'
 import {
-  ACESFilmicToneMapping, BoxGeometry, CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, LatheGeometry,
-  Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, Scene, Shape, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
-  Box3, type BufferGeometry, type Material,
+  ACESFilmicToneMapping, Box3, BoxGeometry, CylinderGeometry, DirectionalLight, Group, MeshPhysicalMaterial, MeshStandardMaterial,
+  PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
-import { combGeometry, coverGeometry, engraving, HARP, holeX, roundRect, studio } from '../../src/three/harp.ts'
-
-const mesh = (g: BufferGeometry, m: Material, x = 0, y = 0, z = 0) => {
-  const o = new Mesh(g, m)
-  o.position.set(x, y, z)
-  o.castShadow = o.receiveShadow = true
-  return o
-}
+import { combGeometry, coverGeometry, engraving, HARP, holeX, studio } from '../../src/three/harp.ts'
+import { keysOf, melodicaBody } from '../../src/three/melodica.ts'
+import { mesh, slab } from '../../src/three/mesh.ts'
+import { recorderBody } from '../../src/three/recorder.ts'
 
 function harp(letter: string) {
   const g = new Group()
@@ -34,86 +29,17 @@ function harp(letter: string) {
   return g
 }
 
-function recorder() {
-  const g = new Group()
-  const ivory = new MeshPhysicalMaterial({ color: '#f4e6cb', roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 })
-  const brown = new MeshPhysicalMaterial({ color: '#5a2f1c', roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.2 })
-  const dark = new MeshStandardMaterial({ color: '#1a0e08', roughness: 0.9 })
-  const turn = (points: [number, number][], m: Material) => {
-    const o = mesh(new LatheGeometry(points.map(([r, x]) => new Vector2(r, x)), 72), m)
-    o.rotation.z = -Math.PI / 2
-    return o
-  }
-  // Bico: cortado em rampa por baixo.
-  const beak = turn([[0, -6.6], [0.42, -6.6], [0.5, -6.52], [0.56, -6], [0.68, -5], [0.72, -4.7]], brown)
-  const p = beak.geometry.getAttribute('position')
-  for (let i = 0; i < p.count; i++) {
-    const t = Math.max(0, Math.min(1, (-4.7 - p.getY(i)) / 1.9))
-    // No espaço do torno, x aponta para cima depois da rotação.
-    if (p.getX(i) < 0) p.setX(i, p.getX(i) * (1 - 0.72 * t))
-    p.setZ(i, p.getZ(i) * (1 - 0.1 * t))
-  }
-  beak.geometry.computeVertexNormals()
-  g.add(beak)
-  g.add(turn([[0.72, -4.7], [0.76, -4.5], [0.76, -3.1], [0.74, -2.9]], ivory))
-  g.add(turn([[0.74, -2.92], [0.86, -2.84], [0.9, -2.6], [0.9, -2.2], [0.86, -1.98], [0.7, -1.9]], brown))
-  g.add(turn([[0.68, -1.92], [0.66, 0.5], [0.6, 4.0], [0.6, 4.05]], ivory))
-  g.add(turn([[0.58, 4.0], [0.74, 4.08], [0.78, 4.25], [0.74, 4.42], [0.62, 4.5]], brown))
-  g.add(turn([[0.6, 4.48], [0.57, 5.4], [0.62, 6.0], [0.78, 6.5], [0.8, 6.66], [0.72, 6.72], [0.34, 6.72], [0.32, 6.3]], ivory))
-  // Janela do som.
-  g.add(mesh(new BoxGeometry(0.34, 0.3, 0.5), dark, -4.2, 0.68, 0))
-  const ramp = mesh(new BoxGeometry(0.95, 0.06, 0.5), ivory, -3.6, 0.62, 0)
-  ramp.rotation.z = 0.17
-  g.add(ramp)
-  const radius = (x: number) => (x < 0.5 ? 0.68 - ((x + 1.92) / 2.42) * 0.02 : x < 4 ? 0.66 - ((x - 0.5) / 3.5) * 0.06 : 0.6 - ((x - 4.48) / 0.92) * 0.03)
-  const hole = (x: number, r: number, side = 0) => {
-    const o = new Group()
-    const disc = mesh(new CylinderGeometry(r, r, 0.04, 40), dark, 0, radius(x) - 0.012, 0)
-    const rim = mesh(new TorusGeometry(r + 0.012, 0.02, 10, 48), ivory, 0, radius(x) - 0.004, 0)
-    rim.rotation.x = Math.PI / 2
-    o.add(disc, rim)
-    o.rotation.x = side
-    o.position.x = x
-    return o
-  }
-  for (const x of [-1.2, -0.4, 0.4, 1.4, 2.2]) g.add(hole(x, 0.15))
-  g.add(hole(3.1, 0.12, -0.2), hole(3.16, 0.085, 0.3), hole(5.05, 0.12, -0.2), hole(5.11, 0.085, 0.3))
-  return g
-}
-
 function melodica() {
-  const g = new Group()
-  const body = new MeshPhysicalMaterial({ color: '#c02a14', roughness: 0.5, specularIntensity: 0.3 })
+  const g = melodicaBody()
   const white = new MeshPhysicalMaterial({ color: '#f1ede2', roughness: 0.4, specularIntensity: 0.4 })
   const black = new MeshPhysicalMaterial({ color: '#0c0e0d', roughness: 0.36, specularIntensity: 0.35 })
-  const dark = new MeshStandardMaterial({ color: '#0b0d0c', roughness: 0.8 })
-  const slab = (w: number, h: number, d: number, r: number, bevel: number) => {
-    const geo = new ExtrudeGeometry(roundRect(new Shape(), w, h, r), { depth: d, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 12 })
-    geo.rotateX(-Math.PI / 2)
-    return geo
-  }
-  g.add(mesh(slab(13.6, 4.1, 0.9, 0.7, 0.12), body, 0, -0.5, 0))
-  g.add(mesh(slab(12.3, 2.85, 0.1, 0.12, 0.02), dark, 0, 0.5, 0.42))
-  const whites = 19
-  const w = 12.1 / whites
-  for (let i = 0; i < whites; i++) g.add(mesh(slab(w - 0.05, 2.7, 0.2, 0.07, 0.03), white, (i - (whites - 1) / 2) * w, 0.56, 0.44))
-  for (let i = 0; i < whites - 1; i++) {
-    if ([2, 6].includes((i + 3) % 7)) continue
-    g.add(mesh(slab(w * 0.52, 1.62, 0.26, 0.07, 0.04), black, (i + 0.5 - (whites - 1) / 2) * w, 0.74, -0.12))
-  }
-  for (let i = 0; i < 9; i++) g.add(mesh(new BoxGeometry(0.62, 0.04, 0.09), dark, -4.2 + i * 1.05, 0.53, -1.58))
-  // Bocal curto.
-  const curve = new CatmullRomCurve3([new Vector3(-6.7, 0, -0.9), new Vector3(-7.3, 0, -0.9), new Vector3(-7.9, 0.12, -0.8), new Vector3(-8.5, 0.35, -0.6)])
-  g.add(mesh(new TubeGeometry(curve, 40, 0.3, 24), black))
-  const tip = mesh(new CapsuleGeometry(0.33, 0.5, 8, 24), black, -8.7, 0.42, -0.53)
-  tip.rotation.z = Math.PI / 2 - 0.35
-  g.add(tip)
+  for (const k of keysOf(32)) g.add(k.black ? mesh(slab(k.width, 1.62, 0.26, 0.07, 0.04), black, k.x, 0.74, -0.12) : mesh(slab(k.width, 2.7, 0.2, 0.07, 0.03), white, k.x, 0.56, 0.44))
   return g
 }
 
 const SHOTS: Record<string, { make: () => Group; turn: [number, number, number]; size: [number, number]; light?: number }> = {
   gaita: { make: () => harp('C'), turn: [0.5, -0.42, 0.1], size: [1500, 760] },
-  flauta: { make: recorder, turn: [1.02, -0.3, 0.2], size: [1500, 760] },
+  flauta: { make: recorderBody, turn: [1.02, -0.3, 0.2], size: [1500, 760] },
   escaleta: { make: melodica, turn: [0.92, -0.34, 0.14], size: [1500, 860], light: 0.62 },
 }
 
@@ -128,7 +54,7 @@ gl.outputColorSpace = SRGBColorSpace
 gl.shadowMap.enabled = true
 gl.shadowMap.type = PCFSoftShadowMap
 document.body.append(gl.domElement)
-await document.fonts.load('700 88px "Gabarito Variable"')
+await document.fonts.load('700 88px "Archivo Variable"')
 const scene = new Scene()
 scene.environment = studio(gl)
 scene.environmentIntensity = 0.95 * light

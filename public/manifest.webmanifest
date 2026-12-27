@@ -5,8 +5,8 @@
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e3b31",
-  "theme_color": "#0e3b31",
+  "background_color": "#ffffff",
+  "theme_color": "#0b2720",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -31,5 +31,14 @@
     }
   ],
   "id": "/",
-  "orientation": "any"
+  "orientation": "any",
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "titulo",
+      "text": "texto",
+      "url": "endereco"
+    }
+  }
 }

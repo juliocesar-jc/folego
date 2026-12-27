@@ -1,3 +1,5 @@
+import { MORE_KEYS, MORE_KEYS_DRILLS } from './mais/escaleta.ts'
+import { byLevel } from './mais/make.ts'
 import type { Course, Drill, Jam, Skill } from './types.ts'
 
 export const KEYS_SKILLS = {
@@ -30,6 +32,7 @@ export const KEYS_DRILLS: Drill[] = [
   drill('e-vizinhos', 'e-acordes', 'Trocar sem saltar', 'Procure os dedos que já estão perto do próximo acorde.', 'C4@1+E4@3+G4@5 C4@1+F4@3+A4@5 C4@1+E4@3+G4@5 B3@1+D4@2+G4@5 C4@1+E4@3+G4@5'),
   drill('e-tercas-juntas', 'e-acordes', 'Duas vozes em terças', 'Os dois dedos andam juntos, uma tecla por vez.', 'C4@1+E4@3 D4@2+F4@4 E4@3+G4@5 D4@2+F4@4 C4@1+E4@3'),
   drill('e-crescer', 'e-dinamica', 'Crescer e diminuir', 'Comece quase sem som, cresça e volte.', 'C4@1*3000 E4@3*3000 G4@5*3000 C5@5*3500'),
+  ...MORE_KEYS_DRILLS,
 ]
 
 export const KEYS_JAMS: Record<string, Jam> = {
@@ -50,7 +53,7 @@ export const KEYS: Course = {
     { level: 4, name: 'Volume e acordes', text: 'Forte, suave e três notas juntas' },
     { level: 5, name: 'Linguagem própria', text: 'Duas vozes e improviso' },
   ],
-  lessons: [
+  lessons: byLevel([
     {
       id: 'e-segurar', instrument: 'escaleta', level: 0, title: 'Segurar e soprar', goal: 'Deixar a mão direita livre',
       cards: [
@@ -164,5 +167,6 @@ export const KEYS: Course = {
       ],
       checklist: [], exercise: { kind: 'jam', jam: 'e-livre' }, source: WORLD, video: 'improvisação pentatônica teclado iniciante',
     },
-  ],
+    ...MORE_KEYS,
+  ]),
 }

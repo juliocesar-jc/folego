@@ -1,3 +1,5 @@
+import { MORE_FLUTE, MORE_FLUTE_DRILLS } from './mais/flauta.ts'
+import { byLevel } from './mais/make.ts'
 import type { Course, Drill, Skill } from './types.ts'
 
 export const FLUTE_SKILLS = {
@@ -32,6 +34,7 @@ export const FLUTE_DRILLS: Drill[] = [
   drill('f-agudas', 'f-agudo', 'Até o Lá agudo', 'O ar fica mais rápido, não mais forte.', 'D6 E6 F6 G6 A6 G6 F6 E6 D6'),
   drill('f-trinado', 'f-ornamentos', 'Trinado lento', 'Começa devagar e acelera aos poucos.', 'A5 B5 A5 B5 A5 B5 A5*800 G5 A5 G5 A5 G5*1000'),
   drill('f-vibrato', 'f-ornamentos', 'Vibrato de ar', 'Ondas pequenas vindas da barriga.', 'G5*3000 A5*3000 B5*3000 G5*3500'),
+  ...MORE_FLUTE_DRILLS,
 ]
 
 const YAMAHA = { name: 'Yamaha, como tocar flauta doce', url: 'https://www.yamaha.com/en/musical_instrument_guide/recorder/play/index.html' }
@@ -48,7 +51,7 @@ export const FLUTE: Course = {
     { level: 4, name: 'Registro agudo', text: 'O polegar em meio furo' },
     { level: 5, name: 'Expressão', text: 'Trinado, ligado e vibrato' },
   ],
-  lessons: [
+  lessons: byLevel([
     {
       id: 'f-segurar', instrument: 'flauta', level: 0, title: 'Segurar a flauta', goal: 'Achar o equilíbrio sem apertar',
       cards: [
@@ -184,5 +187,6 @@ export const FLUTE: Course = {
       checklist: ['A nota não troca de altura', 'As ondas são iguais'],
       exercise: { kind: 'drill', drill: 'f-vibrato' }, source: THOMANN, video: 'flauta doce vibrato',
     },
-  ],
+    ...MORE_FLUTE,
+  ]),
 }

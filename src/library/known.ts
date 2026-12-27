@@ -1,4 +1,5 @@
 import { plain } from '../text.ts'
+import { fetchSaved, TABLE } from './saved.ts'
 
 /** Uma música que existe no mundo. Só o nome: as notas, quando protegidas, quem traz é a pessoa. */
 export interface Known {
@@ -14,7 +15,6 @@ export interface Known {
 
 /** Muda junto com o arquivo, para o aparelho baixar o novo. */
 const INDEX = '/catalogo.tsv?v=1'
-const CACHE = 'folego-catalogo'
 
 interface Index {
   songs: string[]
@@ -27,19 +27,7 @@ const words = (s: string) => plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 let index: Promise<Index> | null = null
 
-/** Baixa uma vez e guarda no aparelho: depois a busca funciona sem internet. */
-async function download(): Promise<string> {
-  const cache = await caches.open(CACHE).catch(() => null)
-  const saved = await cache?.match(INDEX)
-  if (saved) return saved.text()
-  const r = await fetch(INDEX)
-  if (!r.ok || !r.headers.get('content-type')?.match(/tab-separated|text\/plain|octet/)) throw new Error('catálogo fora do ar')
-  if (cache) {
-    for (const old of await cache.keys()) await cache.delete(old)
-    await cache.put(INDEX, r.clone()).catch(() => undefined)
-  }
-  return r.text()
-}
+const download = () => fetchSaved(INDEX, 'folego-catalogo', TABLE)
 
 export function loadIndex(read: () => Promise<string> = download): Promise<Index> {
   index ??= read().then((text) => {
