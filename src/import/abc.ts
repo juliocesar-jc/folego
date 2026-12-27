@@ -31,6 +31,17 @@ const meterOf = (text: string): [number, number] => {
 
 const TOKEN = /"([^"]*)"|!([^!]*)!|\{[^}]*\}|\[([A-Za-z]):([^\]]*)\]|\[(?=[\^_=A-Ga-g])([^\]]*)\]([\d/]*)|(\((\d)(?::\d*)*)|([\^_=]{0,2})([A-Ga-gzx])([,']*)([\d/]*)|([<>]+)|(-)|(:*\|[|\]:]*|\[\||:+)(?:\s*\[?(\d))?|\[(\d)|./g
 
+/** Um livro em ABC traz muitas músicas no mesmo arquivo. O que vem antes da primeira vale para todas. */
+export function splitAbc(source: string): string[] {
+  const starts = [...source.matchAll(/^\ufeff?X:/gm)].map((m) => m.index)
+  if (starts.length < 2) return [source]
+  const shared = source.slice(0, starts[0]).split('\n').filter((l) => /^[LMQ]:/.test(l)).join('\n')
+  return starts.map((at, i) => {
+    const tune = source.slice(at, starts[i + 1])
+    return shared ? tune.replace('\n', `\n${shared}\n`) : tune
+  })
+}
+
 /** Lê a primeira melodia de um texto ABC. Repetições tocam uma vez só, com a última casa. */
 export function readAbc(source: string): Tune {
   const lines = source.replace(/\r/g, '').split('\n')

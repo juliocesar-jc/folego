@@ -5,10 +5,12 @@ import { byOf, SongRow } from '../components/SongCard.tsx'
 import { Sleeve } from '../components/SongCover.tsx'
 import type { InstrumentId } from '../music/instrument.ts'
 import { go } from '../router.ts'
+import { useStore } from '../store/store.tsx'
 import type { Item } from './items.ts'
 import { knownPath, loadIndex, sameSong, searchIndex, searchWorld, type Known } from './known.ts'
 import { outsideLinks } from './outside.ts'
 import { searchPages, type TabPage } from './pages.ts'
+import { hasVideo, useVideos } from './videos.ts'
 
 const PAGE = 8
 /** `tab`: já sabemos de uma tablatura em outro site. */
@@ -21,13 +23,15 @@ const isReady = (k: Known, ready: Item[]) => ready.some((i) => sameSong(i.title,
 
 function KnownRow({ song }: { song: Hit }) {
   const by = song.author && song.author !== song.artist ? `${song.artist || song.author}${song.artist ? `. De ${song.author}` : ''}` : song.artist
-  const about = [song.free ? 'Domínio público' : '', song.tab ? 'Tem tablatura em outro site' : ''].filter(Boolean).join('. ')
+  const { instrument } = useStore()
+  const heard = useVideos() && hasVideo(song, instrument.id)
+  const about = [heard ? 'Ouça no YouTube' : '', song.free ? 'Domínio público' : 'Faltam as notas'].filter(Boolean).join('. ')
   return (
     <li>
       <article className="song">
-        <div className="record-art"><Sleeve title={song.title} /></div>
+        <div className="record-art"><Sleeve title={song.title} artist={song.artist} size="row" /></div>
         <button className="record-open" onClick={(e) => go(knownPath(song), e.currentTarget)}>
-          <strong>{song.title}</strong><span>{[by, song.year].filter(Boolean).join(', ')}</span>{about && <span>{about}</span>}
+          <strong>{song.title}</strong>{by && <span>{by}</span>}<span>{about}</span>
         </button>
         <FavButton song={song} />
       </article>
@@ -87,7 +91,7 @@ export function WorldResults({ query, inst, ready, pages, near }: Props) {
   return (
     <>
       <section className="world">
-        <h2>{ready.length ? 'Outras músicas' : `Ainda não tenho “${text}” pronta para tocar`}</h2>
+        <h2>{ready.length ? 'Outras músicas' : waiting ? `Procurando “${text}”` : songs.length ? (songs.length === 1 ? 'Achei esta' : 'Achei estas') : `Ainda não tenho “${text}”`}</h2>
         {songs.length > 0 && <p className="hint">Escolha uma: mostro como trazer as notas e ver {inst === 'gaita' ? 'a gaita' : inst === 'flauta' ? 'a flauta' : 'a escaleta'} tocando.</p>}
         <ul className="song-list">{songs.slice(0, shown).map((s, i) => <KnownRow key={`${i}|${s.title}`} song={s} />)}</ul>
         {songs.length > shown && <button className="link" onClick={() => setShown(songs.length)}>Ver mais {songs.length - shown}</button>}
@@ -111,7 +115,7 @@ export function WorldResults({ query, inst, ready, pages, near }: Props) {
         </div>
       </details>
       {!ready.length && near.length > 0 && (
-        <section>
+        <section className="meanwhile">
           <h2>Enquanto isso, prontas e ao seu alcance</h2>
           <ul className="song-list">{near.map((s) => <li key={s.id}><SongRow id={s.id} title={s.title} by={byOf(s)} cover={s.cover()} /></li>)}</ul>
         </section>

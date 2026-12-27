@@ -1,0 +1,26 @@
+/* Vitrine: a sala ocupa a seção inteira, atrás do texto, e a imagem termina na cor da parede nas quatro bordas.
+   A página pode ajustar --showcase-top (respiro acima da imagem alta) e --showcase-width (largura dela). */
+/* Em tela muito larga a imagem passa da altura da seção: a base se desfaz na parede em vez de ser cortada. */
+.showcase.larga { mask-image: linear-gradient(#000 calc(100% - 7rem), #0000); }
+.showcase { position: absolute; z-index: -1; inset: 0; overflow: hidden; container-type: size; --step: 8px; }
+/* Medidas em passos que dão pixels inteiros na tela: assim a imagem e o canvas caem no mesmo lugar. Em 2,625 ou 1,25 o passo é 8. */
+@media (resolution: 1dppx), (resolution: 2dppx), (resolution: 3dppx) { .showcase { --step: 1px; } }
+.showcase-set { position: absolute; inset-inline: 0; height: var(--h); }
+.showcase-art { --fade: #0000, #000 2.5% 97.5%, #0000; mask: linear-gradient(90deg, var(--fade)) intersect, linear-gradient(var(--fade)); position: absolute; top: 0; will-change: transform; width: var(--w); height: 100%; }
+.showcase :is(img, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
+/* A máscara (na faixa já lisa) esconde o nível de diferença que a compressão deixa. A camada própria existe desde o começo: se nascesse com o primeiro quadro, o texto por cima mudaria de suavização e piscaria. */
+.showcase canvas { pointer-events: none; }
+.showcase canvas:not([data-on]) { opacity: 0; }
+.showcase button { position: absolute; padding: 0; border: 0; border-radius: var(--r); background: none; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.showcase button[data-held] { cursor: grabbing; }
+.showcase button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* --most: até onde a imagem avança sobre a coluna do texto. */
+.showcase.larga .showcase-set { --most: 90cqw; --w: round(min(var(--most), clamp(100cqh * 1920 / 912, 62cqw, 100cqh * 1920 / 912 * 1.45)), var(--step)); --h: round(var(--w) * 912 / 1920, var(--step)); --rest: calc(100cqh - var(--h)); top: round(clamp(min(0px, var(--rest)), 50cqh - var(--h) * 0.4, max(0px, var(--rest))), var(--step)); }
+@media (max-height: 500px) { .showcase.larga .showcase-set { --most: 78cqw; } }
+.showcase.larga .showcase-art { right: 0; }
+.showcase.larga button { left: 36%; top: 12%; width: 62%; height: 52%; }
+
+.showcase.alta .showcase-set { --w: round(var(--showcase-width, min(100cqw, 34rem)), calc(var(--step) * 2)); --h: round(var(--w) * 900 / 860, var(--step)); top: round(var(--showcase-top, 0px), var(--step)); }
+.showcase.alta .showcase-art { left: round(calc(50% - var(--w) / 2), var(--step)); }
+.showcase.alta button { left: 4%; top: 6%; width: 92%; height: 42%; }

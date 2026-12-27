@@ -1,6 +1,6 @@
 # Como o acervo é feito
 
-`public/acervo` guarda cerca de 13 mil melodias já adaptadas para os três instrumentos. Nada é copiado de sites de tablatura: tudo parte de partituras livres.
+`public/acervo` guarda cerca de 15 mil melodias já adaptadas para os três instrumentos. Nada é copiado de sites de tablatura: tudo parte de partituras livres.
 
 ## Fontes
 
@@ -9,9 +9,25 @@
 | [PDMX](https://zenodo.org/records/15571083) | Partituras sem conflito de licença, de autores mortos até 1955 ou tradicionais com prova | Domínio público ou CC0 |
 | [OpenScore Lieder](https://github.com/OpenScore/Lieder) | A linha da voz | CC0 |
 | [Open Hymnal](http://openhymnal.org/) | Hinos | Domínio público |
+| [Mutopia Project](https://www.mutopiaproject.org/) | Peças escolhidas uma a uma e livros de danças | Domínio público, CC0 ou CC BY (o crédito aparece na origem da música); CC BY-SA não entra |
+| [Wikimedia Commons](https://commons.wikimedia.org/) | MIDIs escolhidos um a um em `procuradas.tsv` | Domínio público ou CC0, conferido arquivo por arquivo |
 | [Livros transcritos por John Chambers](http://trillian.mit.edu/~jc/music/book/) | Livros impressos entre 1651 e 1882 | Obras em domínio público |
 
 O rótulo "domínio público" do PDMX é dado por quem enviou e erra bastante. Por isso quem decide é o autor, conferido no Wikidata, e "tradicional" só vale quando o título aparece em um livro antigo.
+
+Ficam de fora, mesmo com rótulo livre:
+
+- Autor morto depois de 1955 (regra do Brasil) ou, se morto de 1931 em diante, obra publicada depois de 1930 (regra dos Estados Unidos).
+- Obra moderna com nome de autor antigo, como o "Adagio de Albinoni" (Giazotto) e a "Ave Maria de Caccini" (Vavilov).
+- Fontes que não dão permissão: The Session (proíbe uso com modelos de linguagem), Musica Brasilis (sem licença aberta) e as transcrições do O'Neill em GPL.
+
+## Arquivos escolhidos à mão
+
+- `procuradas.tsv`: músicas famosas, com arquivo, voz, corte, título e autor conferidos. Entram antes de tudo.
+- `titulos.json`: conserta título e autor pelo id da música. Um valor vazio recusa a música, inclusive a que já estava no acervo.
+- `nomes.json`: título em português e no original, usado também na busca.
+
+Os ids não mudam: favoritas e recordes apontam para eles. O que já estava em `public/acervo` continua lá, a não ser que `titulos.json` recuse.
 
 ## Passos
 
@@ -23,6 +39,8 @@ abc/juntos/, abc/avulsos/   livros em ABC, uma pasta por livro
 abc/hinos/h.abc             Open Hymnal
 lieder/vozes.json           saída de lieder.py
 pdmx/escolhidas2/           saída de selecionar.py
+mutopia/                    saída de mutopia.py
+commons/                    saída de commons.py
 ```
 
 Depois rode:
@@ -30,7 +48,9 @@ Depois rode:
 ```bash
 python3 -I scripts/acervo/selecionar.py PDMX.csv mid.tar.gz FONTES/abc/wd/compositores.tsv catalogo.tsv FONTES/pdmx/escolhidas2 FONTES/abc/juntos/* FONTES/abc/avulsos/*
 python3 -I scripts/acervo/lieder.py pasta-do-openscore FONTES/lieder/vozes.json
-node scripts/acervo/gerar.ts FONTES
+python3 -I scripts/acervo/mutopia.py pasta-do-MutopiaProject FONTES/mutopia
+python3 -I scripts/acervo/commons.py FONTES/abc/wd/compositores.tsv scripts/acervo/procuradas.tsv FONTES/commons
+node scripts/acervo/gerar.ts FONTES [acervo-anterior] [saída]
 ```
 
 `gerar.ts` confere cada melodia, escolhe a voz principal, transpõe e só aceita o que cabe inteiro na gaita, na flauta e na escaleta. No fim, mostra quantas ficaram de fora e por quê.

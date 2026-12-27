@@ -4,6 +4,8 @@ import type { Item } from '../library/items.ts'
 import { knownPath } from '../library/known.ts'
 import { Listen } from '../player.tsx'
 import { go } from '../router.ts'
+import { hasVideo, useVideos } from '../library/videos.ts'
+import { useStore } from '../store/store.tsx'
 import { FavButton } from './FavButton.tsx'
 import { Stars } from './Icon.tsx'
 import { Sleeve, SongCover, type CoverOf } from './SongCover.tsx'
@@ -28,7 +30,7 @@ export function useOpenSong() {
 export const byOf = (i: Pick<Item, 'author' | 'origin'>) => (i.author === 'Tradicional' ? i.origin.replace(/(^|\. )Partitura aberta, PDMX$/, '$1Tradicional') : i.author)
 
 /** Disco na prateleira: o vinil sai da capa ao passar o mouse e gira quando toca. */
-export function SongCard({ item, note }: { item: Item; note: Note }) {
+export function SongCard({ item, note }: { item: Pick<Item, 'id' | 'title' | 'author' | 'origin' | 'cover'>; note: Note }) {
   const { busy, open } = useOpenSong()
   return (
     <article className="record" aria-busy={busy}>
@@ -45,7 +47,7 @@ export function SongRow({ id, title, by, extra, cover, end }: { id: string; titl
   const { busy, open } = useOpenSong()
   return (
     <article className="song" aria-busy={busy}>
-      <div className="record-art"><SongCover song={cover} /><Listen id={id} title={title} /></div>
+      <div className="record-art"><SongCover song={cover} size="row" /><Listen id={id} title={title} /></div>
       <button className="record-open" onClick={(e) => void open(id, e.currentTarget)}><strong>{title}</strong><span>{by}</span>{extra && <span>{extra}</span>}</button>
       {end}
       <FavButton song={{ id, title, artist: by }} />
@@ -58,12 +60,14 @@ export interface Named { title: string; artist: string; year?: number; free?: bo
 /** Música que o app conhece de nome: ainda sem melodia, mas já dá para favoritar. */
 export function KnownCard({ song, note }: { song: Named; note?: string }) {
   const { title, artist, year, free } = song
+  const { instrument } = useStore()
+  const seen = useVideos() && hasVideo({ title, artist }, instrument.id)
   return (
     <article className="record known">
-      <div className="record-art"><i className="vinyl" aria-hidden="true" /><Sleeve title={title} /></div>
+      <div className="record-art"><i className="vinyl" aria-hidden="true" /><Sleeve title={title} artist={artist} /></div>
       <button className="record-open" onClick={(e) => go(knownPath({ title, artist, ...(year ? { year } : {}), ...(free ? { free } : {}) }), e.currentTarget)}><strong>{title}</strong><span>{artist}</span></button>
       <FavButton song={song} />
-      {note && <small>{note}</small>}
+      {(note || seen) && <small>{note ?? 'Com vídeo para ouvir'}</small>}
     </article>
   )
 }

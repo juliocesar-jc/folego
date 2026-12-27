@@ -11,6 +11,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string
   /** Só nos testes locais: troca a API por um servidor de mentira. */
   ANTHROPIC_BASE_URL?: string
+  /** Busca de vídeos no YouTube. Sem ela, o app abre a busca no site. */
+  YOUTUBE_API_KEY?: string
 }
 
 export const hash = async (text: string) =>

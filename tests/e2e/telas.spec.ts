@@ -51,7 +51,7 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
   })
 }
 
-const TABS = ['', 'trilha', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'microfone', 'adicionar', 'adicionar/foto', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947', 'montar']
+const TABS = ['', 'trilha', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'microfone', 'adicionar', 'adicionar/foto', 'adicionar/lote', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947', 'montar']
 /** Telas de treino: cabem sem rolar, porque as mãos estão na gaita. */
 const STAGES = ['licao/um-furo', 'licao/dois-aspirado', 'licao/acordes-trem', 'musica/saints/learn', 'musica/susanna/slow', 'treino']
 

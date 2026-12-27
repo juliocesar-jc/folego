@@ -15,17 +15,18 @@ describe('ligar o índice ao acervo', () => {
     expect(title('Swan Lake', 'Piotr Ilitch Tchaikovsky', true)).toBe('O Lago dos Cisnes')
     expect(title('Stille Nacht Heilige Nacht', 'Chet Baker', false, 'Franz Xaver Gruber, traditional')).toBe('Noite Feliz')
     expect(title('Minuit, chrétiens', 'Adolphe Adam', true)).toMatch(/Holy Night/)
-    expect(title('Deutschlandlied', 'Joseph Haydn', true)).toBe('Die Deutsche Nationalhymne')
+    expect(title('Deutschlandlied', 'Joseph Haydn', true)).toMatch(/^Hino da Alemanha/)
   })
   test('números de catálogo e de obra valem mais que o nome', () => {
     expect(title('K545', 'Wolfgang Amadeus Mozart', true)).toMatch(/K 545/)
-    expect(title('Prelúdio, Op. 28, nº 4', 'Frédéric Chopin', true)).toBe('Prélude No. 4')
+    expect(title('Prelúdio, Op. 28, nº 4', 'Frédéric Chopin', true)).toMatch(/^Prelúdio em Mi menor, Op\. 28 nº 4/)
     expect(title('Nocturnes, Op. 32', 'Frédéric Chopin', true)).toBeUndefined()
     expect(title('Symphony No. 8', 'Ludwig van Beethoven', true)).toBeUndefined()
   })
   test('quem procura um trecho não recebe outro trecho da mesma obra', () => {
     expect(title('Na Gruta do Rei da Montanha', 'Edvard Grieg', true)).toMatch(/Mountain King|Rei da Montanha/)
-    expect(title('Morning Mood', 'Edvard Grieg', true)).toBeUndefined()
+    expect(title('Morning Mood', 'Edvard Grieg', true)).toMatch(/Morning Mood/)
+    expect(title('Liederkreis, Op. 24', 'Robert Schumann', true) ?? '').not.toMatch(/Op\. 39/)
     expect(title('Peer Gynt', 'Edvard Grieg', true)).toBeDefined()
   })
   test('nunca aponta uma melodia livre homônima para a música de um artista de hoje', () => {
@@ -47,7 +48,7 @@ describe('ligar o índice ao acervo', () => {
       if (!free && !(Number(year) < 1890) && !/tradi|an[oô]n/i.test(`${author} ${artist}`) && !by.some((p) => samePerson(p, hit.author))) wrong.push(line)
     }
     expect(wrong).toEqual([])
-    expect(linked).toBeGreaterThan(280)
+    expect(linked).toBeGreaterThan(550)
   }, 30_000)
   test('nomes de autores', () => {
     expect(samePerson('Georg Friedrich Händel', 'George Frideric Handel (1685–1759)')).toBe(true)

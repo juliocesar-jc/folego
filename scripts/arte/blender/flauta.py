@@ -286,4 +286,5 @@ def main():
         fotografar(opcao('nome', 'flauta-furos'), int(1400 * esc), int(900 * esc), am)
 
 
-main()
+if __name__ == '__main__':
+    main()

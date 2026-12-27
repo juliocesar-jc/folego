@@ -40,7 +40,7 @@ const SAME: Record<string, string> = Object.fromEntries(Object.entries({
   symphony: 'sinfonia symphonie sinfonie simfonia symphonies sinfonias', concerto: 'concert concierto konzert concertos concerti concertos', sonata: 'sonate sonaten sonatas', prelude: 'preludio preludium praeludium preludios preludes',
   nocturne: 'noturno nocturno nocturnes noturnos notturno', waltz: 'valsa valse walzer vals waltzes valsas valses', mass: 'missa messe misa', march: 'marcha marche marsch marcia', minuet: 'menuet menuett menuetto minueto minuetto menuets minuets',
   invention: 'invencao invencion inventio invencoes inventions', etude: 'estudo estudio etudes study', fugue: 'fuga fuge', chorale: 'choral coral', overture: 'abertura ouverture obertura', quartet: 'quarteto quartett quatuor', quintet: 'quinteto quintett',
-  variations: 'variacoes variationen variation', rhapsody: 'rapsodia rhapsodie', polonaise: 'polonesa', serenade: 'serenata', bourree: 'bouree', partita: 'partitas', violin: 'violino violine violon', cello: 'violoncelo violoncello', trumpet: 'trompete trompette tromba', flute: 'flauta flote',
+  variations: 'variacoes variationen variation', rhapsody: 'rapsodia rhapsodie', polonaise: 'polonesa polonesas polonaises', mazurka: 'mazurkas mazurca mazurcas', serenade: 'serenata', bourree: 'bouree', partita: 'partitas', violin: 'violino violine violon', cello: 'violoncelo violoncello', trumpet: 'trompete trompette tromba', flute: 'flauta flote',
   clarinet: 'clarinete klarinette', guitar: 'violao guitarra guitare', organ: 'orgao orgel', string: 'cordas streich cordes strings', requiem: 'requiems',
 }).flatMap(([to, from]) => from.split(' ').map((w) => [w, to])))
 
@@ -58,7 +58,9 @@ function codesOf(text: string): string[] {
     out.push(`${kind === 'kv' ? 'k' : kind}${n}${more ? `/${more}` : ''}`)
   }
   for (const [, op, no] of s.matchAll(/\bop(?:us|\.)?\s*(?:posth\.?\s*)?(\d+)[a-z]?\b(?:[\s,/-]*(?:n[ro]?[.ºo°]*|number)\s*(\d+))?/g)) out.push(no ? `op${op}/${no}` : `op${op}`)
-  return out
+  // "Prélude no. 16, Op. 28": nos cadernos de prelúdios o número vem antes.
+  const [, no] = /\bprelud\w*\W+n[ro]?[.º°]*\s*(\d+)\b/.exec(s) ?? []
+  return no ? out.map((c) => (/^op\d+$/.test(c) ? `${c}/${no}` : c)) : out
 }
 /** Um código aponta uma peça só; "Op. 28" sozinho aponta um caderno inteiro. */
 const exact = (code: string) => !code.startsWith('op') || code.includes('/')
@@ -98,7 +100,8 @@ export function samePerson(a: string, b: string): boolean {
   const [x, y] = [person(a), person(b)].toSorted((p, q) => p.length - q.length) as [string[], string[]]
   if (!x.length) return false
   // Sobrenome sozinho só basta quando é comprido: "Smith" ou "Adam" é gente demais.
-  if (x.length === 1) return x[0]!.length > 5 && y.includes(x[0]!)
+  // Nome artístico de uma palavra só, igual dos dois lados: Sinhô.
+  if (x.length === 1) return y.length === 1 ? x[0] === y[0] : x[0]!.length > 5 && y.includes(x[0]!)
   const family = x.at(-1)!
   if (!y.includes(family)) return false
   const rest = [...y]
@@ -117,8 +120,17 @@ const isFolk = (author: string) => FOLK.test(fold(author))
 /** Cadernos de baile dos séculos 18 e 19: muitas vezes o nome é de uma canção famosa e a melodia é outra. */
 const DANCE_BOOK = /Kerr|Ryan|Jean White|Aird|Köhler|Athole|Elias Howe|Musician's Companion|Hamilton|Gow|Caledonian|Dancing Master/
 
-/** Entre várias versões, a que traz o tema de verdade e não uma voz de apoio. Conferidas ouvindo. */
-const BEST = new Set(['a5a8d6b3f'])
+/** Textos latinos que centenas de autores musicaram: sem o mesmo autor, o nome igual não diz nada. */
+const LATIN = /^(laudate|dixit|beatus|nunc dimittis|salve|adoramus|tantum ergo|panis|sicut|miserere|veni|pange|ave|locus|cantate|jesu dulcis|o salutaris|regina|domine|gloria|kyrie|sanctus|agnus|confitebor|in te|o magnum|puer natus|resonet)\b/
+/** Só o acompanhamento: ninguém procura por isso. */
+const BACKING = /accompaniment only|ba[is]+[sx]o cont[ií]nuo|continuo part/i
+
+/** Entre várias versões, a que traz o tema de verdade e não uma voz de apoio; e o trecho que todo mundo espera quando pede a obra inteira. */
+const BEST = new Set(['a5a8d6b3f',
+  // Primavera, Aleluia, O Cisne, Dança Húngara nº 5, Lacrimosa, Marcha Fúnebre, Para Elisa, Clair de Lune.
+  'a40553418', 'a42c843ef', 'aa250498e', 'a21f5f0ef', 'ab181c9ca', 'afd14718d', 'ae579e916', 'aaec3237f',
+  // Hino da Alemanha, Invenção nº 1, Prelúdio em Dó, Concerto para Violino de Mendelssohn, Canção do Toureador.
+  'ac9e92ac1', 'a95adfcc1', 'a5f9cf2bf', 'a39e48334', 'a32706e1c'])
 
 interface Entry<T> {
   it: T
@@ -138,7 +150,9 @@ function namesOf(title: string, author: string): Name[] {
   const surname = person(author).at(-1) ?? '-'
   const bare = title.replace(/\.\s*[A-Z][\w&]*\.\d+.*$/, '').replace(/\s*[([]\d+[)\]]\s*$/, '')
   const parts = new Set<string>([bare, bare.replace(/[([].*?[)\]]/g, ' ')])
-  for (const [, inside] of bare.matchAll(/[([](.*?)[)\]]/g)) parts.add(inside!)
+  for (const [, inside] of bare.matchAll(/[([](.*?)[)\]]/g)) for (const p of [inside!, ...inside!.split(', ')]) parts.add(p)
+  // "Habanera, de Carmen" também se procura só como "Habanera".
+  for (const p of [...parts]) parts.add(p.replace(/, (?:de|d[aeo]s?|das) .*$/, ''))
   for (const p of [...parts]) {
     // "Beethoven Sinfonie Nr 7" é a sinfonia, dita com o nome do autor junto.
     const words = p.split(/\s+/)
@@ -163,22 +177,34 @@ interface Alias {
   /** Trechos da obra, quando o nome é o da obra inteira. */
   parts: string[]
   codes: string[]
+  /** Os mesmos nomes como se escrevem, para a busca. */
+  called: string[]
 }
 const aliases = new Map<string, Alias[]>()
 for (const [by, ...names] of WORKS) {
   const keys = (list: string[]) => list.map((n) => nameOf(n).key)
-  const whole = keys(names.filter((n) => typeof n === 'string')).filter(Boolean)
+  const whole = keys(names.filter((n) => typeof n === 'string')).filter((k) => /\p{L}/u.test(k))
   const codes = names.flatMap((n) => (typeof n === 'string' ? codesOf(n).filter(exact) : []))
-  const parts = names.filter((n) => typeof n !== 'string').map(keys)
+  const pieces = names.filter((n) => typeof n !== 'string')
+  const parts = pieces.map(keys)
+  const plainNames = names.filter((n) => typeof n === 'string')
   const put = (key: string, alias: Alias) => aliases.set(key, [...(aliases.get(key) ?? []), alias])
-  for (const k of whole) put(k, { by, same: whole, parts: parts.flat(), codes })
-  for (const p of parts) for (const k of p) put(k, { by, same: p, parts: [], codes: [] })
+  for (const k of whole) put(k, { by, same: whole, parts: parts.flat(), codes, called: plainNames })
+  parts.forEach((p, i) => { for (const k of p) put(k, { by, same: p, parts: [], codes: [], called: [...pieces[i]!, ...plainNames.slice(0, 2)] }) })
 }
 const wrote = (by: string, people: string[]) => people.some((p) => person(p).includes(person(by)[0]!))
+
+/** Os outros nomes de uma música do acervo: quem procura "Für Elise" acha "Para Elisa". */
+export function otherNames(title: string, author: string): string[] {
+  const found = namesOf(title, author).flatMap((n) => aliases.get(n.key) ?? []).filter(({ by }) => (by === '-' ? isFolk(author) : wrote(by, [author])))
+  return [...new Set(found.flatMap((a) => a.called))]
+}
 
 interface Shelf<T> {
   byKey: Map<string, Entry<T>[]>
   byCode: Map<string, Entry<T>[]>
+  /** Pelo opus sem o número: "Op. 28" acha todo prelúdio do caderno. */
+  byOpus: Map<string, Entry<T>[]>
 }
 
 const shelves = new WeakMap<readonly Playable[], Shelf<Playable>>()
@@ -186,17 +212,19 @@ const shelves = new WeakMap<readonly Playable[], Shelf<Playable>>()
 function shelfOf<T extends Playable>(list: readonly T[]): Shelf<T> {
   const ready = shelves.get(list) as Shelf<T> | undefined
   if (ready) return ready
-  const shelf: Shelf<T> = { byKey: new Map(), byCode: new Map() }
+  const shelf: Shelf<T> = { byKey: new Map(), byCode: new Map(), byOpus: new Map() }
   const put = (map: Map<string, Entry<T>[]>, key: string, e: Entry<T>) => {
     const old = map.get(key)
     if (old) old.push(e)
     else map.set(key, [e])
   }
   for (const [i, it] of list.entries()) {
+    if (BACKING.test(it.title)) continue
     const names = namesOf(it.title, it.author)
     const e: Entry<T> = { it, folk: isFolk(it.author), names, codes: codesOf(it.title), dance: DANCE_BOOK.test(it.origin ?? ''), mess: (MESS.test(fold(it.title)) ? 2 : 0) + it.title.length / 80 + (1.5 * i) / list.length - (isPacked(it.id) && !BEST.has(it.id) ? 0 : 20) }
     for (const n of names) put(shelf.byKey, n.key, e)
     for (const c of e.codes) if (exact(c)) put(shelf.byCode, c, e)
+    for (const c of e.codes) if (c.startsWith('op')) put(shelf.byOpus, c.split('/')[0]!, e)
   }
   shelves.set(list, shelf)
   return shelf
@@ -216,7 +244,8 @@ export function candidatesFor<T extends Playable>({ title, artist = '', author =
   const people = peopleOf(author || artist)
   // Uma canção de antes de 1890 já é de todos, mesmo quando o índice não sabe quem fez.
   const old = year !== undefined && year > 0 && year < 1890
-  const folk = isFolk(author) || (!author && isFolk(artist))
+  // Livre e sem ninguém no crédito é o que o índice diz de uma música tradicional.
+  const folk = isFolk(author) || (!author && (isFolk(artist) || (free && !artist)))
   // Num pedido com o nome do autor entre parênteses, ele não faz parte do título.
   const names = namesOf(title, people[0] ?? '').filter((n, i) => i === 0 || n.words.length > 1 || n.key.length > 4)
   const codes = codesOf(title)
@@ -225,6 +254,8 @@ export function candidatesFor<T extends Playable>({ title, artist = '', author =
   const mine = (e: Entry<T>) => !e.folk && people.some((p) => samePerson(p, e.it.author))
 
   for (const c of codes.filter(exact)) for (const e of shelf.byCode.get(c) ?? []) if (mine(e)) keep(e, 100)
+  // "Noturnos, Op. 9" aceita o nº 2; "Noturno Op. 9 nº 1" não.
+  for (const c of codes.filter((x) => x.startsWith('op'))) for (const e of shelf.byOpus.get(c.split('/')[0]!) ?? []) if (mine(e) && !clash([c], e.codes)) keep(e, 74)
   names.forEach((name, i) => {
     for (const e of shelf.byKey.get(name.key) ?? []) {
       if (clash(codes, e.codes) || (e.folk && e.dance)) continue
@@ -233,16 +264,18 @@ export function candidatesFor<T extends Playable>({ title, artist = '', author =
         // "Prelúdio" sozinho não diz qual; "Sinfonia nº 5" diz.
         const single = /^(requiem|magnificat|ave maria|stabat mater|te deum|habanera|pavane)$/.test(name.key)
         if (!name.vague || name.numbers.length > 0 && name.words.length > 1 || single) keep(e, 80 + whole)
-      } else if (e.folk && (folk || (old && !author))) {
+      } else if (LATIN.test(name.key)) continue
+      else if (e.folk && (folk || (old && !author))) {
         const enough = folk || !artist ? weight(name) === 1 && whole && name.key.length > 6 : false
         if (enough || weight(name) >= (free ? 3 : 2)) keep(e, 60 + whole)
-      } else if (whole && weight(name) >= 3 && (e.folk ? free || old : old && !author)) keep(e, 50)
+      } else if (i === 0 && weight(name) >= 3 && (e.folk ? free || old : old && !author)) keep(e, 50)
     }
     for (const { by, same, parts, codes: known } of aliases.get(name.key) ?? []) {
       const trad = by === '-'
-      if (!(trad ? folk || free || old : wrote(by, people))) continue
+      if (!(trad ? folk || free || old : wrote(by, people)) || clash(codes.filter(exact), known)) continue
       for (const c of known) for (const e of shelf.byCode.get(c) ?? []) if (!clash(codes, e.codes) && wrote(by, [e.it.author])) keep(e, 71)
-      for (const key of [...same, ...parts]) for (const e of shelf.byKey.get(key) ?? []) {
+      // Quem procura a abertura não quer uma ária da mesma ópera.
+      for (const key of [...same, ...(/overture|ouverture|abertura/i.test(title) ? [] : parts)]) for (const e of shelf.byKey.get(key) ?? []) {
         if (!clash(codes, e.codes) && (trad ? e.folk : wrote(by, [e.it.author]))) keep(e, key === name.key ? 72 : same.includes(key) ? 71 : 68)
       }
     }

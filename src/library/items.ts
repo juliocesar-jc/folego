@@ -6,7 +6,6 @@ import type { Instrument } from '../music/instrument.ts'
 import { barsOf, type Level, type Style } from '../music/song.ts'
 import { plain } from '../text.ts'
 import { slotOf, type Listed } from './acervo.ts'
-import { unpackNotes } from './pack.ts'
 
 /** Uma música da biblioteca, venha do app, da pessoa ou do acervo: tudo o que a lista precisa. */
 export interface Item {
@@ -44,7 +43,7 @@ export function packedItems(list: Listed[], inst: Instrument): Item[] {
   const own = new Set(SONGS.map((s) => words(s.title)))
   return list.filter((e) => !own.has(words(e.title))).map((e) => ({
     id: e.id, title: e.title, author: e.author, origin: e.origin, style: e.style, bars: e.bars, level: e.levels[slot], needs: e.needs[slot] as SkillId[],
-    text: e.text, own: false, lost: 0, cover: () => ({ id: e.id, style: e.style, beatsPerBar: e.beatsPerBar, notes: unpackNotes(e.opening) }),
+    text: e.text, own: false, lost: 0, cover: () => e,
   }))
 }
 

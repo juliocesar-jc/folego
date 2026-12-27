@@ -5,12 +5,20 @@ import { harmonize } from '../music/harmonize.ts'
 export interface Part {
   name: string
   notes: SongNote[]
+  /** Timbre, de 0 a 127, quando o arquivo diz. */
+  program?: number
+  /** Força média, de 0 a 127. */
+  loud?: number
+  /** Quanto da letra da música cai nas notas desta voz, de 0 a 1. */
+  sung?: number
 }
 
 /** O que sai de qualquer arquivo, antes de virar música do app. */
 export interface Tune {
   title: string
   author: string
+  /** Quem canta ou toca, quando o arquivo diz à parte de quem compôs. */
+  artist?: string
   bpm: number
   /** Em semínimas: 6/8 vale 3. */
   beatsPerBar: number
@@ -56,20 +64,22 @@ export function rankParts(parts: Part[]): Part[] {
 }
 
 const MAX_NOTES = 1200
+/** Meia hora de música. Um arquivo estragado pode dizer que uma nota fica a milhões de tempos do começo. */
+const LONGEST = 4000
 
 /** Tira compassos vazios do começo e completa o último. */
 export function toSong(tune: Tune, part: Part, extra: Pick<Song, 'id' | 'origin'>): Song {
   let notes = melodyOf(part.notes).slice(0, MAX_NOTES)
   if (notes.length < 2) throw new ImportError('Não encontrei uma melodia neste arquivo.')
-  const per = tune.beatsPerBar
+  const per = tune.beatsPerBar >= 0.5 && tune.beatsPerBar <= 24 ? tune.beatsPerBar : 4
   const lead = Math.floor(notes[0]!.start / per + 0.001) * per
-  notes = notes.map((n) => ({ ...n, start: n.start - lead }))
+  notes = notes.map((n) => ({ ...n, start: n.start - lead, beats: Math.min(n.beats, 64) })).filter((n) => n.start < LONGEST)
   const end = Math.max(...notes.map((n) => n.start + n.beats))
   const beats = barsOf({ beats: end, beatsPerBar: per }) * per
   const chords = tune.chords.map((c) => ({ ...c, start: c.start - lead })).filter((c) => c.start >= 0 && c.start < beats)
   const song: Song = {
     ...extra, title: tune.title.trim() || 'Sem título', author: tune.author.trim() || 'Autor não informado',
-    style: 'propria', bpm: Math.round(Math.min(220, Math.max(40, tune.bpm))), beatsPerBar: per,
+    style: 'propria', bpm: Math.round(Math.min(220, Math.max(40, tune.bpm || 100))), beatsPerBar: per,
     ...(tune.pulse ? { pulse: tune.pulse } : {}), notes, chords, beats, own: true,
   }
   return chords.length ? song : { ...song, chords: harmonize(song) }

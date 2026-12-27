@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { sing, Star } from '../components/Breath.tsx'
+import { sing } from '../components/sing.ts'
 import { HarpPicker } from '../components/HarpPicker.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Party } from '../components/Party.tsx'
-import { Photo } from '../components/Photo.tsx'
+import { Scene } from '../components/Photo.tsx'
 import { Logo } from '../components/Shell.tsx'
+import { Showcase, SHOWCASE_EDGE } from '../components/Showcase.tsx'
 import { INSTRUMENT_IDS, INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
 import { playsOf } from '../music/plays.ts'
 import { FollowStage } from '../practice/FollowStage.tsx'
@@ -25,15 +26,19 @@ export function Welcome() {
   const { settings, set, instrument: inst } = useStore()
   const [step, setStep] = useState<'choose' | 'ready' | 'play' | 'done'>('choose')
   const first = FIRST[inst.id]
+  const tall = matchMedia('(orientation: landscape)').matches
   const notes = useMemo(() => playsOf(inst, first.notes).map((n, i) => ({ ...n, start: i, beats: 1 })), [inst, first])
-  const enter = () => set({ welcomed: true })
+  const enter = () => {
+    set({ welcomed: true })
+    scrollTo({ top: 0, behavior: 'instant' })
+  }
 
   // A foto tocada cresce até virar o cartaz da próxima tela.
   const choose = (id: InstrumentId, from: Element) => {
     void sing(id)
     const next = () => flushSync(() => { set({ instrument: id }); setStep('ready') })
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return next()
-    const photo = from.querySelector<HTMLElement>('.photo')
+    const photo = from.querySelector<HTMLElement>('.scene')
     if (photo) photo.style.viewTransitionName = 'estrela'
     document.documentElement.dataset.nav = 'open'
     document.startViewTransition(next).ready.catch(() => undefined)
@@ -41,7 +46,7 @@ export function Welcome() {
 
   if (step === 'play') {
     return (
-      <MicGate>
+      <MicGate onLeave={() => setStep('ready')} instead={{ label: 'Entrar sem microfone', go: enter }}>
         {(mic) => (
           <FollowStage
             mic={mic} inst={inst} notes={notes} beat={0.65} tip={first.tip}
@@ -72,8 +77,8 @@ export function Welcome() {
         </header>
         <div className="bands">
           {INSTRUMENT_IDS.map((id) => (
-            <button key={id} className={`band ${id}`} onClick={(e) => choose(id, e.currentTarget)}>
-              <Photo of={id} />
+            <button key={id} className="band" data-of={id} style={{ background: SHOWCASE_EDGE[id] }} onClick={(e) => choose(id, e.currentTarget)}>
+              <Scene of={id} tall={tall} />
               <strong>{INSTRUMENTS[id].name}</strong>
               <span>{FIRST[id].say}</span>
             </button>
@@ -83,12 +88,12 @@ export function Welcome() {
     )
   }
   return (
-    <main className="home field-band">
+    <main className="home field-band" style={{ background: SHOWCASE_EDGE[inst.id] }}>
+      <Showcase of={inst.id} view="hero" />
       <section className="hero">
         <button className="round" aria-label="Escolher outro instrumento" onClick={() => setStep('choose')}><Icon name="back" /></button>
         <h1>{INSTRUMENTS[inst.id].name}</h1>
         <p className="lead">Você vai tocar o começo de “{first.tune}”. O resto a gente ajusta depois.</p>
-        <Star of={inst.id} />
       </section>
       <section className="picker paper">
         <Which settings={settings} set={set} />

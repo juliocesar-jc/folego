@@ -57,7 +57,21 @@ npm run configurar -- ia
 
 Só a sua conta usa a IA. O modelo é o Claude Opus 5.6, que exige retenção dos pedidos por 30 dias pela Anthropic.
 
-## 4. Antes de convidar alguém
+## 4. Procurar vídeos dentro do app (opcional, grátis)
+
+As músicas mais conhecidas já vêm com o vídeo original ou com alguém tocando no seu instrumento. Para procurar os outros sem sair do app:
+
+1. No [Google Cloud](https://console.cloud.google.com/apis/library/youtube.googleapis.com), ative a "YouTube Data API v3".
+2. Crie uma chave de API e restrinja a chave a essa API.
+3. Guarde a chave:
+
+```bash
+npm run configurar -- videos
+```
+
+A cota grátis é de 100 buscas por dia, e o app para em 90. Sem a chave, o botão abre a busca no site do YouTube e você cola o link.
+
+## 5. Antes de convidar alguém
 
 - Revise `src/screens/Legal.tsx` com quem entenda de direito e inclua um contato seu.
 - Decida se as músicas importadas pelos convidados devem ficar no servidor.
@@ -97,7 +111,7 @@ Som sintético não substitui instrumento de verdade: cada etapa só é aprovada
 
 ## Músicas
 
-- `src/content/songs.ts` tem as músicas conferidas uma a uma. `public/acervo` tem outras 13 mil, de partituras abertas; veja [como ele é feito](scripts/acervo/LEIA.md).
+- `src/content/songs.ts` tem as músicas conferidas uma a uma. `public/acervo` tem outras 15 mil, de partituras abertas; veja [como ele é feito](scripts/acervo/LEIA.md).
 - Só entram obras tradicionais ou de autores em domínio público, com a origem em cada uma.
 - `public/tablaturas.tsv` lista páginas de tablatura em outros sites: só nome e endereço.
 - `public/catalogo.tsv` é o índice da busca: nome, artista, autor e ano, vindos do Wikidata (CC0), sem nenhuma nota. Para refazer, rode `node scripts/catalogo/gerar.mjs`.
@@ -108,14 +122,18 @@ Som sintético não substitui instrumento de verdade: cada etapa só é aprovada
 - [DESIGN.md](DESIGN.md) descreve a direção visual, e `src/styles.css` guarda cores, letras e formas.
 - `src/three/`: palco 3D, mãos e instrumentos. Os modelos ficam em `src/assets/modelos`.
 - `scripts/arte/`: gera os modelos e as fotos dos instrumentos no Blender; veja [como](scripts/arte/LEIA.md).
-- `src/components/SongCover.tsx`: desenha a capa de cada música a partir das primeiras notas dela.
+- `scripts/capas/`: escolhe as obras de museu das capas e prepara as imagens. `src/components/SongCover.tsx` mostra a capa.
+- `scripts/videos/`: monta a lista de vídeos das músicas.
 
 ## Créditos
 
 | O quê | Fonte | Licença |
 |---|---|---|
-| Letra Archivo | [Omnibus-Type](https://github.com/Omnibus-Type/Archivo) | OFL 1.1 |
+| Letra Mona Sans | [GitHub](https://github.com/github/mona-sans) | OFL 1.1 |
+| Letra Archivo, nas gravações dos instrumentos | [Omnibus-Type](https://github.com/Omnibus-Type/Archivo) | OFL 1.1 |
 | Ícones | [Phosphor](https://phosphoricons.com) | MIT |
 | Mãos em 3D | [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) | MIT, © 2019 Amazon |
 | Luz de estúdio | [Poly Haven](https://polyhaven.com) | CC0 |
-| Partituras do acervo | [PDMX](https://zenodo.org/records/15571083), [OpenScore Lieder](https://github.com/OpenScore/Lieder), [Open Hymnal](http://openhymnal.org/), [livros de John Chambers](http://trillian.mit.edu/~jc/music/book/) | Domínio público ou CC0 |
+| Partituras do acervo | [PDMX](https://zenodo.org/records/15571083), [OpenScore Lieder](https://github.com/OpenScore/Lieder), [Open Hymnal](http://openhymnal.org/), [livros de John Chambers](http://trillian.mit.edu/~jc/music/book/), [Mutopia](https://www.mutopiaproject.org), [Wikimedia Commons](https://commons.wikimedia.org) | Domínio público, CC0 ou CC BY, com o crédito na origem da música |
+| Capas | [National Gallery of Art](https://www.nga.gov), [The Met](https://www.metmuseum.org), [Cleveland Museum of Art](https://www.clevelandart.org), [Wikimedia Commons](https://commons.wikimedia.org) e outros acervos, com a ficha na página de cada música | Domínio público ou licença aberta |
+| Endereços dos vídeos | [Wikidata](https://www.wikidata.org/wiki/Property:P1651) e [MusicBrainz](https://musicbrainz.org/doc/About/Data_License) | CC0. Os vídeos são dos canais e tocam pelo YouTube |

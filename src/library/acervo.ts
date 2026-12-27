@@ -8,13 +8,13 @@ import { isPacked, PACK_STYLES, SHARDS, shardOf, unpackNotes, type Entry } from 
 import { fetchSaved, JSON_TYPE, TABLE } from './saved.ts'
 
 /** Muda junto com os arquivos de public/acervo, para o aparelho baixar os novos. */
-const VERSION = 4
+const VERSION = 6
 const STORE = 'folego-acervo'
 type Read = (name: string) => Promise<string>
 const download: Read = (name) => fetchSaved(`/acervo/${name}?v=${VERSION}`, STORE, name.endsWith('.json') ? JSON_TYPE : TABLE)
 
 export interface Listed extends Entry {
-  /** Título, autor e origem sem acentos, para a busca. */
+  /** Título, autor, origem e outros nomes sem acentos, para a busca. */
   text: string
 }
 
@@ -23,11 +23,11 @@ export function parseIndex(file: string): Listed[] {
   const skills = head.split(' ')
   const needs = (letters: string) => [...letters].map((c) => skills[c.charCodeAt(0) - 97]!)
   return lines.filter(Boolean).map((line) => {
-    const [id, title, author, origin, style, per, bars, levels, a, b, c, opening] = line.split('\t') as [string, string, string, string, string, string, string, string, string, string, string, string]
+    const [id, title, author, origin, style, per, bars, levels, a, b, c, also = ''] = line.split('\t') as [string, string, string, string, string, string, string, string, string, string, string, string]
     return {
       id, title, author, origin, style: PACK_STYLES[Number(style)]!, beatsPerBar: Number(per), bars: Number(bars),
-      levels: [...levels].map(Number) as [Level, Level, Level], needs: [needs(a), needs(b), needs(c)], opening,
-      text: ` ${plain(`${title} ${author} ${origin}`).replace(/[^\p{L}\p{N}]+/gu, ' ')}`,
+      levels: [...levels].map(Number) as [Level, Level, Level], needs: [needs(a), needs(b), needs(c)], also,
+      text: ` ${plain(`${title} ${author} ${origin} ${also}`).replace(/[^\p{L}\p{N}]+/gu, ' ')}`,
     }
   })
 }

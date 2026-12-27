@@ -14,7 +14,7 @@ export interface Known {
 }
 
 /** Muda junto com o arquivo, para o aparelho baixar o novo. */
-const INDEX = '/catalogo.tsv?v=1'
+export const INDEX = '/catalogo.tsv?v=1'
 
 interface Index {
   songs: string[]

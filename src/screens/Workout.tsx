@@ -3,7 +3,8 @@ import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach
 import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
 import { SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf } from '../content/lessons.ts'
 import { BlockArt, Timeline } from '../components/BlockArt.tsx'
-import { blockIcon, Icon } from '../components/Icon.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { Prop } from '../components/Prop.tsx'
 import { INSTRUMENTS } from '../music/instrument.ts'
 import { back, go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
@@ -25,7 +26,8 @@ interface Props {
 
 /** Monta um treino bloco por bloco: exercício, tempo, andamento e repetições. */
 export function WorkoutEditor({ from, onStart }: Props) {
-  const { coach, instrument: { id: inst }, saveWorkout, removeWorkout } = useStore()
+  const { coach, instrument, saveWorkout, removeWorkout } = useStore()
+  const inst = instrument.id
   const [id] = useState(() => from.id ?? crypto.randomUUID())
   const [name, setName] = useState(from.name)
   const [blocks, setBlocks] = useState(from.blocks)
@@ -78,7 +80,7 @@ export function WorkoutEditor({ from, onStart }: Props) {
           const { label, title } = describeBlock(b)
           return (
             <li key={i} className={open === i ? 'open' : ''}>
-              <BlockArt block={b} />
+              <BlockArt block={b} inst={instrument} />
               <button className="block-name" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}><strong>{title}</strong><small>{label}</small></button>
               <span className="block-time">{'reps' in b && b.reps ? `${b.reps}×` : minutes(b.seconds)}</span>
               <span className="block-tools">
@@ -123,7 +125,7 @@ export function WorkoutEditor({ from, onStart }: Props) {
       {blocks.length < MAX_BLOCKS && (
         <section className="tray">
           <h2>Adicionar bloco</h2>
-          <ul>{KINDS(inst).map((k) => <li key={k}><button className={`of-${k}`} onClick={() => add(k)}><Icon name={blockIcon(k)} /><strong>{KIND_NAME[k]}</strong></button></li>)}</ul>
+          <ul>{KINDS(inst).map((k) => <li key={k}><button onClick={() => add(k)}><Prop of={k} size="full" /><strong>{KIND_NAME[k]}</strong></button></li>)}</ul>
         </section>
       )}
       <div className="actions">

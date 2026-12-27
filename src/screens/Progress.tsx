@@ -3,12 +3,12 @@ import { useMemo } from 'react'
 import { badges } from '../coach/badges.ts'
 import { addDays, fromKey, weekStart } from '../coach/days.ts'
 import { allSkills, frequentMisses, playedOn, playerLevel, PASS, songReport, trainedDays, weeks, weekStreak, type SkillReport } from '../coach/progress.ts'
-import { Waves } from '../components/Breath.tsx'
-import { Icon, Stars } from '../components/Icon.tsx'
+import { Medal } from '../components/Medal.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { LineChart, type Point } from '../components/LineChart.tsx'
-import { SongCover } from '../components/SongCover.tsx'
+import { SongCard } from '../components/SongCard.tsx'
 import { CountUp } from '../components/Party.tsx'
-import { Stamps } from '../components/Stamps.tsx'
+import { Medals } from '../components/Medals.tsx'
 import { SKILLS } from '../content/lessons.ts'
 import { everySong } from '../content/songs.ts'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
@@ -62,8 +62,8 @@ export function Progress() {
         <button className="primary" onClick={() => go('')}>Ver o treino de hoje</button>
       </Blank>
       <section className="card">
-        <h2>Selos para ganhar</h2>
-        <Stamps list={badges({ attempts: [], practice: [], weeks: [] })} />
+        <h2>Medalhas para ganhar</h2>
+        <Medals list={badges({ attempts: [], practice: [], weeks: [] })} />
       </section>
       </div>
     )
@@ -75,8 +75,8 @@ export function Progress() {
   return (
     <div className="progress">
       <header className="progress-head field-band bleed">
+        <div className="podium" aria-hidden="true">{(got.length ? got.slice(-3) : missing.slice(0, 1)).map((b) => <Medal key={b.id} of={b.id} got={b.have >= b.need} />)}</div>
         <InstrumentPicker />
-        <Waves />
         <h1>Seu progresso</h1>
       <dl className="stats">
         <div className="week-stat"><dt>Esta semana</dt><dd><CountUp to={now.done} /> <small>de {settings.goal} treinos</small></dd></div>
@@ -88,12 +88,12 @@ export function Progress() {
       {info?.ready && info.person && <button className="quiet only-narrow" onClick={() => go('amigos')}><Icon name="friends" />Amigos</button>}
       <WeekNote />
 
-      <section className="card stamps-card">
-        <h2>Selos <small>{got.length} de {stamps.length}</small></h2>
-        <Stamps list={[...got, ...missing]} />
+      <section className="cabinet bleed">
+        <h2>Medalhas <small>{got.length} de {stamps.length}</small></h2>
+        <Medals list={[...got, ...missing]} />
       </section>
 
-      <section className="card days-card">
+      <section className="panel days-card">
         <h2>Dias treinados</h2>
         <p className="calendar-names" aria-hidden="true">{days.slice(0, 7).map((d) => <span key={d}>{NAME.format(fromKey(d)).replace('.', '')}</span>)}</p>
         <ol className="calendar">
@@ -110,7 +110,7 @@ export function Progress() {
         <p className="hint"><span className="nowrap"><i className="swatch done" /> 5 minutos ou mais</span> <span className="nowrap"><i className="swatch some" /> menos de 5 minutos</span></p>
       </section>
 
-      <section className="card precision-card">
+      <section className="panel precision-card">
         <h2>Precisão por dia de treino</h2>
         {points.length >= 2 ? (
           <>
@@ -144,15 +144,9 @@ export function Progress() {
       <section className="card">
         <h2>Repertório</h2>
         {known.length === 0 && <p>Uma música entra aqui com 80 ou mais no modo Tocar.</p>}
-        <ul className="song-list">
+        <ul className="hung">
           {[...known, ...going].map(({ s, r }) => (
-            <li key={s.id}>
-              <button className="song" onClick={() => go(`musica/${s.id}`)}>
-                <SongCover song={s} />
-                <span><strong>{s.title}</strong><span>{r.learned ? `Recorde ${r.record}` : r.slow !== null ? 'No ritmo lento' : 'Aprendendo as notas'}</span></span>
-                <Stars count={r.stars} />
-              </button>
-            </li>
+            <li key={s.id}><SongCard item={{ id: s.id, title: s.title, author: s.author, origin: s.origin, cover: () => s }} note={{ text: r.learned ? `Recorde ${r.record}` : r.slow !== null ? 'No ritmo lento' : 'Aprendendo as notas', mine: r.learned, stars: r.stars }} /></li>
           ))}
         </ul>
       </section>
@@ -166,7 +160,7 @@ function SkillList({ skills }: { skills: SkillReport[] }) {
     <ul className="skills">
       {skills.map((s) => (
         <li key={s.id} className={s.state}>
-          <span className="lesson-mark">{s.state === 'mastered' ? <Icon name="check" /> : s.state === 'review' ? <Icon name="swap" /> : null}</span>
+          <span className="mode-ring" style={{ '--score': `${s.recent ?? 0}%` } as React.CSSProperties} aria-hidden="true">{s.state === 'mastered' ? <Icon name="check" /> : s.state === 'review' ? <Icon name="swap" /> : s.recent}</span>
           <span><strong>{SKILLS[s.id].name}</strong><small>{SKILL_STATE[s.state]}{s.recent !== null && `, média ${s.recent}`}</small></span>
         </li>
       ))}

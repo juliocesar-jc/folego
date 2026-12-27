@@ -17,3 +17,6 @@ export function outsideLinks(query: string, inst: InstrumentId, title = query): 
     { name: 'YouTube', url: `https://www.youtube.com/results?search_query=${q}+${encodeURIComponent(INSTRUMENTS[inst].name.toLowerCase())}` },
   ]
 }
+
+/** Onde ouvir a gravação original quando o vídeo da página não basta. */
+export const hearLink = (query: string) => `https://open.spotify.com/search/${encodeURIComponent(query)}`

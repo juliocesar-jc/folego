@@ -1,0 +1,66 @@
+/* Ajustes: o estojo aberto em cima e um painel por assunto, com o estado atual no título. */
+.settings { gap: 0; }
+.settings > h1 { margin: 1.5rem 0 1.25rem; }
+
+/* Cada instrumento mora no compartimento da cor da sala dele. */
+.case { display: grid; gap: 1.1rem; padding-block: 1.6rem 2rem; background: var(--deep); }
+.case > h2 { font-size: 1.15rem; }
+.case-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.case-item { --room: #35111d; --lamp: #7b3148; --edge: #ffc891; position: relative; display: grid; justify-items: start; align-content: end; gap: 0.1rem; min-height: 15rem; padding: 1.2rem; border-radius: var(--r); overflow: clip; text-align: left; background: radial-gradient(75% 60% at 50% 34%, var(--lamp), var(--room)); box-shadow: inset 0 0 0 1px #ffffff1a; transition: box-shadow 160ms; }
+.case-item[data-inst='flauta'] { --room: #0c3334; --lamp: #28706f; --edge: #ebe48c; }
+.case-item[data-inst='escaleta'] { --room: #17214a; --lamp: #435497; --edge: #ffb5bf; }
+.case-item .photo { position: absolute; inset: 1.2rem 1.2rem auto; width: calc(100% - 2.4rem); height: 8.5rem; object-fit: contain; filter: drop-shadow(0 18px 16px #0009); transition: scale 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.case-item strong { font: 600 expanded 1.3rem/1.15 var(--display); letter-spacing: -0.025em; }
+.case-item span { color: #ffffffd0; font-size: 0.96rem; }
+.case-item[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--edge); }
+.case-item[aria-pressed='true']::after { content: ''; position: absolute; right: 1.2rem; bottom: 1.35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--edge); }
+@media (hover: hover) { .case-item:hover .photo { scale: 1.06; } }
+.case-fit { display: grid; gap: 0.8rem; justify-items: start; padding-top: 0.4rem; }
+.case-fit .harps { width: 100%; }
+.harps { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.harp-card { min-height: 5rem; border-radius: 8px; background: var(--fill); box-shadow: none; }
+.harp-card:has(:checked) { background: var(--accent); color: var(--accent-ink); }
+
+.panels { display: grid; gap: 1.1rem; margin-top: 1.6rem; }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.15rem; padding: 1.3rem; border-radius: var(--r-panel); background: var(--surface); }
+.panel > header { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); align-items: center; gap: 1rem; }
+.panel > header .prop { width: 5.4rem; height: 5.4rem; margin: -0.4rem; }
+.panel h2 { font-size: 1.35rem; }
+.panel header p { color: var(--ink-2); font-weight: 520; }
+.panel > .quiet { justify-self: start; }
+.panel > .field, .panel > .keep { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 48px; font-weight: 500; }
+.panel > .keep { flex-direction: row-reverse; }
+.panel > .field > :is(select, input) { flex: 0 1 10rem; width: auto; min-width: 0; font-weight: 620; }
+.panel :is(select, input:not([type='checkbox'], [type='radio'])) { background-color: var(--fill); box-shadow: none; }
+.panel option { background: var(--deep); }
+.clock { display: flex; align-items: center; gap: 0.35rem; }
+.panel .clock select { flex: none; width: auto; min-width: 5.6rem; min-height: 60px; padding-left: 1rem; font: 600 expanded 1.6rem/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.clock b { font: 600 expanded 1.6rem/1 var(--display); }
+.pick { display: grid; gap: 0.6rem; min-width: 0; margin: 0; padding: 0; border: 0; font-weight: 500; }
+.pick legend { padding: 0; margin-bottom: 0.6rem; }
+.pick .segmented { width: 100%; }
+.pick .segmented label { position: relative; flex: 1; cursor: pointer; }
+.pick .segmented label > span { width: 100%; padding: 0 0.7rem; text-align: center; }
+.pick .segmented input { position: absolute; inset: 0; width: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+.pick .segmented label:has(:focus-visible) > span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day-row button { min-height: 48px; border-radius: 10px; background: var(--fill); font-size: 0.95rem; }
+.day-row [aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); font-weight: 680; }
+.panels > .card { padding: 1.3rem; border: 0; border-radius: var(--r-panel); background: var(--surface); }
+@media (min-width: 900px) {
+  /* Duas colunas soltas: abrir um painel só empurra os de baixo dele. */
+  .panels { display: block; columns: 2; column-gap: 1.4rem; }
+  .panels > * { margin-bottom: 1.4rem; break-inside: avoid; }
+  .panel { padding: 1.8rem; }
+}
+@media (max-width: 620px) {
+  .case-row { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .case-item { min-height: 7rem; padding: 1rem; align-content: center; background: radial-gradient(60% 90% at 78% 45%, var(--lamp), var(--room)); }
+  .case-item .photo { inset: 0.6rem 0.8rem 0.6rem auto; width: 48%; height: calc(100% - 1.2rem); }
+  .case-item strong { max-width: 46%; }
+  .case-item span { max-width: 44%; }
+  .case-item[aria-pressed='true']::after { display: none; }
+  .harps { gap: 4px; }
+  .harp-letter { font-size: 1.15rem; }
+  .harp-name { font-size: 0.78rem; }
+}

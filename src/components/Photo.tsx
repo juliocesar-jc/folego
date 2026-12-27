@@ -1,6 +1,3 @@
-import cenaEscaleta from '../assets/cena-escaleta.webp'
-import cenaFlauta from '../assets/cena-flauta.webp'
-import cenaGaita from '../assets/cena-gaita.webp'
 import escaletaMini from '../assets/escaleta-mini.webp'
 import escaleta from '../assets/escaleta.webp'
 import flautaMini from '../assets/flauta-mini.webp'
@@ -11,11 +8,11 @@ import type { InstrumentId } from '../music/instrument.ts'
 
 const PHOTOS: Record<InstrumentId, [string, string]> = { gaita: [gaita, gaitaMini], flauta: [flauta, flautaMini], escaleta: [escaleta, escaletaMini] }
 
-const SCENES: Record<InstrumentId, string> = { gaita: cenaGaita, flauta: cenaFlauta, escaleta: cenaEscaleta }
+const STUDIO = import.meta.glob<string>('../assets/vitrine-*.webp', { eager: true, import: 'default' })
 
-/** Close do instrumento no mesmo fundo da faixa de cor: some na borda e parece impresso no cartaz. */
-export function Scene({ of }: { of: InstrumentId }) {
-  return <img className="scene" src={SCENES[of]} alt="" draggable={false} />
+/** O instrumento parado no estúdio, para faixas e botões. A borda da imagem termina em `SHOWCASE_EDGE`. */
+export function Scene({ of, tall = false }: { of: InstrumentId; tall?: boolean }) {
+  return <img className="scene" src={STUDIO[`../assets/vitrine-${of}-${tall ? 'alta' : 'larga'}.webp`]} alt="" draggable={false} />
 }
 
 /** Foto do instrumento, feita a partir do modelo 3D em scripts/arte. */

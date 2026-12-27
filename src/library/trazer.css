@@ -1,0 +1,64 @@
+/* Trazer músicas: soltar arquivos, conferir uma e conferir muitas. */
+.bring { display: grid; justify-items: start; gap: 1.2rem; padding: clamp(1.2rem, 4vw, 2.6rem); border: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); border-radius: var(--r); transition: background 140ms, border-color 140ms; }
+.bring .prop { width: clamp(8rem, 24vw, 13rem); height: auto; }
+.bring h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); max-width: 14ch; }
+.bring > div { display: grid; justify-items: start; gap: 0.8rem; }
+.bring p { max-width: 44ch; }
+.add.over .bring { border-color: var(--ink); border-style: solid; background: var(--sunk); }
+@media (min-width: 640px) { .bring { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1.2rem, 4vw, 3rem); } }
+.add .paste-form textarea { min-height: 13rem; }
+
+.preview { display: grid; justify-items: start; gap: 1.2rem 4.5rem; }
+.preview .record-art { align-self: start; width: min(11rem, 45vw); }
+.preview .listen { opacity: 1; }
+.preview-main { display: grid; gap: 1.1rem; width: 100%; }
+.preview .preview-main h1 { font-size: clamp(1.8rem, 1rem + 3vw, 3.2rem); }
+.preview-names { display: grid; gap: 0.9rem; }
+.preview-names .field { width: 100%; }
+@media (min-width: 640px) {
+  .preview { grid-template-columns: auto minmax(0, 1fr); }
+  .preview .record-art { width: clamp(10rem, 20vw, 16rem); }
+  .preview > :is(.facts, .voices, .hint) { grid-column: 1 / -1; }
+  .preview-names { grid-template-columns: 1fr 1fr; }
+}
+
+.voices { min-width: 0; width: 100%; margin: 0; padding: 0; border: 0; }
+.voices legend { padding: 0 0 0.5rem; font: 650 1.1rem var(--display); }
+.voices ul { border-bottom: 1px solid var(--line); }
+.voices li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.5rem; border-top: 1px solid var(--line); }
+.voices li:has(:checked) { box-shadow: inset 4px 0 0 var(--ink); }
+.voices label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; cursor: pointer; }
+.voices label > span { display: grid; min-width: 0; }
+.voices strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voices small { font-size: 0.92rem; color: var(--ink-2); }
+.voices input { flex: none; width: 22px; height: 22px; margin-right: 0.3rem; accent-color: var(--ink); }
+.sheet .voices ul { max-height: 38dvh; overflow-y: auto; }
+
+.page.lot { max-width: 1180px; }
+.lot-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; }
+.lot-progress > span { grid-column: 1 / -1; height: 10px; background: var(--fill); overflow: clip; }
+.lot-progress i { display: block; height: 100%; background: currentColor; transform-origin: left; transition: scale 200ms linear; }
+.lot-progress p { display: flex; gap: 0.8rem; min-width: 0; font-variant-numeric: tabular-nums; }
+.lot-progress p span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lot-progress .quiet { box-shadow: inset 0 0 0 1.5px currentColor; }
+.song.lot-row { grid-template-columns: auto minmax(0, 1fr); grid-auto-columns: auto; grid-auto-flow: column; }
+.lot-name { display: grid; min-width: 0; }
+.lot .lot-row .lot-name input { min-height: 34px; padding: 0 0.4rem; margin-left: -0.4rem; box-shadow: none; background: none; font: 620 1.03rem/1.2 var(--display); text-overflow: ellipsis; }
+.lot .lot-row .lot-name input:focus { background: var(--sunk); outline-offset: -2px; }
+.lot-name button { position: relative; display: flex; gap: 0.6rem; min-width: 0; min-height: 30px; align-items: center; font-weight: 450; font-size: 0.94rem; color: var(--ink-2); text-align: left; white-space: nowrap; }
+.lot-name button span { overflow: hidden; text-overflow: ellipsis; }
+.lot-name b { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: var(--ink); }
+.lot-failed { display: grid; align-content: center; height: 80px; border-top: 1px solid var(--line); }
+.lot-failed > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lot-failed span { font-size: 0.94rem; color: var(--ink-2); }
+.lot-bar { position: sticky; bottom: -1px; z-index: 2; display: flex; gap: 0.6rem; padding-block: 0.8rem max(calc(0.8rem + 1px), env(safe-area-inset-bottom)); background: var(--surface); color: var(--ink); border-top: 2px solid var(--ink); }
+.lot-bar .primary { min-height: 56px; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .lot .lot-row .lot-name input:hover { background: var(--sunk); } .lot-name button:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+@media (max-width: 620px) { .lot-bar .primary { flex: 1; } .preview .actions .primary { width: 100%; min-height: 60px; font-size: 1.3rem; } }
+@media (orientation: landscape) and (max-height: 480px) {
+  .lot-bar .primary { min-height: 46px; }
+  .bring { padding: 1rem; }
+  .add .paste-form textarea { min-height: 7rem; height: 7rem; }
+  .sheet .voices ul { max-height: none; }
+  .bring .prop { width: 7rem; }
+}

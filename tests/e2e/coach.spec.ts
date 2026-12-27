@@ -46,7 +46,7 @@ test('treino silencioso inteiro, sem abrir o microfone', async ({ page }) => {
 test('troca um bloco, faz a lição e avisa quando ela está à frente', async ({ page }) => {
   await skipWelcome(page)
   await page.getByRole('button', { name: 'Trocar When the Saints Go Marching In' }).click()
-  await expect(page.locator('.blocks')).not.toContainText('When the Saints')
+  await expect(page.locator('.setlist')).not.toContainText('When the Saints')
   await page.getByRole('link', { name: 'Trilha' }).click()
   await page.getByRole('button', { name: /A escala de Dó/ }).click()
   await expect(page.getByRole('dialog')).toContainText('fica mais à frente')
@@ -76,7 +76,7 @@ test('cópia dos dados vai e volta', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles(path)
   await expect(page.getByText('1 registros lidos')).toBeVisible()
   await page.goto('/#/musica/ode')
-  await expect(page.getByText('Melhor: 91')).toBeVisible()
+  await expect(page.getByText('Melhor nota: 91')).toBeVisible()
 })
 
 test('abre sem internet depois da primeira visita', async ({ page, context }) => {
@@ -86,7 +86,7 @@ test('abre sem internet depois da primeira visita', async ({ page, context }) =>
   await page.reload()
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Treino do dia' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^(Hoje tem|Treino silencioso)/ })).toBeVisible()
   await page.goto('/#/licao/ler')
   await expect(page.getByRole('heading', { name: 'O número é o furo' })).toBeVisible()
 })

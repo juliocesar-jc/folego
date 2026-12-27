@@ -149,8 +149,8 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
   return {
     title: 'Treino do dia', silent: false,
     why: lesson
-      ? `Lição nova: ${lesson.title.toLowerCase()}. No fim, ${songById(song).title}.`
-      : `Hoje reforça ${SKILLS[weakest].name.toLowerCase()} e avança em ${songById(song).title}.`,
+      ? `Antes dela, uma lição nova: ${lesson.title.toLowerCase()}.`
+      : `Antes dela, um reforço em ${SKILLS[weakest].name.toLowerCase()}.`,
     blocks: timed(minutes, items),
   }
 }

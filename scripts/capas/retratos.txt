@@ -1,0 +1,32 @@
+# chave | id | nome curto (o da tela) | recorte | crédito | cinza (desfaz a colorização moderna de uma foto antiga)
+wmc-1270015 | bach | Bach | .5,.39,.92 | Elias Gottlob Haussmann, 1748
+wmc-165990 | beethoven | Beethoven | .5,.36,.84 | Joseph Karl Stieler, 1820
+wmc-141841 | mozart | Mozart | .5,.4,.85 | Barbara Krafft, 1819
+wmc-102051882 | chiquinha-gonzaga | Chiquinha Gonzaga | .5,.35,.75 | Fotografia, 1877 | cinza
+wmc-22336501 | ernesto-nazareth | Ernesto Nazareth | .5,.35,.8 | Fotografia, c. 1908
+wmc-797711 | schubert | Schubert | .5,.33,.7 | Wilhelm August Rieder, 1875
+wmc-3722530 | tchaikovsky | Tchaikovsky | .5,.3,.7 | Nikolai Kuznetsov, 1893
+wmc-10678 | vivaldi | Vivaldi | .5,.35,.75 | Retrato anônimo em Bolonha, 1723, tido como o dele
+wmc-6364709 | handel | Händel | .5,.38,.8 | Atribuído a Balthasar Denner, c. 1727
+wmc-198685693 | scott-joplin | Scott Joplin | .5,.35,.8 | Fotografia, 1907
+wmc-10884233 | chopin | Chopin | .48,.32,.8 | Maria Wodzińska, 1836
+wmc-318118 | brahms | Brahms | .5,.35,.8 | C. Brasch, 1889
+wmc-507281 | schumann | Schumann | .5,.35,.7 | Josef Kriehuber, 1839
+wmc-6365246 | purcell | Purcell | .5,.45,.62 | A partir de John Closterman, 1695
+wmc-73201595 | augusta-holmes | Augusta Holmès | .47,.3,.58 | André Taponier, c. 1900
+wmc-123195 | mendelssohn | Mendelssohn | .5,.3,.8 | James Warren Childe, 1839
+wmc-620261 | haydn | Haydn | .5,.35,.8 | Thomas Hardy, 1791
+wmc-61676522 | arthur-sullivan | Arthur Sullivan | .5,.35,.8 | John Everett Millais, 1888
+wmc-21868372 | niel-gow | Niel Gow | .5,.3,.7 | Henry Raeburn, 1787
+wmc-126335 | bizet | Bizet | .5,.35,.8 | Étienne Carjat, 1875
+wmc-67482602 | fanny-crosby | Fanny Crosby | .47,.27,.55 | Fotografia, antes de 1915
+wmc-144077576 | debussy | Debussy | .5,.3,.7 | Atelier Nadar, c. 1905
+wmc-864492 | chaminade | Chaminade | .62,.33,.62 | Fotografia, 1913
+wmc-10652899 | hugo-wolf | Hugo Wolf | .5,.35,.8 | Fotografia, 1902
+wmc-161118328 | grieg | Grieg | .5,.35,.8 | Fotografia, c. 1900
+wmc-17551953 | faure | Fauré | .5,.4,.8 | John Singer Sargent, c. 1889
+wmc-34943452 | satie | Satie | .5,.3,.8 | Henri Manuel, c. 1920
+wmc-16562493 | stephen-foster | Stephen Foster | .5,.35,.9 | Fotografia, c. 1860
+wmc-4742929 | william-marshall | William Marshall | .7,.28,.5 | John Moir, 1817
+wmc-92591867 | pauline-viardot | Pauline Viardot | .5,.35,.8 | Ary Scheffer, 1840
+wmc-101983294 | carolan | O’Carolan | .5,.35,.8 | Gravura de John Martyn, c. 1822

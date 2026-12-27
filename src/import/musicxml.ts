@@ -1,83 +1,101 @@
 import type { Chord, SongNote } from '../music/song.ts'
 import { ImportError, type Part, type Tune } from './tune.ts'
+import { kid, kids, readXml, textAt, type El } from './xml.ts'
 import { unzip } from './zip.ts'
 
 const STEP: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-const text = (el: Element | null | undefined, selector: string) => el?.querySelector(selector)?.textContent?.trim() ?? ''
 
-export async function readMxl(data: ArrayBuffer): Promise<Tune> {
-  const files = await unzip(data)
+export async function readMxl(data: Blob): Promise<Tune> {
+  const files = await unzip(data, /\.(xml|musicxml)$/i)
   const container = files.get('META-INF/container.xml')
   const path = container ? /full-path="([^"]+)"/.exec(new TextDecoder().decode(container))?.[1] : undefined
-  const name = path && files.has(path) ? path : [...files.keys()].find((f) => /\.(musicxml|xml)$/i.test(f) && !f.startsWith('META-INF'))
+  const name = path && files.has(path) ? path : [...files.keys()].find((f) => !f.startsWith('META-INF'))
   if (!name) throw new ImportError('Não encontrei a partitura dentro deste arquivo.')
-  return readMusicXml(new TextDecoder().decode(files.get(name)))
+  return readMusicXml(decodeXml(files.get(name)!))
+}
+
+/** Alguns programas gravam em UTF-16: a marca no começo do arquivo diz. */
+export const decodeXml = (bytes: Uint8Array) => new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8').decode(bytes)
+
+/** Uma lista de compassos por parte, nas duas formas que o formato permite. */
+function partsOf(root: El): { id: string; measures: El[] }[] {
+  if (root.name === 'score-partwise') return kids(root, 'part').map((p) => ({ id: p.attrs.id ?? '', measures: kids(p, 'measure') }))
+  if (root.name !== 'score-timewise') throw new ImportError('Este arquivo não é uma partitura MusicXML.')
+  const parts = new Map<string, El[]>()
+  for (const measure of kids(root, 'measure')) {
+    for (const p of kids(measure, 'part')) {
+      const id = p.attrs.id ?? ''
+      if (!parts.has(id)) parts.set(id, [])
+      parts.get(id)!.push(p)
+    }
+  }
+  return [...parts].map(([id, measures]) => ({ id, measures }))
 }
 
 /** Lê a primeira voz de cada parte. Repetições tocam uma vez só, com a última casa. */
 export function readMusicXml(source: string): Tune {
-  const doc = new DOMParser().parseFromString(source, 'application/xml')
-  const root = doc.documentElement
-  if (doc.querySelector('parsererror') || !root.matches('score-partwise')) {
-    throw new ImportError(root.matches('score-timewise') ? 'Salve a partitura no formato "partwise" e tente de novo.' : 'Este arquivo não é uma partitura MusicXML.')
-  }
-  const names = new Map([...doc.querySelectorAll('score-part')].map((p) => [p.id || p.getAttribute('id')!, text(p, 'part-name')]))
+  const root = readXml(source.replace(/^\ufeff/, ''))
+  const scores = partsOf(root)
+  const about = new Map(kids(kid(root, 'part-list'), 'score-part').map((p) => [p.attrs.id, p]))
   let bpm = 0
   let meter: [number, number] | null = null
   let chords: Chord[] = []
   const parts: Part[] = []
-  for (const [index, part] of [...root.querySelectorAll(':scope > part')].entries()) {
+  for (const [index, { id, measures }] of scores.entries()) {
     const voices = new Map<string, SongNote[]>()
+    const words = new Map<string, number>()
     const symbols: Chord[] = []
     let divisions = 1
     let shift = 0
     let barStart = 0
     let firstEnding = false
-    const measures = [...part.querySelectorAll(':scope > measure')]
-    const hasSecond = measures.some((m) => /[2-9]/.test(m.querySelector('ending[type=start]')?.getAttribute('number') ?? ''))
+    const endings = (measure: El) => kids(measure, 'barline').flatMap((b) => kids(b, 'ending'))
+    const startOf = (measure: El) => endings(measure).find((e) => e.attrs.type === 'start')?.attrs.number
+    const hasSecond = measures.some((m) => /[2-9]/.test(startOf(m) ?? ''))
     for (const [i, measure] of measures.entries()) {
-      const starts = measure.querySelector('ending[type=start]')?.getAttribute('number')
+      const starts = startOf(measure)
       if (starts) firstEnding = hasSecond && starts.startsWith('1')
       const skipping = firstEnding
-      if (measure.querySelector('ending:is([type=stop], [type=discontinue])')) firstEnding = false
+      if (endings(measure).some((e) => e.attrs.type === 'stop' || e.attrs.type === 'discontinue')) firstEnding = false
       if (skipping) continue
       let at = 0
       let longest = 0
       for (const el of measure.children) {
-        const length = Number(text(el, ':scope > duration') || 0) / divisions
-        if (el.matches('attributes')) {
-          divisions = Number(text(el, 'divisions')) || divisions
+        const length = Number(textAt(el, 'duration') || 0) / divisions
+        if (el.name === 'attributes') {
+          divisions = Number(textAt(el, 'divisions')) || divisions
           // Instrumentos transpositores: usa a altura que soa.
-          const move = el.querySelector('transpose')
-          if (move) shift = Number(text(move, 'chromatic') || 0) + 12 * Number(text(move, 'octave-change') || 0)
-          const beats = Number(text(el, 'time > beats'))
-          if (beats && !meter) meter = [beats, Number(text(el, 'time > beat-type')) || 4]
-        } else if (el.matches('backup')) at -= length
-        else if (el.matches('forward')) at += length
-        else if (el.matches('direction, sound')) {
-          const sound = el.matches('sound') ? el : el.querySelector('sound')
-          bpm ||= Number(sound?.getAttribute('tempo') ?? 0)
-        } else if (el.matches('harmony')) {
-          const step = text(el, 'root-step')
-          const alter = Number(text(el, 'root-alter') || 0)
-          const kind = text(el, 'kind')
+          const move = kid(el, 'transpose')
+          if (move) shift = Number(textAt(move, 'chromatic') || 0) + 12 * Number(textAt(move, 'octave-change') || 0)
+          const beats = Number(textAt(el, 'time', 'beats'))
+          if (beats && !meter) meter = [beats, Number(textAt(el, 'time', 'beat-type')) || 4]
+        } else if (el.name === 'backup') at -= length
+        else if (el.name === 'forward') at += length
+        else if (el.name === 'direction' || el.name === 'sound') {
+          const sound = el.name === 'sound' ? el : kid(el, 'sound')
+          bpm ||= Number(sound?.attrs.tempo ?? 0)
+        } else if (el.name === 'harmony') {
+          const step = textAt(el, 'root', 'root-step')
+          const alter = Number(textAt(el, 'root', 'root-alter') || 0)
+          const kind = textAt(el, 'kind')
           if (step) symbols.push({ name: step + (alter > 0 ? '#' : alter < 0 ? 'b' : '') + (/^minor/.test(kind) ? 'm' : '') + (/dominant|minor-seventh/.test(kind) ? '7' : ''), start: barStart + at, beats: 0 })
-        } else if (el.matches('note')) {
-          if (el.querySelector(':scope > grace, :scope > cue')) continue
-          const chord = el.querySelector(':scope > chord') !== null
+        } else if (el.name === 'note') {
+          if (kid(el, 'grace') || kid(el, 'cue')) continue
+          const chord = kid(el, 'chord') !== undefined
           const start = chord ? Math.max(0, at - length) : at
           if (!chord) at += length
           longest = Math.max(longest, at)
-          const step = text(el, 'pitch > step')
-          if (!step) continue
-          const midi = (Number(text(el, 'pitch > octave')) + 1) * 12 + STEP[step]! + Math.round(Number(text(el, 'pitch > alter') || 0)) + shift
-          const voice = text(el, ':scope > voice') || '1'
+          const step = STEP[textAt(el, 'pitch', 'step')]
+          if (step === undefined) continue
+          const midi = (Number(textAt(el, 'pitch', 'octave')) + 1) * 12 + step + Math.round(Number(textAt(el, 'pitch', 'alter') || 0)) + shift
+          const voice = textAt(el, 'voice') || '1'
           const list = voices.get(voice) ?? []
           voices.set(voice, list)
-          const tied = [...el.querySelectorAll(':scope > tie')].some((t) => t.getAttribute('type') === 'stop')
+          if (kid(el, 'lyric')) words.set(voice, (words.get(voice) ?? 0) + 1)
+          const tied = kids(el, 'tie').some((t) => t.attrs.type === 'stop')
           const before = tied ? list.findLast((n) => n.midi === midi) : undefined
           if (before) before.beats += length
-          else list.push({ midi, start: barStart + start, beats: length })
+          else if (length > 0) list.push({ midi, start: barStart + start, beats: length })
         }
       }
       const per = meter ? (meter[0] * 4) / meter[1] : 4
@@ -91,16 +109,24 @@ export function readMusicXml(source: string): Tune {
     }
     symbols.forEach((c, i) => { c.beats = Math.max(0, (symbols[i + 1]?.start ?? barStart) - c.start) })
     if (symbols.length > chords.length) chords = symbols
-    const name = names.get(part.getAttribute('id') ?? '') || `Parte ${index + 1}`
+    const score = about.get(id)
+    const name = textAt(score, 'part-name') || `Parte ${index + 1}`
+    const program = Number(textAt(score, 'midi-instrument', 'midi-program'))
     let n = 0
-    for (const notes of voices.values()) parts.push({ name: voices.size > 1 ? `${name}, voz ${++n}` : name, notes })
+    for (const [voice, notes] of voices) {
+      parts.push({
+        name: voices.size > 1 ? `${name}, voz ${++n}` : name, notes, ...(program ? { program: program - 1 } : {}),
+        ...(words.has(voice) ? { sung: words.get(voice)! / Math.max(1, notes.length) } : {}),
+      })
+    }
   }
   if (!parts.some((p) => p.notes.length)) throw new ImportError('Esta partitura não tem notas.')
   const [top, bottom] = meter ?? [4, 4]
-  const composer = [...doc.querySelectorAll('identification > creator')].find((c) => c.getAttribute('type') === 'composer')
+  const credits = kid(root, 'identification')
+  const composer = kids(credits, 'creator').find((c) => c.attrs.type === 'composer')
   return {
-    title: text(root, 'work > work-title') || text(root, 'movement-title') || text(root, 'credit > credit-words'),
-    author: composer?.textContent?.trim() ?? '', bpm: bpm || 100, beatsPerBar: (top * 4) / bottom,
+    title: textAt(root, 'work', 'work-title') || textAt(root, 'movement-title') || textAt(root, 'credit', 'credit-words'),
+    author: composer?.text.trim() ?? '', bpm: bpm || 100, beatsPerBar: (top * 4) / bottom,
     ...(bottom === 8 && top % 3 === 0 && top > 3 ? { pulse: 1.5 } : {}), parts, chords: chords.filter((c) => c.beats > 0),
   }
 }

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dailyPlan, describeBlock, goalOf, type Plan } from '../coach/plan.ts'
+import { badges } from '../coach/badges.ts'
 import { songReport, trainedDays, weeks } from '../coach/progress.ts'
-import { Star } from '../components/Breath.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { Prop } from '../components/Prop.tsx'
+import { Medal } from '../components/Medal.tsx'
 import { CountUp, Party } from '../components/Party.tsx'
 import { Sheet } from '../components/Sheet.tsx'
 import { lessonById } from '../content/lessons.ts'
@@ -87,6 +89,15 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
   const before = attempts.filter((a) => a.at < since)
   const learned = everySong().find((s) => songReport(s.id, attempts, inst).learned && !songReport(s.id, before, inst).learned)
   const scored = done.filter((d) => d.score !== null)
+  // O que este treino rendeu: medalhas que não estavam lá quando ele começou.
+  const [won] = useState(() => {
+    const at = (from: number) => {
+      const p = practice.filter((x) => x.at < from)
+      return badges({ attempts: attempts.filter((a) => a.at < from), practice: p, weeks: weeks(trainedDays(p), settings.goal, settings.pauses, today, 104) }).filter((b) => b.have >= b.need)
+    }
+    const had = new Set(at(since).map((b) => b.id))
+    return at(Infinity).filter((b) => !had.has(b.id))
+  })
   return (
     <main className="closing field-band">
       <Party pieces={week.met ? 80 : 44} />
@@ -103,7 +114,9 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
         </div>
       </div>
       <div className="closing-side">
-        <Star of={inst} />
+        {won.length > 0
+          ? <ul className="won">{won.slice(0, 3).map((b, i) => <li key={b.id} style={{ '--i': i } as React.CSSProperties}><Medal of={b.id} got /><strong>{b.name}</strong><small>Medalha nova</small></li>)}</ul>
+          : <Prop of="trofeu" />}
         {scored.length > 0 && (
           <ul className="summary">
             {scored.map((d, i) => <li key={i} style={{ '--part': d.score! / 100, '--i': i } as React.CSSProperties}><span>{describeBlock(d.block).title}</span><b><CountUp to={d.score!} /></b></li>)}

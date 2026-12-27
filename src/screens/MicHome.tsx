@@ -1,6 +1,6 @@
-import { Star } from '../components/Breath.tsx'
 import { HarpPicker } from '../components/HarpPicker.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { Showcase, SHOWCASE_EDGE } from '../components/Showcase.tsx'
 import { buildHarp, type HarpKey } from '../music/harmonica.ts'
 import { score } from '../music/trial.ts'
 import { overall, percent, type Results } from '../results.ts'
@@ -19,8 +19,8 @@ export function MicHome({ harpKey, onPick, onStart, results, onReport, onBack }:
   const sum = overall(results)
   return (
     <main className="page">
-      <header className="placard field-band bleed">
-        <Star of="gaita" />
+      <header className="placard field-band bleed" style={{ background: SHOWCASE_EDGE.gaita }}>
+        <Showcase of="gaita" view="hero" />
         <div>
           <button className="round" aria-label="Voltar" onClick={onBack}><Icon name="back" /></button>
           <h1>Tocar livre</h1>

@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { dayKey } from '../coach/days.ts'
 import type { Attempt, Practice } from '../coach/progress.ts'
 import type { Context as CoachContext } from '../coach/plan.ts'
+import { paintBar } from '../components/room.ts'
 import { setOwnSongs } from '../content/songs.ts'
 import { loadPacked } from '../library/acervo.ts'
 import { isPacked } from '../library/pack.ts'
@@ -50,7 +51,14 @@ async function bringSongs({ attempts, settings, workouts }: Data) {
 
 /** A cor do instrumento vale para a página inteira, inclusive as janelas. */
 function useField(inst: string | undefined) {
-  useEffect(() => { if (inst) document.documentElement.dataset.inst = inst }, [inst])
+  // A cor de abertura do HTML sai de cena: daqui em diante a parede é a da sala do instrumento.
+  useLayoutEffect(() => {
+    if (!inst) return
+    const root = document.documentElement
+    root.dataset.inst = inst
+    root.style.background = ''
+    paintBar()
+  }, [inst])
 }
 
 function useToday(): string {

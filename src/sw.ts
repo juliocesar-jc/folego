@@ -13,14 +13,19 @@ self.addEventListener('fetch', (e) => {
   }
 })
 
-// Os modelos 3D são grandes: cada um fica guardado na primeira vez que aparece, e não na instalação.
-// O nome do arquivo muda a cada versão, então o guardado nunca fica velho; os antigos saem quando a lista passa do limite.
-const MODELS = 'folego-modelos', KEEP = 8
+// O que é grande fica guardado na primeira vez que aparece, e não na instalação. Os mais antigos saem quando a lista passa do limite.
+const LATER: { name: string; keep: number; mine: (path: string) => boolean }[] = [
+  { name: 'folego-modelos', keep: 8, mine: (p) => p.endsWith('.glb') },
+  { name: 'folego-arte', keep: 700, mine: (p) => p.startsWith('/arte/') },
+  { name: 'folego-vitrine', keep: 220, mine: (p) => p.startsWith('/vitrine/') },
+]
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.endsWith('.glb')) return
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return
+  const shelf = LATER.find((l) => l.mine(url.pathname))
+  if (!shelf) return
   e.respondWith((async () => {
-    const cache = await caches.open(MODELS)
+    const cache = await caches.open(shelf.name)
     const hit = await cache.match(e.request)
     if (hit) return hit
     const res = await fetch(e.request)
@@ -29,7 +34,7 @@ self.addEventListener('fetch', (e) => {
       e.waitUntil((async () => {
         await cache.put(e.request, copy)
         const old = await cache.keys()
-        await Promise.all(old.slice(0, Math.max(0, old.length - KEEP)).map((k) => cache.delete(k)))
+        await Promise.all(old.slice(0, Math.max(0, old.length - shelf.keep)).map((k) => cache.delete(k)))
       })().catch(() => {}))
     }
     return res

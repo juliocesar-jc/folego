@@ -6,7 +6,10 @@ import { packedSongs } from '../src/content/songs.ts'
 import { loadPacked, parseIndex, unpackSong } from '../src/library/acervo.ts'
 import { packedItems, pick, readyItems } from '../src/library/items.ts'
 import { packNotes, SHARDS, shardOf, unpackNotes } from '../src/library/pack.ts'
-import { pagesFor, parsePages, searchPages, showcase } from '../src/library/pages.ts'
+import { pagesFor, parsePages, searchPages } from '../src/library/pages.ts'
+import { FAMOUS } from '../src/content/famous.ts'
+import { artOfKnown } from '../src/library/artwork.ts'
+import { loadVideos, videosOf } from '../src/library/videos.ts'
 import { fingersFor } from '../src/music/fingers.ts'
 import { buildInstrument, INSTRUMENT_IDS } from '../src/music/instrument.ts'
 
@@ -18,7 +21,7 @@ const ALL = INSTRUMENT_IDS.map((id) => buildInstrument(id, gear))
 
 describe('acervo', () => {
   test('são milhares, sem repetir, e cada uma está na parte certa', () => {
-    expect(index.length).toBeGreaterThan(12_000)
+    expect(index.length).toBeGreaterThan(15_000)
     expect(new Set(index.map((e) => e.id)).size).toBe(index.length)
     expect(readdirSync(new URL('../public/acervo', import.meta.url))).toHaveLength(SHARDS + 1)
     expect(index.filter((e) => !parts[shardOf(e.id)]![e.id]).map((e) => e.id)).toEqual([])
@@ -97,8 +100,12 @@ describe('tablaturas em outros sites', () => {
     expect(searchPages(pages, 'love me do', 5)[0]!.title.toLowerCase()).toBe('love me do')
     expect(searchPages(pages, ' ', 5)).toEqual([])
   })
-  test('a vitrine alterna os artistas', () => {
-    expect(new Set(showcase(pages, 8).map((p) => p.artist)).size).toBe(8)
+  test('toda famosa em destaque tem vídeo original, e nenhuma capa se repete', async () => {
+    await loadVideos(async () => file('videos.tsv'))
+    const silent = FAMOUS.filter(([title, artist]) => !videosOf({ title, artist }, 'gaita').some((v) => v.kind === 'original'))
+    expect(silent).toEqual([])
+    const covers = Map.groupBy(FAMOUS, ([title, artist]) => artOfKnown(title, artist).id)
+    expect([...covers.values()].filter((l) => l.length > 1)).toEqual([])
   })
 })
 

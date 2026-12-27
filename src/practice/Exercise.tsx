@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { Microphone } from '../audio/microphone.ts'
 import { PASS, playerLevel, songReport, starsFor } from '../coach/progress.ts'
 import { fitOf } from '../coach/reach.ts'
-import { Sticker } from '../components/Breath.tsx'
+import { Prop } from '../components/Prop.tsx'
 import { Stars } from '../components/Icon.tsx'
 import { CountUp, Party } from '../components/Party.tsx'
 import { drillById, jamById } from '../content/lessons.ts'
@@ -185,13 +185,14 @@ function Result({ task, result, stuck, partial, header, options, mic, auto }: Re
             <strong><CountUp to={result.score} /></strong>
             <small>de 100</small>
             {full && <Stars count={starsFor(result.score)} />}
-            {record && result.best !== null && <Sticker big="Recorde" small={`era ${result.best}`} />}
+            {record && result.best !== null && <Prop of="trofeu" size="full" />}
           </div>
         )}
         <div className="result-text">
           <p className="hint">{taskTitle(task)}{partial && ', versão reduzida'}</p>
           <h1 role="status">{title}</h1>
           <p>{text}</p>
+          {record && result.best !== null && <p>Antes era {result.best}.</p>}
           {full && result.best !== null && !record && <p className="hint">Seu recorde é {result.best}.</p>}
           <Choices options={options} mic={mic} inst={inst} auto={auto} />
         </div>

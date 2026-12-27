@@ -1,12 +1,15 @@
 import { loadPages } from './library/pages.ts'
-import { Activity, startTransition, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { Activity, memo, startTransition, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import type { Block, Plan } from './coach/plan.ts'
 import { Icon } from './components/Icon.tsx'
+import { useRoom } from './components/room.ts'
 import { Shell } from './components/Shell.tsx'
 import { lessonById } from './content/lessons.ts'
 import { findSong } from './content/songs.ts'
 import { loadPacked } from './library/acervo.ts'
+import { artOf } from './library/artwork.ts'
 import { isPacked } from './library/pack.ts'
+import type { Song } from './music/song.ts'
 import { MicProvider } from './practice/mic.tsx'
 import { WatchStage } from './practice/WatchStage.tsx'
 import { pushState, sync } from './push.ts'
@@ -17,6 +20,8 @@ import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
 import { askCollection } from './screens/collection.ts'
 import { Friends } from './screens/Friends.tsx'
+import { JOURNEYS } from './content/journeys.ts'
+import { JourneyPage } from './screens/JourneyPage.tsx'
 import { KnownSong } from './screens/KnownSong.tsx'
 import { LessonPage } from './screens/LessonPage.tsx'
 import { Privacy, Terms } from './screens/Legal.tsx'
@@ -60,6 +65,12 @@ function useWarmUp() {
   }, [])
 }
 
+/** Página, guia e treino da mesma música: uma sala só, na cor da capa. */
+function InRoom({ song, children }: { song: Song; children: ReactNode }) {
+  useRoom(artOf(song).ground)
+  return children
+}
+
 /** Uma música, do app ou do acervo. A melodia do acervo chega em um arquivo pequeno e fica guardada. */
 function OneSong({ id }: { id: string }) {
   const [, , mode, options = ''] = useRoute()
@@ -72,9 +83,15 @@ function OneSong({ id }: { id: string }) {
     loadPacked([id]).then(() => on && setState(findSong(id) ? 'ready' : 'failed'), () => on && setState('failed'))
     return () => { on = false }
   }, [id, state, missing])
-  if (song && mode === 'ver') return <WatchStage key={song.id} song={song} />
-  if (song && isMode(mode)) return <SongPractice key={`${id}/${mode}/${options}`} song={song} mode={mode} options={options} />
-  if (song) return <SongPage key={song.id} song={song} />
+  if (song) {
+    return (
+      <InRoom song={song}>
+        {mode === 'ver' ? <WatchStage key={song.id} song={song} />
+          : isMode(mode) ? <SongPractice key={`${id}/${mode}/${options}`} song={song} mode={mode} options={options} />
+            : <SongPage key={song.id} song={song} />}
+      </InRoom>
+    )
+  }
   return (
     <main className="page fetching" aria-busy={state === 'busy'}>
       <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
@@ -119,12 +136,19 @@ function useFull({ plan, workout, start, edit }: Work) {
   if (page === 'conhecida' && id) {
     return <KnownSong key={`${id}/${mode}`} title={id} artist={!mode || mode === '-' ? '' : mode} year={Number(options) || undefined} free={extra === 'livre'} />
   }
+  if (page === 'roteiro') {
+    const journey = JOURNEYS.find((j) => j.id === id)
+    if (journey) return <JourneyPage key={journey.id} journey={journey} />
+  }
   if (page === 'microfone') return <MicTest step={id} />
 
   if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} />
   if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />
   return null
 }
+
+// Voltar a uma aba não muda nada nela: sem isto, o React refaz a tela inteira na hora do toque.
+const [SongsTab, PathTab, ProgressTab, SettingsTab] = [memo(Songs), memo(Path), memo(Progress), memo(SettingsScreen)]
 
 /** As abas ficam montadas depois da primeira visita: trocar é instantâneo e nada recomeça do zero. */
 function Screens() {
@@ -161,11 +185,11 @@ function Screens() {
 
   const tabs: Record<string, ReactNode> = {
     '': <Today key={`${inst}${today}${plan?.key}`} onStart={start} onEdit={edit} />,
-    trilha: <Path key={inst} />,
-    musicas: <Songs view={at === 'musicas' ? tab[1] : undefined} />,
-    progresso: <Progress />,
+    trilha: <PathTab key={inst} />,
+    musicas: <SongsTab view={at === 'musicas' ? tab[1] : undefined} />,
+    progresso: <ProgressTab />,
     amigos: <Friends code={at === 'amigos' ? tab[1] : undefined} />,
-    ajustes: <SettingsScreen />,
+    ajustes: <SettingsTab />,
   }
   return (
     <>

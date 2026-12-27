@@ -20,7 +20,7 @@ test('canta uma música famosa e vê o instrumento tocando', async ({ page }) =>
   await expect(watch).toBeVisible({ timeout: 20_000 })
   await page.screenshot({ path: 'test-results/cantar-3.png' })
   await watch.click()
-  await expect(page.getByText('Piano Man')).toBeVisible()
+  await expect(page.getByRole('main').getByText('Piano Man')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Agora eu toco' })).toBeVisible()
   // As notas cantadas são as que o instrumento toca: a melodia só pode ter mudado de tom.
   const names = await page.locator('.strip .cell, .cell').count()

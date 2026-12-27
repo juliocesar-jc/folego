@@ -2,17 +2,20 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { LessonState } from '../coach/progress.ts'
 import type { Lesson } from '../content/lessons.ts'
 import { songById } from '../content/songs.ts'
-import { Icon, type IconName } from './Icon.tsx'
+import type { Instrument } from '../music/instrument.ts'
+import { Icon } from './Icon.tsx'
+import { NoteSeal } from './NoteSeal.tsx'
+import { Prop } from './Prop.tsx'
 import { SongCover } from './SongCover.tsx'
 
 const STATE: Record<LessonState, string> = { open: 'Próxima', ahead: 'Mais à frente', done: 'Feita', mastered: 'Dominada' }
-const KIND: Record<Lesson['exercise']['kind'], { icon: IconName; name: string }> = {
-  drill: { icon: 'target', name: 'Técnica' }, song: { icon: 'songs', name: 'Música' }, tap: { icon: 'tap', name: 'Ritmo' },
-  jam: { icon: 'jam', name: 'Tocar livre' }, read: { icon: 'lesson', name: 'Leitura' }, breath: { icon: 'wind', name: 'Respiração' },
+const KIND: Record<Lesson['exercise']['kind'], string> = {
+  drill: 'Técnica', song: 'Música', tap: 'Ritmo', jam: 'Tocar livre', read: 'Leitura', breath: 'Respiração',
 }
 
 interface Props {
   lessons: Lesson[]
+  inst: Instrument
   /** Número da primeira lição deste nível na trilha inteira. */
   first: number
   states: Map<string, LessonState>
@@ -20,7 +23,7 @@ interface Props {
 }
 
 /** O caminho do nível: uma linha que vai e volta pela página, com uma parada por lição. */
-export function Trail({ lessons, first, states, onEnter }: Props) {
+export function Trail({ lessons, inst, first, states, onEnter }: Props) {
   const box = useRef<HTMLOListElement>(null)
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
@@ -64,17 +67,18 @@ export function Trail({ lessons, first, states, onEnter }: Props) {
       )}
       {width > 0 && lessons.map((l, i) => {
         const state = states.get(l.id)!
-        const { icon, name } = KIND[l.exercise.kind]
+        const name = KIND[l.exercise.kind]
         const finished = state === 'done' || state === 'mastered'
         return (
           <li key={l.id} style={{ width: cell, translate: `${spots[i]!.x - cell / 2}px ${spots[i]!.y - top}px` }}>
             <button className={`stop ${state}`} onClick={() => onEnter(l)}>
               <span className="stop-mark" aria-hidden="true">
-                {l.exercise.kind === 'song' ? <SongCover song={songById(l.exercise.song)} /> : <Icon name={icon} />}
-                {finished ? <i className="stop-badge ok"><Icon name="check" /></i> : <i className="stop-badge">{first + i}</i>}
+                {l.exercise.kind === 'song' ? <SongCover song={songById(l.exercise.song)} />
+                  : l.exercise.kind === 'drill' ? <NoteSeal drill={l.exercise.drill} inst={inst} /> : <Prop of={l.exercise.kind} size="mini" />}
+                {finished && <i className="stop-badge ok"><Icon name="check" /></i>}
               </span>
               <strong>{l.title}</strong>
-              <small>{state === 'open' ? 'Comece aqui' : name}</small>
+              <small>{first + i}. {state === 'open' ? 'Comece aqui' : name}</small>
               <span className="unseen">. {l.goal}. {STATE[state]}</span>
             </button>
           </li>

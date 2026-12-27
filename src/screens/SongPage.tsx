@@ -4,11 +4,15 @@ import { nextMode, songReport, type SongMode } from '../coach/progress.ts'
 import { fitOf, knownSkills } from '../coach/reach.ts'
 import { FavButton } from '../components/FavButton.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
-import { coverField, SongCover } from '../components/SongCover.tsx'
+import { Scene } from '../components/Photo.tsx'
+import { SHOWCASE_EDGE } from '../components/Showcase.tsx'
+import { SongCover } from '../components/SongCover.tsx'
+import { Video } from '../components/Video.tsx'
+import { artOf, type Artwork } from '../library/artwork.ts'
 import { Staff } from '../components/Staff.tsx'
 import { TabSheet } from '../components/TabSheet.tsx'
 import { lessonsOf, SKILLS, drillById } from '../content/lessons.ts'
-import { INSTRUMENTS } from '../music/instrument.ts'
+import { INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
 import { barsOf, type Song } from '../music/song.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import { MODE_NAME, type Task } from '../practice/task.ts'
@@ -24,8 +28,22 @@ const MODES: { mode: SongMode; text: string }[] = [
   { mode: 'play', text: 'No andamento normal, valendo recorde' },
 ]
 const PART = 4
-/** O fundo do cartaz: a cor da capa, escura o bastante para o texto branco. */
-export const ground = (field: string) => `color-mix(in oklab, ${field} 34%, #071a15)`
+
+/** De quem é a obra da capa, com a ficha no museu. */
+export function ArtCredit({ of }: { of: Artwork }) {
+  return <p className="art-credit">Capa: <a href={of.url} target="_blank" rel="noreferrer">{of.work}</a>, {[of.artist, of.year].filter(Boolean).join(', ')}. {of.museum}.</p>
+}
+
+/** A porta para o guia em 3D: o recurso principal de qualquer música, com notas prontas. */
+export function Theater({ song, inst }: { song: Song; inst: InstrumentId }) {
+  return (
+    <button className="theater" style={{ background: SHOWCASE_EDGE[inst] }} onClick={(e) => go(`musica/${song.id}/ver`, e.currentTarget)}>
+      <Scene of={inst} tall={matchMedia('(max-width: 620px)').matches} />
+      <i aria-hidden="true"><Icon name="play" fill /></i>
+      <span><strong>Ver tocando</strong><span>Nota por nota, no seu ritmo</span></span>
+    </button>
+  )
+}
 
 export function SongPage({ song }: { song: Song }) {
   const { attempts, coach, settings, set, today, instrument: inst, removeSong } = useStore()
@@ -38,6 +56,7 @@ export function SongPage({ song }: { song: Song }) {
   const total = barsOf(song)
   const parts = Array.from({ length: Math.ceil(total / PART) }, (_, i): [number, number] => [i * PART, Math.min(total, i * PART + PART)])
   const known = knownSkills(attempts)
+  const art = artOf(song)
   const missing = needs.filter((n) => !known.has(n))
   const lessonFor = (skill: string) => lessonsOf(inst.id).find((l) => l.exercise.kind === 'drill' && drillById(l.exercise.drill).skill === skill)
 
@@ -48,16 +67,15 @@ export function SongPage({ song }: { song: Song }) {
 
   return (
     <main className="page song-page">
-      <header className="song-hero" style={{ '--ground': ground(coverField(song)) } as React.CSSProperties}>
+      <header className="song-hero" style={{ '--ground': art.ground } as React.CSSProperties}>
         <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
-        <div className="record-art"><i className="vinyl" aria-hidden="true" /><SongCover song={song} /><Listen id={song.id} title={song.title} /></div>
+        <div className="record-art"><i className="vinyl" aria-hidden="true" /><SongCover song={song} size="big" /><Listen id={song.id} title={song.title} /></div>
         <div>
           <h1>{song.title}</h1>
           <p>{song.author}. {song.origin}. {INSTRUMENTS[inst.id].name}.</p>
           <Stars count={report.stars} />
           <div className="actions">
-            <button className="primary" onClick={() => start(suggested)}><Icon name="play" fill />Treinar</button>
-            <button className="quiet" onClick={() => go(`musica/${song.id}/ver`)}><Icon name="eye" />Ver tocando</button>
+            <button className="primary" onClick={() => start(suggested)}>Treinar</button>
             <FavButton wide song={{ id: song.id, title: song.title, artist: song.author }} />
           </div>
         </div>
@@ -67,6 +85,20 @@ export function SongPage({ song }: { song: Song }) {
           {arrangement.missing} {arrangement.missing === 1 ? 'nota não existe' : 'notas não existem'} neste instrumento, mesmo mudando o tom. Elas ficaram de fora da melodia.
         </p>
       )}
+      <section className="modes" aria-label="Treinar">
+        {MODES.map(({ mode, text }, i) => (
+          <button key={mode} className={`option ${mode === suggested ? 'suggested' : ''}`} onClick={() => start(mode)}>
+            <span className="mode-ring" style={{ '--score': `${best[mode] ?? 0}%` } as React.CSSProperties} aria-hidden="true">{best[mode] ?? i + 1}</span>
+            <strong>{MODE_NAME[mode]}</strong>
+            <span>{text}</span>
+            <small>{best[mode] !== null ? `Melhor nota: ${best[mode]}` : mode === suggested ? 'Comece por aqui' : 'Ainda não tentou'}</small>
+          </button>
+        ))}
+      </section>
+      <div className="see-hear">
+        <section><h2>{INSTRUMENTS[inst.id].name} em 3D</h2><Theater song={song} inst={inst.id} /></section>
+        <Video song={{ title: song.title, artist: song.author }} instrument={inst.id} art={art} />
+      </div>
       {missing.length > 0 && (
         <section className="card tint needs">
           <h2>Esta música pede técnica nova</h2>
@@ -84,17 +116,7 @@ export function SongPage({ song }: { song: Song }) {
           <p className="hint">Você pode tentar assim mesmo no modo Aprender.</p>
         </section>
       )}
-      <section className="modes">
-        {MODES.map(({ mode, text }, i) => (
-          <button key={mode} className={`option ${mode === suggested ? 'suggested' : ''}`} onClick={() => start(mode)}>
-            <span className="step-mark" aria-hidden="true">{(best[mode] ?? 0) >= 80 ? <Icon name="check" /> : i + 1}</span>
-            <strong>{MODE_NAME[mode]}</strong>
-            <span>{text}</span>
-            <small>{best[mode] !== null ? `Melhor: ${best[mode]}` : mode === suggested ? 'Comece por aqui' : 'Ainda não tentou'}</small>
-          </button>
-        ))}
-      </section>
-      <section className="card song-options">
+      <section className="panel song-options">
         <label className="field">
           <span>Trecho</span>
           <select value={bars ? bars[0] : ''} onChange={(e) => setBars(e.target.value === '' ? undefined : parts.find((p) => p[0] === Number(e.target.value)))}>
@@ -127,6 +149,7 @@ export function SongPage({ song }: { song: Song }) {
       <TabSheet arrangement={arrangement} inst={inst.id} />
       <Staff song={song} arrangement={arrangement} inst={inst.id} open={settings.staff} onToggle={(staff) => set({ staff })} />
       <Recordings song={song.id} />
+      <ArtCredit of={art} />
     </main>
   )
 }

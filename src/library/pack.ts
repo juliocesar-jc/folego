@@ -55,7 +55,8 @@ export interface Entry {
   levels: [Level, Level, Level]
   /** Técnicas além do básico, na mesma ordem. */
   needs: [string[], string[], string[]]
-  opening: string
+  /** Outros nomes da mesma música, separados por ponto e vírgula: só para a busca. */
+  also: string
 }
 
 /** Partes: 128 arquivos pequenos, para abrir uma música sem baixar todas. */

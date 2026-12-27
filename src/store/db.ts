@@ -48,6 +48,14 @@ export interface Favorite {
   at: number
 }
 
+/** Vídeo que a pessoa escolheu para uma música em um instrumento. */
+export interface MyVideo {
+  id: string
+  title: string
+  channel: string
+  channelUrl: string
+}
+
 export interface Settings {
   welcomed: boolean
   instrument: InstrumentId
@@ -74,6 +82,8 @@ export interface Settings {
   wishes: Wish[]
   /** Músicas marcadas com o coração. null até a primeira: aí valem as que estavam em `wishes`. */
   favorites: Favorite[] | null
+  /** Vídeos que a pessoa colou, por instrumento e música. A chave vem de `myVideoKey`. */
+  videos: Record<string, MyVideo>
   /** Coach com IA: desligado até a pessoa ativar. */
   ai: boolean
   /** Comentário da IA sobre a semana que começou neste dia. */
@@ -83,7 +93,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, lag: 0, minutes: 15, goal: 5,
   goalSong: null, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
-  flatHarp: false, staff: false, wishes: [], favorites: null, ai: false, weekNote: null,
+  flatHarp: false, staff: false, wishes: [], favorites: null, videos: {}, ai: false, weekNote: null,
 }
 
 /** Dependem do aparelho, então não acompanham a conta. */

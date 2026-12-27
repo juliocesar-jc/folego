@@ -39,6 +39,7 @@ import { ShuffleIcon } from '@phosphor-icons/react/dist/csr/Shuffle'
 import { SlidersHorizontalIcon } from '@phosphor-icons/react/dist/csr/SlidersHorizontal'
 import { SparkleIcon } from '@phosphor-icons/react/dist/csr/Sparkle'
 import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
+import { SkipForwardIcon } from '@phosphor-icons/react/dist/csr/SkipForward'
 import { StarIcon } from '@phosphor-icons/react/dist/csr/Star'
 import { TargetIcon } from '@phosphor-icons/react/dist/csr/Target'
 import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash'
@@ -54,7 +55,7 @@ const GLYPHS = {
   out: ArrowSquareOutIcon, wind: WindIcon, target: TargetIcon, lesson: BookOpenTextIcon, eye: EyeIcon, tap: HandTapIcon, ear: EarIcon,
   jam: GuitarIcon, quick: LightningIcon, moon: MoonStarsIcon, edit: PencilSimpleIcon, file: FileArrowUpIcon, paste: ClipboardTextIcon,
   mic: MicrophoneIcon, bell: BellIcon, spark: SparkleIcon, camera: CameraIcon, clap: HandsClappingIcon, friends: UsersThreeIcon, world: GlobeIcon,
-  pause: PauseIcon, heart: HeartIcon, shuffle: ShuffleIcon, lock: LockSimpleIcon, rewind: RewindIcon, forward: FastForwardIcon, repeat: RepeatIcon,
+  pause: PauseIcon, heart: HeartIcon, shuffle: ShuffleIcon, lock: LockSimpleIcon, rewind: RewindIcon, forward: FastForwardIcon, skip: SkipForwardIcon, repeat: RepeatIcon,
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof GLYPHS

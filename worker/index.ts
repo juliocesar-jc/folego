@@ -7,6 +7,7 @@ import { hash, type Env } from './env.ts'
 import { push, remind } from './push.ts'
 import { social, socialErase, socialExport } from './social.ts'
 import { parseSync, sync } from './sync.ts'
+import { videos } from './videos.ts'
 
 export { remind }
 
@@ -17,6 +18,7 @@ app.use('*', async (c, next) => {
   c.header('cache-control', 'no-store')
 })
 app.route('/push', push)
+app.route('/videos', videos)
 
 /** Só os caminhos que o app usa: o resto da biblioteca de login fica fechado. */
 const AUTH = ['POST /api/auth/sign-in/social', 'GET /api/auth/callback/google', 'POST /api/auth/sign-out']

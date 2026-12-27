@@ -1,5 +1,5 @@
 // Guarda as chaves da conta e do coach no cofre da Cloudflare. Cada valor é digitado direto no wrangler:
-// não passa por arquivo nem aparece na tela. Uso: npm run configurar -- conta   ou   npm run configurar -- ia
+// não passa por arquivo nem aparece na tela. Uso: npm run configurar -- conta, ia ou videos
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { createInterface } from 'node:readline/promises'
@@ -11,10 +11,11 @@ const GROUPS = {
     ['OWNER_EMAIL', 'e-mail da sua conta Google. Só ele entra sem convite e pode usar a IA'],
   ],
   ia: [['ANTHROPIC_API_KEY', 'chave da API da Anthropic, criada no Claude Console']],
+  videos: [['YOUTUBE_API_KEY', 'chave da YouTube Data API v3, criada no Google Cloud']],
 }
 const group = GROUPS[process.argv[2]]
 if (!group) {
-  console.log('Diga o que configurar:\n  npm run configurar -- conta\n  npm run configurar -- ia')
+  console.log('Diga o que configurar:\n  npm run configurar -- conta\n  npm run configurar -- ia\n  npm run configurar -- videos')
   process.exit(1)
 }
 

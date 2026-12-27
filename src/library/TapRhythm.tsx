@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { evenNotes, fromTaps, guessRhythm } from '../import/rhythm.ts'
+import { evenNotes, fromTaps } from '../import/rhythm.ts'
 import type { Pasted } from '../import/text.ts'
 import { noteName } from '../music/notes.ts'
 import type { SongNote } from '../music/song.ts'
@@ -10,14 +10,11 @@ interface Props {
   pasted: Pasted
   onDone: (items: Item[], bpm: number) => void
   /** Abre o instrumento tocando já, com um ritmo suposto. */
-  onWatch: (items: Item[], bpm: number) => void
+  onWatch: () => void
 }
 
-/** Andamento do ritmo provisório: confortável para cantar e para acompanhar com os olhos. */
-const GUESSED = 96
-
 /** Texto não traz ritmo: a pessoa canta por dentro e bate uma vez por nota. */
-export function TapRhythm({ pasted: { midis, tabs, gaps }, onDone, onWatch }: Props) {
+export function TapRhythm({ pasted: { midis, tabs }, onDone, onWatch }: Props) {
   const [taps, setTaps] = useState<number[]>([])
   const finish = useRef(onDone)
   finish.current = onDone
@@ -41,7 +38,7 @@ export function TapRhythm({ pasted: { midis, tabs, gaps }, onDone, onWatch }: Pr
     <section className="tapper">
       <section className="card tint">
         <p>Já dá para ver o instrumento tocando. As notas estão certas; o ritmo é provisório, porque o texto não diz a duração de cada uma.</p>
-        <button className="primary" onClick={() => onWatch(written(guessRhythm(midis, gaps)), GUESSED)}><Icon name="eye" />Ver tocando agora</button>
+        <button className="primary" onClick={onWatch}><Icon name="play" fill />Ver tocando</button>
       </section>
       <h2>Quer o ritmo certo?</h2>
       <p>Cante a música por dentro e bata uma vez para cada nota. A duração vem do espaço entre as batidas.</p>

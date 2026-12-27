@@ -35,6 +35,8 @@ export function Privacy() {
       <p>Só existe se você criar um perfil. O servidor guarda o apelido, a lista de amigos, pedidos e bloqueios, quantos treinos você fez na semana, a sua meta, os aplausos e as conquistas dos últimos 90 dias: músicas do catálogo aprendidas, metas cumpridas e níveis. Só os amigos que você aceitou veem isso, e dá para esconder ou apagar quando quiser. Nome, e-mail, músicas importadas e erros não aparecem. Quem cuida do app vê o apelido e o motivo de uma denúncia.</p>
       <h2>Busca de músicas</h2>
       <p>O índice de músicas fica no aparelho. Se você tocar em “Buscar ao vivo”, o texto da busca vai para o MusicBrainz, uma enciclopédia musical aberta, que também recebe o seu endereço de internet. Os links para outros sites abrem fora do app e seguem as regras deles.</p>
+      <h2>Vídeos</h2>
+      <p>Os vídeos ficam no YouTube, e o app usa os serviços de API do YouTube. Nada é pedido a ele até você tocar no play ou colar um link, quando o app busca o título do vídeo. A partir daí, valem os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">termos do YouTube</a> e a <a href="https://www.google.com/policies/privacy" target="_blank" rel="noreferrer">política de privacidade do Google</a>. Se você procurar um vídeo pelo app, o nome da música passa pelo servidor do Fôlego e vai para o YouTube, sem dizer quem perguntou.</p>
       <h2>Lembretes</h2>
       <p>Se você ligar os lembretes, o servidor guarda um endereço de aviso do aparelho, o horário, o fuso, os dias treinados nas duas últimas semanas, as pausas e a técnica em foco. O aviso passa pelo serviço de notificações do seu navegador, com o conteúdo cifrado. Ao desligar, tudo isso é apagado.</p>
       <h2>Coach com IA</h2>

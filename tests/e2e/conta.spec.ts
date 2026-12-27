@@ -29,7 +29,7 @@ test('treino sem internet no celular aparece no computador', async ({ browser })
   await phone.screenshot({ path: 'test-results/conta-celular.png', fullPage: true })
 
   await phone.context().setOffline(true)
-  await phone.getByLabel('Meta da semana').selectOption('3')
+  await phone.getByRole('group', { name: 'Meta da semana' }).getByRole('radio', { name: '3 treinos' }).check()
   await expect(phone.getByText(/Sem conexão/)).toBeVisible({ timeout: 8000 })
   expect((await saved(phone, 'pending')).length).toBeGreaterThan(0)
   await phone.context().setOffline(false)
@@ -38,10 +38,10 @@ test('treino sem internet no celular aparece no computador', async ({ browser })
 
   await skipWelcome(computer, {}, [], app.home)
   await enter(computer)
-  await expect(computer.getByLabel('Meta da semana')).toHaveValue('3')
+  await expect(computer.getByRole('group', { name: 'Meta da semana' }).getByRole('radio', { name: '3 treinos' })).toBeChecked()
   await computer.screenshot({ path: 'test-results/conta-computador.png', fullPage: true })
   await computer.goto(`${app.home}/#/musica/ode`)
-  await expect(computer.getByText('Melhor: 71')).toBeVisible()
+  await expect(computer.getByText('Melhor nota: 71')).toBeVisible()
 })
 
 test('sair, apagar e entrar com outra conta sem misturar', async ({ page }) => {
@@ -118,6 +118,14 @@ test('coach com IA: liga, responde, monta treino e cria melodia', async ({ page 
   await page.goto(`${app.home}/#/progresso`)
   await page.getByRole('button', { name: 'Pedir o comentário' }).click()
   await expect(page.getByText('Você manteve o ritmo.')).toBeVisible()
+  // A tela mostra o texto enquanto ele é guardado: recarregar no mesmo milésimo cortaria a gravação.
+  await expect.poll(() => page.evaluate(() => new Promise((ok) => {
+    const q = indexedDB.open('folego')
+    q.onsuccess = () => {
+      const r = q.result.transaction('settings').objectStore('settings').get('weekNote')
+      r.onsuccess = () => { q.result.close(); ok(!!r.result) }
+    }
+  }))).toBe(true)
   await page.reload()
   await expect(page.getByText('Você manteve o ritmo.')).toBeVisible()
 })

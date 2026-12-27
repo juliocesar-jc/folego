@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts', manifest: false, injectRegister: false,
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'], globIgnores: ['**/*{cyrillic,vietnamese,devanagari}*'] },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'], globIgnores: ['**/*{cyrillic,vietnamese,devanagari}*', 'arte/**', 'vitrine/**'] },
     }),
   ],
   server: { proxy: { '/api': 'http://localhost:8787' } },

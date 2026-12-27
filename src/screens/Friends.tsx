@@ -224,7 +224,7 @@ function FeedRow({ post: p, today, onClap }: { post: Post; today: string; onClap
       : <>{verb}chegou ao <strong>nível {p.value} {INSTRUMENTS[p.ref as InstrumentId].the.replace('a ', 'na ')}</strong></>
   return (
     <li>
-      {song ? <SongCover song={song} /> : <span className={`feat ${p.kind}`}><Icon name={p.kind === 'semana' ? 'check' : 'path'} /></span>}
+      {song ? <SongCover song={song} size="row" /> : <span className={`feat ${p.kind}`}><Icon name={p.kind === 'semana' ? 'check' : 'path'} /></span>}
       <span className="feed-text">{p.who && <b>{p.who} </b>}{what}<small>{when(p.at, today)}</small></span>
       {song && <Stars count={p.value} />}
       {p.who

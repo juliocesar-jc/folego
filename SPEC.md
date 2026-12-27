@@ -31,7 +31,7 @@ Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve
 | Gravações | Opcionais e só no aparelho; o áudio nunca vai para o servidor |
 | Músicas importadas | Sincronizadas na sua conta, visíveis só para você |
 | Custo | Zero de hospedagem; IA paga por uso, desligada até você ativar e com limite mensal |
-| Visual | Acolhedor e musical, como um estojo de instrumento: veludo verde, latão e instrumentos em 3D (refeito em 26/12/2026, porque o primeiro parecia amador) |
+| Visual | Uma galeria à noite: uma sala escura para cada instrumento (vinho, petróleo e azul-noite), capas com pinturas de museu e instrumentos em 3D sob um foco de luz (refeito em 27/12/2026, para ficar mais sóbrio, divertido e marcante) |
 | Horário | Noite, entre 19h e 21h |
 | Rigor | Cresce com o nível |
 | Autonomia | O coach propõe o treino e você ajusta |
@@ -101,7 +101,7 @@ Comparação feita por resenhas e páginas das lojas, sem testar os apps. As pá
 
 **Treino silencioso:** para quando não dá para fazer barulho. Traz respiração, leitura de tablatura, ritmo por toque na tela e escuta no fone. Conta para a meta semanal, mas não para o avanço de técnica. Depois das 22h (horário ajustável), o app o sugere primeiro.
 
-**Tela de treino:** na horizontal, com tablatura grande, fundo de veludo verde escuro e poucos elementos. Laranja é soprar, azul é aspirar e dourado é nota de flauta ou escaleta. Como a gaita ocupa as mãos, os exercícios avançam sozinhos, com contagem antes de começar.
+**Tela de treino:** na horizontal, com tablatura grande, fundo na cor da sala do instrumento e poucos elementos. Laranja é soprar, azul é aspirar, e a flauta e a escaleta usam uma cor só para as notas. Como a gaita ocupa as mãos, os exercícios avançam sozinhos, com contagem antes de começar.
 
 **Gaita 3D:** mostra o furo aceso e o ar entrando ou saindo.
 - Nas lições e no modo Aprender, fica grande e pode ser girada.
@@ -193,7 +193,7 @@ Se uma melodia não couber no instrumento, o app tenta mudar o tom ou a oitava e
 - **Descobrir:** o app destaca o que você já consegue tocar e o que exige só uma técnica nova, com filtros de estilo e instrumento.
 - **Não está no catálogo:** a busca segue por um índice de 74.717 músicas do mundo todo, com nome, artista e ano. Cada uma abre uma página com os sites onde procurar e as formas de trazer a tablatura. Se ainda faltar, dá para buscar ao vivo no MusicBrainz.
 - **Adicionar para uso próprio:**
-  - Arquivo MIDI, MusicXML ou ABC.
+  - Arquivo MIDI, MusicXML ou ABC, um por vez ou em lote: vários arquivos, uma pasta ou um .zip.
   - Tablatura colada em texto. Como ela não traz o ritmo, você marca batendo na tela.
   - Foto de partitura impressa, lida no próprio aparelho.
   - Tocando no microfone, com correção depois no editor.
@@ -213,6 +213,7 @@ Se uma melodia não couber no instrumento, o app tenta mudar o tom ou a oitava e
 | [Livros transcritos por John Chambers](http://trillian.mit.edu/~jc/music/book/) | **Tocável no app** | Livros impressos entre 1651 e 1882 |
 | [Wikidata](https://www.wikidata.org) | **Índice da busca** | Dados em CC0: nome, artista, autor e ano, sem notas |
 | [MusicBrainz](https://musicbrainz.org) | Busca ao vivo, só quando você pede | Enciclopédia aberta de gravações |
+| [YouTube](https://www.youtube.com) | Vídeo incorporado, só depois do seu clique | O vídeo continua no YouTube; o app guarda só o endereço, o título e o canal |
 | Songsterr, MuseScore, IMSLP e outros | Só link | Termos a conferir antes de qualquer integração |
 
 A busca é única: primeiro o que toca no app, depois os atalhos que abrem a pesquisa em cada site externo. O app não copia o conteúdo desses sites.
@@ -232,7 +233,7 @@ A busca é única: primeiro o que toca no app, depois os atalhos que abrem a pes
 
 - Quem decide é o autor, não o rótulo: só entra obra de quem morreu até 1955, com a data conferida no Wikidata.
 - "Tradicional" só vale com prova: o título aparece em um livro antigo ou a partitura cita a fonte.
-- O resultado são 13 mil melodias de quatro fontes abertas. O passo a passo está em [scripts/acervo/LEIA.md](scripts/acervo/LEIA.md).
+- O resultado são 15 mil melodias de seis fontes abertas. O passo a passo está em [scripts/acervo/LEIA.md](scripts/acervo/LEIA.md).
 - **O repertório brasileiro será transcrito para o app**, a partir de cantigas tradicionais e de autores já em domínio público, porque o acervo quase não tem esse material.
 
 **Direitos autorais:** no Brasil, a regra geral é de 70 anos após a morte do autor. Chiquinha Gonzaga e Ernesto Nazareth já estão livres; "Asa Branca" e a maior parte de filmes, games e pop não estão, e entram por importação sua ou link.
@@ -310,6 +311,7 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 | 5. Outras pessoas | Convites, termos, LGPD e revisão da regra de importações | Um convidado usa sem a sua ajuda |
 | 6. Além da primeira versão | Acordes pelo microfone, foto de partitura, índice de músicas e amigos | Você traz uma música famosa e toca, e um amigo aparece na sua turma |
 | 7. Acervo e visual | 13 mil músicas, guia em 3D para todas, 159 lições, favoritas, cantar para trazer uma música e novo visual | Você abre qualquer música e vê o instrumento tocando |
+| 8. Galeria | Visual novo em todas as telas, vídeos do YouTube, capas de museu, roteiros, lista de favoritas e importação em lote | Você abre o app e tem vontade de tocar |
 
 **Resultado da etapa 0 (24/12/2026):** 140 de 140 notas reconhecidas, 20 em cada gaita, sem nenhuma marcada como erro do app. Em 119 delas, a primeira nota ouvida já era a pedida; nas outras 21, o app ouviu antes um furo vizinho, dois furos juntos ou uma nota dobrada. Falta confirmar no celular, se o teste foi feito no computador.
 
@@ -349,7 +351,7 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 
 **O que a etapa 7 entrega (27/12/2026):** mais música, mais lição e um visual à altura.
 
-- **Acervo:** 12.972 melodias livres, além do catálogo conferido. Conferi uma por uma: todas cabem inteiras na gaita, na flauta (germânica e barroca) e na escaleta (32 e 37 teclas), então todas abrem em "Ver tocando".
+- **Acervo:** 15.099 melodias livres, além das 100 do catálogo conferido. Um teste confere uma por uma: todas cabem inteiras na gaita, na flauta (germânica e barroca) e na escaleta (32 e 37 teclas), então todas abrem em "Ver tocando".
 - **Ver tocando:** instrumentos modelados no Blender, mãos articuladas que fazem a digitação, ar entrando e saindo, velocidade, repetição de trecho e acompanhamento.
 - **Músicas protegidas:** as notas não vêm no app. Você canta, cola, abre, fotografa, toca ou escreve, e o instrumento mostra.
 - **Cantar para trazer uma música:** com voz sintética, de 97% a 99% das notas certas em condições boas e de 89% a 97% com eco, ruído ou desafinação. Na única gravação de pessoa cantando que deu para conferir, 81%, e ela ajudou a regular o reconhecimento. Por isso a tela sempre pede para ouvir e deixa corrigir. Faixa com banda ou coro é recusada.
@@ -357,6 +359,17 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 - **Favoritas:** qualquer música, inclusive as famosas que ainda não têm notas no app.
 - **Uso:** o treino interrompido continua do mesmo bloco, a capa toca sem abrir a música e a troca de abas leva menos de 0,1 s, sem tela vazia (medido na versão final, neste computador).
 - **Sem internet:** as fotos ficam guardadas na instalação, e cada modelo 3D, na primeira vez que aparece.
+
+**O que a etapa 8 entrega (27/12/2026):** o visual de galeria à noite, descrito em [DESIGN.md](DESIGN.md).
+
+- **Salas:** cada instrumento tem uma cor de parede, e cada música aberta pinta o app com a cor da própria capa. Trocar de instrumento abre a sala nova a partir do toque.
+- **Capas:** 337 obras de museu em domínio público ou com licença aberta, com a ficha na página da música.
+- **Vídeos:** 5.338 gravações originais e 396 vídeos de gente tocando no instrumento (233 de gaita, 103 de flauta e 60 de escaleta), dentro da página da música. Cada endereço foi conferido pelo título e pelo canal, sem assistir a todos. Nada é pedido ao YouTube antes do clique.
+- **Descobrir:** caixa de discos, 18 roteiros, coleções e 28 famosas com a gravação original.
+- **Favoritas:** viraram lista de reprodução, com "Ouvir todas" e "Misturar".
+- **Trazer muitas de uma vez:** uma pasta ou um .zip vira uma lista para conferir e guardar.
+- **Peças em 3D:** 14 medalhas esmaltadas e um objeto para cada tipo de bloco, treino e forma de trazer música.
+- **Troca de abas:** a tela nova aparece em até 0,04 s, sem quadro vazio (medido na versão final, neste computador).
 
 **Conferido com som sintético e serviços simulados. Falta conferir de verdade:** os três instrumentos reais nos modos novos, o atraso do som e a gaita 3D no seu celular, o lembrete no Android, o login do Google e as respostas da IA.
 

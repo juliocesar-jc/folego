@@ -1,6 +1,9 @@
 import type { SongNote } from '../music/song.ts'
 import type { Gap } from './text.ts'
 
+/** Andamento do ritmo provisório: confortável para cantar e para acompanhar com os olhos. */
+export const GUESSED = 96
+
 const SHAPES = [0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2, 3, 4]
 
 export const nearest = (ratio: number) => SHAPES.reduce((a, b) => (Math.abs(Math.log(b / ratio)) < Math.abs(Math.log(a / ratio)) ? b : a))

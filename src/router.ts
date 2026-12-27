@@ -48,7 +48,9 @@ function change() {
   const home = going === 'open' ? null : lifted
   going = null
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!document.startViewTransition || still || document.visibilityState === 'hidden') {
+  // Troca seca: sem capa para levar, dissolver uma tela na outra só mostra as duas ao mesmo tempo.
+  const flies = kind !== 'tab' && lifted?.cover.isConnected
+  if (!document.startViewTransition || still || !flies || document.visibilityState === 'hidden') {
     commit(next, restore)
     return refocus(kind)
   }
@@ -93,6 +95,12 @@ export function go(path: string, from?: Element | null) {
   const cover = from?.closest('.record, .song, .feature')?.querySelector<HTMLElement>('.cover')
   lifted = cover ? { path, cover } : lifted
   location.hash = `/${path}`
+}
+
+/** Troca a tela atual por outra: voltar leva para antes das duas, e não para um passo que já terminou. */
+export function swap(path: string) {
+  going = 'open'
+  location.replace(`#/${path}`)
 }
 
 /** Volta uma tela; se o app foi aberto direto nela, vai para o início. */

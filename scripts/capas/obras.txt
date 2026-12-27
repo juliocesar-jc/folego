@@ -1,0 +1,337 @@
+cma-111652 | lua-takanawa | Lua cheia em Takanawa | mcu | lua passaro mar noite | .55,.47,.84
+cma-152492 | pato-mandarim | Patos-mandarins | mib | pato passaro rio | *.9
+cma-102611 | corruira-crisantemos | Corruíra e crisântemos | mb | passaro flor | *.9
+cma-111626 | cuco | Cuco | mu | passaro noite | .5,.4,.84
+cma-97307 | ponte-yahagi | A ponte Yahagi | m | ponte rio montanha | .58,.6,.75
+cma-111654 | fuji-vermelho | Vento sul, céu limpo | m | montanha ceu | .55,.55,.84
+cma-118800 | fuji-raio | Tempestade ao pé da montanha | mu | montanha chuva fogo | .5,.5,.86
+cma-123046 | carpas | Carpas entre algas | mb | peixe rio | .5,.42,.78
+cma-123249 | cesta-peonias | Cesta de peônias | m | flor | .55,.6,.8
+cma-135299 | adeline-ravoux | Adeline Ravoux | cf | mulher | .5,.45,.97
+cma-135310 | choupos | Dois choupos nos Alpilles | fc | arvore montanha | .5,.5,1
+cma-141639 | crepusculo | Crepúsculo na natureza selvagem | fch | poente ceu lago noite | .5,.5,1
+cma-84371 | nuvem-rosa | A nuvem rosa | cim | ceu arvore | .55,.5,1
+cma-108544 | orfeu | Orfeu | cu | musica sonho | .5,.6,1
+cma-135469 | flores-redon-amarelo | Vaso de flores | bmi | flor | .5,.45,1
+cma-115067 | flores-redon-laranja | Vaso de flores | cb | flor | .5,.5,1
+cma-111470 | rousseau-paris | Arredores de Paris | i | cidade rio ceu | .5,.5,1
+cma-81391 | luar-denis | Roupa no varal, ou O nascer da lua | uc | lua noite casa | .5,.5,1
+cma-142665 | mary-bacher | Mary Holland Bacher | cf | mulher jardim | .5,.3,.9
+cma-163456 | porto-de-boston | O porto de Boston | fe | mar barco porto | .5,.5,1
+cma-102406 | vitral-anjo | Medalhão com anjo e pergaminho | hn | anjo vitral | .5,.5,.68
+cma-161699 | crazy-quilt | Colcha de retalhos | fp | quilt | .5,.5,.7
+cma-130609 | pavao-dragao | Pavão e dragão | ep | passaro padrao | .5,.5,.8
+cma-163043 | caliope | Calíope, musa da poesia épica | c | musica mulher | .5,.35,1
+nga-32167 | papagaios-carolina | Papagaios-da-carolina | bim | papagaio passaro | *.94
+nga-53560 | beija-flor-imperatriz | Beija-flor-imperatriz | bi | passaro flor | *.86
+nga-53575 | beija-flor-espada | Beija-flor-bico-de-espada | b | passaro flor | *.86
+nga-53850 | papagaio-verde | Papagaio verde | bi | papagaio passaro | .52,.5,.91
+nga-53859 | tres-beija-flores | Três beija-flores | bi | passaro flor | *.9
+nga-59913 | cesta-frutas-papagaio | Cesta de frutas com papagaio | bi | fruta papagaio | .5,.5,.98
+nga-61244 | orquidea-beija-flores | Orquídea e três beija-flores | bm | flor passaro primavera | .5,.5,.98
+nga-61253 | macacos-na-mata | Floresta tropical com macacos | bim | arvore palmeira | .42,.5,.98
+nga-69937 | arara-vermelha | Arara-vermelha e dois papagaios verdes | bi | papagaio passaro | .5,.52,.76
+nga-69938 | papagaio-cinzento | Papagaio-cinzento e periquitos | bi | papagaio passaro | .5,.5,.76
+nga-73674 | tucano | Tucano | bim | passaro papagaio | *.84
+nga-12198 | sinfonia-em-branco | Sinfonia em branco nº 1 | c | mulher musica | .5,.22,.98
+nga-46474 | outono-hudson | Outono no rio Hudson | f | outono rio arvore montanha | .3,.5,.98
+nga-50261 | fazenda-cornell | A fazenda Cornell | fi | campo cavalo boi carneiro | .55,.6,.95
+nga-50281 | baia-do-rio | Baía do Rio de Janeiro | b | mar praia montanha | .6,.6,.95
+nga-59908 | reino-pacifico | O reino da paz | fi | boi | .6,.55,.95
+nga-66419 | escola-vermelha | A escola vermelha | f | mulher casa | .5,.35,.95
+nga-79891 | papai-vem-ai | Papai vem aí! | e | mar mulher barco crianca | .3,.5,.98
+nga-82648 | penhascos-green-river | Os penhascos de Green River | f | montanha sol poente | .45,.45,.98
+nga-93464 | magnolias | Magnólias gigantes sobre veludo azul | ucm | flor noite | .5,.5,.96
+nga-164928 | veleiro-homer | O namoro | e | mar barco | .45,.55,.98
+nga-166427 | tempestade-bisoes | A tempestade que vem | f | chuva boi arvore | .4,.5,.98
+nga-166437 | palmeiras-tamaca | As palmeiras de Tamaca | b | palmeira rio montanha | .45,.5,.95
+nga-1211 | bailarina-renoir | A bailarina | cd | danca mulher | .5,.3,.96
+nga-37637 | mulher-com-gato | Mulher com gato | ci | gato mulher | .5,.45,.98
+nga-39759 | remadores-chatou | Remadores em Chatou | c | barco rio | .4,.5,.98
+nga-46502 | madame-kohler | Madame Alexandre Kohler | m | mulher | .5,.4,.98
+nga-46505 | moca-de-branco | Moça de branco | fc | mulher campo flor | .55,.35,.96
+nga-46523 | parlamento-monet | O Parlamento ao pôr do sol | umh | cidade rio poente azul | .55,.45,.96
+nga-46533 | menina-com-arco | Menina com arco | i | crianca jogo | .5,.35,.98
+nga-46538 | menino-nas-pedras | Menino nas pedras | i | crianca montanha | .5,.5,.96
+nga-46569 | passeio-de-barco | O passeio de barco | ie | barco mar crianca | .5,.5,.96
+nga-46571 | camarote | O camarote | dc | mulher festa musica | .5,.42,.96
+nga-46574 | zinnia-vermelha | Mulher com uma zínia vermelha | c | flor mulher sonho | .5,.4,.96
+nga-46626 | la-mousme | La Mousmé | m | mulher flor | .5,.35,.96
+nga-46652 | margens-do-sena | Margens do Sena em Vétheuil | cf | rio campo flor | .5,.5,.98
+nga-46656 | flores-monet | Flores de girassol-batateiro | cb | flor sol | .5,.42,.96
+nga-46657 | palazzo-da-mula | Palazzo da Mula, Veneza | cm | cidade barco azul castelo | .5,.55,.96
+nga-46678 | evocacao-de-roussel | Evocação de Roussel | mb | flor musica sonho | .5,.5,.96
+nga-46681 | menina-com-regador | Menina com regador | i | crianca jardim flor | .5,.32,.96
+nga-52178 | casa-na-provenca | Casa de campo na Provença | fcb | casa campo verao | .5,.5,.98
+nga-52187 | navios-rouen | Navios no Sena em Rouen | e | barco rio | .4,.5,.98
+nga-52189 | jardim-de-vetheuil | O jardim do artista em Vétheuil | cib | jardim flor crianca caminho verao | .5,.55,.98
+nga-52200 | flores-redon-bege | Flores num vaso | mc | flor | .5,.5,.96
+nga-52201 | cachorro-renoir | Cabeça de cachorro | i | cachorro | .5,.48,.94
+nga-52202 | pont-neuf | A Pont Neuf, Paris | c | cidade ponte ceu | .6,.5,.98
+nga-52204 | madame-monet-renoir | Madame Monet e seu filho | c | mulher crianca jardim | .55,.45,.98
+nga-52219 | rio-azul | O rio azul | mu | rio azul | .5,.5,.96
+nga-52220 | espanhola-com-violao | Moça espanhola com violão | bc | musica mulher | .5,.4,.98
+nga-52223 | pessegos | Pêssegos num prato | bm | fruta | .5,.5,.96
+nga-52228 | cachorro-fleche | Flèche, o cachorro do artista | i | cachorro | .5,.4,.96
+nga-61368 | poltrona-azul | Menina na poltrona azul | im | crianca azul | .6,.45,.97
+nga-61369 | bretas-dancando | Bretãs dançando em Pont-Aven | dei | danca crianca | .45,.55,.96
+nga-61374 | ponte-argenteuil | A ponte de Argenteuil | cm | barco rio ponte verao | .45,.5,.97
+nga-61379 | sombrinha-monet | Mulher com sombrinha | cfm | mulher ceu campo crianca verao | .5,.4,.97
+nga-66434 | crianca-com-brinquedos | Criança com brinquedos | i | boneca crianca | .5,.5,.97
+met-436524 | girassois | Girassóis | mcb | flor sol | .5,.5,.95
+met-436530 | loendros | Loendros | bcm | flor | .5,.5,.96
+met-436527 | pomar-em-flor | Pomar em flor | ce | arvore flor primavera jardim | .5,.45,.92
+met-436535 | campo-de-trigo | Campo de trigo com ciprestes | fcm | campo ceu verao | .45,.5,.9
+met-436529 | arlesiana | A arlesiana | m | mulher | .5,.4,.96
+met-437980 | ciprestes | Ciprestes | mu | arvore ceu | .5,.4,.96
+met-436528 | iris | Íris | mc | flor azul | .5,.45,.95
+met-10983 | praia-do-mar | Praia ao cair da tarde | e | mar praia poente | .5,.5,.92
+met-11137 | canoa-na-corredeira | Atravessando a corredeira | fb | barco rio | .4,.5,.94
+met-11113 | mar-do-nordeste | O Nordeste | e | mar | .5,.5,.96
+met-11129 | praia-bahamas | Ponte natural, Bermudas | b | mar praia ponte | .5,.45,.92
+met-11114 | peixe-homer | Peixe em água azul | b | peixe mar | .5,.5,.9
+met-11121 | casa-tropical | Flores e casa branca | b | flor casa verao palmeira jardim | .5,.5,.92
+met-10154 | montanhas-rochosas | As Montanhas Rochosas | f | montanha lago campo | .55,.45,.95
+met-10158 | matterhorn-rosa | O pico rosado | mch | montanha poente | .55,.45,.92
+met-54305 | galo-e-galinhas | Galo e galinhas | bim | galo passaro | .55,.5,.86
+met-56787 | tanoeiro-fuji | O tanoeiro e o monte Fuji | m | montanha campo | .55,.55,.84
+met-49934 | lua-ryukyu | Luar em Izumizaki | mu | lua mar | .5,.45,.78
+met-56138 | cerejeiras-hokusai | Cerejeiras em flor | m | flor primavera arvore | .6,.45,.86
+met-16295 | colcha-tulipas | Colcha de tulipas | fip | flor quilt | .5,.5,.94
+met-834757 | colcha-coracoes | Colcha com corações e pássaros | fip | amor quilt | .5,.5,.9
+met-13878 | colcha-hexagonos | Colcha de hexágonos | fp | estrela quilt | .5,.5,.94
+met-13875 | colcha-de-baltimore | Colcha de coroas e cestas de flores | fpd | flor quilt | .5,.5,.88
+met-855674 | colcha-aguia | Colcha com águia e estrelas | f | bandeira estrela quilt passaro | .5,.5,.86
+met-13877 | colcha-album | Colcha-álbum de Baltimore | fpn | flor quilt | .5,.5,.92
+met-436132 | ensaio-degas | O ensaio com o violinista | dc | danca musica | .5,.5,.94
+met-436136 | bailarina-leque | Bailarina com leque | d | danca | .5,.45,.92
+met-11051 | flores-de-macieira | Beija-flor e flores de macieira | e | flor primavera fruta passaro | .5,.5,.92
+nga-42490 | fazenda-na-neve | Fazenda da Nova Inglaterra no inverno | nf | inverno casa | .5,.55,.96
+nga-101749 | roma-na-neve | Trinità dei Monti sob a neve | nch | inverno igreja cidade | .45,.45,.95
+nga-109732 | inverno-no-campo | Inverno no campo | nf | inverno casa arvore | .55,.5,.96
+nga-150754 | patinadores-amstel | Patinadores no Amstel congelado | nd | inverno moinho festa jogo | .6,.5,.96
+nga-205411 | bosque-inverno | Bosque no inverno | nue | inverno arvore | .5,.5,.96
+nga-96 | camargo-dancando | La Camargo dançando | d | danca jardim musica mulher | .45,.55,.9
+nga-1237 | moca-com-flauta | Moça com flauta | c | musica mulher | .5,.45,.97
+nga-46434 | alaudista | A tocadora de alaúde | cd | musica mulher | .5,.4,.96
+nga-61246 | baile-mascaras | Baile de máscaras na Ópera | d | danca festa cidade | .4,.55,.96
+nga-66401 | concerto-deauville | Concerto no cassino de Deauville | cd | musica festa ceu | .5,.55,.96
+nga-71238 | baile-bellevue | Salão de dança Bellevue | um | danca casa cidade | .5,.5,.96
+nga-72012 | bolero-lautrec | Marcelle Lender dançando o bolero | dum | danca festa | .55,.55,.96
+nga-163184 | concerto-honthorst | O concerto | cd | musica festa | .5,.45,.96
+nga-1225 | carvoeiros-ao-luar | Barcaças de carvão ao luar | eu | lua barco noite rio | .55,.45,.96
+nga-54127 | baia-nova-york | A baía de Nova York ao pôr do sol | e | mar barco poente bandeira | .55,.5,.96
+nga-158587 | poente-scheveningen | Pôr do sol em Scheveningen | e | mar poente barco | .5,.5,.96
+nga-177627 | luar-blakelock | Luar | uf | lua noite lago arvore | .45,.45,.95
+nga-195800 | caravana | Pouso da caravana ao entardecer | f | caminho cavalo campo poente carneiro | .5,.5,.96
+nga-45853 | vapor-do-correio | O vapor do correio | fi | barco rio | .5,.5,.94
+nga-51139 | porto-e-castelo | Porto com castelo | ie | barco castelo rio mar | .5,.5,.96
+nga-52194 | gansos-morisot | Menina no barco com gansos | ci | pato barco crianca lago | .5,.5,.96
+nga-59887 | vapor-erie | O vapor Erie | f | barco mar bandeira | .5,.5,.95
+nga-59894 | navio-a-pleno-pano | Navio a pleno pano | ei | mar barco | .5,.5,.96
+nga-59897 | bandeira-boston | O porto de Boston | f | bandeira mar barco | .35,.45,.96
+nga-59898 | veleiro-dourado | Veleiro no porto de Nova York | ei | mar barco sol ouro | .55,.5,.96
+nga-75206 | barqueiros-alegres | Os barqueiros alegres | fd | barco rio danca musica festa | .5,.5,.94
+nga-82649 | torre-em-ruinas | Costa italiana com torre em ruínas | e | castelo mar | .5,.45,.96
+nga-1224 | veneza-turner | Veneza: a Dogana e San Giorgio | c | cidade mar barco ceu | .5,.5,.96
+nga-42466 | dando-de-comer-ao-passaro | Dando comida ao passarinho | ib | passaro crianca | .5,.4,.96
+nga-42473 | menina-coelho | Menina com coelho | i | crianca rato | .5,.55,.96
+nga-43454 | cavalinho-de-pau | O cavalinho de balanço | i | cavalo crianca boneca jogo | .5,.5,.96
+nga-43633 | catherine-brower | Catherine Brower | i | crianca flor | .5,.32,.98
+nga-45859 | gata-e-gatinhos | Gata e gatinhos | ib | gato | .5,.45,.96
+nga-45960 | crianca-cavalinho | Criança com cavalinho de balanço | i | crianca cavalo boneca | .5,.4,.96
+nga-42437 | tigela-de-frutas | Tigela de frutas | bip | fruta | .5,.5,.96
+nga-42504 | flores-e-frutas | Flores e frutas | bi | flor fruta | .5,.5,.96
+nga-42506 | cesta-de-frutas | Cesta de frutas | bip | fruta | .5,.5,.94
+nga-45986 | macas-cezanne | Natureza-morta com maçãs e pêssegos | mc | fruta | .5,.5,.96
+nga-46622 | cesta-de-flores | A cesta de flores | mc | flor mulher azul | .5,.45,.96
+nga-50693 | frutas-e-flores | Frutas e flores | b | fruta flor | .5,.5,.96
+nga-52260 | peonias-rosadas | Rosas num vaso | bc | rosa flor | .5,.5,.95
+nga-53123 | laranjas-cezanne | Jarra de leite e frutas | mb | fruta | .5,.5,.96
+nga-56741 | menina-de-vermelho | Menina de vermelho com passarinho | ib | crianca flor passaro vermelho | .5,.5,.96
+nga-59895 | frutas-e-passaro | Frutas, pássaro e pereira | b | fruta passaro | .5,.5,.96
+nga-59937 | cesta-frutas-flores | Cesta de frutas com flores | bi | fruta flor | .5,.55,.96
+nga-59941 | melancia-e-corrupiao | Frutas e corrupião | bi | fruta passaro | .5,.5,.96
+nga-71370 | frutas-peale | Frutas em cesta de porcelana | c | fruta | .5,.5,.96
+nga-72328 | rosas-van-gogh | Rosas | mce | rosa flor | .5,.45,.96
+nga-76208 | cesta-van-der-ast | Cesta de flores | dc | flor fruta | .5,.5,.96
+nga-76210 | rosas-e-tulipa | Rosas e uma tulipa | dc | rosa flor | .5,.42,.96
+cma-155623 | poupa | Poupa num galho de limoeiro | bi | passaro fruta | *.94
+cma-124017 | galo-mogol | Galo | bi | galo passaro | .467,.455,.415
+cma-136207 | flores-bosschaert | Flores num copo | cd | flor | .5,.45,.95
+cma-170895 | arranjo-persa | Vaso com arranjo de flores | pdb | flor | .5,.55,.72
+cma-163101 | seda-listrada | Seda com listras de flores | pdb | flor padrao | .5,.5,.9
+cma-124971 | brocado-ogivas | Brocado de medalhões floridos | pd | padrao flor | .5,.5,.8
+cma-166196 | veludo-de-sois | Veludo com sóis | pmn | sol padrao estrela | .5,.5,.9
+cma-98454 | seda-de-palmetas | Seda com ramos e palmetas | p | padrao vermelho | .5,.38,.7
+cma-164667 | ikat-uzbeque | Veludo ikat | pm | padrao | .5,.5,.94
+cma-109551 | algodao-florido | Algodão estampado com flores | pbi | flor padrao | .5,.5,.86
+cma-117602 | algodao-garcas | Algodão com garças e flores | pi | passaro flor vermelho padrao | .5,.5,.86
+nga-37626 | bersaglieri | O desfile dos Bersaglieri | f | soldado bandeira festa cidade | .5,.5,.96
+nga-35080 | repouso-sargent | Repouso | uc | mulher dormir sonho | .4,.45,.96
+nga-46557 | manha-azul | Manhã azul | um | azul cidade trem | .5,.5,.96
+nga-52244 | saveiro-hassam | Saveiro em Cos Cob | e | barco rio | .5,.5,.96
+nga-52451 | viagem-da-vida | A viagem da vida: juventude | hc | rio barco ceu castelo sonho anjo | .45,.5,.96
+nga-103172 | papoulas-hassam | Papoulas em Isles of Shoals | em | flor mar verao vermelho | .5,.55,.96
+nga-164954 | no-parque-prendergast | No parque, Paris | dm | jardim mulher cidade | .5,.5,.96
+nga-166439 | a-partida | A partida | e | castelo cavalo montanha adeus | .5,.5,.96
+nga-117 | chegada-a-veneza | Chegada a Veneza | ch | mar barco cidade ceu ouro | .5,.45,.95
+nga-254 | cannaregio | O canal de Cannaregio, Veneza | c | ponte cidade barco rio | .6,.5,.96
+nga-994 | bolhas-de-sabao | Bolhas de sabão | ci | crianca jogo sonho | .5,.42,.96
+nga-32588 | praca-sao-marcos | A praça de São Marcos | dc | cidade festa castelo | .5,.5,.96
+nga-32681 | madame-bergeret | Madame Bergeret | d | mulher rosa flor | .5,.35,.96
+nga-32684 | jogo-no-jardim | Jogo no jardim | dc | jardim jogo arvore amor | .55,.6,.96
+nga-41578 | mulher-bandolim | Mulher com bandolim | cb | musica mulher | .5,.4,.96
+nga-46303 | leitora-fragonard | Moça lendo | c | mulher ouro | .5,.45,.96
+nga-111124 | rio-brueghel | Paisagem com rio | cd | rio barco arvore | .55,.5,.94
+nga-46520 | modigliani | Moça de blusa verde | mu | mulher | .5,.3,.96
+nga-7871 | borboletas-hollar | Cinco borboletas | mi | borboleta | .4,.42,.9
+nga-32153 | corrupioes | Corrupiões e o ninho | bi | passaro flor | *.9
+nga-32174 | pintassilgos-cardo | Pintassilgos nos cardos | e | passaro flor | *.9
+nga-32185 | sanhacus-vermelhos | Sanhaços-vermelhos na videira | b | passaro fruta vermelho | *.9
+nga-32188 | beija-flores-trombeta | Beija-flores nas trombetas | bi | passaro flor | *.9
+nga-32194 | azuloes-pintados | Papa-capins coloridos | b | passaro | .5,.48,.98
+nga-32202 | corujas | Corujões | mun | passaro noite | .5,.42,.98
+nga-32206 | mariquitas | Mariquitas em flor de bignônia | b | passaro flor | .5,.42,.98
+nga-42421 | acrobatas-a-cavalo | Os acrobatas a cavalo | di | circo cavalo festa | .5,.5,.95
+nga-42474 | menina-com-galinho | Menina com galinho de brinquedo | i | crianca galo boneca | .5,.5,.96
+nga-42493 | regata | Regata imaginária | e | mar barco | .5,.5,.95
+nga-42496 | fazenda-mahantango | Fazenda no vale de Mahantango | fi | casa campo cavalo boi | .5,.5,.92
+nga-43444 | liberdade | A Liberdade | f | bandeira mulher | .55,.4,.96
+nga-43713 | aurora | Aurora | hf | sol cavalo ceu ouro luz | .5,.45,.96
+nga-33907 | no-concerto-lautrec | No concerto | mdu | musica festa mulher vermelho | .5,.45,.94
+nga-40229 | marcelle-lender | Marcelle Lender, busto | m | mulher | .62,.45,.72
+nga-42045 | moulin-rouge | No Moulin Rouge | mdu | festa danca noite | .5,.4,.94
+nga-42053 | camarote-dourado | O camarote da máscara dourada | mdu | musica festa ouro | .478,.386,.78
+met-892571 | marmorizado-pedras | Papel marmorizado de encadernação | pm | padrao | *.9 | 1856 | Anônimo
+met-823757 | marmorizado-vinho | Papel marmorizado vinho e branco | p | padrao | .5,.5,.84 | séc. XIX
+met-823755 | marmorizado-rosa | Papel marmorizado rosa | p | padrao | .5,.5,.84 | séc. XIX
+met-337071 | morris-rosas | Rosa e cor-de-rosa | pe | rosa flor padrao | *.9
+met-375808 | morris-tulipas | Tulipa selvagem | pm | flor padrao | *.9
+met-221486 | morris-violetas | Violeta e aquilégia | pne | flor padrao | .5,.5,.84 | 1883
+met-463648 | vitral-visitacao | Vitral da Visitação | hn | vitral castelo mulher | .5,.35,.94
+met-463649 | vitral-estrela | Vitral com a estrela de Belém | nh | estrela vitral anjo | .5,.3,.94
+met-472854 | vitral-leao | Vitral com leão e escudos | he | vitral castelo rei | .5,.525,.86
+met-57124 | faisao-dourado | Faisão-dourado na neve | nm | passaro inverno | .5,.42,.74
+met-55417 | kinkakuji-neve | Kinkakuji sob a neve | n | inverno casa montanha | .5,.5,.88 | séc. XIX
+met-55862 | guarda-chuva-na-neve | Passeio na neve à noite | nu | inverno noite mulher | .5,.4,.88
+met-36743 | jangada-na-neve | Neve no rio Sumida | n | inverno rio barco | .5,.7,.8
+met-45085 | amantes-na-neve | Dois amantes na neve | nm | inverno amor | .5,.45,.9
+met-881767 | ano-novo-hoytema | Ano-Novo | n | passaro inverno festa | .5,.5,.74
+met-856909 | vespera-de-natal | Véspera de Natal | n | inverno passaro noite | .5,.45,.74
+cma-159750 | sombrinhas-na-neve | Sombrinhas na neve | nm | inverno ponte noite | *.93
+cma-171571 | anjo-na-neve | Anjo na neve | nm | anjo inverno estrela vermelho | .504,.42,.82
+cma-119725 | interior-catedral | Interior de uma catedral | h | igreja | .5,.6,.94
+cma-111528 | inicial-g | Inicial G de um gradual | h | anjo musica ceu | .505,.47,.77
+cma-169716 | inicial-b-davi | Inicial B com o rei Davi | he | rei musica estrela | .565,.5,.8
+cma-83462 | trigais-vallotton | Trigais | mf | campo | .5,.5,.96
+cma-104987 | corvo-manet | Cabeça de corvo | u | passaro noite | *.94
+cma-79235 | cabra-cega | Cabra-cega | id | jogo danca jardim campo crianca | .5,.55,.92
+cma-136154 | melancolia-munch | Entardecer, melancolia | u | mar praia adeus noite azul | *.95
+cma-153747 | janela-aberta | A janela aberta | mu | cidade vermelho | *.9
+cma-135691 | genesis-marc | Gênesis II | m | padrao | *.9
+cma-120044 | taj-mahal | O Taj Mahal | m | castelo noite lua | *.94
+cma-293239 | raposa-dancando | A raposa que dança | im | danca cachorro | .5,.42,.92
+cma-120090 | cabriole-nicholson | O cabriolé | m | cavalo cidade caminho | *.92
+cma-136366 | mulher-de-verde | Mulher de verde | mu | mulher | .5,.4,.84
+cma-120042 | udaipur | Udaipur | mu | lago noite azul castelo | *.94
+cma-120046 | lago-dal | O lago Dal, Caxemira | m | lago barco montanha azul | *.94
+cma-86501 | longa-estrada | A longa estrada | fu | caminho campo poente | *.92
+cma-143278 | mondrian | Composição com vermelho, amarelo e azul | m | padrao vermelho azul | .496,.486,.885!
+nga-46132 | catedral-sao-joao | A catedral de São João em 's-Hertogenbosch | h | igreja luz | .5,.35,.96
+nga-71458 | igreja-vallotton | A igreja de Souain | mh | igreja | .5,.5,.96
+nga-130890 | san-trovaso | A igreja de San Trovaso, Veneza | hc | igreja cidade ceu | .5,.45,.95
+nga-366 | anjo-gabriel | O arcanjo Gabriel | hn | anjo ouro | .5,.4,.94
+nga-46172 | santa-cecilia | Santa Cecília e um anjo | h | musica anjo mulher | .5,.5,.96
+nga-7304 | mascarada-azul | Mascarada com damas | d | danca festa mulher | .5,.55,.94 | c. 1515 | Mestre alemão do Freydal
+nga-7307 | mascarada-vermelha | Mascarada dos gibões vermelhos | d | danca festa vermelho | .5,.55,.94 | c. 1515 | Mestre alemão do Freydal
+nga-7314 | mascarada-tochas | Mascarada à luz de tochas | d | danca festa luz | .5,.55,.94 | c. 1515 | Mestre alemão do Freydal
+nga-7318 | mascarada-musicos | Mascarada com músicos | d | danca festa musica | .5,.55,.94 | c. 1515 | Mestre alemão do Freydal
+nga-52269 | cavalo-de-corrida | Cavalo de corrida e treinador | fe | cavalo | .5,.55,.96
+nga-109784 | moinho-haia | O moinho do Buitensingel, em Haia | ce | moinho rio | .55,.5,.96
+wmc-75741498 | jaca-e-frutas | Natureza-morta com jaca e frutas | b | fruta | *.98 | séc. XIX | Agostinho José da Mota (atribuído) | Coleção Brasiliana Iconográfica
+wmc-132578565 | orquideas-da-mota | Orquídeas | b | flor | *.97 | 1876 | Agostinho José da Mota | Museu Nacional de Belas Artes, Rio de Janeiro
+wmc-140992570 | abacaxi-e-bananas | Abacaxi, bananas e mangas | b | fruta | .5,.55,.97 | 1889 | Estêvão Silva | Museu Nacional de Belas Artes, Rio de Janeiro
+wmc-145519046 | rosas-estevao-silva | Rosas | bc | rosa flor | .45,.5,.95 | 1887 | Estêvão Silva | Museu Afro Brasil, São Paulo
+wmc-145519828 | aracas-estevao-silva | Frutas no galho | b | fruta | *.97 | 1888 | Estêvão Silva | Museu Afro Brasil, São Paulo
+wmc-145521750 | romas-estevao-silva | Romãs | bn | fruta vermelho | *.96 | 1891 | Estêvão Silva | Museu Afro Brasil, São Paulo
+wmc-28853118 | melancia-estevao-silva | Melancia | bi | fruta | *.97 | 1889 | Estêvão Silva | Museu Afro Brasil, São Paulo
+wmc-4434660 | cesto-de-laranjas | Cesto de laranjas | b | fruta | *.97 | 1891 | Estêvão Silva | Museu Afro Brasil, São Paulo
+wmc-5695211 | limoeiro-estevao-silva | Laranjas e cidras no pé | b | fruta arvore | *.97 | 1891 | Estêvão Silva | Museu Nacional de Belas Artes, Rio de Janeiro
+wmc-7378588 | orquideas-estevao-silva | Orquídeas brancas | bn | flor noite | *.97 | 1890 | Estêvão Silva | Museu Nacional de Belas Artes, Rio de Janeiro
+wmc-5695419 | mamao-e-melancia | Mamão e melancia | b | fruta | *.98 | 1860 | Agostinho José da Mota | Museu Nacional de Belas Artes, Rio de Janeiro
+wmc-9752363 | melancia-e-bananas | Melancia, mamão e bananas | b | fruta | *.98 | 1868 | Agostinho José da Mota | Museu Imperial, Petrópolis
+wmc-4495283 | bico-de-papagaio | Bicos-de-papagaio e orquídeas | bn | flor vermelho | *.98 | c. 1873 | Agostinho José da Mota | Pinacoteca de São Paulo
+wmc-21939604 | fruta-do-conde | Fruta-do-conde | b | fruta vermelho | *.97 | séc. XIX | Agostinho José da Mota | Wikimedia Commons
+wmc-40403194 | o-beijo-visconti | O beijo | bc | amor flor mulher vermelho | *.96 | c. 1910 | Eliseu Visconti | Palácio Boa Vista, Campos do Jordão
+wmc-40403726 | parque-visconti | Paisagem | b | jardim arvore mulher | *.96 | c. 1905 | Eliseu Visconti | Museu da Chácara do Céu, Rio de Janeiro
+wmc-76507436 | menino-na-ladeira | Menino na ladeira | bi | crianca caminho | *.97 | 1889 | Eliseu Visconti | Wikimedia Commons
+wmc-76508343 | meu-netinho | Meu netinho | bi | dormir crianca | *.96 | 1944 | Eliseu Visconti | Wikimedia Commons
+wmc-11981716 | catedral-de-belem | A catedral de Belém | bh | igreja cidade | *.97 | 1905 | Antônio Parreiras | Wikimedia Commons
+wmc-10631583 | carro-de-bois | O labor (estudo) | b | boi campo caminho | *.96 | 1930 | Antônio Parreiras | Museu de Arte do Rio Grande do Sul
+wmc-17081121 | canto-de-praia | Canto de praia | b | praia mar palmeira | *.96 | s. d. | Benedito Calixto | Acervo BM&FBovespa
+wmc-57155612 | ponte-pensil | A ponte pênsil de São Vicente | b | ponte mar | *.96 | 1914 | Benedito Calixto | Palácio dos Bandeirantes, São Paulo
+wmc-19522638 | boi-no-pasto | Boi no pasto | b | boi campo | *.96 | s. d. | Benedito Calixto | Wikimedia Commons
+wmc-22537314 | perobeiras | As perobeiras | b | arvore | *.96 | s. d. | Benedito Calixto | Palácio dos Bandeirantes, São Paulo
+wmc-12478822 | recanto-de-jardim | Recanto de jardim | b | jardim mulher flor | *.96 | 1906 | Benedito Calixto | Wikimedia Commons
+wmc-5222224 | ponta-de-icarai | Vista da ponta de Icaraí | b | mar barco praia | *.97 | 1884 | Johann Georg Grimm | Coleção Sergio Fadel
+wmc-7149818 | teresopolis | Vista de Teresópolis | b | montanha campo | *.97 | 1885 | Johann Georg Grimm | Coleção particular
+wmc-2047936 | o-violeiro | O violeiro | b | musica amor casa | *.96 | 1899 | Almeida Júnior | Pinacoteca de São Paulo
+wmc-141299862 | sapucaieiras | Sapucaieiras engalanadas | b | arvore boi primavera flor | *.97 | 1922 | João Batista da Costa | Museu Nacional de Belas Artes, Rio de Janeiro
+wmc-26340531 | a-caminho-do-curral | A caminho do curral | b | carneiro campo caminho | *.97 | 1913 | João Batista da Costa | Museu Nacional de Belas Artes, Rio de Janeiro
+wmc-21939628 | canoa-na-margem | Paisagem com canoa | b | barco rio | *.96 | c. 1920 | João Batista da Costa | Wikimedia Commons
+wmc-2783625 | baia-de-botafogo | A baía de Botafogo | b | barco mar montanha | *.94 | 1852 | William Gore Ouseley | Wikimedia Commons
+wmc-5583582 | luar-em-botafogo | Luar em Botafogo | bu | lua noite mar praia barco | *.97 | c. 1870 | Eduardo de Martino | Pinacoteca de São Paulo
+wmc-55286571 | pedra-da-gavea | Pôr do sol na Pedra da Gávea | b | poente mar montanha sol | *.97 | séc. XIX | Eduard Hildebrandt | Wikimedia Commons
+wmc-204214058 | gloria-angas | A baía de Guanabara vista de Santa Teresa | b | mar cidade igreja palmeira | *.96 | 1845 | George French Angas | Wikimedia Commons
+wmc-204214059 | aqueduto-angas | O aqueduto da Carioca e Santa Teresa | b | cidade casa | *.96 | 1845 | George French Angas | Wikimedia Commons
+wmc-10747969 | menino-com-banana | Garoto com banana | bi | crianca fruta | *.97 | 1897 | Almeida Júnior | Coleção particular
+wmc-21939215 | praia-do-guaruja | Marinha, Guarujá | b | mar praia | *.97 | 1895 | Almeida Júnior | Pinacoteca de São Paulo
+wmc-21939350 | leitura | Leitura | b | mulher | *.97 | 1892 | Almeida Júnior | Pinacoteca de São Paulo
+wmc-77722068 | solar-das-magnolias | O solar das Magnólias | b | jardim casa flor rosa | *.95 | 1935 | Eliseu Visconti | Wikimedia Commons
+met-348106 | a-bela-e-a-fera | A Bela e a Fera | id | amor rosa jardim | .55,.5,.88 | c. 1901
+met-765302 | duas-meninas-greenaway | Crianças à beira do lago | i | crianca pato lago | .5,.55,.86 | c. 1880
+met-765304 | no-pomar-greenaway | Encontro no pomar | id | amor crianca arvore | .5,.55,.86 | c. 1880
+met-765305 | rosas-greenaway | O caramanchão de rosas | id | amor rosa festa | .5,.5,.84 | c. 1880
+met-732432 | cartaz-noite-azul | Casal lendo à noite | mu | noite amor cidade azul | .372,.39,.5 |
+met-752047 | reconhecimento | Um reconhecimento | uf | noite cavalo inverno soldado | .5,.5,.94
+wmc-164098231 | flores-de-cassia | Flores de cássia, Minas Gerais | b | flor borboleta | *.95 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164210141 | datura-e-beija-flores | Trombeteiras e beija-flores | b | flor passaro | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164245836 | flor-de-pascoa | Flor-de-páscoa em Morro Velho | bn | flor vermelho | *.95 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164263768 | flores-do-jardim-botanico | Flores do Jardim Botânico, Rio de Janeiro | b | flor jardim | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164329112 | bananeiras-de-paqueta | Bananeiras e pedras em Paquetá | b | mar praia fruta | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164358074 | flores-do-campo-brasil | Flores silvestres brasileiras | b | flor passaro campo | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164363634 | bromelia-vermelha | Bromélia em flor | b | flor vermelho | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164364273 | palmeiras-de-botafogo | Avenida das palmeiras imperiais, Botafogo | b | palmeira caminho arvore | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164404938 | flor-e-borboletas-casa-branca | Flores e borboletas de Casa Branca | b | flor borboleta | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164440685 | orquideas-brasileiras | Orquídeas brasileiras | b | flor | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164606340 | quaresmeiras | Quaresmeiras e embaúbas | b | arvore flor mata | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164649328 | orquideas-e-bromelias | Orquídeas e bromélias | b | flor mata | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164772095 | buritis | Buritis e araucárias | b | palmeira campo | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164772140 | begonias-e-beija-flor | Flores brasileiras e beija-flor | b | flor passaro | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164808489 | orquidea-lilas | Orquídea lilás | b | flor | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164933918 | maracuja | Flor e fruto do maracujá | b | flor fruta | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164738090 | corticeira | Flores de corticeira e papa-moscas-real | b | flor passaro vermelho | *.96 | c. 1873 | Marianne North | Marianne North Gallery, Kew
+wmc-164386763 | tamarindo-e-barbudo | Tamarindo-bravo e barbudo | b | passaro fruta vermelho | *.96 | c. 1872 | Marianne North | Marianne North Gallery, Kew
+wmc-164758607 | bambus | Bambus à beira-mar | b | arvore mar | *.96 | c. 1872 | Marianne North | Marianne North Gallery, Kew
+cma-155395 | camundongo-zeshin | Camundongo | i | rato | *.7
+cma-120091 | cisne-nicholson | O belo cisne | ic | cisne passaro lago | .5,.52,.8 | 1899 | William Nicholson
+cma-111673 | corvo-e-lua | Lua cheia e corvo na ameixeira | un | lua noite passaro | *.93
+met-54345 | caranguejos-gakutei | Caranguejos à beira d'água | b | mar rio | .36,.6,.6
+met-49413 | teia-e-folhas | Teia de aranha e folhas de bordo | ip | padrao outono azul vermelho | .46,.46,.56!
+met-680752 | balao-dourado | Encadernação com balão dourado | b | fogo ouro vermelho ceu | .5,.5,.58 | 1784
+nga-59915 | joshua-lamb | Joshua Lamb e seu cachorro | i | cachorro crianca | *.95
+wmc-25498286 | noite-estrelada | A noite estrelada | imuc | estrela noite lua ceu sonho | *.98 | 1889 | Vincent van Gogh | The Museum of Modern Art, Nova York
+wmc-142141 | noite-no-rodano | Noite estrelada sobre o Ródano | mu | estrela noite rio amor | *.98 | 1888 | Vincent van Gogh | Musée d'Orsay, Paris
+wmc-9478453 | terraco-do-cafe | Terraço do café à noite | mu | cafe noite cidade estrela | .5,.55,.96 | 1888 | Vincent van Gogh | Kröller-Müller Museum, Otterlo
+wmc-44758348 | gare-saint-lazare | A Gare Saint-Lazare | cfbm | trem cidade | *.97 | 1877 | Claude Monet | Musée d'Orsay, Paris
+wmc-37967376 | abobora-e-ananas | Abóbora e ananás | b | fruta | *.97 | séc. XIX | Agostinho José da Mota | Wikimedia Commons
+nga-43624 | a-ferrovia-manet | A ferrovia | cif | trem crianca mulher cachorro azul | *.97
+met-461457 | anjo-com-orgao | Anjo com órgão portátil | h | anjo musica ouro | .49,.38,.68
+met-462005 | anjo-com-harpa | Anjo com harpa | he | anjo musica ouro | .525,.39,.66
+met-466204 | beato-estrelas | O quarto anjo toca a trombeta (Beato) | he | anjo estrela ceu musica | .5,.28,.6
+met-461448 | inicial-m | Anunciação em uma inicial M | h | anjo azul | .5,.45,.8
+met-459007 | natividade-monaco | A natividade | hn | estrela noite ouro | .5,.55,.8
+met-711296 | aves-exoticas | Papel de parede com aves exóticas | pm | passaro padrao | *.9
+wmc-127405093 | sapo | Primavera | bim | sapo | *.96 | c. 1925 | Michalina Janoszanka | Wikimedia Commons
+wmc-142177597 | balanco-de-sapos | O balanço dos sapos | i | sapo jogo | *.96 | c. 1912 | Heinrich Schlitt (atribuído) | Wikimedia Commons

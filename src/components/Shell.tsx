@@ -13,14 +13,13 @@ const TABS: { path: string; name: string; icon: IconName }[] = [
 /** No celular a barra já está cheia: lá, a entrada fica em Hoje, em Progresso e em Ajustes. */
 const FRIENDS = { path: 'amigos', name: 'Amigos', icon: 'friends' as const }
 
-/** Marca: três sopros saindo de um furo. */
+/** Marca: o "ô" de Fôlego. O anel é a boca do instrumento e o acento é o sopro que sai dela. */
 export function Logo() {
   return (
     <span className="logo">
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="4" fill="#0b2720" />
-        <rect x="6" y="10" width="7" height="12" fill="#ffc629" />
-        <path d="M17 11.500h9M17 16h5.500M17 20.500h9" stroke="#fff" strokeWidth="2.800" />
+        <circle className="logo-ring" cx="16" cy="20.500" r="7.600" />
+        <path className="logo-breath" d="M8.600 9.400L16 4.200L23.400 9.400" />
       </svg>
       Fôlego
     </span>

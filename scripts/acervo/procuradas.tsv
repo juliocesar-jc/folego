@@ -1,0 +1,370 @@
+# Músicas muito procuradas, escolhidas uma a uma. O título e o autor foram conferidos à mão, e a melodia, ouvida pelas primeiras notas.
+# Endereço de cada arquivo: mid/... está no PDMX (https://zenodo.org/records/15571083, domínio público ou CC0);
+# mutopia/... em https://www.mutopiaproject.org/ftp/...; commons/... em https://commons.wikimedia.org/wiki/File:...
+# arquivo	parte	compassos (vazio: inteira; "corte": até uma cadência)	nota mais grave	título	autor	estilo
+mid/6/51/QmNWicCLAwn7m7uAYF2V22m8Vi18QvbWe9ZWwyLjLpBnYy.mid	0			Tico-Tico no Fubá	Zequinha de Abreu (1880–1935)	brasileira
+mid/11/40/QmTrMV1cXRLYSSBitU827YJJ92NzXu5QBV9ZG11J41WAx5.mid	0	corte		Flor Amorosa	Joaquim Callado (1848–1880)	brasileira
+mid/8/16/QmQDwPm717ssvmUQ59Z3NPSh1pNKemvDWrvnTAUoPFU2rC.mid	0			Jura	Sinhô (1888–1930)	brasileira
+mid/10/22/QmSG6Ybe9y5EFmzKJZrF1HuL3p4u7dDCPAx9gKYYhvKagn.mid	0			Hino Nacional Brasileiro	Francisco Manuel da Silva (1795–1865)	brasileira
+mid/4/49/QmeVbjUmtTiCtezeK8i3ZNf2vAnpjzdgjC7nMNJViUNw5M.mid	0			Alecrim Dourado	Tradicional	brasileira
+mid/10/13/QmScssLyLNHgoQL1UP2fQKcAwBqgUiZkqSjnsGNWDbgEWs.mid	0			Balaio	Tradicional	brasileira
+mid/1/27/QmbJXNcUfabd1RNA4zq9VbxhLEUkgdJxTAzjZMPugdho5X.mid	0			The Entertainer	Scott Joplin (1867–1917)	blues
+mid/9/38/QmRqPfC4bhVcLDCiBMw7CKbyejffsSRmX4DtPgHwssLPE3.mid	0	corte		Maple Leaf Rag	Scott Joplin (1867–1917)	blues
+mid/0/41/QmaRpRoKqi1Zx7QVDaEc4ZmTk1vtfrVr6Uv8VPwgasNYgN.mid	0	corte		The Easy Winners	Scott Joplin (1867–1917)	blues
+mid/15/21/QmXg63KHuDdDoodGo18P9NVnTEPkQ8zqskh3DETQa1S1aZ.mid	0	corte		Bethena	Scott Joplin (1867–1917)	blues
+mid/10/13/QmSccT9YmWqoJ6HFjVRnHfyFwC3fNso59ukB2P2RmH2g9r.mid	0	corte		Weeping Willow	Scott Joplin (1867–1917)	blues
+mid/15/8/QmX9EU8ZM8Bvo3Rrge9jZuFUkHngG6ssQyBGk21oAkwBNS.mid	0			Dill Pickles Rag	Charles Leslie Johnson (1876–1950)	blues
+mid/12/30/QmUL5FoZ2Zg4oU4EyzEuMA141jEmeDt3unxLUQLaSxuker.mid	0	1-32	60	Black and White Rag	George Botsford (1874–1949)	blues
+mid/11/44/QmTtu5VA4AZVkAQaRWqyPuKE7TWfQGAzi26YC7rsp5tj5z.mid	0	9-32		Temptation Rag	Henry Lodge (1885–1933)	blues
+mid/16/6/QmY7h6JChL1C6qr1SetxcTPtNan4mtPaSjphi2QKZ6x9fw.mid	0			At a Georgia Camp Meeting	Kerry Mills (1869–1948)	blues
+mid/16/2/QmY31YbKX91tJfLFeX4QWB8jr1RmwgWq6bXmAPncpx9SAe.mid	0			Whistling Rufus	Kerry Mills (1869–1948)	blues
+mid/4/40/Qmer6xZkY69ggr9Rd2ruAXoniYh3NbcceCBVMrr7r8SNxU.mid	0			Red Wing	Kerry Mills (1869–1948)	blues
+mid/8/47/QmQUeL4enBg9zCMmvnvb8BTfdurdof1nUeZ2g6WitfETEj.mid	0			Frankie and Johnny	Hughie Cannon (1877–1912)	blues
+mid/3/54/Qmdy8ab56NWmGZfDpDxhZWMK9UvsdtJmRDesastEH9SR2a.mid	0			Jelly Roll Blues	Jelly Roll Morton (1890–1941)	blues
+mid/2/29/QmcKfXuL4asg7GkHdPodyziBRH1SNKzV5K9Rpw9LuJW4k7.mid	0	corte		Black Bottom Stomp	Jelly Roll Morton (1890–1941)	blues
+mid/14/22/QmWGjRhu5UsAL8TbmdX8RfLGR2yBicWMaLGm83DePAvvnn.mid	0			Limehouse Blues	Philip Braham (1881–1934)	blues
+mid/9/54/QmRyAtFvcZShVU2zR2prXb1Gmn8dPToqBsbiE9yu2wySWQ.mid	0			Midnight Special	Tradicional	blues
+mid/15/20/QmXF7NU6widfC8NV9fvWwTLQH442TTCNa7MgqD9LNuThji.mid	0			Joshua Fit the Battle of Jericho	Tradicional	blues
+mid/7/51/QmPW1rJCPXC3tNyBWk5o7bqjNVQHUomcaXLty95dCeYh69.mid	0			Down by the Riverside	Tradicional	blues
+mid/5/14/QmfCETgfgdix7nPxgMWSNWMQY31auTkcPJzCMdC4eAFWG6.mid	0			Sometimes I Feel Like a Motherless Child	Tradicional	blues
+mid/15/31/QmXmtQW3zVk9eejaY6DsuUts2yLKYHcYoXEXXbqyjzwyi2.mid	0			Steal Away	Tradicional	blues
+mid/7/12/QmPBpm1LKV8xrVo8qsMEsjqLDrfyhJ4SvDJiFwzCkASbY8.mid	2			Deep River	Tradicional	blues
+mid/7/32/QmPMmXvMcvYLg9GDcCAP1JQcc4qza2jLDS1UzLZjzcMgP9.mid	0			Were You There	Tradicional	blues
+mid/17/39/QmZQTcg34s1AwoWuTckpiR1rnmvPRgVD3iFYTvchGVGJbj.mid	0			Old-Time Religion	Tradicional	blues
+mid/10/46/QmSu7YPSk8cepEpspXWzfXFPrSfDAzS9UChMG1GLJs9qgQ.mid	0			Kumbaya	Tradicional	blues
+mid/12/48/QmUvVf8A5uf3dm9j2274G9WYYbC9n6UbCCLgPmQdMZP9rf.mid	0			There Is a Balm in Gilead	Tradicional	blues
+mid/4/19/QmefoxpeWYagyoasLtb9kPsCXmcjN2124SHzwtEotENdmX.mid	0			Go Tell It on the Mountain	Tradicional	natal
+mid/7/13/QmPcfqayLUeojUqhosLcj5iN9wpwMJtHXu7tYm81e2Mvut.mid	0			Rock My Soul	Tradicional	blues
+mid/4/1/Qme2wnhKKReVV7d6UCpB5J2FumSUDT3WvUXehzgkQRuSGX.mid	0			Peace Like a River	Tradicional	blues
+mid/4/1/Qme2Ehq4H2NS7KD29VZYf1iG75S8UqH6M5SXchYjkFDYpN.mid	0			Didn't My Lord Deliver Daniel	Tradicional	blues
+mid/9/46/QmRutjRRK19gMkJyNP5Wq3NYgaPC7oSYVvK48vxCZuanwG.mid	0			Oh, Freedom	Tradicional	blues
+mid/3/30/QmdL2EKwcFB8Yd82b9WvpUP25FJMTUGEai5z9S2252GK6U.mid	0			Make Me a Pallet on the Floor	Tradicional	blues
+mid/14/41/QmWRwqJ6UinoQtCs1xTFkC5p753c1mkp6JcXdVavz8DK6w.mid	0	corte		Concerto em Lá menor, RV 356 (Violin Concerto in A minor)	Antonio Vivaldi (1678–1741)	classica
+mid/13/45/QmVTg7aMTSwaBEbDbZ88sgSjKym93b7zq9DTdChrwqHXFc.mid	1			Valsa das Flores, do Quebra-Nozes (Waltz of the Flowers)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mid/14/40/QmWrhU5cUUf3xSgwFE34XvqeDSok2rePpk2yx4jthxq7EU.mid	0			Dança dos Mirlitons, do Quebra-Nozes (Dance of the Reed Flutes)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mid/5/27/QmfJ3kvRy79czGfFGT8qhDGbEjdoDaXFdXMfZsZmJeVEPx.mid	0	corte		Abertura 1812 (1812 Overture)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mid/1/31/QmbmWnH2K9yAWM3DnR6RmC1MeFpb3aba4p3gPky9t54aAa.mid	0	corte		Concerto para Piano nº 1 (Piano Concerto No. 1)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mid/9/18/QmREHZRvZn75CCS2D1EHnmXg8cL85WX2CcdtNqHeE914cM.mid	0			Antiga Canção Francesa (Old French Song)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mid/2/11/QmcbSY8caFHESnVX2ZudHZ6iPmAaT97AgH7f4u9C7vsSXh.mid	0	corte		Sinfonia nº 6, Patética (Symphony No. 6, Pathétique)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mid/9/20/QmRF4n4PRszpoP8g6K3aKq4aFz99W9vZzd3kMhh8Q9gvkh.mid	0	corte		Valsa Sentimental (Valse sentimentale)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mid/7/47/QmPUNHoPbosz4QLCQuAYoU1NmsCxVQGScfv9xKvq5sTYhV.mid	0	corte		Amanhecer, de Peer Gynt (Morning Mood)	Edvard Grieg (1843–1907)	classica
+mid/11/29/QmTKrNxqjJwdmqspaa8CXNx7r2YwykbRHGV3cSZnZPMoSG.mid	0			A Morte de Ase, de Peer Gynt (The Death of Åse)	Edvard Grieg (1843–1907)	classica
+mid/11/43/QmTSZu8wrGWNYmUo5QZY1mYqHZYYGxDqXzYqXpJUr6bzfi.mid	0	corte		Rigaudon da Suíte Holberg (Holberg Suite)	Edvard Grieg (1843–1907)	classica
+mid/1/27/QmbJ6KayTQEQ8tiiYdqnoFadwTTN4nJ5KKeNVHwiDtb7wJ.mid	0			Habanera, de Carmen (L'amour est un oiseau rebelle)	Georges Bizet (1838–1875)	classica
+mid/11/20/QmTFCmMim8zYKx2EhVboauUxZpQCz26WXF1cNAHtHTm7KS.mid	0			Dança Boêmia, de Carmen (Danse bohème, Gypsy Dance)	Georges Bizet (1838–1875)	classica
+mid/12/50/QmUwUf26anbUDsiuAisJMJapX3KPaUyfLSER91isDcpuwx.mid	0			Danúbio Azul (The Blue Danube)	Johann Strauss II (1825–1899)	classica
+mid/13/35/QmVo86Zxkw72b7SxW3yKAp7tRt31DyfqZ78BjE1CWb9JzN.mid	0	corte		Pizzicato Polca (Pizzicato Polka)	Johann Strauss II (1825–1899)	classica
+mid/1/49/QmbVwW24DFexw3b3fMDHypVthzFCQN9aSu4yrAYjRm5NN6.mid	11	41-104		Vida de Artista (Künstlerleben)	Johann Strauss II (1825–1899)	classica
+mid/10/0/QmS1bbnvih7pidcN7JLtXCb2W1P4eDC6CNX21Ye4UcQAAh.mid	0	corte		Sangue Vienense (Wiener Blut)	Johann Strauss II (1825–1899)	classica
+mid/3/37/QmdPyeLgh7LAnjn9F3PATUGBnn2So5vF81iMSLZFEK2cDJ.mid	0			Marcha Radetzky (Radetzky March)	Johann Strauss I (1804–1849)	classica
+mid/3/49/QmdV4EjTYTsxUQ5av9jmmFj7Yes4a9oHVCmYQo5YsUyRyt.mid	0	corte		Gnossienne nº 1	Erik Satie (1866–1925)	classica
+mid/12/27/QmUJddsjWjwg1t3NgUojpsJWfFmXDcQN24rQpTQEn7dpRD.mid	0	corte		Je te veux	Erik Satie (1866–1925)	classica
+mid/0/7/Qma8kAVz3CqXzmNYKNQ7PKBmriYCZATLBExWyDcVWsqw6T.mid	0			Clair de Lune (Luz do Luar)	Claude Debussy (1862–1918)	classica
+mid/4/14/QmeCLomW5d37AfHwPMDmZY9jfx5XGADWC5rvxLnTpGUW3Y.mid	7			A Menina dos Cabelos de Linho (La fille aux cheveux de lin)	Claude Debussy (1862–1918)	classica
+mid/10/25/QmSiufNxXsLotuQDJMEjTj3AbLr5H4K3mfB4LbjeB6UwTm.mid	0	corte		Arabesque nº 1	Claude Debussy (1862–1918)	classica
+mid/11/35/QmTobBbb6pruvSbYGAGkq5mA735jihqP5kBsGZ95zMs1D3.mid	0	corte		O Pequeno Pastor (The Little Shepherd)	Claude Debussy (1862–1918)	classica
+mid/8/23/QmQha3Pp3rWAdNCT57ZcgC3yPp8drSCFg4yHstcY6aB8Wz.mid	0	1-24	55	Le Petit Nègre (Cakewalk)	Claude Debussy (1862–1918)	classica
+mid/0/18/QmaE6PJigbTGdLRs3864zwYqNEJxuy2DbpSRPNRLFLfBYK.mid	0			Humoresque nº 7 (Humoresca)	Antonín Dvořák (1841–1904)	classica
+mid/3/46/Qmdui6pfb3V7tNAwFk72xF4R5ttpYnjHpTduiPVrZxtEgD.mid	0	corte		Canções que Minha Mãe Me Ensinou (Songs My Mother Taught Me)	Antonín Dvořák (1841–1904)	classica
+mid/11/23/QmThWWP7qHXRVwXKG7EKDLTJo1J8PLF9x6vEa9NKMSJBCV.mid	0			Para Elisa (Für Elise)	Ludwig van Beethoven (1770–1827)	classica
+mid/11/48/QmTvpeSofAKm93G2bzQt4XMJo2av1LvUXzYiceeAdvzvZe.mid	1	corte		Sonata ao Luar (Moonlight Sonata)	Ludwig van Beethoven (1770–1827)	classica
+mid/4/4/Qme5yfdUyNs6JWD6QQNqZsPYfiQP5jExRxQowzgqH8jzyy.mid	1	1-8		Sonata Patética: Adagio (Pathétique)	Ludwig van Beethoven (1770–1827)	classica
+mid/9/5/QmR6ezJ8wcD8QLcuDF5AEDvWEgo8ZPsvLXyz2utomZQntc.mid	9			Concerto Imperador: Adagio (Emperor Concerto)	Ludwig van Beethoven (1770–1827)	classica
+mid/0/46/QmauHbsRGujbgBai1iqyFKatzFCEry2Cm1b42eWz4p5m1U.mid	0			Escocesa em Sol (Écossaise in G)	Ludwig van Beethoven (1770–1827)	classica
+mid/7/21/QmPg3YVnGmALX7TUEjpNtHobhqaizy6pDCmuSkW4xEvT5H.mid	0	corte		Fúria pelo Vintém Perdido (Rage over a Lost Penny)	Ludwig van Beethoven (1770–1827)	classica
+mid/9/12/QmRBfFmKANSXqQXr89ACko1uNW3MggDHjMNBW6jGEoUJgZ.mid	0	corte		Sinfonia nº 40 (Symphony No. 40)	Wolfgang Amadeus Mozart (1756–1791)	classica
+mid/15/28/QmXkLD3yg5t2WbgoNnPqZrZe4c2Xrcy9SExkEoAzubrkZ9.mid	0	corte		Sonata em Dó Maior, K 545 (Sonata facile)	Wolfgang Amadeus Mozart (1756–1791)	classica
+mid/3/30/QmdLjnxPtyB18waNXfB8A7k9UVFHv9aWADazo7zhMEMgaj.mid	0			Lacrimosa, do Réquiem (Requiem)	Wolfgang Amadeus Mozart (1756–1791)	classica
+mid/9/21/QmRg9CqoSFUuogCtCthbmxYoj5RNzdAopFPC1SMSgr8nzZ.mid	0	corte		Concerto para Clarinete: Adagio (Clarinet Concerto, K 622)	Wolfgang Amadeus Mozart (1756–1791)	classica
+mid/7/18/QmPEziFAstfbaugSLiNRccFCUK9BvFNiybxhLGtgE9pw1P.mid	5			Jesus, Alegria dos Homens (Jesu, Joy of Man's Desiring)	Johann Sebastian Bach (1685–1750)	classica
+mid/12/7/QmU8gHHSRmFJ5C4x8W12pjEF85EUdPSQSpMFm6ecVWgjKR.mid	0			Tocata e Fuga em Ré menor, BWV 565 (Toccata and Fugue in D minor)	Johann Sebastian Bach (1685–1750)	classica
+mid/13/28/QmVkPED9CNV2EPJCr7n7XQ2K3xuCtv8aM2yUSg487gZhNZ.mid	0			Prelúdio em Dó Maior, BWV 846 (Prelude in C)	Johann Sebastian Bach (1685–1750)	classica
+mid/3/48/QmdvfmiTwJbZuu2hVpxWAWyxjiNn4ei6vrohijLySetaQ4.mid	0	corte		Suíte nº 1 para Violoncelo: Prelúdio (Cello Suite No. 1)	Johann Sebastian Bach (1685–1750)	classica
+mid/2/5/Qmc69Hgx6hBn4RPAC6c6skaw7D3iyZQeGRyCymd6iUXQS2.mid	0			Badinerie, BWV 1067	Johann Sebastian Bach (1685–1750)	classica
+mid/10/0/QmS1Eby2ry4pFSfWnvCfhXmjTPYJpTRbu4RdtDuXbz2ynL.mid	0			Desperta, a Voz nos Chama (Wachet auf, Sleepers Awake)	Johann Sebastian Bach (1685–1750)	classica
+mid/16/34/QmYNxrUiRccH5aj7uBuYXsgrit3FygKRba9muXDottyWL1.mid	0	corte		Invenção nº 8, BWV 779 (Invention No. 8)	Johann Sebastian Bach (1685–1750)	classica
+mid/2/17/QmceLVewtJCendGGPHJRGJapaATUUPmYPHgFob2TaFFCnS.mid	0			Invenção nº 4, BWV 775 (Invention No. 4)	Johann Sebastian Bach (1685–1750)	classica
+mid/13/37/QmVPuUJAqQ5jbrxqrCFqjxFiPc2NpumDV4mQtPSWaYEJ5k.mid	0	corte		Invenção nº 13, BWV 784 (Invention No. 13)	Johann Sebastian Bach (1685–1750)	classica
+mid/14/21/QmWgkgUBCMhjn2qdF86AYq982xUsgE65961iWc5f3jFj3h.mid	0	corte		Concerto de Brandemburgo nº 2 (Brandenburg Concerto No. 2)	Johann Sebastian Bach (1685–1750)	classica
+mid/14/14/QmWCd8KVtuNx6EX7pVYXzeLJPDJTEmVdNbapd3LL6NwUcD.mid	1	corte		Concerto para Dois Violinos (Double Violin Concerto)	Johann Sebastian Bach (1685–1750)	classica
+mid/1/27/QmbJQ1x1dW3QfmCgm2KtLNzfehSfNQzdPdica75XcQaCZg.mid	0			Gavota da Suíte Francesa nº 4 (French Suite No. 4)	Johann Sebastian Bach (1685–1750)	classica
+mid/14/26/QmWjbVXhMRhcyo9d3Gknc8rTNB543TgNwAC4teG3iMNKKW.mid	0	corte		Cânone em Ré (Canon in D)	Johann Pachelbel (1653–1706)	classica
+mid/12/14/QmUC1M2KJjf6wJTxUueS5QHgUjTH9sUjz7AEed8txHPtHh.mid	0			Largo de Xerxes (Ombra mai fu)	George Frideric Handel (1685–1759)	classica
+mid/0/30/QmaLUB2mnKH2P3R8uyjJ7SSBbMRee83KUQB9w6RfDPoCrS.mid	0			Ária da Música Aquática (Water Music: Air)	George Frideric Handel (1685–1759)	classica
+mid/1/46/QmbuTvmTjfxDMBt8ngKNx44YMCuu7dVUS6ejfJZBQcFUwH.mid	0			Sarabanda em Ré menor (Sarabande)	George Frideric Handel (1685–1759)	classica
+mid/15/20/QmXFb2xQxmABDBnh22XsGiTiTUuszK63c1qa7GU3VzuudP.mid	0	corte		A Chegada da Rainha de Sabá (The Arrival of the Queen of Sheba)	George Frideric Handel (1685–1759)	classica
+mid/2/22/QmcGUUj3KJQYLTP3S1iErKMRkkeQcYHCDv8WuDkqg13LGo.mid	0	corte		Passacaglia em Sol menor (Passacaglia)	George Frideric Handel (1685–1759)	classica
+mid/3/40/QmdruBiDxA2TbrvdDVJaSKrAnZaPDYnmyMsArLjPK3eNGL.mid	1	corte		Eu Sei que o Meu Redentor Vive (I Know That My Redeemer Liveth)	George Frideric Handel (1685–1759)	classica
+mid/17/32/QmZMZnQMPNmbZPePetdQkrAbkRRHSBDSXmRCqHzGMWbk4R.mid	0	corte		Marcha Nupcial (Wedding March)	Felix Mendelssohn (1809–1847)	classica
+mid/11/49/QmTVvSjVeY1dnUm1oogSMAqocyv37QrHJRfTFxdWqhpEsU.mid	0	corte		Sinfonia Italiana, nº 4 (Italian Symphony)	Felix Mendelssohn (1809–1847)	classica
+mid/14/48/QmWvo8U9Wdxyj6J15S2wjYYujZaAK5Znw6Anvo2LxsWW5A.mid	0			Marcha Nupcial de Lohengrin (Bridal Chorus)	Richard Wagner (1813–1883)	classica
+mid/11/30/QmTL9nN9e4WbG8Z3H2LDmUgGb4iHxGmncup76qQRC8umtN.mid	0			La donna è mobile, de Rigoletto	Giuseppe Verdi (1813–1901)	classica
+mid/11/46/QmTuwk1C7SX8Urq3nvqFX9fKdN4xiMV6FaZQtNmFsDB3RE.mid	0			Marcha Triunfal de Aida (Triumphal March)	Giuseppe Verdi (1813–1901)	classica
+mid/12/57/QmUZBcEtm3x2AtEq5H6ThvGTtBZKbqMJwntNG2shxPU13N.mid	0			Guilherme Tell (William Tell Overture)	Gioachino Rossini (1792–1868)	classica
+mid/12/4/QmU5uz7j79PYv51jpkGRWc7DLBTVsLUK4bSQRdZegywBjp.mid	0	corte		A Gazza Ladra (La gazza ladra, The Thieving Magpie)	Gioachino Rossini (1792–1868)	classica
+mid/12/45/QmUThamomHVRUS7py4VdaFfLgMnFx9YiiwESdA4aG6SBWY.mid	0			Ave Maria de Schubert (Ellens Gesang III)	Franz Schubert (1797–1828)	classica
+mid/15/57/QmXZTFPZdMKmHTXocu7mnQTksah1FzeH5ckZ7a7LmFXHGt.mid	0			Ave Maria de Bach e Gounod (Méditation)	Charles Gounod (1818–1893)	classica
+mid/12/47/QmUU8XkritseMXdhCcTa3idWPqZs6ee3RyxbSSnKDWS1Hq.mid	0			Valsa em Lá bemol, Op. 39 nº 15 (Waltz)	Johannes Brahms (1833–1897)	classica
+mid/10/36/QmSp2MbZ1FWvqvv9V8QexnKhVd2RkGZMrGtN6rtTrS8B2X.mid	0			Como É Bela a Tua Morada (How Lovely Is Thy Dwelling Place)	Johannes Brahms (1833–1897)	classica
+mid/1/6/Qmb7VEw4RqMqTBimwbkhF83eS2RajgZjhSQVrdBLFfAhKj.mid	0	corte		Valsa do Minuto, Op. 64 nº 1 (Minute Waltz)	Frédéric Chopin (1810–1849)	classica
+mid/10/16/QmSDGxRMt2LhJv5veNu9WtNDKmq86NWPtfp8Pehi4rs2Xt.mid	0	corte		Valsa em Dó sustenido menor, Op. 64 nº 2 (Waltz)	Frédéric Chopin (1810–1849)	classica
+mid/2/45/QmcT4XJRRw11e565vDSkAVYY4UcJ3QN3h7oATBeXXASwG5.mid	0			Prelúdio em Mi menor, Op. 28 nº 4 (Prelude)	Frédéric Chopin (1810–1849)	classica
+mid/13/47/QmVUPitcLnkfSrSixMroyUsa3SxtKzjRAuDzvEdBJeDpsj.mid	1			Prelúdio em Dó menor, Op. 28 nº 20 (Prelude)	Frédéric Chopin (1810–1849)	classica
+mid/16/38/QmYq4TPtLqHvSSNJTKRqGvco97CGzAhLNV4X8tySxNNAU2.mid	0			Tristesse, Estudo Op. 10 nº 3 (Étude)	Frédéric Chopin (1810–1849)	classica
+mid/1/3/Qmb4Y5GJS7bNthovYyMzBp1Upktw1Qs89K74zHpBdReXsL.mid	0			Marcha Fúnebre (Funeral March)	Frédéric Chopin (1810–1849)	classica
+mid/3/8/Qmd9hX92jaUJX9ygG2TNLWKpuzjutpsvW9f56iULVk8y7Q.mid	4			Rapsódia Húngara nº 15, Marcha Rákóczi (Rákóczi March)	Franz Liszt (1811–1886)	classica
+mid/7/54/QmPyAUiofP2nrBNruBiLetYPkAPhvWhDkPQXw1gs54J3jf.mid	0	corte		Capricho nº 24 (Caprice No. 24)	Niccolò Paganini (1782–1840)	classica
+mid/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mid	0			Dança Macabra (Danse macabre)	Camille Saint-Saëns (1835–1921)	classica
+mid/15/48/QmXvrtYaPTNnPcSCm7cU583qdHmLZ1wa5hY7ubA8CuddhQ.mid	0			Aquário, do Carnaval dos Animais (Aquarium)	Camille Saint-Saëns (1835–1921)	classica
+mid/8/17/QmQejujTS5RQcVY3PzAmtkaZskcARwjHACgxQzPXgvhk6b.mid	0	corte		Meditação de Thaïs (Méditation)	Jules Massenet (1842–1912)	classica
+mid/17/51/QmZWa9Ewjm3w5cjP9a9gutRT7N58S4EMnBAonBd4iN5oMi.mid	5			Siciliana, Op. 78 (Sicilienne)	Gabriel Fauré (1845–1924)	classica
+mid/15/21/QmXg6vcoTrR5gCtsedaRccaZxcwpjubHuRasrDhim3MN6a.mid	0	corte		Berceuse da Suíte Dolly (Dolly Suite)	Gabriel Fauré (1845–1924)	classica
+mid/12/47/QmUU3p9vzS5W3kZm3VmydcCxY4sbDQh2WVpktzwx1K2vUB.mid	0			Pie Jesu, do Réquiem (Requiem)	Gabriel Fauré (1845–1924)	classica
+mid/17/18/QmZEypdkdWxMffAM8YHzfKMaeiogKaNschhHqHXt89EvcA.mid	0			Cantique de Jean Racine	Gabriel Fauré (1845–1924)	classica
+mid/0/11/Qmabsy67fizwpB61PBPd1gMsLevTuh8a2nBnxhH8QrteMN.mid	0			Bolero de Ravel (Boléro)	Maurice Ravel (1875–1937)	classica
+mid/13/48/QmVvESwcLMDN9KigpPuCJKQtecCmZ9KUFHFX3kDot11mhH.mid	0			Pavana para uma Infanta Defunta (Pavane pour une infante défunte)	Maurice Ravel (1875–1937)	classica
+mid/12/0/QmU1LPinuhSHJtY96Rmu7usArjHVhCrxqN3YXQ4FiJQ1ex.mid	0	corte		O Voo do Besouro (Flight of the Bumblebee)	Nikolai Rimsky-Korsakov (1844–1908)	classica
+mid/5/1/Qmf27orc7kRXLAC6qtF1Gsa9bfLTMjChT7GNQY1xZxj4es.mid	1			O Velho Castelo, de Quadros de uma Exposição (The Old Castle)	Modest Mussorgsky (1839–1881)	classica
+mid/1/8/Qmb9dXWfkEm7mhgMGX6KGfLmW1P9saPW98j1HB9uwwe84p.mid	0			Danças Polovtsianas (Polovtsian Dances)	Alexander Borodin (1833–1887)	classica
+mid/11/40/QmTrEBbsgyehimMsQ3dEeM4RwdHMoazCPWXh61SptunTN7.mid	0			Vocalise, Op. 34 nº 14	Sergei Rachmaninoff (1873–1943)	classica
+mid/3/1/Qmd2zwg73vJnNrTXsNfrSim8yYPaiK9ZmbKF36DuNTYeXb.mid	0			Pompa e Circunstância (Pomp and Circumstance)	Edward Elgar (1857–1934)	classica
+mid/7/7/QmP882KnG7vXjdMu3c8znPdxicvtQP29HLSANGtpEgPBPt.mid	0			Nimrod, das Variações Enigma (Enigma Variations)	Edward Elgar (1857–1934)	classica
+mid/2/25/QmcihnjUJ6fLGGQVuBpDbbUYhCtM9bwMbNb2ziJRWvgHkw.mid	0			Saudação de Amor (Salut d'amour)	Edward Elgar (1857–1934)	classica
+mid/1/57/QmbZiZpRoVDf6d9UrghVaS3KZnRaWU2uzXQDsBoQPD5zfP.mid	0			Júpiter, de Os Planetas (The Planets)	Gustav Holst (1874–1934)	classica
+mid/10/56/QmSzPK8M6uGUKf2p6unjrLDnMMiGPTPQrmX845Uvp4L1Xx.mid	2			Minueto de Boccherini (Boccherini's Minuet)	Luigi Boccherini (1743–1805)	classica
+mid/1/49/QmbVjW6JadXxYte5bSRV6SJG2n8MqRPPgeQe5hDK96SMm3.mid	0			Marcha do Príncipe da Dinamarca (Trumpet Voluntary)	Jeremiah Clarke (1674–1707)	classica
+mid/10/48/QmSvXfRbaQtNjmRjXXXutCbTT7DyAzvGT2QievCepmG4nE.mid	0	corte		Os Selvagens (Les Sauvages)	Jean-Philippe Rameau (1683–1764)	classica
+mid/16/41/QmYRtM72oEVxW5bVVtBb1KZVBtMwkuJ7seAi3L4jz8DMCB.mid	0	corte		Dança dos Espíritos Abençoados (Dance of the Blessed Spirits)	Christoph Willibald Gluck (1714–1787)	classica
+mid/5/2/Qmf3sXzfV5eMCBwkx2VYJFfDJTZ6xSNDA65QEibUQzYtKX.mid	0	corte		Che farò senza Euridice, de Orfeu e Eurídice	Christoph Willibald Gluck (1714–1787)	classica
+mid/14/26/QmWjNi2zYLun3ckfsD7NpfznJk5Si2gTfcKGycqk6LBX8T.mid	0	corte		Concerto para Trompete: Finale (Trumpet Concerto)	Joseph Haydn (1732–1809)	classica
+mid/15/30/QmXL49MrTN2x98iQikRVYmr9UgtaDCzqQTAzeV4HphunCZ.mid	0			Serenata de Haydn (Haydn's Serenade)	Roman Hoffstetter (1742–1815)	classica
+mid/3/55/QmdYK53o4RhByfUKq2msSA9uUqUGuZUsPTWzYuwHf2GbQi.mid	0	corte		Sonatina em Dó Maior, Op. 36 nº 1 (Sonatina)	Muzio Clementi (1752–1832)	classica
+mid/10/9/QmSasLybhzWYtYUfzPb6GjDnGBtvZfb3ejWwTbUNDNNMxG.mid	0			Sobre as Ondas (Sobre las olas)	Juventino Rosas (1868–1894)	classica
+mid/10/7/QmS816mqZcUx1aRzqUNHhhBvEGkRWbP3nzGaajZD7jzVEC.mid	0	corte		Oração da Donzela (A Maiden's Prayer)	Tekla Bądarzewska-Baranowska (1823–1861)	classica
+mid/7/20/QmPFxqGAy9S3UhJR8PKBq5KDKkmoisr87quLnepLkFptzv.mid	2	corte		Czardas	Vittorio Monti (1868–1922)	classica
+mid/9/22/QmRGdp8sYMbRiToHg9R93jDHswE76Cuim6NQHF7CJwbMWq.mid	0			Melodia em Fá (Melody in F)	Anton Rubinstein (1829–1894)	classica
+mid/15/32/QmXMUDUhwgtmAWQRN5cYGYQWTDiYzyFtvRmULgV3PepYs8.mid	0	corte		Astúrias, Leyenda (Suite española)	Isaac Albéniz (1860–1909)	classica
+mid/11/6/QmT7zmwJhEHtAuvtiQp4SkPkJjZ38658PeuRX6C4VG3VAz.mid	0			Grande Valsa (Gran Vals)	Francisco Tárrega (1852–1909)	classica
+mid/6/41/QmNRe4STCYez6y1FiZMQtxJFMnjw7GVJSQ1VTSAGX29zDc.mid	2	1-34		Adagietto da Quinta Sinfonia (Symphony No. 5)	Gustav Mahler (1860–1911)	classica
+mid/10/6/QmS754hqDD1utsYKRaa48pwFECj8zUP8DHCDbKukLHzBMr.mid	0			Valsa da Viúva Alegre (The Merry Widow Waltz)	Franz Lehár (1870–1948)	classica
+mid/7/23/QmPhAvchMjTLZuhQH2sWzVFR3uCugUjh9akyizjiy1ck98.mid	0			I Got Rhythm	George Gershwin (1898–1937)	blues
+mid/13/45/QmVTbHXTMBkVYT4fbj5UNHBkcDWtrdERDLTEihzoERTeCh.mid	0	corte		Dança do Bastão, das Danças Romenas (Romanian Folk Dances)	Béla Bartók (1881–1945)	classica
+mid/9/32/QmRM2CYi5MsjyJYa1pTZFBBfD4Rmns6jwWBFpY936PmQbX.mid	0			Plaisir d'Amour	Jean-Paul-Égide Martini (1741–1816)	classica
+mid/3/25/QmdiSGsehNeBDT9q7ubV5HQsM1Na17gXKMHidcEmVVKQmP.mid	0			Branle des Chevaux (Dança dos Cavalos)	Thoinot Arbeau (1519–1595)	dancas
+mid/4/56/QmezGmPM4pe9mQ339eFcEoMG8RN2BzTwbiqSaahNosfVC6.mid	0	corte		La Folia	Arcangelo Corelli (1653–1713)	classica
+mid/13/2/QmV3SKDdpBEfEvHJpLAGxjQEEXLwLRs3y4for4xwuLzxMg.mid	0			Sumer Is Icumen In	Tradicional	dancas
+mid/5/32/QmfMGbZ1mv3PxizTZFHuuLowWWxCv2MHCCP91aaRFyNTe4.mid	0			Palästinalied	Walther von der Vogelweide (1170–1230)	dancas
+mid/12/54/QmUyt27xktXZbMnYxHYFgZRKKQn2L4CmrEMfmVViXxxHQn.mid	0			Douce Dame Jolie	Guillaume de Machaut (1300–1377)	dancas
+mid/10/47/QmSUSvPNsSdn9Ni25KggXFf6Rtyv1s3YA8zQcuPY4gXP6z.mid	0			Seu Lobato Tinha um Sítio (Old MacDonald Had a Farm)	Tradicional	infantil
+mid/1/48/QmbvbZHCCQCfmnguGhRFAFDHt19N2eP1XhupKvfYpsvJCY.mid	0			Hickory Dickory Dock	Tradicional	infantil
+mid/0/48/Qmav3Q4xvegC8SSVv4Mbq2VTKEHgcM3Yb9oAb8j14Uq8TD.mid	0			Here We Go Round the Mulberry Bush	Tradicional	infantil
+mid/5/57/QmfZYZSsZouVC7hYCbURRG3Qcz8D8HtXoWKvgce8JnwK6G.mid	0			This Old Man	Tradicional	infantil
+mid/4/0/Qme1Ln86apHkYpEW9nQbHAo2KqrXL5qcFZd2SdmWi3dkW5.mid	0			The Farmer in the Dell	Tradicional	infantil
+mid/16/33/QmYnBcAvHphE9V3FC1JreQe2ujDrNRLRjTVBTCkj5dBmx4.mid	0			Rock-a-Bye Baby	Tradicional	infantil
+mid/13/0/QmV1PinPi9ELgEhPiDvNpjfAZ3yis2b2YwoMhUUV4rqqCJ.mid	0			Old King Cole	Tradicional	infantil
+mid/16/37/QmYPsXVP3AEBeP3BKYbhfVT3qg7fotQXoTWtmFGMZ9nHuX.mid	0			All the Pretty Little Horses	Tradicional	infantil
+mid/17/30/QmZLU73dyCxZjeqbohQzaBZiCFHTeNEMdTPFNpteHovrGN.mid	0			Teddy Bears' Picnic (O Piquenique dos Ursinhos)	John Walter Bratton (1867–1947)	infantil
+mid/3/28/QmdkjCr2uUUhifbxjeFFQoEjJz8pbv18KmevPJtsud7xgM.mid	0			Sur le Pont d'Avignon (Na Ponte de Avignon)	Tradicional	infantil
+mid/4/6/Qme7exjZFvfpSmEEFq19bH1Tv8r3P9UeToWEcKgQrzRx8E.mid	0			Savez-vous Planter les Choux	Tradicional	infantil
+mid/14/24/QmWHZSjFgiyHUBq9BQCqftqNdmZYvvijNKzcU9qZtaj29c.mid	0			J'ai du Bon Tabac	Tradicional	infantil
+mid/17/50/QmZwLCnUsLWATkLNudrKGAWg3BV1vaQSfdgNZXrVtDtRjY.mid	0			Alle Meine Entchen (Todos os Meus Patinhos)	Tradicional	infantil
+mid/8/9/QmQat7zCtKGMMANcq87cb6ogpmenfZpghtaXNjLnCdq73s.mid	0			Hänschen Klein (O Pequeno Hans)	Tradicional	infantil
+mid/9/11/QmRb8WDQBSWnjXeB1bN9MQV9vfomrQ43FKLsMbHyqhwmYu.mid	0			Fuchs, du hast die Gans gestohlen (Raposa, Você Roubou o Ganso)	Tradicional	infantil
+mid/13/11/QmVbpcjfZYTto6Ye98Kx4vQaBoE8y4CirsM4Hqp3q8cwaj.mid	0			Der Mond ist aufgegangen (A Lua Nasceu)	Johann Abraham Peter Schulz (1747–1800)	infantil
+mid/11/18/QmTEoBbRhPbubPMUi7vrvFB9idThvsd2h6wam27zhj4SmY.mid	0			Summ, summ, summ (Zum, Zum, Zum, Abelhinha)	Tradicional	infantil
+mid/4/49/QmeVi4FCboqWyPy5fQmyCziK3t3KQ8CPPh7jeESKYmaLwG.mid	0			Weißt du, wie viel Sternlein stehen	Tradicional	infantil
+mid/16/57/QmYZ8G9FDV41fcUMoZaUHp1qrSDxxxG3dtfvuJMp5z5jr4.mid	0			Vem kan Segla	Tradicional	folk
+mid/15/37/QmXPZpM9WKzV8aTmFZN12fo8C7Y9nfq2VntszjAUhPutHE.mid	0			Los Pollitos Dicen (Os Pintinhos Dizem)	Ismael Parraguez (1883–1917)	infantil
+mid/17/47/QmZU8ThpaWRg3ErHPm7RGremxR2p7yupPFZzpsidKSQ46U.mid	0			De Colores	Tradicional	folk
+mid/2/24/QmcHmts67TgCVJ6XtcEGR7ExpZV9LKuxV7ALmpEpJo2wPR.mid	0			Un Elefante Se Balanceaba (Um Elefante Se Balançava)	Tradicional	infantil
+mid/2/48/Qmcviutu8cFjr5SydHPZq4Y2rCPP5zQzarx1TakizQkzka.mid	0			Whiskey in the Jar	Tradicional	celta
+mid/16/38/QmYqvUsDstbaH9pGfzRdTf37B4Y4mbJpB7LMsFPQXNbQWL.mid	0			Molly Malone	Tradicional	celta
+mid/13/47/QmVULTddmGabj2b2wfrkwYoYHs7rH2gQVRFHKagGhC4ghM.mid	0			Siúil a Rún	Tradicional	celta
+mid/2/22/QmcGL9DMZvoizv3W4XDTW5ak3rJ4ft8HPEKaEauHpjWk38.mid	0			Finnegan's Wake	Tradicional	celta
+mid/10/5/QmS6vg4Y8gv3HAVKzWCkVXdGvp2PusbFnWv29XDGRSEsbq.mid	0			My Wild Irish Rose	Chauncey Olcott (1858–1932)	celta
+mid/3/42/QmdsXm7tVyZdsPTywJvNFuAfUJSSc7oz4pg4RiHK8vmvyw.mid	0			When Irish Eyes Are Smiling	Ernest Ball (1878–1927)	celta
+mid/0/57/QmaZUp2pgxzHWDe9WhgNWSWAaFMmpeynV4dRBSskXXV37d.mid	0			Too-Ra-Loo-Ra-Loo-Ral	James Royce Shannon (1881–1946)	celta
+mid/12/30/QmULZhQwQNnsg92gWWhJJoTfGBDDPGhdsVLcGp3r4pD2QJ.mid	0			Scotland the Brave	Tradicional	celta
+mid/5/6/Qmf71MKmjSfeQTj8dTB4mwpgU94TtWiwdbDg6eWHnvE11c.mid	0			My Bonnie Lies over the Ocean	Tradicional	celta
+mid/9/32/QmRM7vwVGEyinShAAtdqafvGXstc8eeKkS9JQdMQfwnGen.mid	0			Suo Gân	Tradicional	celta
+mid/9/17/QmReUG33Gfai5HaFYJ1ean6Hk4Xq5VZUrdWZ6uFHxT9fbz.mid	0			Shenandoah	Tradicional	folk
+mid/17/56/QmZzodEZWNJwbD72P5A5GQZ7BJm68SQYhuVBrqqZemA1ng.mid	0			Blow the Man Down	Tradicional	folk
+mid/14/8/QmW9MKgDpjkdnY9aR46Tfz6Zytp5J5TYVu9PxUFNxTVy1T.mid	0			Early One Morning	Tradicional	folk
+mid/10/21/QmSgqs3GaSbccPXW9sDcAaNhs3yQDqqiS3wP7H3uWmoF19.mid	0			Barbara Allen	Tradicional	folk
+mid/13/52/QmVxx4phPE3sDovnoMpm7S5aRe66RzxFG2c6yV1ayBdPDi.mid	0			Oh, Dem Golden Slippers	James A. Bland (1854–1911)	folk
+mid/17/55/QmZYnQqysz4D8DLaf4LbGTBp9tTBrZNbLTm7xkLGZxSSJw.mid	0			Cripple Creek	Tradicional	folk
+mid/10/8/QmS9FS2jjZdGEz2zZbbz8r2kjw62Dnsjq8YsaMHBpDZscb.mid	0			Old Joe Clark	Tradicional	folk
+mid/12/13/QmUcTngHwgCgMwRiMZSNL4D3Nt2yykRzGXy65ywYetDkrA.mid	0			Shady Grove	Tradicional	folk
+mid/3/7/Qmd8hg2TVyudjTAqHcxEYukWrbr6N6pcFYTsgzfUvaJVdv.mid	0			Buffalo Gals	Tradicional	folk
+mid/8/18/QmQEeWFok1TDfYAoHR2HRBJNnw8DNZpoRJ4kqSj2nNW5c8.mid	0			Polly Wolly Doodle	Tradicional	folk
+mid/13/15/QmVdu61ncXj971zpET4xX9EvT314gc1uQgYWgppNb8dLZ3.mid	0			Beautiful Dreamer	Stephen Foster (1826–1864)	folk
+mid/1/17/QmbeUg89QzANz3Hxt8N8tnBnrWuSsh8oF7VaWHuL7deSqf.mid	1			Will the Circle Be Unbroken	Charles H. Gabriel (1856–1932)	folk
+mid/3/13/QmdcZ9iG7t4k4WEbPpTMnvGq5y2PbdTHmjfoKJVNjy374h.mid	0			Shall We Gather at the River (Nós Nos Reuniremos no Rio)	Robert Lowry (1826–1899)	hinos
+mid/7/7/QmP8UVZbJY7y5m4ZesBfmXgbwr487izSeTBW3hP4aDKZsz.mid	0			On Top of Old Smoky	Tradicional	folk
+mid/7/53/QmPXYThZ7sUmjCvd46ggt3U7x6K5RtnLqBcs6NgkAhrFkb.mid	0			Aura Lee	George R. Poulton (1828–1867)	folk
+mid/16/56/QmYzechZFVzucVoN5VMHBftELZgWMAD2K3xKgUsV8fy8ey.mid	0			Streets of Laredo	Tradicional	folk
+mid/12/39/QmUQRqciDHsSEP5gnnT9ssnKUzFqqKU6cZB4YToGg6fj7t.mid	0			Cindy	Tradicional	folk
+mid/6/56/QmNzrF6FMcZTdo8HtSo4ioZeWjB6P1UNUMuyfcFNHSpkRC.mid	0			Sweet Betsy from Pike	Tradicional	folk
+mid/9/53/QmRXc3pTTp24jgSZCPbH3voBQaF96ohvCU2BdQYdonFhW9.mid	0			In the Sweet By and By (No Doce Porvir)	Joseph Philbrick Webster (1819–1875)	hinos
+mid/14/57/QmWZsWJXyMaWV1DySQRakfHar1wu6HjxQb9YS2YTDVrP4R.mid	0			Taps	Daniel Butterfield (1831–1901)	folk
+mid/17/15/QmZdhT3x5LFzwCmAYGDjnnPuGJ29Vd5ZzZjBTLLBtypF32.mid	0			Let Me Call You Sweetheart	Leo Friedman (1869–1927)	folk
+mid/14/40/QmWrHNTjwFBpK96w8iLdtRn6HR1d8Jz7rU7kq7bx9NoVzR.mid	0			Sweet Adeline	Harry Armstrong (1879–1951)	folk
+mid/7/14/QmPCKaeom4pne2kHeMQhjRWKqMbovLdb9Sv6iQX4PjS2Wu.mid	0			Pack Up Your Troubles	Felix Powell (1878–1942)	folk
+mid/14/39/QmWQ6YzuoGZt3BS1mPJFW2kqxpu5o5eq4vxDNLUekDFDAW.mid	0			It's a Long Way to Tipperary	Jack Judge (1878–1938)	folk
+mid/6/9/QmNaj7gXR2hiHBJmH9ToEHny8uWvweGkXAcuDvhPNPpHCU.mid	0			Makin' Whoopee	Walter Donaldson (1893–1947)	blues
+mid/11/40/QmTrf9UqB1LLaVs5nMqWYMsmXbpLYXwi4jcoUQrwDVSQo5.mid	0	corte		Marcha Colonel Bogey	Kenneth J. Alford (1881–1945)	classica
+mid/4/34/QmeNydWgWJngd8ixAk674B7r1Jjn1qheYHr6TA38kwAx6w.mid	0			The Stars and Stripes Forever	John Philip Sousa (1854–1932)	classica
+mid/0/15/Qmad5NwjVKDYA4aP3t4kPMaWVwELkbGtjtjM4ixDNTYJ5x.mid	0	corte		Washington Post March	John Philip Sousa (1854–1932)	classica
+mid/9/31/QmRmQm1QDj5cWioMwubTFjdTTSLWvQY1NeAJ7mACfNXLTX.mid	0			The Liberty Bell	John Philip Sousa (1854–1932)	classica
+mid/0/29/QmaKH3EfZvEg5rXGteHsLdKQkT7Nsv43zkcMNotRbkrhDK.mid	0			Funiculì, Funiculà	Luigi Denza (1846–1922)	folk
+mid/11/46/QmTusG22MfU9FuCM35ff7SmfRFUiXz53yHnd8sWpKF5EtT.mid	0			Torna a Surriento (Volta a Sorrento)	Ernesto De Curtis (1875–1937)	folk
+mid/14/8/QmW9Ud1Aymm2owX7PKhCUeXyAojjd6PWwJwnA8dGZNWWGR.mid	0			Ciribiribin	Alberto Pestalozza (1851–1934)	folk
+mid/14/3/QmW43omMfGQV7V4fwhgXnhPT6wFHV1wTDDCfjdpvBYhs5Z.mid	0			'O Surdato 'Nnammurato (O Soldado Enamorado)	Enrico Cannio (1874–1949)	folk
+mid/0/38/QmaqBmF9QPueMME13ygyy8dVMPNsvDTffe3oqd8QQf1s1W.mid	0			Vieni sul Mar	Tradicional	folk
+mid/14/49/QmWVpuByKqBL4uZJPYinVo1F5KXn4Vaae6eiYxjVgwxsaz.mid	0			Malhão	Tradicional	folk
+mid/9/57/QmRZkKndMDyhC4xoT5UgCprn4eRKg4MWQeRF5iTU1Fyc9W.mid	0	corte		España Cañí	Pascual Marquina Narro (1873–1948)	folk
+mid/2/45/QmcTuxMv9CixtwB54RHSNK1is8Fu6PSoNzMQBZnossEcTu.mid	0			La Cucaracha (A Barata)	Tradicional	folk
+mid/7/11/QmPbo2bC9WPXQvsgJdSKFuJquXxd3ru4WgHzkKzaoMeJji.mid	0			Las Mañanitas	Tradicional	folk
+mid/8/42/QmQsatMphdKWKY5BaFBNJAuZAGpMfpejzAzsRdRFmddYvV.mid	0			Jarabe Tapatío (Dança do Chapéu Mexicano)	Tradicional	folk
+mid/17/51/QmZWjKAuzEYAzR9FSwCQPZbjQQLjbJSJ8PiSvtaiXQ1UgE.mid	0			El Cóndor Pasa (O Condor Passa)	Daniel Alomía Robles (1871–1942)	folk
+mid/10/6/QmS7meKF4A3AvSbxmJ5fM7JDbdY4LZfLjj78vBcCwbnAVa.mid	0			La Cumparsita	Gerardo Matos Rodríguez (1897–1948)	folk
+mid/15/48/QmXvJAqPSFc2QR8KTyijNqZqxdWr4rxTaTd2Z48MFmuf2e.mid	0			Kalinka	Ivan Larionov (1830–1889)	folk
+mid/15/1/QmX2yYGNsGGodgikzmxyTxFPNJPEwBUeftJDq1z9FL5cxn.mid	0			Olhos Negros (Dark Eyes, Ochi chyornye)	Florian Hermann (1822–1892)	folk
+mid/4/49/QmeVLxk3kfsGBG3NHKLQ5jiKtpD2LaUQxVbzGUuwuH287a.mid	0			Os Barqueiros do Volga (Song of the Volga Boatmen)	Tradicional	folk
+mid/2/38/QmcqbjNx8jUxZmPyLiSu6RZwkoj3TxCuXWgV4MrhNxnuNP.mid	0			Duas Guitarras (Two Guitars, Dve gitary)	Tradicional	folk
+mid/7/15/QmPdYZGPW3STzAFPGhmVAr3mVTgHEB1t8noLmF56bQHr1B.mid	0			Troika	Tradicional	folk
+mid/1/48/QmbvRx7FyCrAJcH9Eev3cqtwiHRrPd35RCUPMyyLgVoXBi.mid	0			Nas Colinas da Manchúria (On the Hills of Manchuria)	Ilya Shatrov (1879–1952)	folk
+mid/13/17/QmVeC7QSh2V2vaY2Ndf6fUbDuRJBSYhh8MbMTytiuoqHUr.mid	0			Suliko	Tradicional	folk
+mid/11/55/QmTYdVS6vJGmZg536y5yQ2Qe5rd8vrMgoo4yrxpGTKuXdo.mid	0			Canção de Ninar de Takeda (Takeda no Komoriuta)	Tradicional	folk
+mid/8/57/QmQZuf7A6ut75uMW7khTL2C3sLPcTXnYzyyxxUkJh7yCMV.mid	0			Arirang	Tradicional	folk
+mid/6/56/QmNz39utyfxG4PfDPaYjRSsmEFdrSFvnCgUve1Z4wksbPd.mid	0			Mo Li Hua (Flor de Jasmim)	Tradicional	folk
+mid/6/23/QmNhHYztSTibLvkuoRqH3jsGtbAvTcw6vAhFTZrm8Euwki.mid	0			Hatikvah (Hino de Israel)	Samuel Cohen (1870–1940)	folk
+mid/10/55/QmSYkoSQ6KhRQbSecp4fpPiyS36qKfMQpLHHsemms5PPsz.mid	0			Hevenu Shalom Aleichem	Tradicional	folk
+mid/10/13/QmScEFxfFHKB1wtEHXnnqgo1WNLvNyDTtomyffup9k8d7b.mid	0			Raisins and Almonds (Rozhinkes mit Mandlen)	Abraham Goldfaden (1840–1908)	folk
+mid/10/17/QmSehyHXnSuzYsG9Cw2oiLfizh85CPLAHeQAQqr9HvPGY2.mid	0			A Internacional (L'Internationale)	Pierre De Geyter (1848–1932)	folk
+mid/2/40/QmcrzRfeD54qzUgDFhL9JxbZHGkZAUEwYCLhMmrcekXag4.mid	0			Muss i Denn	Tradicional	folk
+mid/7/56/QmPzNmyeMzyKztsLgiVzqie3oNfA1jb9sEBuknvv8aDrys.mid	0			A Lorelei (Die Lorelei)	Friedrich Silcher (1789–1860)	folk
+mid/0/10/QmaAGSpzDm2w8YyvyAcuC7BVRgyNhokvMuJrua41qAq9o5.mid	0			Die Gedanken Sind Frei	Tradicional	folk
+mid/3/51/QmdWsiA2x7673m2xZnJfGczcko8DXf9nuN7RzU5U3dixEh.mid	0			Du, du liegst mir im Herzen	Tradicional	folk
+mid/17/22/QmZGRPjBwPJ3tLodmRsPLmYPmkvGPv7iNrrEUh7zyHaoE9.mid	0			Jerusalém (Jerusalem)	Hubert Parry (1848–1918)	hinos
+mid/3/47/QmdUTDoFGhzX4tzVPKdeC8Jo36hP18JT7GUD5FXcUAaWXq.mid	0			Waltzing Matilda	Christina Macpherson (1864–1936)	folk
+mid/11/26/QmTjWJGaDmG8jSKXKRCghKCx2bMuErJBKXjHKHcWCYuVZB.mid	0			Du gamla, du fria (Hino da Suécia)	Tradicional	folk
+mid/9/37/QmRPb5SbvAGLy2Ryc7ZR56ChHafBvzPG9JaZdSrERhtAWM.mid	0			Nkosi Sikelel' iAfrika (Hino da África do Sul)	Enoch Sontonga (1873–1905)	hinos
+mid/7/46/QmPu3oEnZzSpyTCqRDEtf3u7jtCBeHzjV2Ed7VpUVBFBdx.mid	0			Himnusz (Hino da Hungria)	Ferenc Erkel (1810–1893)	folk
+mid/13/50/QmVw4yinj8usvu9Z9Ss3viDwsW5iCvXGoKYqRBQCEtvSpo.mid	0			Aloha 'Oe	Liliuokalani (1838–1917)	folk
+mid/0/32/QmaMV3wUm2WygxdebDyBzKb8kD53dmT3WwV5c4crc55FZX.mid	0			Bate o Sino (Jingle Bells)	James Lord Pierpont (1822–1893)	natal
+mid/1/19/Qmbfi4fXSTYExs7ZzvVsp2Aj41ZVydCrTHdcp3EvRzkqNe.mid	0			Os Três Reis Magos (We Three Kings)	John Henry Hopkins Jr. (1820–1891)	natal
+mid/15/30/QmXLmKciAk4r3B5sRdkWb5yvhzxqzDEFBDXRD46ZoE5739.mid	0			Eu Vi Três Navios (I Saw Three Ships)	Tradicional	natal
+mid/9/14/QmRChHQwCxi8t74FgjvutsR8oxsQ4vTFiZ1WPEzFqkDzJH.mid	0			O Azevinho e a Hera (The Holly and the Ivy)	Tradicional	natal
+mid/1/42/QmbsVRZYvySYNZSMWbGqxtpVngw5Av4D6smhHSAD2bpvdU.mid	0			Coventry Carol	Tradicional	natal
+mid/1/37/QmbPW28QA1sczP2FbV32Qg1otTzb8wYswKiSkzKV1BWaqr.mid	0			In Dulci Jubilo	Tradicional	natal
+mid/4/1/Qme2wYVtB2zAq7dPM1Tw9bGfzdP5D1WkgVBcRDEMTXL9K9.mid	0			O du fröhliche (O Sanctissima)	Tradicional	natal
+mid/4/0/Qme1BFxLPwxUDRTUmwdSw3gZcD3vE6dMy7ANU6AMfzid8Z.mid	0			Kling, Glöckchen	Tradicional	natal
+mid/2/24/QmcHBzYoSqymXz5gUAuRZTd6HoorP2atbx3xEFxeg9tjAV.mid	0			Ihr Kinderlein, kommet (Vinde, Ó Crianças)	Johann Abraham Peter Schulz (1747–1800)	natal
+mid/3/32/QmdMMfxHDKfXYT8nB139UZstBA1abnS6AEqbuWh5kbmfsD.mid	0			Maria durch ein Dornwald ging	Tradicional	natal
+mid/14/52/QmWxH9C1XkaiVDjKnNGL5Yo4ez6mquuRwpFVj2aLpqAQ2C.mid	0			Schneeflöckchen, Weißröckchen (Floquinho de Neve)	Tradicional	natal
+mid/7/0/QmP1EzNXxado7MxbGoH5YwSLtWzGUdnvSdSPPPc9kstBNv.mid	0			Süßer die Glocken nie klingen	Tradicional	natal
+mid/2/39/QmcQjGaP8BDvRr3AiMZYXhU58xPPpJbkF6RHuzwLV2DgKx.mid	0			Il est né, le divin enfant (Nasceu o Menino Divino)	Tradicional	natal
+mid/10/39/QmSQgFRq9mHhyHjnEBa7h82r7P3UPPPbyx23Ns6R2BUdHv.mid	0			Patapan	Tradicional	natal
+mid/4/8/Qme9sk21vQb6iQTCXbU4GQga86XcVg6WGa57UVeYRwst8G.mid	0			Un Flambeau, Jeannette, Isabelle	Tradicional	natal
+mid/11/51/QmTWpNRdwjAeTAxToffpXNiUGV14LpPxzjZrumerK6PaMT.mid	0			Entre le Bœuf et l'Âne Gris	Tradicional	natal
+mid/12/4/QmU5kYq8xZEq6Na3BePwgtx6nrueGMpsUQgnVAJwYizatX.mid	0			Campana sobre Campana (Sino sobre Sino)	Tradicional	natal
+mid/14/11/QmWbCM9fA9CxRG762u5vJJ2cycGvk8L7ysCcpFZptH49z8.mid	0			A la Nanita Nana	José Ramón Gomis (1856–1939)	natal
+mid/13/34/QmVNot4gJNRysq7NMdDqdgezrRVWPG2wzymhkCXMqZxS5e.mid	0			Tu scendi dalle stelle (Tu Desces das Estrelas)	Alphonsus Maria de' Liguori (1696–1787)	natal
+mid/13/26/QmVjX1KFbB8gpguEkrmno67VeUavbA8DVUdvRtG2ZDnpEj.mid	0			Up on the Housetop	Benjamin Hanby (1833–1867)	natal
+mid/3/53/QmdXgtUVgvpwYfM4Vx2JSxPNZzjKBdBQ8zqhWeYQD2MaFU.mid	0			Sussex Carol	Tradicional	natal
+mid/16/29/QmYKfzPUX3Rv2kxkjS1aHBh54fpngxGcfNbgEEiwuZsHa5.mid	0			Personent Hodie	Tradicional	natal
+mid/13/5/QmV6h31a39r7hQvwfRkfwkyXB95a9bi5ARC14VTZH5Fme5.mid	0			Rise Up, Shepherd, and Follow	Tradicional	natal
+mid/16/13/QmYcKAtefpNQVQe4jn1xHp3wN8ZRQ41tMdWvNNFBNQwcXz.mid	0			Sing We Now of Christmas	Tradicional	natal
+mid/4/6/Qme7HrxtPHFtf4R6RJnKqQT9DuHXcvZBMD1gdMee8RXgUy.mid	0			Still, Still, Still	Tradicional	natal
+mid/2/11/QmcbrXmxTQhgZbjRwGLjX7MgSETgivgKXqNHVP7BBs26MY.mid	1			Hajej, Nynej (Rocking Carol)	Tradicional	natal
+mid/13/26/QmVjGRuKGuSDy8UKeZRS9DuwZMuDoTw5DTzGRBuJ195CYr.mid	0			Infant Holy, Infant Lowly	Tradicional	natal
+mid/11/7/QmT8fRXBJfTJpJYPYpUhZytdRqSUrXxc7ijnParWjoZuNY.mid	0	corte		March of the Toys (Marcha dos Brinquedos)	Victor Herbert (1859–1924)	natal
+mid/6/34/QmNNGyeuY3Hb6nwXz2jGXc5KXLJ8QQz8hSYtRiwe5955zh.mid	2			Over the River and Through the Wood	Tradicional	natal
+mid/2/57/QmcZSvcvKQLUnjFYX7TRnCFpHDeCTSczsuJSxr3hesysGu.mid	0			Bunessan (Morning Has Broken)	Tradicional	hinos
+mid/17/15/QmZd9ecjtrJZmFeRQMG7HkioquegtKhDCNgDJd9B9Pzs8f.mid	0			Tudo a Ti, Jesus (I Surrender All)	Winfield Scott Weeden (1847–1908)	hinos
+mid/2/51/QmcWuHWBQJwASExQi9qC11ZUeRHnSxU6Dxti5B5Bbgod78.mid	0			Descansando nos Eternos Braços (Leaning on the Everlasting Arms)	Anthony Johnson Showalter (1858–1924)	hinos
+mid/0/53/QmaXyQHpDtid6epG6RUG9do4durXkJPbDvFaFwjAns3xp9.mid	0			Há Poder no Sangue (There Is Power in the Blood)	Lewis E. Jones (1865–1936)	hinos
+mid/14/8/QmW918TYUyftbzkdG1WNSk8LnDJc64v498u4B5gdBKY2cM.mid	0			Agora Demos Graças a Deus (Nun danket alle Gott)	Johann Crüger (1598–1662)	hinos
+mid/13/28/QmVkN331msDqvpTR6s71j291HuGDqzVLqsaR5i6VjfeASK.mid	0	5-36		Pineapple Rag	Scott Joplin (1867–1917)	blues
+mid/11/5/QmT6yLeUtfrkcoyhpYbkRoZkuTWj4AtnPcrbF9W3a4fTxn.mid	0	41-56		Stoptime Rag	Scott Joplin (1867–1917)	blues
+mid/7/3/QmP459Gg8em3qE6QpfaoCogABdTCaPp16WSM2ZP41nUu4o.mid	0	33-64		Frog Legs Rag	James Scott (1885–1938)	blues
+mid/5/39/QmfQUCzMimagAnE27ef1xcaVy8NykmgZhc4GzcEkgvvoUr.mid	0	7-56		Dança de Anitra, de Peer Gynt (Anitra's Dance)	Edvard Grieg (1843–1907)	classica
+mid/7/35/QmPoj6zKDNUGjrWrSY4bRy5PxhdQCgsKZbLRVs7iQ2K51Y.mid	0	3-24		Concerto para Violino em Mi menor (Violin Concerto in E minor)	Felix Mendelssohn (1809–1847)	classica
+mid/12/34/QmUNffoAWtKUNdsqvufANfU6MmfYoUaqTdu33y6EY1QPCD.mid	15			E lucevan le stelle, de Tosca	Giacomo Puccini (1858–1924)	classica
+mid/15/3/QmX4y9HqzeCv1rTcbd5dCjkJKEC5yyjNagY3VRm6MPqyHp.mid	0	41-56		Fantasia-Improviso: tema lento (Fantaisie-Impromptu)	Frédéric Chopin (1810–1849)	classica
+mid/1/9/QmbaZ4g2eRmf7DisrQA8J52PdLvhinsXF2XeXqr8NDJDzv.mid	0	1-16	55	Lágrima	Francisco Tárrega (1852–1909)	classica
+mid/8/36/QmQpYnSgWdZyuqx7dsdwh9DQo7or7f1agVLjqsoK6UyNfo.mid	0			Melodia, do Álbum para a Juventude (Melodie)	Robert Schumann (1810–1856)	classica
+mid/7/10/QmPAiAnfCj6XrH3ofvRLy5yjCQbidz8WoCAb738C2v2NtQ.mid	0	23-54		Concerto para Piano nº 21: Andante (Elvira Madigan)	Wolfgang Amadeus Mozart (1756–1791)	classica
+mid/12/35/QmUomeFjMFCuMGwH8zf66aTZh3cK5dQAMs2zVEEZP8AcVv.mid	3	corte		Odeon	Ernesto Nazareth (1863–1934)	brasileira
+mid/1/18/QmbEMJAoHhACXi2sx18zABPy51zSeZLAPmkMAs8Le3wncA.mid	0	corte		Corta-Jaca (Gaúcho)	Chiquinha Gonzaga (1847–1935)	brasileira
+mid/0/57/QmaZw5S1V4ZLCS2FPLuw3GP7L9dEP3Bp1oZzcje6bBFaeT.mid	0	corte		Atraente	Chiquinha Gonzaga (1847–1935)	brasileira
+mid/17/8/QmZ9wLTPeRctVcYYZS3AYKjmmd2ZGKYm6QGkLinMN2xjW5.mid	0			Ave Maria de Lourdes (Immaculate Mary)	Tradicional	hinos
+mutopia/JoplinS/EliteSyncopations	0	corte		Elite Syncopations	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/original	0	5-20		Original Rags	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/magnetic	0	corte		Magnetic Rag	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/WallStreetRag	0	21-36		Wall Street Rag	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/sugar-cane	0	37-52		Sugar Cane	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/SomethingDoing	0	corte		Something Doing	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/a-breeze-from-alabama	0	21-36		A Breeze from Alabama	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/sun-flower-slow-drag	0	5-20		Sunflower Slow Drag	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/search	0	5-20		Search-Light Rag	Scott Joplin (1867–1917)	blues
+mutopia/JoplinS/eugenia	0	5-20		Eugenia	Scott Joplin (1867–1917)	blues
+mutopia/TurpinT/turpin	0	corte		The St. Louis Rag	Tom Turpin (1871–1922)	blues
+mutopia/HunterC/PossumAndTaters	0	corte		Possum and Taters	Charles Hunter (1876–1906)	blues
+mutopia/BachJS/BWV1056/arioso	0	corte		Arioso, BWV 1056	Johann Sebastian Bach (1685–1750)	classica
+mutopia/BachJS/BWV208/Sheep	2			Ovelhas Podem Pastar em Paz (Sheep May Safely Graze)	Johann Sebastian Bach (1685–1750)	classica
+mutopia/BachJS/BWV996/bourree	0			Bourrée em Mi menor, BWV 996 (Bourrée in E minor)	Johann Sebastian Bach (1685–1750)	classica
+mutopia/BachJS/BWV1031/bach_siciliano_bmv_1031	0			Siciliana, BWV 1031 (Siciliano)	Johann Sebastian Bach (1685–1750)	classica
+mutopia/LisztF/S.172/liszt-consolation-no3	0	corte		Consolação nº 3 (Consolation No. 3)	Franz Liszt (1811–1886)	classica
+mutopia/RameauJP/tambourin	0			Tambourin, de Rameau	Jean-Philippe Rameau (1683–1764)	classica
+mutopia/RameauJP/sauvages	0	corte		Os Selvagens, das Índias Galantes (Les Sauvages)	Jean-Philippe Rameau (1683–1764)	classica
+mutopia/GiordanoG/caromioben	0	corte		Caro mio ben	Tommaso Giordani (1733–1806)	classica
+mutopia/MooreT/lrose	0	corte		A Última Rosa do Verão (The Last Rose of Summer)	Tradicional	celta
+mutopia/MozartWA/KV626/dies_irae	0			Dies Irae, do Réquiem de Mozart	Wolfgang Amadeus Mozart (1756–1791)	classica
+mutopia/MozartWA/KV331/KV331_1_1_tema	0			Sonata em Lá Maior, K 331: Tema (Andante grazioso)	Wolfgang Amadeus Mozart (1756–1791)	classica
+mutopia/TchaikovskyPI/O39/16OldFrenchSong	0			Velha Canção Francesa (Old French Song)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mutopia/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers	0			Marcha dos Soldadinhos de Madeira (March of the Wooden Soldiers)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mutopia/TchaikovskyPI/O39/01MorningPrayer	0			Prece da Manhã (Morning Prayer)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mutopia/TchaikovskyPI/dansenapolitaine	0			Dança Napolitana, de O Lago dos Cisnes (Swan Lake: Neapolitan Dance)	Pyotr Ilyich Tchaikovsky (1840–1893)	classica
+mutopia/FaureG/O56/faure_dolly_berceuse	0	corte		Berceuse, da Suíte Dolly (Dolly)	Gabriel Fauré (1845–1924)	classica
+mutopia/BishopHR/homeshome	0			Lar, Doce Lar (Home, Sweet Home)	Henry Rowley Bishop (1786–1855)	folk
+mutopia/HolstGT/Thaxted	0			Júpiter: hino de Os Planetas (Thaxted, I Vow to Thee, My Country)	Gustav Holst (1874–1934)	classica
+mutopia/StraussJJ/O324/blitz	0	corte		Polca do Trovão e do Raio (Unter Donner und Blitz, Thunder and Lightning)	Johann Strauss II (1825–1899)	classica
+mutopia/BeethovenLv/O13/pathetique-3	0	corte		Sonata Patética: Rondó (Pathétique)	Ludwig van Beethoven (1770–1827)	classica
+mutopia/BeethovenLv/O50/Romanze_Opus50	0	corte		Romance em Fá, Op. 50 (Romance No. 2)	Ludwig van Beethoven (1770–1827)	classica
+mutopia/AdamA/giselle	0			Giselle: Pas de deux	Adolphe Adam (1803–1856)	classica
+mutopia/Mendelssohn-BartholdyF/O19/Lieder-ohne-Worte-Venetianisches-Gondellied-Op19-No6	0			Canção do Gondoleiro Veneziano, Op. 19 nº 6 (Venetianisches Gondellied)	Felix Mendelssohn (1809–1847)	classica
+mutopia/SousaJP/KingCotton	0	17-32		King Cotton	John Philip Sousa (1854–1932)	classica
+mutopia/SchubertF/D733/SchubertF-D733-1-TroisMarches	1	corte		Marcha Militar nº 1 (Marche militaire)	Franz Schubert (1797–1828)	classica
+mutopia/SchubertF/D257/SchubertF-D257-Heidenroeslein	0			Rosinha do Prado (Heidenröslein)	Franz Schubert (1797–1828)	classica
+mutopia/SchubertF/D899/SchubertF-D899-3-Impromptu	0			Improviso em Sol bemol, Op. 90 nº 3 (Impromptu)	Franz Schubert (1797–1828)	classica
+mutopia/SchubertF/D935/SchubertF-D935-2-Impromptu	0	corte		Improviso em Lá bemol, Op. 142 nº 2 (Impromptu)	Franz Schubert (1797–1828)	classica
+mutopia/SchubertF/D817/Ungarische	0	corte		Melodia Húngara, D 817 (Ungarische Melodie)	Franz Schubert (1797–1828)	classica
+mutopia/SchubertF/D328/Erlkoenig	0			O Rei dos Elfos (Erlkönig)	Franz Schubert (1797–1828)	classica
+mutopia/SchubertF/D118/gretchen	0			Gretchen na Roca de Fiar (Gretchen am Spinnrade)	Franz Schubert (1797–1828)	classica
+mutopia/BrahmsJ/O118/intermezzo	0	1-16		Intermezzo em Lá Maior, Op. 118 nº 2	Johannes Brahms (1833–1897)	classica
+mutopia/ChopinFF/O28/Chop-28-15	0	1-19		Prelúdio da Gota d'Água, Op. 28 nº 15 (Raindrop Prelude)	Frédéric Chopin (1810–1849)	classica
+mutopia/ChopinFF/O33/Mazurka-Op33-No1	0			Mazurca Op. 33 nº 1 (Mazurka)	Frédéric Chopin (1810–1849)	classica
+mutopia/ChopinFF/O6/Mazurka-Op6-No1	0	corte		Mazurca Op. 6 nº 1 (Mazurka)	Frédéric Chopin (1810–1849)	classica
+mutopia/GriegE/O46/02-lamortdase	0	corte		A Morte de Åse, de Peer Gynt (Åses Tod)	Edvard Grieg (1843–1907)	classica
+mutopia/SchumannR/O15/SchumannOp15No01	0			De Países e Povos Distantes (Von fremden Ländern und Menschen)	Robert Schumann (1810–1856)	classica
+mutopia/SatieE/gymnopedie_1	0			Gymnopédie nº 1	Erik Satie (1866–1925)	classica
+mutopia/SatieE/gymnopedie_2	0			Gymnopédie nº 2	Erik Satie (1866–1925)	classica
+mutopia/SatieE/gymnopedie_3	0			Gymnopédie nº 3	Erik Satie (1866–1925)	classica
+mutopia/BurgmullerJFF/O100/25EF-02	0	corte		Arabesque de Burgmüller, Op. 100 nº 2 (L'Arabesque)	Friedrich Burgmüller (1806–1874)	classica
+mutopia/BurgmullerJFF/O100/25EF-15	1	corte		Balada de Burgmüller, Op. 100 nº 15 (Ballade)	Friedrich Burgmüller (1806–1874)	classica
+mutopia/JamesJ/henwlad	0			Hen Wlad Fy Nhadau (Hino do País de Gales, Land of My Fathers)	James James (1833–1902)	celta
+mutopia/MorleyT/O_Mistress_Mine	0			O Mistress Mine	Thomas Morley (1557–1602)	dancas
+commons/Anthem of Ukraine.mid	0			Hino da Ucrânia (Shche ne vmerla Ukraina)	Mykhailo Verbytsky (1815–1870)	folk
+commons/The Thunderer by John Philip Sousa.mid	0			O Trovejante (The Thunderer)	John Philip Sousa (1854–1932)	classica
+commons/Advance Australia Fair.mid	0			Hino da Austrália (Advance Australia Fair)	Peter Dodds McCormick (1833–1916)	folk
+commons/Greek national anthem.mid	0			Hino da Grécia (Hino à Liberdade, Hymn to Liberty)	Nikolaos Mantzaros (1795–1872)	folk
+commons/Land der Berge, Land am Strome.mid	0			Hino da Áustria (Land der Berge, Land am Strome)	Johann Baptist Holzer (1753–1818)	folk
+commons/He's got the whole world in his hands.mid	0			O Mundo Inteiro em Suas Mãos (He's Got the Whole World in His Hands)	Tradicional	blues
+commons/Le temps des cerises.mid	0			O Tempo das Cerejas (Le Temps des Cerises)	Antoine Renard (1825–1872)	folk
+commons/Tinsagu nu Hana.mid	0			Tinsagu nu Hana (Flor de Bálsamo)	Tradicional	folk
+commons/The Flowers of the Forest (unornamented).mid	0			The Flowers of the Forest	Tradicional	celta
+commons/Gavotte-Martini.MID	0	corte		Gavota do Padre Martini (Gavotte)	Giovanni Battista Martini (1706–1784)	classica
+commons/"Palm Leaf Rag" (1903), by Scott Joplin.mid	0	corte		Palm Leaf Rag	Scott Joplin (1868–1917)	blues
+commons/Bees Wax Rag.mid	0	corte		Bees Wax Rag	Harry J. Lincoln (1878–1937)	blues

@@ -1,14 +1,17 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { saveAll } from '../library/acervo.ts'
-import { addDays } from '../coach/days.ts'
+import { addDays, fromKey } from '../coach/days.ts'
 import { AccountCard } from '../components/AccountCard.tsx'
 import { HarpPicker } from '../components/HarpPicker.tsx'
-import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
-import type { MelodicaKeys } from '../music/instrument.ts'
-import type { FluteSystem } from '../music/recorder.ts'
+import { Icon } from '../components/Icon.tsx'
+import { Photo } from '../components/Photo.tsx'
+import { Prop, type PropName } from '../components/Prop.tsx'
+import { enterRoom } from '../components/room.ts'
+import { buildHarp } from '../music/harmonica.ts'
+import { INSTRUMENT_IDS, INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
 import { go } from '../router.ts'
 import { pushState, test, turnOff, turnOn, type PushProblem } from '../push.ts'
-import { exportData, importData } from '../store/db.ts'
+import { exportData, importData, type Settings } from '../store/db.ts'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 
@@ -23,8 +26,57 @@ function Check({ on, onChange, children, disabled }: { on: boolean; onChange: (o
   return <label className="keep"><input type="checkbox" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span>{children}</span></label>
 }
 
+/** O que o app sabe sobre cada instrumento da pessoa, em poucas palavras. */
+const TOLD: Record<InstrumentId, (s: Settings) => string> = {
+  gaita: (s) => `Em ${buildHarp(s.harp).label.name}`,
+  flauta: (s) => `Soprano, digitação ${s.flute === 'german' ? 'germânica' : 'barroca'}`,
+  escaleta: (s) => `${s.keys} teclas`,
+}
+
+/** O título já diz como está agora: quase sempre a pessoa só quer conferir. */
+function Panel({ of, title, now, children }: { of: PropName; title: string; now: string; children: ReactNode }) {
+  return (
+    <section className="panel">
+      <header><Prop of={of} /><div><h2>{title}</h2><p>{now}</p></div></header>
+      {children}
+    </section>
+  )
+}
+
+/** Poucas opções ficam todas à vista, sem abrir lista. */
+function Pick<T extends string | number>({ label, unit, value, of, onPick }: { label: string; unit?: string; value: T; of: (readonly [T, string])[]; onPick: (v: T) => void }) {
+  return (
+    <fieldset className="pick">
+      <legend>{label}</legend>
+      <div className="segmented">
+        {of.map(([v, name]) => <label key={v}><input type="radio" name={label} checked={v === value} onChange={() => onPick(v)} /><span>{name}{unit && <span className="unseen"> {unit}</span>}</span></label>)}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Hora e minuto em 24 horas: o campo do navegador segue a língua dele, e podia mostrar "7 PM". */
+function Clock({ value, onPick }: { value: string; onPick: (v: string) => void }) {
+  const [h, m] = value.split(':') as [string, string]
+  const minutes = [...new Set(['00', '15', '30', '45', m])].sort()
+  return (
+    <span className="clock" role="group" aria-labelledby="hora">
+      <select aria-label="Hora" value={h} onChange={(e) => onPick(`${e.target.value}:${m}`)}>{Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((v) => <option key={v}>{v}</option>)}</select>
+      <b aria-hidden="true">:</b>
+      <select aria-label="Minuto" value={m} onChange={(e) => onPick(`${h}:${e.target.value}`)}>{minutes.map((v) => <option key={v}>{v}</option>)}</select>
+    </span>
+  )
+}
+
+const DATE = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })
+/** Os próximos três meses, por extenso. */
+function Day({ value, first, onPick }: { value: string; first: string; onPick: (day: string) => void }) {
+  const list = Array.from({ length: 92 }, (_, i) => addDays(first, i))
+  return <select value={value} onChange={(e) => onPick(e.target.value)}>{list.map((d) => <option key={d} value={d}>{DATE.format(fromKey(d)).replaceAll('.', '')}</option>)}</select>
+}
+
 export function SettingsScreen() {
-  const { settings, set, attempts, practice, today, reload } = useStore()
+  const { settings, set, instrument: { id: inst }, attempts, practice, today, reload } = useStore()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [data, setData] = useState('')
@@ -79,120 +131,102 @@ export function SettingsScreen() {
     }
     setSaving(null)
   }
+  const days = DAYS.filter(([d]) => reminder.days.includes(d)).map(([, name]) => name.toLowerCase())
   return (
     <div className="settings">
-      <header className="page-head"><h1>Ajustes</h1></header>
+      <h1>Ajustes</h1>
 
-      <section className="card">
-        <h2 id="harp">Instrumento</h2>
-        <InstrumentPicker />
-        {settings.instrument === 'gaita' && (
-          <>
-            <HarpPicker value={settings.harp} onPick={(harp) => set({ harp })} labelledBy="harp" />
-            <p className="hint">A tablatura é a mesma em todas. O que muda é a altura das notas.</p>
-          </>
-        )}
-        {settings.instrument === 'flauta' && (
-          <>
-            <label className="field"><span>Digitação da flauta</span>
-              <select value={settings.flute} onChange={(e) => set({ flute: e.target.value as FluteSystem })}>
-                <option value="german">Germânica, como a YRS-23</option>
-                <option value="baroque">Barroca, como a YRS-24B</option>
-              </select>
-            </label>
-            <p className="hint">Na germânica, o furo 5 é menor que o 4. Na barroca, é o contrário.</p>
-          </>
-        )}
-        {settings.instrument === 'escaleta' && (
-          <label className="field"><span>Teclas da escaleta</span>
-            <select value={settings.keys} onChange={(e) => set({ keys: Number(e.target.value) as MelodicaKeys })}>
-              <option value={32}>32 teclas</option>
-              <option value={37}>37 teclas</option>
-            </select>
-          </label>
-        )}
-        <button className="quiet" onClick={() => go('microfone')}>Tocar livre e testar o ouvido</button>
-      </section>
-
-      <AccountCard />
-
-      <section className="card">
-        <h2>Lembretes</h2>
-        <Check on={reminder.on} disabled={busy} onChange={(on) => void toggle(on)}>Avisar quando for hora de treinar</Check>
-        <label className="field"><span>Horário</span><input type="time" value={reminder.time} step={900} onChange={(e) => e.target.value && set({ reminder: { ...reminder, time: e.target.value } })} /></label>
-        <div className="chips" role="group" aria-label="Dias de treino">
-          {DAYS.map(([d, name]) => (
-            <button key={d} className="chip-button" aria-pressed={reminder.days.includes(d)} onClick={() => set({ reminder: { ...reminder, days: reminder.days.includes(d) ? reminder.days.filter((n) => n !== d) : [...reminder.days, d] } })}>{name}</button>
+      <section className="case bleed" aria-labelledby="harp">
+        <h2 id="harp">O que você toca</h2>
+        <div className="case-row" role="group" aria-label="Instrumento">
+          {INSTRUMENT_IDS.map((id) => (
+            <button key={id} className="case-item" data-inst={id} aria-pressed={inst === id} onClick={(e) => void enterRoom(id, e.currentTarget, () => set({ instrument: id }))}>
+              <Photo of={id} /><strong>{INSTRUMENTS[id].name}</strong><span>{TOLD[id](settings)}</span>
+            </button>
           ))}
         </div>
-        <p className="hint">No máximo um aviso por dia, e nenhum se você já treinou. Nos outros dias, só aviso se a meta da semana ainda der para cumprir.</p>
-        {reminder.on && <button className="quiet" onClick={async () => setNote((await test()) ? 'Enviei um aviso de teste.' : PUSH.offline)}>Enviar um teste</button>}
-        {note && <p className="problem" role="status">{note}</p>}
-      </section>
-
-      <section className="card">
-        <h2>Treino</h2>
-        <label className="field"><span>Duração padrão</span>
-          <select value={settings.minutes} onChange={(e) => set({ minutes: Number(e.target.value) })}>{[5, 10, 15, 20, 30, 45].map((m) => <option key={m} value={m}>{m} minutos</option>)}</select>
-        </label>
-        <label className="field"><span>Meta da semana</span>
-          <select value={settings.goal} onChange={(e) => set({ goal: Number(e.target.value) })}>{[2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} treinos</option>)}</select>
-        </label>
-        <label className="field"><span>Sugerir treino silencioso depois das</span>
-          <select value={settings.quietAfter} onChange={(e) => set({ quietAfter: Number(e.target.value) })}>{[19, 20, 21, 22, 23, 24].map((h) => <option key={h} value={h}>{h === 24 ? 'Nunca' : `${h}h`}</option>)}</select>
-        </label>
-        <Check on={settings.headphones} onChange={(headphones) => set({ headphones })}>Uso fone para treinar</Check>
-        <Check on={!settings.flatHarp} onChange={(on) => set({ flatHarp: !on })}>Mostrar os instrumentos em 3D</Check>
-      </section>
-
-      <section className="card">
-        <h2>Vou ficar fora</h2>
-        <p>Viagem ou doença? Os lembretes param e a semana não conta como perdida.</p>
-        {active.map((p) => (
-          <p key={p.from + p.to} className="pause">
-            <span>De {p.from.split('-').reverse().join('/')} a {p.to.split('-').reverse().join('/')}</span>
-            <button className="quiet" onClick={() => set({ pauses: settings.pauses.filter((o) => o !== p) })}>Cancelar</button>
-          </p>
-        ))}
-        <div className="dates">
-          <label className="field"><span>De</span><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-          <label className="field"><span>Até</span><input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
-          <button className="quiet" disabled={!from || !to || to < from} onClick={() => set({ pauses: [...settings.pauses, { from, to }] })}>Marcar pausa</button>
+        <div className="case-fit">
+          {inst === 'gaita' && <><HarpPicker value={settings.harp} onPick={(harp) => set({ harp })} labelledBy="harp" /><p className="hint">A tablatura é a mesma em todas. O que muda é a altura das notas.</p></>}
+          {inst === 'flauta' && <><Pick label="Digitação da flauta" value={settings.flute} of={[['german', 'Germânica, como a YRS-23'], ['baroque', 'Barroca, como a YRS-24B']]} onPick={(flute) => set({ flute })} /><p className="hint">Na germânica, o furo 5 é menor que o 4. Na barroca, é o contrário.</p></>}
+          {inst === 'escaleta' && <Pick label="Teclas da escaleta" value={settings.keys} of={[[32, '32 teclas'], [37, '37 teclas']]} onPick={(keys) => set({ keys })} />}
+          <button className="quiet" onClick={() => go('microfone')}><Icon name="mic" />Tocar livre e testar o ouvido</button>
         </div>
       </section>
 
-      {info?.ready && info.ai && (
-        <section className="card">
-          <h2>Coach com IA</h2>
-          <p>{settings.ai ? 'Está ligado. O gasto do mês aparece na conversa.' : 'Está desligado. Antes de ligar, você vê o que é enviado.'}</p>
-          <button className="quiet" onClick={() => go('coach')}>Abrir</button>
-        </section>
-      )}
+      <div className="panels">
+        <Panel of="drill" title="Treino" now={`${settings.minutes} minutos, ${settings.goal} vezes por semana`}>
+          <Pick label="Duração padrão" unit="min" value={settings.minutes} of={[5, 10, 15, 20, 30, 45].map((m) => [m, `${m}`])} onPick={(minutes) => set({ minutes })} />
+          <Pick label="Meta da semana" unit="treinos" value={settings.goal} of={[2, 3, 4, 5, 6, 7].map((n) => [n, `${n}`])} onPick={(goal) => set({ goal })} />
+          <label className="field"><span>Sugerir treino silencioso depois das</span>
+            <select value={settings.quietAfter} onChange={(e) => set({ quietAfter: Number(e.target.value) })}>{[19, 20, 21, 22, 23, 24].map((h) => <option key={h} value={h}>{h === 24 ? 'Nunca' : `${h}h`}</option>)}</select>
+          </label>
+          <Check on={settings.headphones} onChange={(headphones) => set({ headphones })}>Uso fone para treinar</Check>
+          <Check on={!settings.flatHarp} onChange={(on) => set({ flatHarp: !on })}>Mostrar os instrumentos em 3D</Check>
+        </Panel>
 
-      <section className="card">
-        <h2>Músicas sem internet</h2>
-        <p>Cada música que você abre fica guardada. Para ter o acervo inteiro sem internet, baixe tudo de uma vez.</p>
-        {saving === null
-          ? <div className="actions"><button className="quiet" onClick={() => void keepAll()}>Baixar todas as músicas</button></div>
-          : <div className="load-bar" role="progressbar" aria-label="Baixando as músicas" aria-valuenow={Math.round(saving * 100)}><i style={{ transform: `scaleX(${saving})` }} /></div>}
-        <p role="status">{kept}</p>
-      </section>
+        <Panel of="lembrete" title="Lembretes" now={reminder.on ? `Ligado, às ${reminder.time}` : 'Desligado'}>
+          <Check on={reminder.on} disabled={busy} onChange={(on) => void toggle(on)}>Avisar quando for hora de treinar</Check>
+          {reminder.on && <><div className="field"><span id="hora">Horário</span><Clock value={reminder.time} onPick={(time) => set({ reminder: { ...reminder, time } })} /></div>
+          <div className="pick" role="group" aria-label="Dias de treino">
+            <span aria-hidden="true">Dias de treino</span>
+            <div className="day-row">
+              {DAYS.map(([d, name]) => (
+                <button key={d} aria-pressed={reminder.days.includes(d)} onClick={() => set({ reminder: { ...reminder, days: reminder.days.includes(d) ? reminder.days.filter((n) => n !== d) : [...reminder.days, d] } })}>{name}</button>
+              ))}
+            </div>
+          </div>
+          <p className="hint">{days.length ? 'No máximo um aviso por dia, e nenhum se você já treinou.' : 'Escolha pelo menos um dia para receber avisos.'} Nos outros dias, só aviso se a meta da semana ainda der para cumprir.</p></>}
+          {reminder.on && <button className="quiet" onClick={async () => setNote((await test()) ? 'Enviei um aviso de teste.' : PUSH.offline)}>Enviar um teste</button>}
+          {note && <p className="problem" role="status">{note}</p>}
+        </Panel>
 
-      <section className="card">
-        <h2>Seus dados</h2>
-        <p>{signedIn ? 'O progresso está neste aparelho e na sua conta.' : 'O progresso fica só neste aparelho. Guarde uma cópia de vez em quando.'}</p>
-        <div className="actions">
-          <button className="quiet" onClick={() => void save()}>Baixar cópia</button>
-          <button className="quiet" onClick={() => file.current?.click()}>Restaurar cópia</button>
-          <input ref={file} type="file" accept="application/json" hidden onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) void load(f)
-          }} />
-        </div>
-        <p className="hint">As gravações não entram na cópia. <a href="#/privacidade">Privacidade</a> e <a href="#/termos">termos</a>.</p>
-        <p role="status">{data}</p>
-      </section>
+        <Panel of="estojo" title="Vou ficar fora" now={active.length ? 'Pausa marcada' : 'Nenhuma pausa marcada'}>
+          <p>Viagem ou doença? Os lembretes param e a semana não conta como perdida.</p>
+          {active.map((p) => (
+            <p key={p.from + p.to} className="pause">
+              <span>De {p.from.split('-').reverse().join('/')} a {p.to.split('-').reverse().join('/')}</span>
+              <button className="quiet" onClick={() => set({ pauses: settings.pauses.filter((o) => o !== p) })}>Cancelar</button>
+            </p>
+          ))}
+          <div className="dates">
+            <label className="field"><span>De</span><Day value={from} first={today} onPick={(d) => { setFrom(d); if (to < d) setTo(addDays(d, 7)) }} /></label>
+            <label className="field"><span>Até</span><Day value={to} first={from} onPick={setTo} /></label>
+            <button className="quiet" disabled={to < from} onClick={() => set({ pauses: [...settings.pauses, { from, to }] })}>Marcar pausa</button>
+          </div>
+        </Panel>
+
+        <Panel of="lote" title="Músicas sem internet" now="Cada música que você abre já fica guardada">
+          <p>Para ter o acervo inteiro sem internet, baixe tudo de uma vez.</p>
+          {saving === null
+            ? <button className="quiet" onClick={() => void keepAll()}>Baixar todas as músicas</button>
+            : <div className="load-bar" role="progressbar" aria-label="Baixando as músicas" aria-valuenow={Math.round(saving * 100)}><i style={{ transform: `scaleX(${saving})` }} /></div>}
+          <p role="status">{kept}</p>
+        </Panel>
+
+        <AccountCard />
+
+        {info?.ready && info.ai && (
+          <Panel of="microfone" title="Coach com IA" now={settings.ai ? 'Ligado' : 'Desligado'}>
+            <p>{settings.ai ? 'O gasto do mês aparece na conversa.' : 'Antes de ligar, você vê o que é enviado.'}</p>
+            <button className="quiet" onClick={() => go('coach')}>Abrir</button>
+          </Panel>
+        )}
+
+        <Panel of="minhas" title="Seus dados" now={signedIn ? 'Neste aparelho e na sua conta' : 'Só neste aparelho'}>
+          <p>{signedIn ? 'Uma cópia extra nunca é demais.' : 'Guarde uma cópia do progresso de vez em quando.'}</p>
+          <div className="actions">
+            <button className="quiet" onClick={() => void save()}>Baixar cópia</button>
+            <button className="quiet" onClick={() => file.current?.click()}>Restaurar cópia</button>
+            <input ref={file} type="file" accept="application/json" hidden onChange={(e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (f) void load(f)
+            }} />
+          </div>
+          <p className="hint">As gravações não entram na cópia. <a href="#/privacidade">Privacidade</a> e <a href="#/termos">termos</a>.</p>
+          <p role="status">{data}</p>
+        </Panel>
+      </div>
     </div>
   )
 }

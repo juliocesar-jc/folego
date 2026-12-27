@@ -1,20 +1,15 @@
-// @vitest-environment jsdom
-import { Blob as NodeBlob } from 'node:buffer'
-import { deflateRawSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
 import type { Heard } from '../src/audio/listener.ts'
 import { fitOf } from '../src/coach/reach.ts'
 import { songById } from '../src/content/songs.ts'
-import { readAnyText, readFile } from '../src/import/file.ts'
+import { openTunes, readAnyText } from '../src/import/file.ts'
 import { fromTaps } from '../src/import/rhythm.ts'
 import { ImportError, rankParts, toSong, type Tune } from '../src/import/tune.ts'
 import { draftOf, itemsOf, songOf } from '../src/library/draft.ts'
 import { Transcriber } from '../src/library/transcriber.ts'
 import { buildHarp } from '../src/music/harmonica.ts'
 import { buildInstrument } from '../src/music/instrument.ts'
-
-// O Blob do jsdom não tem stream(), que todo navegador tem.
-globalThis.Blob = NodeBlob as unknown as typeof Blob
+import { zip } from './zip.ts'
 
 const gear = { harp: 'C', flute: 'german', keys: 32 } as const
 const make = (tune: Tune) => toSong(tune, rankParts(tune.parts)[0]!, { id: 'x', origin: 'teste' })
@@ -37,54 +32,21 @@ const XML = `<?xml version="1.0"?><!DOCTYPE score-partwise SYSTEM "x.dtd"><score
 <measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${step('C', 5, 2)}${step('D', 5, 2)}${step('E', 5, 4)}</measure>
 <measure number="2">${step('G', 5, 4)}<note><rest/><duration>2</duration></note>${step('C', 5, 2)}</measure></part></score-partwise>`
 
-/** ZIP com um arquivo comprimido e outro sem compressão. */
-function zip(files: [string, string, boolean][]): Uint8Array {
-  const chunks: Buffer[] = []
-  const central: Buffer[] = []
-  let at = 0
-  for (const [name, text, packed] of files) {
-    const raw = Buffer.from(text)
-    const body = packed ? deflateRawSync(raw) : raw
-    const local = Buffer.alloc(30)
-    local.writeUInt32LE(0x04034b50, 0)
-    local.writeUInt16LE(packed ? 8 : 0, 8)
-    local.writeUInt32LE(body.length, 18)
-    local.writeUInt32LE(raw.length, 22)
-    local.writeUInt16LE(name.length, 26)
-    const dir = Buffer.alloc(46)
-    dir.writeUInt32LE(0x02014b50, 0)
-    dir.writeUInt16LE(packed ? 8 : 0, 10)
-    dir.writeUInt32LE(body.length, 20)
-    dir.writeUInt32LE(raw.length, 24)
-    dir.writeUInt16LE(name.length, 28)
-    dir.writeUInt32LE(at, 42)
-    chunks.push(local, Buffer.from(name), body)
-    central.push(dir, Buffer.from(name))
-    at += 30 + name.length + body.length
-  }
-  const size = central.reduce((n, b) => n + b.length, 0)
-  const end = Buffer.alloc(22)
-  end.writeUInt32LE(0x06054b50, 0)
-  end.writeUInt16LE(files.length, 8)
-  end.writeUInt16LE(files.length, 10)
-  end.writeUInt32LE(size, 12)
-  end.writeUInt32LE(at, 16)
-  return new Uint8Array(Buffer.concat([...chunks, ...central, end]))
-}
+const readOne = async (f: File) => (await openTunes(f)).read(0)
 const file = (data: Uint8Array | string, name: string) => new File([data as BlobPart], name)
 
 describe('arquivos', () => {
-  test('MIDI: notas, tempo e nome do arquivo', async () => {
-    const out = await readFile(file(midi([[72, 1], [74, 1], [76, 2], [79, 1]]), 'minha.mid'))
+  test('MIDI: notas e tempo', async () => {
+    const out = await readOne(file(midi([[72, 1], [74, 1], [76, 2], [79, 1]]), 'minha.mid'))
     expect(out.kind).toBe('tune')
     if (out.kind !== 'tune') return
-    expect(out.tune).toMatchObject({ bpm: 120, title: 'minha' })
+    expect(out.tune).toMatchObject({ bpm: 120, title: '' })
     expect(make(out.tune).notes.map((n) => [n.midi, n.start, n.beats])).toEqual([[72, 0, 1], [74, 1, 1], [76, 2, 2], [79, 4, 1]])
   })
   test('MusicXML e MXL dão a mesma melodia', async () => {
     const container = '<container><rootfiles><rootfile full-path="partitura.xml"/></rootfiles></container>'
-    for (const f of [file(XML, 'a.musicxml'), file(zip([['META-INF/container.xml', container, false], ['partitura.xml', XML, true]]), 'a.mxl')]) {
-      const out = await readFile(f)
+    for (const f of [file(XML, 'a.musicxml'), file(zip([{ name: 'META-INF/container.xml', data: container, packed: false }, { name: 'partitura.xml', data: XML }]), 'a.mxl')]) {
+      const out = await readOne(f)
       if (out.kind !== 'tune') throw new Error('esperava partitura')
       expect(out.tune.title).toBe('Teste')
       expect(make(out.tune).notes.map((n) => [n.midi, n.start, n.beats])).toEqual([[72, 0, 1], [74, 1, 1], [76, 2, 2], [79, 4, 2], [72, 7, 1]])
@@ -95,13 +57,13 @@ describe('arquivos', () => {
     const out = readAnyText(abc)
     if (out.kind !== 'tune') throw new Error('esperava ABC')
     expect(midis(out.tune)).toEqual([72, 74, 76, 78, 79])
-    expect((await readFile(file(abc, 'a.abc'))).kind).toBe('tune')
+    expect((await readOne(file(abc, 'a.abc'))).kind).toBe('tune')
   })
   test('formato desconhecido, vazio ou truncado vira mensagem, não tela quebrada', async () => {
-    await expect(readFile(file('<html></html>', 'a.html'))).rejects.toBeInstanceOf(ImportError)
-    await expect(readFile(file('só a letra da música', 'a.txt'))).rejects.toBeInstanceOf(ImportError)
-    await expect(readFile(file(midi([[72, 1], [74, 1]]).slice(0, 30), 'a.mid'))).rejects.toThrow()
-    await expect(readFile(file(zip([['nada.txt', 'x', false]]), 'a.mxl'))).rejects.toThrow()
+    await expect(readOne(file('<html></html>', 'a.html'))).rejects.toBeInstanceOf(ImportError)
+    await expect(readOne(file('só a letra da música', 'a.txt'))).rejects.toBeInstanceOf(ImportError)
+    await expect(readOne(file(midi([[72, 1], [74, 1]]).slice(0, 30), 'a.mid'))).rejects.toThrow()
+    await expect(readOne(file(zip([{ name: 'nada.txt', data: 'x' }]), 'a.mxl'))).rejects.toThrow()
   })
 })
 

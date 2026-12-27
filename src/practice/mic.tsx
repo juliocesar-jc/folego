@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { MicError, Microphone, type MicProblem } from '../audio/microphone.ts'
-import { go } from '../router.ts'
+import { back } from '../router.ts'
 import { Calibrate } from '../screens/Calibrate.tsx'
 
 export const PROBLEMS: Record<MicProblem, string> = {
@@ -51,8 +51,16 @@ export function MicProvider({ children }: { children: ReactNode }) {
   return <MicContext value={value}>{children}</MicContext>
 }
 
+interface Gate {
+  children: (mic: Microphone) => ReactNode
+  /** Para onde ir quem não quer ou não pode ligar o microfone. Sem isto, volta uma tela. */
+  onLeave?: () => void
+  /** Outro jeito de seguir sem microfone. */
+  instead?: { label: string; go: () => void }
+}
+
 /** Abre e calibra o microfone uma vez por sessão, só quando algo precisa ouvir. */
-export function MicGate({ children }: { children: (mic: Microphone) => ReactNode }) {
+export function MicGate({ children, onLeave = back, instead }: Gate) {
   const { mic, ready, opening, problem, open, calibrated } = useMic()
   // Sem nenhum toque na página, o navegador não libera o áudio: aí aparece o botão.
   const [canAsk] = useState(() => navigator.userActivation?.hasBeenActive ?? false)
@@ -73,7 +81,8 @@ export function MicGate({ children }: { children: (mic: Microphone) => ReactNode
       </p>
       <div className="actions">
         <button className="primary" onClick={open} disabled={opening}>{opening ? 'Abrindo o microfone…' : 'Ligar o microfone'}</button>
-        <button className="quiet" onClick={() => go('')}>Voltar ao início</button>
+        {instead && <button className="quiet" onClick={instead.go}>{instead.label}</button>}
+        <button className="quiet" onClick={onLeave}>Voltar</button>
       </div>
     </main>
   )

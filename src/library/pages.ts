@@ -32,15 +32,6 @@ export function pagesFor(all: TabPage[], title: string, artist = ''): TabPage[] 
   return all.filter((p) => key(p.title) === t && (!p.artist || !by || key(p.artist).includes(by) || by.includes(key(p.artist))))
 }
 
-/** Vitrine: uma de cada artista por vez, começando por quem tem mais tablaturas, para não abrir em ordem alfabética. */
-export function showcase(all: TabPage[], size: number): TabPage[] {
-  const once = [...new Map(all.filter((p) => p.artist).map((p) => [key(p.title), p])).values()]
-  const artists = [...Map.groupBy(once, (p) => key(p.artist)).values()].toSorted((a, b) => b.length - a.length)
-  const out: TabPage[] = []
-  for (let turn = 0; out.length < size && artists.some((a) => a.length > turn); turn++) for (const a of artists) if (a[turn]) out.push(a[turn]!)
-  return out.slice(0, size)
-}
-
 /** Páginas em que cada palavra buscada começa uma palavra do título ou do artista. */
 export function searchPages(all: TabPage[], query: string, size: number): TabPage[] {
   const text = (s: string) => ` ${plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ')}`

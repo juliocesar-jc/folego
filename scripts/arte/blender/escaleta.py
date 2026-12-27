@@ -300,4 +300,5 @@ def main():
         fotografar(opcao('nome', 'escaleta-baixo'), int(1400 * esc), int(900 * esc), am)
 
 
-main()
+if __name__ == '__main__':
+    main()
