@@ -15,6 +15,12 @@ function deviceId(): string {
   return id
 }
 
+/** Só devolve o segredo a quem já ligou os lembretes aqui. */
+export const deviceSecret = () => localStorage.getItem('folego:aparelho')
+
+/** Aviso de mensagem ligado neste aparelho: guarda a conta, para não valer para outra pessoa. */
+export const ALERTS = 'folego:avisar-mensagens'
+
 const call = (path: string, method: string, body?: unknown) =>
   fetch(`/api/push/${path}`, {
     method,
@@ -56,7 +62,10 @@ export async function turnOn(state: PushState): Promise<PushProblem | null> {
     const saved = await call('subscribe', 'POST', { subscription: subscription.toJSON(), state })
     // Para o botão “Lembrar às 21h” funcionar com o app fechado.
     await (await caches.open('folego-aparelho')).put('/aparelho', new Response(deviceId()))
-    return saved.ok ? null : 'offline'
+    if (!saved.ok) return 'offline'
+    // O servidor recomeça sem aviso de mensagem; a chave na tela também.
+    localStorage.removeItem(ALERTS)
+    return null
   } catch {
     return 'offline'
   }
@@ -66,6 +75,15 @@ export async function turnOff(): Promise<void> {
   const worker = await navigator.serviceWorker?.getRegistration()
   await (await worker?.pushManager.getSubscription())?.unsubscribe()
   await call('subscribe', 'DELETE').catch(() => undefined)
+  localStorage.removeItem(ALERTS)
+}
+
+/** Este aparelho deixa de avisar mensagens, de qualquer conta. Falha se não houver internet. */
+export async function stopAlerts(): Promise<void> {
+  if (!localStorage.getItem(ALERTS)) return
+  const r = await call('messages', 'DELETE')
+  if (!r.ok) throw new Error('não desligou')
+  localStorage.removeItem(ALERTS)
 }
 
 export const sync = (state: PushState) => void call('state', 'PUT', state).catch(() => undefined)

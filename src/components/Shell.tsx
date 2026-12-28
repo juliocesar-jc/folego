@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
 import { Icon, type IconName } from './Icon.tsx'
 import { InstrumentPicker } from './InstrumentPicker.tsx'
@@ -28,6 +29,7 @@ export function Logo() {
 
 export function Shell({ at, children }: { at: string; children: ReactNode }) {
   const { info } = useAccount()
+  const { unread } = useSocial()
   const tabs = info?.ready && info.person ? [...TABS.slice(0, 4), FRIENDS, ...TABS.slice(4)] : TABS
   return (
     <div className="shell">
@@ -37,6 +39,7 @@ export function Shell({ at, children }: { at: string; children: ReactNode }) {
           <a key={t.path} className={t === FRIENDS ? 'tab only-wide' : 'tab'} href={`#/${t.path}`} aria-current={t.path === at ? 'page' : undefined} onClick={() => t.path === at && scrollTo({ top: 0, behavior: 'smooth' })}>
             <Icon name={t.icon} fill={t.path === at} />
             <span>{t.name}</span>
+            {t === FRIENDS && unread > 0 && <><span className="news-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span><span className="unseen">, {unread} {unread === 1 ? 'mensagem nova' : 'mensagens novas'}</span></>}
           </a>
         ))}
         <InstrumentPicker />

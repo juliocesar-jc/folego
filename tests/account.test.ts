@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { AccountInfo } from '../shared/account.ts'
-import type { Social } from '../shared/social.ts'
+import { MESSAGE_PAGE, MESSAGE_RATE, type Chat, type Social } from '../shared/social.ts'
 import type { Change, SyncAnswer } from '../shared/sync.ts'
 import type { Env } from '../worker/env.ts'
 import worker from '../worker/index.ts'
+import { TELL_AFTER } from '../worker/push.ts'
 import { sync } from '../worker/sync.ts'
 import { makeD1 } from './d1.ts'
 
@@ -328,4 +329,169 @@ test('baixar traz a parte social, e apagar a conta ou o perfil não deixa rastro
   await ana.go('/api/mine', { method: 'DELETE' })
   const left = async (table: string) => (await env.DB.prepare(`SELECT * FROM ${table}`).all()).results.length
   expect([await left('social_profiles'), await left('social_links'), await left('social_posts'), await left('social_claps')]).toEqual([1, 0, 0, 0])
+})
+
+const chat = async (b: Browser, path: 'chat' | 'say' | 'unsay', body: object) => {
+  const r = await b.go(`/api/social/${path}`, { body })
+  return { status: r.status, ...((await r.json()) as Chat & { error?: string }) }
+}
+const say = (b: Browser, pid: string, text: string, over: object = {}) => chat(b, 'say', { pid, text, key: crypto.randomUUID(), ...over })
+const pidOf = async (b: Browser, nick: string) => (await social(b)).friends.find((f) => f.nick === nick)!.pid
+
+test('mensagens: chegam ao amigo, contam como novas até abrir, e só quem mandou apaga', async () => {
+  const { owner, ana, beto } = await trio()
+  await befriend(ana, beto)
+  await befriend(ana, owner)
+  const [toBeto, toAna] = [await pidOf(ana, 'Beto'), await pidOf(beto, 'Ana')]
+  await say(ana, toBeto, 'Oi, Beto!')
+  await say(ana, toBeto, '', { song: 'ode' })
+  expect((await social(beto)).friends[0]!.unread).toBe(2)
+  expect((await social(ana)).friends.every((f) => f.unread === 0)).toBe(true)
+  const seen = await chat(beto, 'chat', { pid: toAna })
+  expect(seen).toMatchObject({ more: false, messages: [{ mine: false, text: 'Oi, Beto!', song: null }, { mine: false, text: '', song: 'ode' }] })
+  expect((await social(beto)).friends[0]!.unread).toBe(0)
+  // A dona também é amiga da Ana, mas não vê nada desta conversa.
+  expect((await chat(owner, 'chat', { pid: await pidOf(owner, 'Ana') })).messages).toEqual([])
+  const id = seen.messages[0]!.id
+  expect((await chat(beto, 'unsay', { pid: toAna, id })).messages).toHaveLength(2)
+  expect((await chat(ana, 'unsay', { pid: await pidOf(ana, 'Dona'), id })).messages).toHaveLength(0)
+  expect((await chat(ana, 'unsay', { pid: toBeto, id })).messages).toHaveLength(1)
+  expect((await chat(beto, 'chat', { pid: toAna })).messages).toMatchObject([{ song: 'ode' }])
+})
+
+test('mensagens: sem amizade não há conversa, e o fim dela apaga tudo', async () => {
+  const { owner, ana, beto } = await trio()
+  await befriend(ana, beto)
+  const [toBeto, toAna] = [await pidOf(ana, 'Beto'), await pidOf(beto, 'Ana')]
+  expect((await say(owner, toBeto, 'oi')).status).toBe(404)
+  expect((await chat(owner, 'chat', { pid: toBeto })).status).toBe(404)
+  await say(ana, toBeto, 'oi')
+  await say(beto, toAna, 'olá')
+  await social(ana, '/leave', { pid: toBeto, how: 'block' })
+  expect((await say(beto, toAna, 'por quê?')).status).toBe(404)
+  expect((await env.DB.prepare('SELECT * FROM social_messages').all()).results).toEqual([])
+  expect((await new Browser().go('/api/social/chat', { body: { pid: toAna } })).status).toBe(401)
+  expect((await ana.go('/api/social/say', { body: { pid: toBeto }, origin: 'https://outro.exemplo' })).status).toBe(403)
+})
+
+test('mensagens: repetir o envio não duplica, dado ruim não entra e há um limite por minuto', async () => {
+  const { ana, beto } = await trio()
+  await befriend(ana, beto)
+  const pid = await pidOf(ana, 'Beto')
+  const key = crypto.randomUUID()
+  await say(ana, pid, 'uma vez', { key })
+  expect((await say(ana, pid, 'uma vez', { key })).messages).toHaveLength(1)
+  for (const bad of [{ text: '   ' }, { text: 'x'.repeat(501) }, { text: 5 }, { key: 'x' }, { song: 'minha-123' }, { song: 7 }]) expect((await say(ana, pid, 'oi', bad)).status).toBe(400)
+  expect((await chat(ana, 'chat', { pid, before: 'x' })).status).toBe(400)
+  for (let i = 1; i < MESSAGE_RATE; i++) await say(ana, pid, `n${i}`)
+  expect(await say(ana, pid, 'demais')).toMatchObject({ status: 429, error: 'devagar' })
+  // A que já chegou pode ser repetida mesmo no limite: a resposta dela pode ter se perdido.
+  expect((await say(ana, pid, 'uma vez', { key })).status).toBe(200)
+})
+
+test('mensagens: páginas antigas sem repetir nem pular, e a de um ano atrás some mesmo de quem parou de usar', async () => {
+  const { ana, beto } = await trio()
+  await befriend(ana, beto)
+  const pid = await pidOf(ana, 'Beto')
+  const ids = Object.fromEntries((await env.DB.prepare('SELECT nick, user_id FROM social_profiles').all<{ nick: string; user_id: string }>()).results.map((r) => [r.nick, r.user_id]))
+  for (let i = 0; i < MESSAGE_PAGE + 20; i++) {
+    const [from, to] = i % 3 ? [ids.Ana, ids.Beto] : [ids.Beto, ids.Ana]
+    await env.DB.prepare('INSERT INTO social_messages (from_id, to_id, key, text, at) VALUES (?, ?, ?, ?, ?)').bind(from, to, String(i), String(i), i === 1 ? 5 : Date.now() - 1e6).run()
+  }
+  const end = await chat(ana, 'chat', { pid })
+  const start = await chat(ana, 'chat', { pid, before: end.messages[0]!.id })
+  expect([end.more, start.more]).toEqual([true, false])
+  expect([...start.messages, ...end.messages].map((m) => m.text)).toEqual(Array.from({ length: MESSAGE_PAGE + 20 }, (_, i) => String(i)))
+  const cron = (at: string) => worker.scheduled({ scheduledTime: Date.parse(at), cron: '', noRetry() {} }, env)
+  const texts = async () => (await chat(ana, 'chat', { pid, before: end.messages[0]!.id })).messages.map((m) => m.text)
+  await cron(`${new Date().toISOString().slice(0, 10)}T12:00:00Z`)
+  expect(await texts()).toContain('1')
+  await cron(`${new Date().toISOString().slice(0, 10)}T06:00:00Z`)
+  expect(await texts()).toEqual(start.messages.map((m) => m.text).filter((t) => t !== '1'))
+})
+
+test('mensagens: entram na cópia da conta e saem quando ela é apagada', async () => {
+  const { ana, beto } = await trio()
+  await befriend(ana, beto)
+  await say(ana, await pidOf(ana, 'Beto'), 'oi')
+  expect(await (await beto.go('/api/mine')).json()).toMatchObject({ social: { messages: [{ friend: 'Ana', way: 'recebida', text: 'oi' }] } })
+  await beto.go('/api/mine', { method: 'DELETE' })
+  expect((await env.DB.prepare('SELECT * FROM social_messages').all()).results).toEqual([])
+})
+
+test('aviso de mensagem: uma rajada dá um só, e um aviso perdido não cala os próximos', async () => {
+  const { ana, beto } = await trio()
+  await befriend(ana, beto)
+  const { privateKey } = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign'])) as CryptoKeyPair
+  const { kty, crv, x, y, d } = (await crypto.subtle.exportKey('jwk', privateKey)) as JsonWebKey
+  env.VAPID_PRIVATE_JWK = JSON.stringify({ alg: 'ES256', kty, crv, x, y, d })
+  const client = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair
+  const raw = Buffer.from((await crypto.subtle.exportKey('raw', client.publicKey)) as ArrayBuffer).toString('base64url')
+  const device = crypto.randomUUID() + crypto.randomUUID()
+  const id = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(device))).toString('hex')
+  expect((await social(beto, '/notify', { device })).status).toBe(404)
+  await env.DB.prepare('INSERT INTO devices (id, origin, subscription, state, updated_at) VALUES (?, ?, ?, ?, 0)')
+    .bind(id, HOME, JSON.stringify({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: raw, auth: Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64url') } }), '{}').run()
+
+  const sent = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 201 }))
+  vi.stubGlobal('fetch', sent)
+  const [toBeto, toAna] = [await pidOf(ana, 'Beto'), await pidOf(beto, 'Ana')]
+  vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+  const later = async () => {
+    await vi.advanceTimersByTimeAsync(TELL_AFTER)
+    // A cifra do aviso roda fora desta fila; um instante de verdade basta para ela terminar.
+    for (const end = performance.now() + 150; performance.now() < end;) await new Promise((ok) => setImmediate(ok))
+    return sent.mock.calls.length
+  }
+  try {
+    await say(ana, toBeto, 'antes de ligar')
+    expect(await later()).toBe(0)
+    await chat(beto, 'chat', { pid: toAna })
+    expect((await social(beto, '/notify', { device })).status).toBe(200)
+    await say(ana, toBeto, 'segredo')
+    await say(ana, toBeto, 'outra')
+    expect(await later()).toBe(1)
+    const headers = new Headers(sent.mock.calls[0]![1].headers)
+    expect([headers.get('topic'), headers.get('ttl')]).toEqual([toAna.replaceAll('-', ''), '86400'])
+    // Meia hora sem abrir: avisa de novo. Apagar e mandar outra não burla o intervalo.
+    await env.DB.prepare('UPDATE social_links SET told = told - 1900000 WHERE told > 0').run()
+    const { messages } = await say(ana, toBeto, 'ainda aí?')
+    expect(await later()).toBe(2)
+    await chat(ana, 'unsay', { pid: toBeto, id: messages.at(-1)!.id })
+    await say(ana, toBeto, 'oi?')
+    expect(await later()).toBe(2)
+    // Ao vivo: a primeira é lida e a segunda chega antes de o aviso da primeira acordar.
+    await chat(beto, 'chat', { pid: toAna })
+    await say(ana, toBeto, 'uma')
+    await chat(beto, 'chat', { pid: toAna })
+    await vi.advanceTimersByTimeAsync(4000)
+    await say(ana, toBeto, 'duas')
+    await vi.advanceTimersByTimeAsync(TELL_AFTER - 4000)
+    await chat(beto, 'chat', { pid: toAna })
+    expect(await later()).toBe(2)
+    // Apagada antes do aviso: a corrigida avisa normalmente.
+    const wrong = await say(ana, toBeto, 'errda')
+    await chat(ana, 'unsay', { pid: toBeto, id: wrong.messages.at(-1)!.id })
+    expect(await later()).toBe(2)
+    await say(ana, toBeto, 'certa')
+    expect(await later()).toBe(3)
+    // Lida logo depois de chegar: quem está com a conversa aberta não recebe aviso.
+    await chat(beto, 'chat', { pid: toAna })
+    await say(ana, toBeto, 'com a tela aberta')
+    await chat(beto, 'chat', { pid: toAna })
+    expect(await later()).toBe(3)
+    await say(ana, toBeto, 'depois de fechar')
+    expect(await later()).toBe(4)
+    // Desligado, para.
+    await chat(beto, 'chat', { pid: toAna })
+    const off = (bearer: string) => worker.fetch(new Request(`${HOME}/api/push/messages`, { method: 'DELETE', headers: { authorization: `Bearer ${bearer}` } }) as Request<unknown, IncomingRequestCfProperties>, env, {} as ExecutionContext)
+    await off(crypto.randomUUID() + crypto.randomUUID())
+    expect((await env.DB.prepare('SELECT user_id FROM devices').first<{ user_id: string }>())!.user_id).toBeTruthy()
+    // Sem conta nenhuma, só com o segredo do aparelho.
+    expect((await off(device)).status).toBe(200)
+    await say(ana, toBeto, 'sem aviso')
+    expect(await later()).toBe(4)
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -21,6 +21,7 @@ import { AiCoach, type Talks } from './screens/AiCoach.tsx'
 import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
 import { askCollection } from './screens/collection.ts'
+import { ChatScreen } from './screens/Chat.tsx'
 import { Friends } from './screens/Friends.tsx'
 import { Improvise } from './screens/Improvise.tsx'
 import { NoteAtlas } from './screens/NoteAtlas.tsx'
@@ -72,6 +73,18 @@ function useWarmUp() {
       loadPages().catch(() => {})
     })
     return () => cancel(id)
+  }, [])
+}
+
+/** Tocar no aviso de mensagem com o app aberto leva à conversa, menos no meio de um exercício. */
+function useNoticeLink() {
+  useEffect(() => {
+    const hear = (e: MessageEvent<{ open?: unknown }>) => {
+      const path = e.data?.open
+      if (typeof path === 'string' && /^conversa\/[0-9a-f-]{36}$/.test(path) && !document.querySelector('.play')) go(path)
+    }
+    navigator.serviceWorker?.addEventListener('message', hear)
+    return () => navigator.serviceWorker?.removeEventListener('message', hear)
   }, [])
 }
 
@@ -137,7 +150,7 @@ function useFull({ plan, workout, start, edit, talks, setTalks }: Work) {
   if (page === 'creditos') return <Credits />
   if (page === 'termos') return <Terms />
   // Quem volta do login ou chega por convite precisa ver a conta antes da primeira lição.
-  if (!settings.welcomed && page !== 'microfone' && page !== 'ajustes' && page !== 'amigos') return <Welcome />
+  if (!settings.welcomed && page !== 'microfone' && page !== 'ajustes' && page !== 'amigos' && page !== 'conversa') return <Welcome />
 
   if (page === 'licao') {
     const lesson = lessonById(id ?? '')
@@ -167,6 +180,7 @@ function useFull({ plan, workout, start, edit, talks, setTalks }: Work) {
   if (page === 'notas') return <NoteAtlas tab={id} />
   if (page === 'leitura') return <SightReading />
 
+  if (page === 'conversa' && id) return <ChatScreen key={id} pid={id} />
   if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} talks={talks} setTalks={setTalks} />
   if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />
   return null
@@ -184,6 +198,7 @@ function Screens() {
   const [talks, setTalks] = useState<Talks>({})
   useReminderSync()
   useWarmUp()
+  useNoticeLink()
   const start = (p: Plan | null) => {
     setPlan(p && { plan: p, key: Date.now() })
     go('treino')

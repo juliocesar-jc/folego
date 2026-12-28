@@ -43,13 +43,16 @@ self.addEventListener('fetch', (e) => {
 })
 
 interface Notice {
-  kind: 'daily' | 'risk' | 'summary' | 'time'
+  kind: 'daily' | 'risk' | 'summary' | 'time' | 'message'
   title: string
   body: string
+  /** De quem é a mensagem. */
+  pid?: string
 }
 
 self.addEventListener('push', (e) => {
   const n = (e.data?.json() ?? { kind: 'daily', title: 'Hora do treino', body: 'Seu treino está pronto.' }) as Notice
+  if (n.kind === 'message') return e.waitUntil(tell(n))
   const options: NotificationOptions & { actions: { action: string; title: string }[] } = {
     body: n.body, icon: '/icon-192.png', badge: '/badge-96.png', tag: 'treino', lang: 'pt-BR', data: { kind: n.kind },
     actions: n.kind === 'time' ? [{ action: 'settings', title: 'Mudar horário' }] : [{ action: 'train', title: 'Treinar' }, { action: 'snooze', title: 'Lembrar às 21h' }],
@@ -57,8 +60,19 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(n.title, options))
 })
 
+/** Mensagem de um amigo. Com o app na frente chega em silêncio: um apito no meio do treino iria para o microfone. */
+async function tell({ title, body, pid }: Notice) {
+  const windows = await self.clients.matchAll({ type: 'window' })
+  const options: NotificationOptions & { renotify: boolean } = {
+    body, icon: '/icon-192.png', badge: '/badge-96.png', tag: `mensagem-${pid}`, renotify: true, silent: windows.some((w) => w.focused), lang: 'pt-BR', data: { kind: 'message', pid },
+  }
+  await self.registration.showNotification(title, options)
+}
+
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
+  const { kind, pid } = (e.notification.data ?? {}) as { kind?: string; pid?: string }
+  if (kind === 'message') return e.waitUntil(open(`/#/conversa/${pid}`, `conversa/${pid}`))
   if (e.action === 'snooze') return e.waitUntil(snooze())
   const settings = e.action === 'settings' || e.notification.data?.kind === 'time'
   e.waitUntil(open(settings ? '/#/ajustes' : '/#/'))
@@ -71,10 +85,11 @@ async function snooze() {
   await fetch('/api/push/snooze', { method: 'POST', headers: { authorization: `Bearer ${await saved.text()}` } })
 }
 
-async function open(url: string) {
+async function open(url: string, inside?: string) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
   const w = windows[0]
   if (!w) return void (await self.clients.openWindow(url))
   await w.focus()
-  // Quem já está com o app aberto pode estar no meio de um treino: não troca de tela.
+  // Quem já está com o app aberto pode estar no meio de um treino: a página decide se troca de tela.
+  if (inside) w.postMessage({ open: inside })
 }

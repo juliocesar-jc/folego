@@ -51,7 +51,7 @@ Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve
 | Montar treinos | Modelos prontos, escolha de foco e edição bloco por bloco |
 | Adicionar músicas | Arquivo, tablatura colada, foto de partitura, microfone e editor |
 | IA | Claude Opus 5.6, limite de US$ 10 por mês, só com resumo do progresso |
-| Amigos | Meta da semana em grupo, conquistas e aplausos; sem ranking e sem mensagens |
+| Amigos | Meta da semana em grupo, conquistas e aplausos e mensagens entre amigos; sem ranking |
 | Construção | Etapas 1b a 5 feitas em sequência, a seu pedido; você testa o conjunto |
 | Nome | Fôlego (disponibilidade como marca ainda não verificada) |
 
@@ -348,7 +348,7 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 
 - **Acordes:** o microfone confere duas ou três notas juntas. Em salas simuladas comuns, reconheceu o acorde certo e a nota que faltou em 100% dos casos; nota vizinha sobrando, em 80% a 100%. Com ruído forte, o acerto do acorde cai para 58% a 100%.
 - **Foto de partitura** e **índice de músicas**, descritos na seção 4.
-- **Amigos:** apelido, link de amizade com pedido, meta da turma, conquistas e aplausos. Dá para esconder, bloquear, denunciar e apagar. Não há mensagens nem ranking, e músicas importadas nunca aparecem. Só funciona com a conta configurada.
+- **Amigos:** apelido, link de amizade com pedido, meta da turma, conquistas e aplausos. Dá para esconder, bloquear, denunciar e apagar. As mensagens vieram na etapa 15. Não há ranking, e músicas importadas nunca aparecem. Só funciona com a conta configurada.
 - **Código público:** [github.com/juliocesar-jc/folego](https://github.com/juliocesar-jc/folego).
 
 **O que a etapa 7 entrega (27/12/2026):** mais música, mais lição e um visual à altura.
@@ -424,6 +424,14 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 - **Relógio do som:** se ele para com a tela aberta, o app o religa sozinho.
 - **Fontes das lições:** as páginas da Yamaha e da Thomann foram reabertas, e a tabela germânica foi conferida outra vez, nota por nota. A página da pianica saiu do ar, e as lições de escaleta citam outras. Quatro lições de escaleta que são só conselho de estudo ficaram sem fonte.
 
+### Etapa 15: mensagens e publicação
+
+- **Mensagens entre amigos:** texto de até 500 letras e músicas do catálogo, que chegam como capa e abrem no instrumento de quem recebe. Só entre amigos aceitos. Quem mandou pode apagar, e some para os dois.
+- **O que o servidor guarda:** o texto, por até um ano, sem criptografia de ponta a ponta. Desfazer a amizade, bloquear ou apagar a conta apaga a conversa inteira.
+- **Aviso:** opcional e por aparelho. Diz quem escreveu, nunca o texto, e não se repete enquanto a conversa não for aberta.
+- **Fora:** grupos, fotos, áudio e músicas importadas.
+- **Publicação:** o app está na Cloudflare, no plano gratuito. O login do Google ainda depende das credenciais.
+
 ## 9. Riscos
 
 | Risco | Resposta |
@@ -432,7 +440,7 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 | Música protegida entrar no catálogo por rótulo errado | Só publicar o que foi conferido; registrar a fonte de cada música |
 | O metrônomo vazar para o microfone | Fone de ouvido ou marcação visual e por vibração |
 | O 3D atrasar o reconhecimento das notas ou gastar muita bateria | Medir os dois juntos no seu celular; trocar para o desenho simples |
-| Apelido ofensivo ou pedido indesejado entre amigos | Sem texto livre além do apelido; bloqueio, denúncia e fechamento do perfil por você |
+| Apelido ofensivo ou pedido indesejado entre amigos | Mensagem só entre amigos aceitos; bloqueio, denúncia e fechamento do perfil por você |
 | A leitura da foto errar uma nota | Mostrar a leitura sobre a folha, marcar compassos que não fecham e passar pelo editor |
 | Lição ensinar técnica errada | Conferir em métodos reconhecidos e citar a fonte; tabela da flauta conferida com o folheto da Yamaha |
 | O app escutar uma nota do exercício como se fosse uma escolha | Aceitar o furo só na tela de escolha e depois de meio segundo de silêncio, porque a última nota da música ainda pode estar soando |
@@ -448,7 +456,7 @@ Lojas de aplicativos e pagamentos, por decisão sua. Cópia automática de sites
 
 O passo a passo está no [README.md](README.md). Nada disso impede o uso no computador.
 
-1. **Publicar:** conta gratuita na Cloudflare. Libera o celular, os lembretes e a conta.
+1. **Publicar:** feito em 28/12/2026. Cada versão nova pede `npm run publicar`.
 2. **Conta:** credenciais do Google. Libera a sincronização e é necessária para a IA.
 3. **IA, se quiser:** conta e créditos na Anthropic, com limite de gasto também no painel deles.
 4. **Escaleta:** conferir se tem 32 ou 37 teclas e ajustar no app.

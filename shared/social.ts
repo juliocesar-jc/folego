@@ -1,4 +1,4 @@
-/** Amigos: o que o app e o servidor trocam. Sem texto livre além do apelido, para não virar um lugar de moderar conversa. */
+/** Amigos: o que o app e o servidor trocam. */
 
 export const NICK = /^[\p{L}\p{N}](?:[\p{L}\p{N} _-]{0,22}[\p{L}\p{N}])$/u
 export const CODE = /^[a-z2-9]{12}$/
@@ -31,9 +31,36 @@ export interface Friend {
   days: number
   /** Meta de treinos por semana. */
   goal: number
+  /** Mensagens desta pessoa que você ainda não abriu. */
+  unread: number
 }
 
-export const REASONS = ['apelido ofensivo', 'não conheço esta pessoa', 'outro motivo'] as const
+export const MESSAGE_MAX = 500
+export const MESSAGE_DAYS = 365
+/** Quantas chegam por vez, da mais nova para trás. */
+export const MESSAGE_PAGE = 50
+/** Por minuto, contando todas as conversas. */
+export const MESSAGE_RATE = 30
+
+export interface Message {
+  id: number
+  mine: boolean
+  /** Vazio quando é só uma música. */
+  text: string
+  /** Id de uma música do catálogo. */
+  song: string | null
+  at: number
+  /** Só nas suas: mostra ao aparelho que o envio chegou, mesmo se a resposta se perdeu. */
+  key?: string
+}
+export interface Chat {
+  /** Da mais antiga para a mais nova. */
+  messages: Message[]
+  /** Há outras antes destas. */
+  more: boolean
+}
+
+export const REASONS = ['apelido ofensivo', 'mensagem ofensiva', 'não conheço esta pessoa', 'outro motivo'] as const
 
 export interface Social {
   profile: { nick: string; code: string; since: number; share: boolean } | null
@@ -48,12 +75,22 @@ export interface Social {
   reports: { id: string; nick: string; reason: string; at: number }[]
 }
 
+/** Música importada nunca sai do aparelho e da conta de quem trouxe. */
+export const publicSong = (ref: unknown): ref is string => typeof ref === 'string' && /^[a-z0-9-]{1,60}$/.test(ref) && !ref.startsWith('minha-')
+
+/** O texto como vai ser guardado, ou null se não serve. Quebra de linha vale; outros caracteres de controle, não. */
+export function cleanText(text: unknown): string | null {
+  if (typeof text !== 'string' || text.length > MESSAGE_MAX * 4) return null
+  const clean = text.normalize('NFC').replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\n]/gu, '').replace(/\n{3,}/g, '\n\n').trim()
+  return clean.length <= MESSAGE_MAX ? clean : null
+}
+
 const WEEK = /^\d{4}-\d{2}-\d{2}$/
 export function validPost(p: unknown): p is NewPost {
   if (typeof p !== 'object' || p === null) return false
   const { kind, ref, value, at } = p as Partial<NewPost>
   if (!Number.isSafeInteger(value) || !Number.isSafeInteger(at) || typeof ref !== 'string') return false
-  if (kind === 'musica') return /^[a-z0-9-]{1,60}$/.test(ref) && !ref.startsWith('minha-') && value! >= 1 && value! <= 3
+  if (kind === 'musica') return publicSong(ref) && value! >= 1 && value! <= 3
   if (kind === 'semana') return WEEK.test(ref) && value! >= 1 && value! <= 7
   return kind === 'nivel' && ['gaita', 'flauta', 'escaleta'].includes(ref) && value! >= 1 && value! <= 5
 }

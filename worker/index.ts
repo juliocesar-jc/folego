@@ -5,7 +5,7 @@ import { accountsReady, authFor, INVITE_COOKIE, whoIs, type Person } from './aut
 import { coach, spentThisMonth, validRequest } from './coach.ts'
 import { hash, type Env } from './env.ts'
 import { push, remind } from './push.ts'
-import { social, socialErase, socialExport } from './social.ts'
+import { dropOldMessages, social, socialErase, socialExport } from './social.ts'
 import { parseSync, sync } from './sync.ts'
 import { videos } from './videos.ts'
 
@@ -112,6 +112,9 @@ app.route('/', signedIn)
 export default {
   fetch: app.fetch,
   async scheduled(event, env) {
-    if (env.VAPID_PRIVATE_JWK) await remind(env, new Date(event.scheduledTime))
+    const now = new Date(event.scheduledTime)
+    // Uma vez por dia, de madrugada. Uma falha aqui não pode segurar os lembretes.
+    if (now.getUTCHours() === 6 && now.getUTCMinutes() < 15) await dropOldMessages(env.DB, now.getTime()).catch((e) => console.error('falha na limpeza', e instanceof Error ? e.message : e))
+    if (env.VAPID_PRIVATE_JWK) await remind(env, now)
   },
 } satisfies ExportedHandler<Env>

@@ -36,13 +36,19 @@ push.post('/subscribe', async (c) => {
   if (!body || !validSubscription(body.subscription) || !validState(body.state)) return c.json({ error: 'dados inválidos' }, 400)
   await c.env.DB.prepare(
     `INSERT INTO devices (id, origin, subscription, state, updated_at) VALUES (?1, ?2, ?3, ?4, ?5)
-     ON CONFLICT(id) DO UPDATE SET origin = ?2, subscription = ?3, state = ?4, updated_at = ?5`,
+     ON CONFLICT(id) DO UPDATE SET origin = ?2, subscription = ?3, state = ?4, updated_at = ?5, user_id = NULL`,
   ).bind(c.var.device, new URL(c.req.url).origin, JSON.stringify(body.subscription), JSON.stringify(body.state), Date.now()).run()
   return c.json({ ok: true })
 })
 
 push.delete('/subscribe', async (c) => {
   await c.env.DB.prepare('DELETE FROM devices WHERE id = ?').bind(c.var.device).run()
+  return c.json({ ok: true })
+})
+
+/** Desliga só o aviso de mensagem. Vale o segredo do aparelho: funciona até para quem já saiu da conta. */
+push.delete('/messages', async (c) => {
+  await c.env.DB.prepare('UPDATE devices SET user_id = NULL WHERE id = ?').bind(c.var.device).run()
   return c.json({ ok: true })
 })
 
@@ -76,19 +82,47 @@ push.post('/test', async (c) => {
   return c.json({ ok: status < 300 }, status < 300 ? 200 : 502)
 })
 
-async function send(env: Env, row: Row, notice: Notice): Promise<number> {
+async function send(env: Env, row: Pick<Row, 'id' | 'origin' | 'subscription'>, notice: Notice | MessageNotice): Promise<number> {
   const status = await sendPush({
     jwk: env.VAPID_PRIVATE_JWK!,
     subscription: JSON.parse(row.subscription) as Subscription,
     payload: notice,
     // Contato exigido pelo protocolo: o endereço do próprio app, sem dado pessoal.
     contact: row.origin.startsWith('https://') ? row.origin : 'https://localhost',
-    ttl: 3 * 3600,
-    topic: 'treino',
+    // Lembrete velho não serve; mensagem ainda serve no dia seguinte. O assunto é por pessoa: um amigo não apaga o aviso do outro.
+    ttl: notice.kind === 'message' ? 24 * 3600 : 3 * 3600,
+    topic: notice.kind === 'message' ? notice.pid.replaceAll('-', '') : 'treino',
   })
   // Aparelho desinstalado ou permissão retirada: o endereço não volta a valer.
   if (status === 404 || status === 410) await env.DB.prepare('DELETE FROM devices WHERE id = ?').bind(row.id).run()
   return status
+}
+
+/** Aviso de mensagem: diz quem mandou, nunca o que está escrito. */
+interface MessageNotice { kind: 'message'; title: string; body: string; pid: string }
+
+/** Um pouco mais que o intervalo com que a conversa aberta pergunta por novidades. */
+export const TELL_AFTER = 6500
+
+/** `at` é a hora marcada em `told` por quem pediu este aviso. */
+export async function notifyMessage(env: Env, from: string, to: string, at: number): Promise<void> {
+  if (!env.VAPID_PRIVATE_JWK) return
+  // Quem está com a conversa aberta lê neste meio-tempo, e o celular ao lado não precisa apitar.
+  await new Promise((ok) => setTimeout(ok, TELL_AFTER))
+  const now = await env.DB.prepare(`SELECT told, EXISTS (SELECT 1 FROM social_messages WHERE to_id = ?2 AND from_id = ?1 AND read = 0) AS waiting
+    FROM social_links WHERE from_id = ?1 AND to_id = ?2`).bind(from, to).first<{ told: number; waiting: number }>()
+  // A conversa foi lida; se chegou outra mensagem depois, ela marcou a própria hora e tem o próprio aviso.
+  if (now?.told !== at) return
+  // Quem mandou apagou: a próxima mensagem avisa sem esperar.
+  if (!now.waiting) return void (await env.DB.prepare('UPDATE social_links SET told = 0 WHERE from_id = ? AND to_id = ? AND told = ?').bind(from, to, at).run())
+  const [who, devices] = await env.DB.batch<Record<string, string>>([
+    env.DB.prepare('SELECT nick, pid FROM social_profiles WHERE user_id = ?').bind(from),
+    env.DB.prepare('SELECT id, origin, subscription FROM devices WHERE user_id = ?').bind(to),
+  ])
+  const sender = who!.results[0]
+  if (!sender) return
+  const notice: MessageNotice = { kind: 'message', title: `${sender.nick} mandou uma mensagem`, body: 'Toque para abrir a conversa.', pid: sender.pid! }
+  for (const row of devices!.results) await send(env, row as unknown as Row, notice).catch((e) => console.error('falha ao enviar', e instanceof Error ? e.message : e))
 }
 
 export async function remind(env: Env, now: Date): Promise<number> {

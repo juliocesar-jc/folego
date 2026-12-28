@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { CODE, NICK, REASONS, type Friend, type Post, type Social } from '../../shared/social.ts'
 import { dayKey, daysBetween, weekStart } from '../coach/days.ts'
 import { trainedDays } from '../coach/progress.ts'
+import { Avatar } from '../components/Avatar.tsx'
 import { Blank } from '../components/Blank.tsx'
 import { Icon, Stars } from '../components/Icon.tsx'
 import { Ring } from '../components/Ring.tsx'
@@ -10,10 +11,12 @@ import { SongCover } from '../components/SongCover.tsx'
 import { findSong } from '../content/songs.ts'
 import { INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
 import { go } from '../router.ts'
+import { deviceSecret } from '../push.ts'
 import { teamWeek } from '../social/milestones.ts'
 import { keepCode, useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
+import './chat.css'
 
 const PROBLEMS: Record<string, string> = {
   'sem conexão': 'Não consegui falar com o servidor. Confira a internet e tente de novo.',
@@ -27,12 +30,6 @@ const explain = (problem: string) => PROBLEMS[problem] ?? 'Não deu certo. Tente
 const when = (at: number, today: string) => {
   const n = daysBetween(dayKey(new Date(at)), today)
   return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : n < 7 ? `há ${n} dias` : new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' }).format(at)
-}
-
-/** Inicial do apelido, com uma cor que não muda. */
-function Avatar({ nick }: { nick: string }) {
-  const tone = [...nick].reduce((n, c) => n + c.codePointAt(0)!, 0) % 5
-  return <span className={`avatar tone-${tone}`} aria-hidden="true">{[...nick][0]!.toUpperCase()}</span>
 }
 
 /** `code`: veio pelo link de um amigo. */
@@ -70,7 +67,7 @@ function Shared() {
   return (
     <div className="see">
       <div><h2>Seus amigos veem</h2><ul className="facts"><li>Quantos treinos você fez na semana e a sua meta.</li><li>Músicas do catálogo que você aprendeu.</li><li>Metas cumpridas e níveis novos.</li></ul></div>
-      <div><h2>Nunca aparece</h2><ul className="facts"><li>Nome, e-mail e gravações.</li><li>Músicas que você importou.</li><li>Notas baixas, erros e dias sem treino.</li></ul></div>
+      <div><h2>Nunca aparece</h2><ul className="facts"><li>Nome, e-mail e gravações.</li><li>As mensagens que você troca com outra pessoa.</li><li>Músicas que você importou.</li><li>Notas baixas, erros e dias sem treino.</li></ul></div>
     </div>
   )
 }
@@ -87,7 +84,7 @@ function Join({ invited }: { invited?: string }) {
   return (
     <form className="friends-join" onSubmit={(e) => void create(e)}>
       <Blank title={invited ? 'Um amigo chamou você' : 'Treinar com amigos'}>
-        <p>Uma meta da semana em grupo e as conquistas de cada um. Sem ranking: ninguém fica em último.</p>
+        <p>Uma meta da semana em grupo, as conquistas de cada um e conversa entre amigos. Sem ranking: ninguém fica em último.</p>
       </Blank>
       <section className="card">
         <label className="field"><span>Seu apelido</span><input value={nick} maxLength={24} autoComplete="nickname" onChange={(e) => setNick(e.target.value)} aria-describedby="nick-help" /></label>
@@ -121,7 +118,7 @@ function Group({ social, profile, invited }: { social: Social; profile: NonNulla
   }
 
   const week = weekStart(today)
-  const mine = { pid: '', nick: profile.nick, week, goal: settings.goal, days: [...trainedDays(practice)].filter((d) => weekStart(d) === week).length }
+  const mine = { pid: '', nick: profile.nick, week, goal: settings.goal, unread: 0, days: [...trainedDays(practice)].filter((d) => weekStart(d) === week).length }
   const everyone: Friend[] = [mine, ...social.friends]
   const team = teamWeek(everyone, week)
   const alone = social.friends.length === 0
@@ -174,6 +171,7 @@ function Group({ social, profile, invited }: { social: Social; profile: NonNulla
               <li key={f.pid || 'eu'}>
                 <Avatar nick={f.nick} />
                 <span><strong>{f.pid ? f.nick : 'Você'}</strong>{f.week === null ? <small>Não mostra a semana</small> : <span className="dots" role="img" aria-label={`${days} de ${f.goal} treinos`}>{Array.from({ length: Math.max(f.goal, days) }, (_, i) => <i key={i} className={i < days ? 'on' : ''} />)}</span>}</span>
+                {f.pid && <button className="chip-button friend-talk" aria-label={f.unread ? `Conversar com ${f.nick}, ${f.unread} ${f.unread === 1 ? 'mensagem nova' : 'mensagens novas'}` : `Conversar com ${f.nick}`} onClick={(e) => go(`conversa/${f.pid}`, e.currentTarget)}><Icon name="chat" fill={f.unread > 0} />{f.unread > 0 ? <span className="news-count" aria-hidden="true">{f.unread > 99 ? '99+' : f.unread}</span> : 'Conversar'}</button>}
                 {f.pid && <button className="round" aria-label={`Opções de ${f.nick}`} onClick={() => setAsking({ friend: f })}><Icon name="settings" /></button>}
               </li>
             )
@@ -269,6 +267,7 @@ function ProfileSheet({ profile, blocked, busy, run, onClose }: { profile: NonNu
         <button className="primary" disabled={busy || !good} onClick={() => void run('PUT', '/profile', { nick, share }, 'Perfil salvo.').then((ok) => ok && onClose())}>Salvar</button>
         <button className="quiet" onClick={onClose}>Cancelar</button>
       </div>
+      <MessageAlert busy={busy} />
       {blocked.length > 0 && (
         <>
           <h3>Bloqueados</h3>
@@ -276,9 +275,23 @@ function ProfileSheet({ profile, blocked, busy, run, onClose }: { profile: NonNu
         </>
       )}
       {sure
-        ? <div className="card tint"><p>Seu apelido, amigos, conquistas e aplausos somem do servidor. Os treinos continuam.</p><div className="actions"><button className="primary" disabled={busy} onClick={() => void run('DELETE', '/profile').then((ok) => ok && onClose())}>Apagar perfil</button><button className="quiet" onClick={() => setSure(false)}>Manter</button></div></div>
+        ? <div className="card tint"><p>Seu apelido, amigos, conversas, conquistas e aplausos somem do servidor. Os treinos continuam.</p><div className="actions"><button className="primary" disabled={busy} onClick={() => void run('DELETE', '/profile').then((ok) => ok && onClose())}>Apagar perfil</button><button className="quiet" onClick={() => setSure(false)}>Manter</button></div></div>
         : <button className="link" onClick={() => setSure(true)}>Apagar meu perfil de amigos</button>}
     </Sheet>
+  )
+}
+
+/** O aviso usa a mesma permissão dos lembretes, então depende deles neste aparelho. */
+function MessageAlert({ busy }: { busy: boolean }) {
+  const { alerts, setAlerts } = useSocial()
+  const { settings } = useStore()
+  const [problem, setProblem] = useState('')
+  if (!settings.reminder.on || !deviceSecret()) return <p className="hint">Para receber aviso de mensagem neste aparelho, ligue antes os lembretes em Ajustes.</p>
+  return (
+    <>
+      <label className="keep"><input type="checkbox" role="switch" checked={alerts} disabled={busy} onChange={(e) => void setAlerts(e.target.checked).then((p) => setProblem(p ?? ''))} /><span>Avisar neste aparelho quando chegar mensagem</span></label>
+      {problem && <p className="problem" role="alert">{problem === 'sem lembrete' ? 'Este aparelho não tem lembrete ligado. Desligue e ligue de novo em Ajustes.' : explain(problem)}</p>}
+    </>
   )
 }
 
@@ -287,7 +300,7 @@ function FriendSheet({ friend, asked, busy, run, onClose }: { friend: { pid: str
   const leave = (how: 'remove' | 'block' | 'report', done: string) => void run('POST', '/leave', { pid: friend.pid, how, ...(how === 'report' ? { reason } : {}) }, done).then((ok) => ok && onClose())
   return (
     <Sheet title={friend.nick} onClose={onClose}>
-      <p>{asked ? 'Bloquear impede novos pedidos desta pessoa.' : 'Ao desfazer a amizade, vocês deixam de ver as conquistas um do outro.'} A pessoa não recebe aviso.</p>
+      <p>{asked ? 'Bloquear impede novos pedidos desta pessoa.' : 'Ao desfazer a amizade ou bloquear, vocês deixam de ver as conquistas um do outro e a conversa é apagada para os dois.'} A pessoa não recebe aviso.</p>
       <div className="actions">
         {!asked && <button className="quiet" disabled={busy} onClick={() => leave('remove', `Você e ${friend.nick} não são mais amigos.`)}>Desfazer amizade</button>}
         <button className="quiet" disabled={busy} onClick={() => leave('block', `${friend.nick} foi bloqueado.`)}>Bloquear</button>
@@ -295,7 +308,7 @@ function FriendSheet({ friend, asked, busy, run, onClose }: { friend: { pid: str
       <label className="field"><span>Denunciar</span>
         <select value={reason} onChange={(e) => setReason(e.target.value)}><option value="">Escolha o motivo</option>{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
       </label>
-      <p className="hint">A denúncia vai para quem cuida do app e também bloqueia a pessoa.</p>
+      <p className="hint">Quem cuida do app recebe o apelido e o motivo, não a conversa. A denúncia também bloqueia a pessoa.</p>
       <div className="actions">
         <button className="quiet" disabled={busy || !reason} onClick={() => leave('report', 'Denúncia enviada.')}>Enviar denúncia</button>
         <button className="quiet" onClick={onClose}>Fechar</button>

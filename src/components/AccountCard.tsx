@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { turnOff } from '../push.ts'
+import { stopAlerts, turnOff } from '../push.ts'
 import { useAccount } from '../store/account.tsx'
 import { wipe } from '../store/db.ts'
 import { forgetLink } from '../store/sync.ts'
@@ -60,6 +60,8 @@ export function AccountCard() {
     if (clear) {
       if ((await syncAccount()) !== 'done') throw new Error('faltou subir')
     }
+    // Fora da conta, este aparelho não pode continuar recebendo quem escreve para ela.
+    await stopAlerts()
     if (!(await post('auth/sign-out')).ok) throw new Error('não saiu')
     if (clear) return clean()
     setAsking(null)
@@ -100,7 +102,7 @@ export function AccountCard() {
           <p>Este aparelho já foi usado com outra conta. O que fazer com os treinos que estão aqui?</p>
           <div className="actions">
             <button className="primary" disabled={busy} onClick={() => void attempt(async () => void (await syncAccount(true)))}>Juntar a esta conta</button>
-            <button className="quiet" disabled={busy} onClick={() => void attempt(async () => { await wipe(); forgetLink(); location.reload() })}>Apagar daqui e usar os desta conta</button>
+            <button className="quiet" disabled={busy} onClick={() => void attempt(async () => { await turnOff().catch(() => undefined); await wipe(); forgetLink(); location.reload() })}>Apagar daqui e usar os desta conta</button>
           </div>
         </div>
       ) : (

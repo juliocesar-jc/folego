@@ -126,7 +126,7 @@ Para continuar o projeto, comece pelo [HANDOFF.md](HANDOFF.md): o que falta, as 
 | `src/music` | Notas, afinação das gaitas e estrutura das músicas |
 | `src/import`, `src/library` | Leitura de arquivos, editor, transcrição e índice de músicas |
 | `src/omr` | Leitura de partitura por foto, no próprio aparelho |
-| `src/social` | Amigos e conquistas |
+| `src/social` | Amigos, conquistas e mensagens |
 | `src/store` | Dados guardados no aparelho e sincronização |
 | `src/screens`, `src/components` | Telas e gaita 3D |
 | `worker`, `shared` | Servidor: lembretes, conta, sincronização, amigos e IA |

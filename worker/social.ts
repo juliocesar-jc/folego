@@ -1,7 +1,8 @@
 import { Hono } from 'hono'
-import { CODE, FRIENDS_LIMIT, NICK, POST_DAYS, POSTS_LIMIT, REASONS, validPost, validWeek, type Friend, type Post, type Social } from '../shared/social.ts'
+import { cleanText, CODE, FRIENDS_LIMIT, MESSAGE_DAYS, MESSAGE_PAGE, MESSAGE_RATE, NICK, POST_DAYS, POSTS_LIMIT, publicSong, REASONS, validPost, validWeek, type Chat, type Friend, type Message, type Post, type Social } from '../shared/social.ts'
 import type { Person } from './auth.ts'
-import type { Env } from './env.ts'
+import { hash, type Env } from './env.ts'
+import { notifyMessage } from './push.ts'
 
 const DAY = 86_400_000
 const ASKS_LIMIT = 50
@@ -17,7 +18,8 @@ export async function socialOf(db: D1Database, me: Person, now = Date.now()): Pr
   const empty = { results: [] as Row[] }
   const [friends, asks, blocked, feed] = open
     ? await db.batch<Row>([
-      db.prepare(`SELECT p.pid, p.nick, CASE WHEN p.share THEN p.week END AS week, CASE WHEN p.share THEN p.days ELSE 0 END AS days, p.goal
+      db.prepare(`SELECT p.pid, p.nick, CASE WHEN p.share THEN p.week END AS week, CASE WHEN p.share THEN p.days ELSE 0 END AS days, p.goal,
+          (SELECT COUNT(*) FROM social_messages m WHERE m.from_id = l.to_id AND m.to_id = l.from_id AND m.read = 0) AS unread
         FROM social_links l JOIN social_profiles p ON p.user_id = l.to_id WHERE l.from_id = ? AND l.state = 'friend' AND NOT p.closed ORDER BY p.nick`).bind(me.id),
       db.prepare(`SELECT p.pid, p.nick FROM social_links l JOIN social_profiles p ON p.user_id = l.from_id WHERE l.to_id = ? AND l.state = 'asked' AND NOT p.closed ORDER BY p.nick`).bind(me.id),
       db.prepare(`SELECT p.pid, p.nick FROM social_links l JOIN social_profiles p ON p.user_id = l.to_id WHERE l.from_id = ? AND l.state = 'blocked' ORDER BY p.nick`).bind(me.id),
@@ -50,11 +52,16 @@ export async function socialExport(db: D1Database, me: Person) {
   const { profile, friends, blocked } = await socialOf(db, me)
   const { results: posts } = await db.prepare('SELECT kind, ref, value, at FROM social_posts WHERE user_id = ? ORDER BY at').bind(me.id).all()
   const claps = await db.prepare('SELECT COUNT(*) AS n FROM social_claps WHERE user_id = ?').bind(me.id).first<{ n: number }>()
-  return { profile, friends: friends.map((f) => f.nick), blocked: blocked.map((b) => b.nick), posts, clapsGiven: claps?.n ?? 0 }
+  const { results: messages } = await db.prepare(`SELECT p.nick AS friend, CASE WHEN m.from_id = ?1 THEN 'enviada' ELSE 'recebida' END AS way, m.text, m.song, m.at
+    FROM social_messages m JOIN social_profiles p ON p.user_id = CASE WHEN m.from_id = ?1 THEN m.to_id ELSE m.from_id END
+    WHERE m.from_id = ?1 OR m.to_id = ?1 ORDER BY m.id`).bind(me.id).all()
+  return { profile, friends: friends.map((f) => f.nick), blocked: blocked.map((b) => b.nick), posts, clapsGiven: claps?.n ?? 0, messages }
 }
 
 /** Apaga cada tabela por nome, sem depender só da exclusão em cascata. */
 export const socialErase = (db: D1Database, id: string) => [
+  db.prepare('DELETE FROM social_messages WHERE from_id = ?1 OR to_id = ?1').bind(id),
+  db.prepare('UPDATE devices SET user_id = NULL WHERE user_id = ?').bind(id),
   db.prepare('DELETE FROM social_claps WHERE user_id = ?1 OR post_id IN (SELECT id FROM social_posts WHERE user_id = ?1)').bind(id),
   db.prepare('DELETE FROM social_posts WHERE user_id = ?').bind(id),
   db.prepare('DELETE FROM social_links WHERE from_id = ?1 OR to_id = ?1').bind(id),
@@ -111,7 +118,7 @@ social.post('/code', async (c) => {
 })
 
 const befriend = (db: D1Database, a: string, b: string) => {
-  const q = `INSERT INTO social_links (from_id, to_id, state) VALUES (?, ?, 'friend') ON CONFLICT (from_id, to_id) DO UPDATE SET state = 'friend'`
+  const q = `INSERT INTO social_links (from_id, to_id, state) VALUES (?, ?, 'friend') ON CONFLICT (from_id, to_id) DO UPDATE SET state = 'friend', told = 0`
   return db.batch([db.prepare(q).bind(a, b), db.prepare(q).bind(b, a)])
 }
 const countOf = async (db: D1Database, id: string, state: string) =>
@@ -168,10 +175,11 @@ social.post('/leave', async (c) => {
   if (how !== 'remove' && how !== 'block' && how !== 'report') return c.json({ error: 'dados inválidos' }, 400)
   if (how === 'report' && !REASONS.includes(reason as (typeof REASONS)[number])) return c.json({ error: 'dados inválidos' }, 400)
   const steps = [
+    db.prepare('DELETE FROM social_messages WHERE (from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)').bind(me, other),
     db.prepare(`DELETE FROM social_links WHERE from_id = ? AND to_id = ? AND state != 'blocked'`).bind(other, me),
     how === 'remove'
       ? db.prepare(`DELETE FROM social_links WHERE from_id = ? AND to_id = ? AND state != 'blocked'`).bind(me, other)
-      : db.prepare(`INSERT INTO social_links (from_id, to_id, state) VALUES (?, ?, 'blocked') ON CONFLICT (from_id, to_id) DO UPDATE SET state = 'blocked'`).bind(me, other),
+      : db.prepare(`INSERT INTO social_links (from_id, to_id, state) VALUES (?, ?, 'blocked') ON CONFLICT (from_id, to_id) DO UPDATE SET state = 'blocked', told = 0`).bind(me, other),
   ]
   if (how === 'report') {
     steps.push(
@@ -181,6 +189,91 @@ social.post('/leave', async (c) => {
   }
   await db.batch(steps)
   return c.json(await socialOf(db, c.var.person))
+})
+
+const TELL_AGAIN = 30 * 60_000
+
+/** O prazo vale mesmo para quem parou de usar o app. */
+export const dropOldMessages = (db: D1Database, now: number) => db.prepare('DELETE FROM social_messages WHERE at < ?').bind(now - MESSAGE_DAYS * DAY).run()
+
+/** Amigo dos dois lados e com perfil aberto. A conversa inteira depende disto. */
+const friendOf = async (db: D1Database, me: string, pid: unknown) =>
+  typeof pid === 'string'
+    ? (await db.prepare(`SELECT p.user_id FROM social_profiles p JOIN social_links l ON l.from_id = ?1 AND l.to_id = p.user_id AND l.state = 'friend'
+      WHERE p.pid = ?2 AND NOT p.closed`).bind(me, pid).first<{ user_id: string }>())?.user_id
+    : undefined
+
+async function chatOf(db: D1Database, me: string, other: string, before = Number.MAX_SAFE_INTEGER): Promise<Chat> {
+  const { results } = await db.prepare(`SELECT id, from_id = ?1 AS mine, text, song, at, CASE WHEN from_id = ?1 THEN key END AS key FROM (
+      SELECT * FROM (SELECT * FROM social_messages WHERE from_id = ?1 AND to_id = ?2 AND id < ?3 ORDER BY id DESC LIMIT ?4)
+      UNION ALL
+      SELECT * FROM (SELECT * FROM social_messages WHERE from_id = ?2 AND to_id = ?1 AND id < ?3 ORDER BY id DESC LIMIT ?4)
+    ) ORDER BY id DESC LIMIT ?4`).bind(me, other, before, MESSAGE_PAGE + 1).all<Omit<Message, 'mine' | 'key'> & { mine: number; key: string | null }>()
+  return { more: results.length > MESSAGE_PAGE, messages: results.slice(0, MESSAGE_PAGE).toReversed().map(({ mine, key, ...m }) => ({ ...m, mine: Boolean(mine), ...(key ? { key } : {}) })) }
+}
+
+/** Abre a conversa, ou uma página mais antiga dela. Abrir conta como ler. */
+social.post('/chat', async (c) => {
+  const db = c.env.DB
+  const me = c.var.person.id
+  const { pid, before } = c.var.body
+  if (before !== undefined && !Number.isSafeInteger(before)) return c.json({ error: 'dados inválidos' }, 400)
+  const other = await friendOf(db, me, pid)
+  if (!other) return c.json({ error: 'conversa não existe' }, 404)
+  const chat = await chatOf(db, me, other, before as number | undefined)
+  const last = chat.messages.findLast((m) => !m.mine)
+  if (before === undefined) {
+    await db.batch([
+      // Só até a última mostrada: uma que chegou neste instante continua como não lida.
+      db.prepare('UPDATE social_messages SET read = 1 WHERE to_id = ? AND from_id = ? AND read = 0 AND id <= ?').bind(me, other, last?.id ?? 0),
+      db.prepare('UPDATE social_links SET told = 0 WHERE from_id = ? AND to_id = ? AND told > 0').bind(other, me),
+    ])
+  }
+  return c.json(chat)
+})
+
+social.post('/say', async (c) => {
+  const db = c.env.DB
+  const me = c.var.person.id
+  const { pid, key, song = null } = c.var.body
+  const text = cleanText(c.var.body.text ?? '')
+  if (text === null || (!text && song === null) || (song !== null && !publicSong(song)) || typeof key !== 'string' || !/^[0-9a-f-]{36}$/.test(key)) return c.json({ error: 'mensagem inválida' }, 400)
+  const other = await friendOf(db, me, pid)
+  if (!other) return c.json({ error: 'conversa não existe' }, 404)
+  const now = Date.now()
+  // A própria mensagem não conta: repetir um envio que já chegou precisa dar certo.
+  const recent = await db.prepare('SELECT COUNT(*) AS n FROM social_messages WHERE from_id = ? AND at > ? AND key != ?').bind(me, now - 60_000, key).first<{ n: number }>()
+  if (recent!.n >= MESSAGE_RATE) return c.json({ error: 'devagar' }, 429)
+  // Confere a amizade de novo na hora de gravar: ela pode ter acabado neste instante.
+  const added = await db.prepare(`INSERT INTO social_messages (from_id, to_id, key, text, song, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6
+      WHERE EXISTS (SELECT 1 FROM social_links WHERE from_id = ?2 AND to_id = ?1 AND state = 'friend') ON CONFLICT (from_id, key) DO NOTHING`).bind(me, other, key, text, song, now).run()
+  if (added.meta.changes) {
+    // Uma rajada dá um aviso só. Passado um tempo, avisa de novo: o primeiro pode ter se perdido.
+    const claimed = await db.prepare('UPDATE social_links SET told = ? WHERE from_id = ? AND to_id = ? AND told < ?').bind(now, me, other, now - TELL_AGAIN).run()
+    if (claimed.meta.changes) c.executionCtx.waitUntil(notifyMessage(c.env, me, other, now))
+  }
+  return c.json(await chatOf(db, me, other))
+})
+
+/** Apaga para os dois. Só o que a própria pessoa mandou. */
+social.post('/unsay', async (c) => {
+  const db = c.env.DB
+  const me = c.var.person.id
+  const { pid, id } = c.var.body
+  if (!Number.isSafeInteger(id)) return c.json({ error: 'dados inválidos' }, 400)
+  const other = await friendOf(db, me, pid)
+  if (!other) return c.json({ error: 'conversa não existe' }, 404)
+  await db.prepare('DELETE FROM social_messages WHERE id = ? AND from_id = ? AND to_id = ?').bind(id, me, other).run()
+  return c.json(await chatOf(db, me, other))
+})
+
+/** Liga o aviso de mensagem neste aparelho. Desligar é em /api/push, que não depende da conta. */
+social.post('/notify', async (c) => {
+  const { device } = c.var.body
+  if (typeof device !== 'string' || !/^[0-9a-f-]{72}$/.test(device)) return c.json({ error: 'dados inválidos' }, 400)
+  const r = await c.env.DB.prepare('UPDATE devices SET user_id = ? WHERE id = ?').bind(c.var.person.id, await hash(device)).run()
+  if (!r.meta.changes) return c.json({ error: 'sem lembrete' }, 404)
+  return c.json(await socialOf(c.env.DB, c.var.person))
 })
 
 /** Conquistas novas e os treinos da semana. Mandar de novo não repete nada. */

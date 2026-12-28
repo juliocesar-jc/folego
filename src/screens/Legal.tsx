@@ -33,6 +33,7 @@ export function Privacy() {
       <p>Esses dados servem só para o app funcionar. Não há anúncios, venda de dados nem medição de uso.</p>
       <h2>Amigos</h2>
       <p>Só existe se você criar um perfil. O servidor guarda o apelido, a lista de amigos, pedidos e bloqueios, quantos treinos você fez na semana, a sua meta, os aplausos e as conquistas dos últimos 90 dias: músicas do catálogo aprendidas, metas cumpridas e níveis. Só os amigos que você aceitou veem isso, e dá para esconder ou apagar quando quiser. Nome, e-mail, músicas importadas e erros não aparecem. Quem cuida do app vê o apelido e o motivo de uma denúncia.</p>
+      <p>As mensagens entre amigos ficam no servidor por até um ano, sem criptografia de ponta a ponta: no app, só vocês dois leem, mas quem administra o banco de dados conseguiria abrir. Apagar uma mensagem, desfazer a amizade ou bloquear remove dos dois lados. Se você ligar o aviso de mensagem, o servidor liga este aparelho à sua conta, e o aviso diz só quem escreveu.</p>
       <h2>Busca de músicas</h2>
       <p>O índice de músicas fica no aparelho. Se você tocar em “Buscar ao vivo”, o texto da busca vai para o MusicBrainz, uma enciclopédia musical aberta, que também recebe o seu endereço de internet. Os links para outros sites abrem fora do app e seguem as regras deles.</p>
       <h2>Vídeos</h2>
@@ -71,7 +72,7 @@ export function Terms() {
       <h2>Músicas do índice</h2>
       <p>A busca mostra nome, artista e ano de músicas do mundo todo, inclusive protegidas. As notas dessas músicas não vêm no app: quem traz é você, para o seu estudo, seguindo o item acima.</p>
       <h2>Amigos</h2>
-      <p>Use um apelido que não ofenda nem imite outra pessoa. Você pode bloquear e denunciar, e um perfil denunciado pode ser fechado.</p>
+      <p>Use um apelido que não ofenda nem imite outra pessoa, e trate bem quem conversa com você. Você pode bloquear e denunciar, e um perfil denunciado pode ser fechado.</p>
       <h2>Saúde</h2>
       <p>O app não substitui um professor nem orientação médica. Pare se sentir dor, tontura, formigamento ou falta de ar. Quem tem problema respiratório ou cardíaco deve conversar com um profissional de saúde antes de começar.</p>
       <h2>Avaliação e IA</h2>

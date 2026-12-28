@@ -67,7 +67,7 @@ const DOORS: { to: string; prop: PropName; name: string; text: string }[] = [
 export function Today({ onStart, onEdit }: Props) {
   const { notes, coach, settings, set, practice, today, instrument, workouts } = useStore()
   const inst = instrument.id
-  const { social } = useSocial()
+  const { social, unread } = useSocial()
   const late = new Date().getHours() >= settings.quietAfter
   const [source, setSource] = useState<Source>({ kind: late ? 'silent' : 'daily' })
   const [minutes, setMinutes] = useState(settings.minutes)
@@ -227,6 +227,7 @@ export function Today({ onStart, onEdit }: Props) {
           <section className="card tint friends-card">
             <h2>{social.friends.length ? 'A semana da turma' : 'Treinar com amigos'}</h2>
             <p>{social.friends.length ? `${team.done} de ${team.goal} treinos, somando todo mundo.` : 'Mande o seu link para alguém que também toca.'}</p>
+            {unread > 0 && <p><strong>{unread === 1 ? 'Uma mensagem nova' : `${unread} mensagens novas`} de {social.friends.filter((f) => f.unread > 0).map((f) => f.nick).slice(0, 3).join(', ')}.</strong></p>}
             {social.asks.length > 0 && <p><strong>{social.asks.length === 1 ? `${social.asks[0]!.nick} pediu a sua amizade.` : `${social.asks.length} pedidos de amizade.`}</strong></p>}
             <button className="quiet" onClick={() => go('amigos')}><Icon name="friends" />Ver amigos</button>
           </section>

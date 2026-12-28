@@ -47,6 +47,7 @@ import { StarIcon } from '@phosphor-icons/react/dist/csr/Star'
 import { TargetIcon } from '@phosphor-icons/react/dist/csr/Target'
 import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash'
 import { UsersThreeIcon } from '@phosphor-icons/react/dist/csr/UsersThree'
+import { PaperPlaneTiltIcon } from '@phosphor-icons/react/dist/csr/PaperPlaneTilt'
 import { WindIcon } from '@phosphor-icons/react/dist/csr/Wind'
 import { XIcon } from '@phosphor-icons/react/dist/csr/X'
 import type { Block } from '../coach/plan.ts'
@@ -59,7 +60,7 @@ const GLYPHS = {
   jam: GuitarIcon, quick: LightningIcon, moon: MoonStarsIcon, edit: PencilSimpleIcon, file: FileArrowUpIcon, paste: ClipboardTextIcon,
   mic: MicrophoneIcon, bell: BellIcon, spark: SparkleIcon, camera: CameraIcon, clap: HandsClappingIcon, friends: UsersThreeIcon, world: GlobeIcon,
   pause: PauseIcon, heart: HeartIcon, shuffle: ShuffleIcon, lock: LockSimpleIcon, rewind: RewindIcon, forward: FastForwardIcon, skip: SkipForwardIcon, repeat: RepeatIcon,
-  download: DownloadSimpleIcon, stairs: StairsIcon,
+  download: DownloadSimpleIcon, stairs: StairsIcon, send: PaperPlaneTiltIcon,
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof GLYPHS

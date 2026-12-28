@@ -8,6 +8,6 @@
     "run_worker_first": ["/api/*"]
   },
   // Sem database_id: o primeiro "npm run publicar" cria o banco e anota o id aqui.
-  "d1_databases": [{ "binding": "DB", "database_name": "folego", "migrations_dir": "worker/migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "folego", "database_id": "ef6caf83-9159-4c2f-9173-dcb1b6ddf389", "migrations_dir": "worker/migrations" }],
   "triggers": { "crons": ["*/15 * * * *"] }
 }
