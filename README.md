@@ -119,6 +119,7 @@ Para continuar o projeto, comece pelo [HANDOFF.md](HANDOFF.md): o que falta, as 
 ## Músicas
 
 - `src/content/songs.ts` tem as músicas conferidas uma a uma. `public/acervo` tem outras 15 mil, de partituras abertas; veja [como ele é feito](scripts/acervo/LEIA.md).
+- As transcrições brasileiras de `scripts/acervo/brasileiras.abc` vêm de livros de 1911, 1914 e 1928 em domínio público, com a página em cada música.
 - Só entram obras tradicionais ou de autores em domínio público, com a origem em cada uma.
 - `public/tablaturas.tsv` lista páginas de tablatura em outros sites: só nome e endereço.
 - `public/catalogo.tsv` é o índice da busca: nome, artista, autor e ano, vindos do Wikidata (CC0), sem nenhuma nota. Para refazer, rode `node scripts/catalogo/gerar.mjs`.

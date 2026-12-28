@@ -35,7 +35,7 @@ export function JourneyPage({ journey }: { journey: Journey }) {
           <h1>{journey.name}</h1>
           <p>{journey.text}</p>
           <p>{done ? `${done} de ${songs.length} aprendidas ${INSTRUMENTS[inst.id].on}` : `${songs.length} músicas, da mais fácil à mais difícil`}</p>
-          <div className="actions"><button className="primary" onClick={() => go(`musica/${next.id}`)}><Icon name="play" fill />{done ? 'Continuar' : 'Começar'} com {next.title}</button>
+          <div className="actions"><button className="primary" onClick={() => go(`musica/${next.id}`)}><Icon name="play" fill />{done ? 'Continuar' : 'Começar'}<span className="unseen"> com {next.title}</span></button>
             <button className="quiet" onClick={() => playAll(songs.map((i) => i.id))}><Icon name="ear" />Ouvir tudo</button></div>
         </div>
       </header>

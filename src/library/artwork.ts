@@ -39,6 +39,18 @@ export const HAND: Record<string, string> = {
   a8bd20095: 'luar-denis', aa81d7592: 'aves-exoticas', ad0dd0107: 'mascarada-vermelha', a4ecff754: 'bailarina-renoir', a1cb59918: 'moulin-rouge',
   a63014cc2: 'o-beijo-visconti', a96eef2e6: 'alaudista', a36af4364: 'rio-azul', a01cb9553: 'praia-do-mar', a9f5eae46: 'espanhola-com-violao',
   aa9d29f34: 'parque-visconti', afd13a34c: 'mamao-e-melancia', a8e78a8b9: 'orquideas-da-mota', a66b05ee0: 'cavalo-de-corrida',
+  // Brasileiras transcritas de livros antigos e as que abrem os roteiros de composição.
+  abb805732: 'solar-das-magnolias',
+  a72db6ae9: 'luar-em-botafogo', a3bc2660c: 'ponta-de-icarai', abf2f39a8: 'cartaz-noite-azul', a30f32a44: 'o-violeiro', a32bc9ace: 'solar-das-magnolias', aa3e97118: 'recanto-de-jardim',
+  ad843cf43: 'maracuja', abce0d1ab: 'boi-no-pasto', a581f24e2: 'mascarada-tochas', a53ab39e0: 'rosas-estevao-silva', afee3e678: 'sapo', a4733d04e: 'buritis', a2fcf7d18: 'bretas-dancando',
+  a829eff85: 'baia-de-botafogo', a8532acc4: 'bico-de-papagaio', a842e337f: 'orquideas-brasileiras', a057593c1: 'bailarina-renoir', a739e69c3: 'mulher-de-verde', a7e02300c: 'rosas-e-tulipa',
+  a227c639e: 'udaipur', adee46014: 'canto-de-praia', aeac21191: 'corticeira', a6dc3a855: 'catedral-de-belem', a9b441e4f: 'flores-do-campo-brasil', a6d0a3c43: 'ponta-de-icarai', a5ae614f8: 'carro-de-bois',
+  aed128958: 'peixe-homer', a17876ffc: 'perobeiras', a4d2aebfc: 'rosas-estevao-silva', acd27b159: 'flor-e-borboletas-casa-branca', a4f0caab2: 'catedral-de-belem', a1a223070: 'arara-vermelha', a9ad65eac: 'caranguejos-gakutei',
+  ad7a1b67a: 'balao-dourado', ae0cdb486: 'baia-do-rio', a62f03b6f: 'canoa-na-margem', aec953148: 'canto-de-praia', a88877810: 'remadores-chatou', a8e9733be: 'navio-a-pleno-pano', adaa6adb3: 'veleiro-dourado',
+  ac50089b9: 'longa-estrada', a45079945: 'camarote-dourado', a7863588b: 'manha-azul', ae9cf92b3: 'repouso-sargent', a1442797e: 'terraco-do-cafe', ad1f684fd: 'baile-bellevue', a1f69aee0: 'catedral-de-belem',
+  a27335705: 'ciprestes', a03d7d9d5: 'guarda-chuva-na-neve', a0cd18782: 'orfeu', a33f07050: 'guarda-chuva-na-neve', ae4357ad5: 'melancolia-munch', a113b7fd6: 'evocacao-de-roussel', ab79a94d2: 'flores-monet',
+  af9619f9b: 'mascarada-vermelha', ad06f0271: 'bolero-lautrec', a0dd28bcb: 'espanhola-com-violao', ae232e52f: 'fazenda-na-neve', a3f8247d2: 'melancolia-munch', a480fb518: 'camargo-dancando', a904f877f: 'leitora-fragonard',
+  ac2c665f8: 'montanhas-rochosas', a9f28a5e8: 'alaudista', aa0294ebd: 'mascarada-musicos', a029647a4: 'adeline-ravoux', a41581f71: 'concerto-honthorst',
 }
 
 /** Palavras que pedem um assunto, em português, inglês e nas línguas das canções de câmara. Sem acento. */

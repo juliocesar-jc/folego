@@ -195,8 +195,8 @@
 .next-up > .instruments { order: -3; }
 .next-up > h1 { order: -2; }
 /* Progresso: as últimas medalhas abrem a tela. */
-.podium { display: flex; justify-content: center; align-items: center; }
-.podium .medal { width: min(17rem, 40vw); height: auto; margin-inline: -1.6rem; filter: drop-shadow(0 22px 20px #0008); }
+.podium { container-type: inline-size; display: flex; justify-content: center; align-items: center; }
+.podium .medal { width: min(17rem, 40vw, (100cqi + 6.4rem) / 3); height: auto; margin-inline: -1.6rem; filter: drop-shadow(0 22px 20px #0008); }
 .podium .medal:nth-last-child(1) { z-index: 1; }
 @media (orientation: portrait) and (max-width: 899.98px) {
   .progress-head > .instruments { order: -2; }
@@ -220,7 +220,7 @@
   .progress-head .stats dd { font-size: 2.6rem; }
   .progress-head .stats { gap: 0.7rem 1rem; padding-top: 0.6rem; }
   .podium { grid-row: 2 / 5; }
-  .podium .medal { width: 40dvh; margin-inline: -1.1rem; }
+  .podium .medal { width: min(40dvh, (100cqi + 4.4rem) / 3); margin-inline: -1.1rem; }
 }
 
 .home > .showcase { view-transition-name: estrela; width: auto; max-width: none; justify-self: stretch; bottom: auto; height: 100dvh; }

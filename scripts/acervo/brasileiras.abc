@@ -637,16 +637,6 @@ G G | G G A G | E E E E |
 E E F E | C C/ z/ E E | E E F E |
 C C/ z/ C C | C C D C | C C/ z/ :|
 
-X:58
-T:Pai João (lundu)
-S:brito-029
-N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 3
-M:4/4
-L:1/8
-K:C
-z2 cd ee eg | fe dc BA GF |
-E2 cc cc cc | B2 BB BG AB | c4 :|
-
 X:59
 T:Quando Meu Peito
 S:brito-031
@@ -965,17 +955,6 @@ K:E
 g2 g2 g2 | f4 e2 | e2 d2 e2 | c4 c2 | G2 G2 G2 |
 d4 d2 | g2 f2 =c2 | ^c6 :| G2 G2 G2 | g4 f2 |
 G2 G2 G2 | f4 e2 | G2 G2 G2 | e4 d2 | g2 f2 =c2 | ^c6 |]
-
-X:86
-T:A Casinha Pequenina
-S:brito-108
-N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 82
-M:2/4
-L:1/8
-K:F
-A AA |: Ac BA | AG ^FG | B4 | z2 EE | FG AB |
-A4 |1 z A AA :|2 B2 BA | GG BA | GF AG |
-FA GF | E2 G2 |1 F2 E2 | A4 :|2 _D2 E2 | D4 |]
 
 X:87
 T:Quero Fugir-te

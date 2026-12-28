@@ -43,6 +43,15 @@ describe('acervo', () => {
     }
     expect(wrong).toEqual([])
   }, 60_000)
+  test('as brasileiras transcritas têm página de origem única e estão na lista', () => {
+    const tunes = readFileSync(new URL('../scripts/acervo/brasileiras.abc', import.meta.url), 'utf8').split(/\n(?=X:)/).slice(1)
+    const field = (tune: string, key: string) => tune.match(new RegExp(`^${key}:(.+)$`, 'm'))?.[1]?.trim() ?? ''
+    expect(tunes.length).toBeGreaterThanOrEqual(200)
+    // A página impressa é o que permite conferir a melodia depois, e dá o id da música.
+    expect(tunes.filter((t) => !field(t, 'T') || !/^[a-z]+-/.test(field(t, 'S')) || !/1[89]\d\d/.test(field(t, 'N'))).map((t) => field(t, 'T'))).toEqual([])
+    expect(new Set(tunes.map((t) => field(t, 'S'))).size).toBe(tunes.length)
+    expect(index.filter((e) => e.style === 'brasileira').length).toBeGreaterThanOrEqual(220)
+  })
   test('baixa só as partes pedidas e deixa a música pronta', async () => {
     const asked: string[] = []
     const { id, title } = index[0]!

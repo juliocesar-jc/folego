@@ -12,6 +12,10 @@
 | [Mutopia Project](https://www.mutopiaproject.org/) | Peças escolhidas uma a uma e livros de danças | Domínio público, CC0 ou CC BY (o crédito aparece na origem da música); CC BY-SA não entra |
 | [Wikimedia Commons](https://commons.wikimedia.org/) | MIDIs escolhidos um a um em `procuradas.tsv` | Domínio público ou CC0, conferido arquivo por arquivo |
 | [Livros transcritos por John Chambers](http://trillian.mit.edu/~jc/music/book/) | Livros impressos entre 1651 e 1882 | Obras em domínio público |
+| *Cantigas das Creanças e do Povo*, de Alexina de Magalhães Pinto, 1911 ([Wikimedia Commons](https://commons.wikimedia.org/)) | 57 cantigas transcritas em `brasileiras.abc` | Domínio público |
+| *Canções Populares do Brazil*, de Júlia de Brito Mendes, 1911 ([Internet Archive](https://archive.org/)) | 65 canções e modinhas, idem | Domínio público |
+| *Ensaio sobre a Música Brasileira*, de Mário de Andrade (morto em 1945), 1928 (Wikimedia Commons) | 79 cantos populares, idem | Domínio público |
+| *Brejeiro*, de Ernesto Nazareth, edição Jos. W. Stern, Nova York, 1914 (Internet Archive) | 1 peça, idem | Domínio público |
 
 O rótulo "domínio público" do PDMX é dado por quem enviou e erra bastante. Por isso quem decide é o autor, conferido no Wikidata, e "tradicional" só vale quando o título aparece em um livro antigo.
 
@@ -23,7 +27,8 @@ Ficam de fora, mesmo com rótulo livre:
 
 ## Arquivos escolhidos à mão
 
-- `procuradas.tsv`: músicas famosas, com arquivo, voz, corte, título e autor conferidos. Entram antes de tudo.
+- `procuradas.tsv`: músicas famosas, com arquivo, voz, corte, título e autor conferidos. Entram antes de tudo, junto com `brasileiras.abc`.
+- `brasileiras.abc`: melodias transcritas de livros brasileiros antigos. `S:` é o livro e a página do PDF e dá o id da música: não mude. `N:` é a origem que aparece no app, e `C:` só existe quando o livro dá o autor. Ao acrescentar uma, confira nota por nota com a página impressa.
 - `titulos.json`: conserta título e autor pelo id da música. Um valor vazio recusa a música, inclusive a que já estava no acervo.
 - `nomes.json`: título em português e no original, usado também na busca.
 

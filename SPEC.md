@@ -384,6 +384,8 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
   - Afinador, nota longa e metrônomo, abertos em Hoje.
 - **Tocar com alguém (11):** dueto, trio e cânone, com o app nas outras vozes e fone obrigatório. No recital, a luz apaga, a música vai inteira, e no fim há a gravação e um cartaz para guardar.
 - **Trilhas:** 283 lições (103 de gaita, 93 de flauta e 87 de escaleta). São 178 na trilha principal e o restante em 15 trilhas por tema, cinco por instrumento, inclusive leitura de partitura.
+- **Repertório:** as músicas brasileiras foram de 54 para 254. Quase todas as novas foram transcritas de três livros em domínio público: *Cantigas das Creanças e do Povo* (Alexina de Magalhães Pinto, 1911), *Canções Populares do Brazil* (Júlia de Brito Mendes, 1911) e *Ensaio sobre a Música Brasileira* (Mário de Andrade, 1928). *Brejeiro*, de Nazareth, vem de uma edição de 1914. Cada uma mostra livro e página. O acervo tem 15.299 melodias, e os roteiros foram de 18 para 41.
+- **Vídeos:** 136 de flauta e 81 de escaleta, conferidos por título e canal.
 - **Medalhas:** 18, com recital, dueto, trilha por tema e 25 lições.
 - **Mãos em 3D:** na flauta, cada furo aberto ou fechado aparece. Na escaleta, a tecla acende por inteiro com o nome da nota. Os modelos têm três níveis de qualidade, e a cena só desenha quando algo muda.
 - **Partitura e nomes das notas:** seguem o tom da música, como Fá♯ em Ré maior. Em alguns tons, a partitura não abria; agora um teste confere as doze notas nos doze tons.

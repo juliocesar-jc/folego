@@ -26,8 +26,9 @@ export function useOpenSong() {
   return { busy, open }
 }
 
-/** Sem autor, vale o livro de onde a melodia veio; o nome do acervo digital não diz nada para quem toca. */
-export const byOf = (i: Pick<Item, 'author' | 'origin'>) => (i.author === 'Tradicional' ? i.origin.replace(/(^|\. )Partitura aberta, PDMX$/, '$1Tradicional') : i.author)
+/** Sem autor, vale o livro de onde a melodia veio; o nome do acervo digital não diz nada para quem toca.
+    Livro e página ficam na página da música: na lista cabe pouco. */
+export const byOf = (i: Pick<Item, 'author' | 'origin'>) => (i.author === 'Tradicional' ? i.origin.replace(/^([^.]+)\. .*, (\d{4}), p\. .+$/, '$1, $2').replace(/(^|\. )Partitura aberta, PDMX$/, '$1Tradicional') : i.author)
 
 /** Disco na prateleira: o vinil sai da capa ao passar o mouse e gira quando toca. */
 export function SongCard({ item, note }: { item: Pick<Item, 'id' | 'title' | 'author' | 'origin' | 'cover'>; note: Note }) {

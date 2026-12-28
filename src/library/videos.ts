@@ -22,7 +22,7 @@ export interface Video {
 }
 
 /** Muda junto com o arquivo, para o aparelho baixar o novo. */
-export const VIDEOS = '/videos.tsv?v=3'
+export const VIDEOS = '/videos.tsv?v=4'
 
 const KINDS: Record<string, Video['kind']> = { o: 'original', r: 'recording', g: 'gaita', f: 'flauta', e: 'escaleta' }
 

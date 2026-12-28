@@ -32,6 +32,8 @@ Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com out
 | Cortes, batidas e deslizes na flauta doce vêm de fontes de tin whistle | `src/content/temas/flauta.ts` |
 | Transcrição do canto: 65% a 70% de acordo com músicos treinados em 40 vozes reais. Os próprios músicos concordam entre si em 71% | `src/audio/melody.ts`, `tests/bench/vozes.ts` |
 | Vídeos conferidos por título e canal, não assistidos | A página da música deixa trocar o vídeo |
+| Muitas músicas brasileiras novas são curtas, e alguns andamentos são estimados. Há dúvida de ritmo em "Poesia e Amor" (compasso 27) e "O Pica-Pau" | `scripts/acervo/brasileiras.abc` |
+| Nazareth, Callado e Carlos Gomes têm poucas músicas; Anacleto de Medeiros, Patápio Silva e Marcelo Tupinambá, nenhuma | `scripts/acervo/brasileiras.abc` |
 | O iPhone só foi testado no motor do Safari, no GitHub, sem microfone | `tests/e2e/safari.spec.ts` |
 | Depois de um som de aviso, o microfone fica surdo por até um segundo. Código que espera silêncio logo depois pode confundir as duas coisas | `src/audio/cues.ts`, veja como `src/practice/Choices.tsx` resolve |
 
@@ -47,9 +49,8 @@ As etapas 9 a 12, que estavam aqui, foram construídas e estão descritas na [SP
 
 - Medir o ritmo também nos exercícios de técnica.
 - Base para improvisar em mais estilos, com a banda que já existe.
-- Roteiros novos em `src/content/journeys.ts`: são listas de ids, baratas de fazer e boas de descobrir.
-- Músicas brasileiras em domínio público, sempre com fonte conferida.
-- Vídeos de flauta e escaleta.
+- Mais autores brasileiros em domínio público, sempre com fonte conferida.
+- Mais vídeos de flauta e escaleta.
 
 ### Fora, por decisão ou por lei
 
@@ -130,6 +131,10 @@ Tamanhos obrigatórios: 1440x900, 390x844 e 844x390 (celular deitado), nos três
 **Lição:** uma linha em `src/content/mais/{gaita,flauta,escaleta}.ts`, no formato de `make.ts`, com fonte. Técnica sem fonte confiável não entra.
 
 **Trilha por tema:** `src/content/temas/<instrumento>.ts`, com lições, exercícios e capa. Rode `npx vitest run tests/themes.test.ts`.
+
+**Música transcrita de livro antigo:** `scripts/acervo/brasileiras.abc`, com livro, ano e página. Autor sem data de morte não entra. Aumente `VERSION` em `src/library/acervo.ts`.
+
+**Vídeo de instrumento:** uma linha em `scripts/videos/curadoria.tsv` e a conferência em `scripts/videos/conferidos/oembed.tsv`. Depois `node scripts/videos/montar.mjs scripts/videos/conferidos`, e aumente o número em `VIDEOS`, em `src/library/videos.ts`.
 
 **Som:** [scripts/som/LEIA.md](scripts/som/LEIA.md). Cada instrumento é um arquivo em `public/som/v1` mais a tabela `src/assets/som.json`. Só entra gravação com licença livre, e o crédito aparece em Ajustes, na tela Créditos.
 
