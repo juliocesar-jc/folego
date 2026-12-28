@@ -1,3 +1,4 @@
+import { SOURCE } from './fontes.ts'
 import { drills, lessons } from './make.ts'
 
 const WORLD = { name: 'Melodica World, primeiros passos', url: 'https://melodicaworld.com/?p=7506' }
@@ -30,6 +31,10 @@ export const MORE_KEYS_DRILLS = drills([
   ['e-setima', 'e-acordes', 'Acorde com sétima', 'A nota a mais cria a vontade de voltar ao Dó.', 'G4@1+B4@3+F5@5 C4@1+E4@3+G4@5 G4@1+B4@3+F5@5 C4@1+E4@3+G4@5'],
   ['e-menor-dub', 'e-improviso', 'Cinco notas em Lá menor', 'O som do dub jamaicano nasceu destas frases curtas.', 'A4@1 C5@2 D5@3 E5@4 G5@5 E5@4 D5@3 C5@2 A4@1'],
   ['e-terca-melodia', 'e-improviso', 'Melodia em duas vozes', 'A voz de cima manda. A de baixo acompanha uma terça abaixo.', 'C4@1+E4@3 D4@2+F4@4 E4@3+G4@5 F4@1+A4@3 E4@1+G4@3 D4@1+F4@3 C4@1+E4@3'],
+  ['e-bordao', 'e-acordes', 'Melodia sobre bordão', 'O polegar segura o Dó. Os outros dedos cantam.', 'C4@1+E4@3 C4@1+F4@4 C4@1+G4@5 C4@1+F4@4 C4@1+E4@3 C4@1+D4@2 C4@1+E4@3'],
+  ['e-sequencia', 'e-polegar', 'Uma ideia, vários degraus', 'Três notas que sobem, começando sempre uma tecla adiante.', 'C4@1 D4@2 E4@3 D4@1 E4@2 F4@3 E4@1 F4@2 G4@3 F4@1 G4@2 A4@3 G4@1 A4@2 B4@3 C5@4*900'],
+  ['e-contrario', 'e-improviso', 'Abrir e fechar', 'Uma voz sobe, a outra desce. A mão abre como um leque.', 'F4@2+G4@3 E4@1+A4@4 D4@1+B4@5 E4@1+A4@4 F4@2+G4@3 E4@1+A4@4 F4@2+G4@3'],
+  ['e-trinado', 'e-articulacao', 'Trinado', 'Dedos 2 e 3, com a mão imóvel. O ar é um só.', 'D5@3 C5@2 D5@3 C5@2 D5@3 C5@2 B4@1 C5@2*900 A4@3 G4@2 A4@3 G4@2 F4@1 G4@2*900'],
 ])
 
 export const MORE_KEYS = lessons('escaleta', [
@@ -157,4 +162,36 @@ export const MORE_KEYS = lessons('escaleta', [
     ['Primeiro simples', 'Toque só a melodia, com ar constante e notas ligadas.'],
     ['Depois sua', 'Na repetição, ponha uma terça em uma nota longa ou um vibrato no fim. Grave e compare.'],
   ], 'song:wayfaring', WORLD, 'wayfaring stranger escaleta'],
+  [0, 'e-ar-solto', 'Ar solto', 'Relaxar antes da primeira nota', [
+    ['Três lugares para conferir', 'Queixo, ombros e mãos. Se um deles está duro, o som sai duro.'],
+    ['Bocal perto da boca', 'Deixe os lábios em volta do bocal, sem morder. Quanto mais solto, mais controle do ar.'],
+  ], 'breath', SOURCE.melodicaTen, 'escaleta respiração relaxar iniciante', ['O queixo está solto', 'Os ombros estão baixos']],
+  [1, 'e-lightly', 'Lightly Row', 'Tocar uma música inteira sem mover a mão', [
+    ['Cinco dedos, cinco teclas', 'De Dó a Sol, cada dedo cuida de uma tecla. A mão pousa e fica.', 'G4@5 E4@3 E4@3 F4@4 D4@2 D4@2'],
+    ['Pares que se repetem', 'Uma nota sozinha e duas iguais. Separe as iguais com a língua, não com o dedo.'],
+  ], 'song:lightly', SOURCE.melodica, 'lightly row escaleta cinco dedos', ['A mão não saiu do lugar']],
+  [2, 'e-cravo', 'O Cravo e a Rosa', 'Tocar uma cantiga em compasso de três', [
+    ['Balance no um', 'Cante e balance o corpo na primeira batida de cada três. Depois toque nesse balanço.'],
+    ['Respire no fim do verso', 'Levante a mão e respire no mesmo gesto. A frase seguinte começa descansada.'],
+  ], 'song:cravo', SOURCE.waltz, 'o cravo brigou com a rosa escaleta'],
+  [4, 'e-bordao-li', 'Melodia sobre bordão', 'Segurar uma nota e cantar com as outras', [
+    ['A gaita de foles sabia', 'Uma nota que não para, embaixo de tudo, dá chão à melodia. Costuma ser a primeira ou a quinta do tom.', 'C4@1+E4@3 C4@1+F4@4 C4@1+G4@5'],
+    ['O polegar é um prego', 'Ele desce e fica. Os outros quatro dedos trabalham soltos.'],
+  ], 'drill:e-bordao', SOURCE.drone, 'bordão teclado mão direita melodia', ['O polegar não levantou']],
+  [4, 'e-sequencia-li', 'Uma ideia, vários degraus', 'Levar um desenho pelo teclado', [
+    ['Repita um degrau acima', 'Três teclas em escada. Depois as mesmas três começando na tecla vizinha.', 'C4@1*300 D4@2*300 E4@3*600 D4@1*300 E4@2*300 F4@3*600'],
+    ['Sempre os mesmos dedos', 'Polegar, indicador e médio em todas. Quem anda é o braço.'],
+  ], 'drill:e-sequencia', SOURCE.sequence, 'sequência melódica teclado exercício'],
+  [5, 'e-contrario-li', 'Abrir e fechar', 'Fazer duas vozes andarem para lados opostos', [
+    ['Como um leque', 'Fá e Sol, lado a lado. A de baixo desce, a de cima sobe.', 'F4@2+G4@3*700 E4@1+A4@4*700 D4@1+B4@5*900'],
+    ['Por que soa rico', 'Quando as vozes vão juntas, viram uma só. Em sentidos contrários, o ouvido segue as duas.'],
+  ], 'drill:e-contrario', SOURCE.motion, 'movimento contrário duas vozes teclado'],
+  [5, 'e-trinado-li', 'Trinado', 'Enfeitar o fim da frase', [
+    ['Duas teclas vizinhas', 'Alterne depressa a nota de cima e a escrita. Comece devagar e deixe acelerar.', 'D5@3*250 C5@2*250 D5@3*200 C5@2*200 D5@3*150 C5@2*150 D5@3*150 C5@2*150 B4@1*200 C5@2*900'],
+    ['Saída elegante', 'Antes de pousar, passe uma vez pela tecla de baixo. Fecha a frase sem susto.'],
+  ], 'drill:e-trinado', SOURCE.trill, 'trinado teclado dedos 2 e 3'],
+  [5, 'e-cisnes', 'O Lago dos Cisnes', 'Sustentar um drama com o ar', [
+    ['Cresça na subida', 'A melodia sobe em escada e cai. Deixe o ar contar isso: cheio no alto, quase nada embaixo.'],
+    ['Escolha o enfeite', 'Um vibrato na nota longa ou um trinado no fim da frase. Os dois juntos brigam.'],
+  ], 'song:cisnes', SOURCE.melodicaTen, 'lago dos cisnes escaleta'],
 ])

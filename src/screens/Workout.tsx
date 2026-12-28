@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
 import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
-import { SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf } from '../content/lessons.ts'
+import { SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf, themeLessons, themesOf, type Lesson } from '../content/lessons.ts'
 import { BlockArt, Timeline } from '../components/BlockArt.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
@@ -58,7 +58,11 @@ export function WorkoutEditor({ from, onStart }: Props) {
         const list = drillsOf(inst).filter((d) => d.skill === s)
         return list.length > 0 && <optgroup key={s} label={SKILLS[s].name}>{list.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</optgroup>
       }))
-      case 'lesson': return pick(b.ref, 'Lição', lessonsOf(inst).map((l) => <option key={l.id} value={l.id}>{l.title}</option>))
+      case 'lesson': {
+        const main = lessonsOf(inst)
+        const group = (name: string, list: Lesson[]) => <optgroup key={name} label={name}>{list.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>
+        return pick(b.ref, 'Lição', [group('Trilha principal', main), ...themesOf(inst).map((t) => group(t.name, themeLessons(t).filter((l) => !main.includes(l))))])
+      }
       case 'jam': return pick(b.ref, 'Base', jamsOf(inst).map((j) => <option key={j.id} value={j.id}>{j.name}</option>))
       case 'song':
       case 'tap': return pick(b.ref, 'Música', songs.map((s) => <option key={s.id} value={s.id}>{s.title}</option>))

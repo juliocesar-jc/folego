@@ -1,0 +1,43 @@
+/* Recital: a mesma galeria, com a luz apagada e um foco só. */
+.programme, .bow { position: relative; isolation: isolate; display: grid; gap: 1.6rem; align-content: center; min-height: 100dvh; padding: 5.2rem var(--gutter) 2.4rem; overflow: clip; }
+.programme::before, .bow::before { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(60vmax 74vmax at 26% 34%, var(--wash), color-mix(in srgb, var(--wash) 30%, transparent) 52%, transparent 78%); }
+.programme > .round { position: absolute; top: 1.1rem; left: var(--gutter); }
+.programme-art { width: min(24rem, 72vw); justify-self: center; }
+.programme-art .cover { box-shadow: 0 2.4rem 3.4rem -1.2rem #000c; }
+.programme-text { position: relative; z-index: 1; display: grid; gap: 1rem; justify-items: start; max-width: 34rem; }
+.programme h1 { font-size: clamp(2.2rem, 1.1rem + 4.2vw, 4.4rem); line-height: 1; }
+.programme-by { font-size: 1.2rem; color: var(--ink-2); }
+.programme p { max-width: 40ch; }
+.programme dl { display: flex; flex-wrap: wrap; gap: 0.6rem 2.4rem; padding-block: 0.9rem; border-block: 1px solid var(--line); width: 100%; }
+.programme dt { color: var(--ink-2); font-size: 0.95rem; }
+.programme dd { font: 600 1.12rem/1.3 var(--display); }
+
+.play.recital { background: color-mix(in srgb, var(--deep) 72%, #000); animation: house-dark 1400ms ease-out; }
+.play.recital::before { width: 86vmax; height: 96vmax; bottom: auto; top: 46%; transform: translate(-50%, -34%) scale(calc(0.9 + var(--level) * 0.24)); }
+@keyframes house-dark { from { background: var(--wall); } }
+/* Aqui não há certo nem errado: o que já passou só se apaga. */
+.play.recital .cell.ok { background: var(--fill-2); color: var(--ink-2); }
+
+.bow { padding-top: 2.4rem; }
+.poster { justify-self: center; width: auto; height: auto; max-width: min(100%, 26rem); max-height: 74dvh; border-radius: 2px; box-shadow: 0 2.4rem 3.6rem -1.2rem #000d; animation: hang 700ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
+@keyframes hang { from { opacity: 0; translate: 0 -30px; rotate: -2.5deg; } }
+.bow-text { display: grid; gap: 1.1rem; justify-items: start; }
+.bow h1 { font-size: clamp(2.6rem, 1.2rem + 5.4vw, 5.6rem); line-height: 0.98; }
+.bow-text > p:not(.hint) { font-size: 1.2rem; max-width: 34ch; }
+.bow-sound, .bow-name { display: grid; gap: 0.45rem; width: min(100%, 28rem); }
+.bow-sound { width: 100%; max-width: 38rem; gap: 0.7rem; }
+/* A lista completa, com apagar e baixar, fica na página da música. */
+.bow-sound .take-all { display: none; }
+.bow-name span { color: var(--ink-2); }
+.bow-name input { width: 100%; }
+@media (min-width: 820px) {
+  .programme, .bow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-inline: max(var(--gutter), calc(50vw - 600px)); }
+  .programme-art { width: min(100%, 32rem); }
+  .poster { max-width: 100%; max-height: 86dvh; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .programme, .bow { grid-template-columns: auto minmax(0, 1fr); gap: 1.6rem; padding-block: 1rem; }
+  .programme-art { width: 40vh; margin-left: 3.4rem; } .programme h1 { font-size: 1.9rem; } .programme-text, .bow-text { gap: 0.6rem; }
+  .bow h1 { font-size: 2.2rem; } .poster { max-height: 88dvh; position: sticky; top: 1rem; align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .play.recital, .poster { animation: none; } }

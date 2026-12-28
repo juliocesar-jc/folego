@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Conductor, type Backing } from '../audio/conductor.ts'
 import type { Heard } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
+import { markBars } from '../coach/bars.ts'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { TabStrip } from '../components/TabStrip.tsx'
 import type { Arrangement } from '../music/arrange.ts'
 import type { Instrument } from '../music/instrument.ts'
 import { barsOf, type Level } from '../music/song.ts'
 import { heardKey, heardPlays } from './heard.ts'
-import { hardestBars, RhythmGrader, rhythmScore, type Verdict } from './rhythm.ts'
+import { hardestBars, pointsOf, RhythmGrader, rhythmScore, type Verdict } from './rhythm.ts'
 import { missOf, type Outcome } from './task.ts'
 
 interface Props {
@@ -27,10 +28,16 @@ interface Props {
   onLag: (seconds: number) => void
   header: ReactNode
   onDone: (o: Outcome) => void
+  /** O que dizer durante a contagem, no lugar da legenda. */
+  cue?: ReactNode
+  /** Recital: a plateia não aponta erro. A conta é feita, mas só aparece no fim. */
+  recital?: boolean
+  /** Desenho ao lado do instrumento. */
+  side?: ReactNode
 }
 
 /** A música corre no tempo. Cada nota ganha um sinal logo depois de passar. */
-export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone }: Props) {
+export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone, cue, side, recital = false }: Props) {
   const [heard, setHeard] = useState<Heard>({ kind: 'silence' })
   const [index, setIndex] = useState(0)
   const [verdicts, setVerdicts] = useState<(Verdict | null)[]>(() => song.notes.map(() => null))
@@ -53,6 +60,8 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
     const recorder = record && typeof MediaRecorder !== 'undefined' ? new MediaRecorder(mic.input) : null
     const chunks: Blob[] = []
     recorder?.addEventListener('dataavailable', (e) => chunks.push(e.data))
+    let lead = 0
+    recorder?.addEventListener('start', () => { lead = -conductor.position })
     recorder?.start()
 
     let shown = ''
@@ -87,9 +96,10 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
         score: rhythmScore(result, level >= 2, level >= 4 ? grader.cleanliness : 1),
         misses: result.flatMap((v, i) => (v === 'wrong' || v === 'missed' ? [missOf(notes[i]!)] : [])),
         hard: hardestBars(notes.map((n) => n.start), result, song.beatsPerBar, barsOf(song)),
+        bars: markBars(notes.map((n) => n.start), result.map((v) => pointsOf(v, level >= 2)), song.beatsPerBar, barsOf(song)),
       }
       if (!recorder) return finish.current(outcome)
-      recorder.addEventListener('stop', () => finish.current({ ...outcome, recording: new Blob(chunks, { type: recorder.mimeType }) }))
+      recorder.addEventListener('stop', () => finish.current({ ...outcome, lead, recording: new Blob(chunks, { type: recorder.mimeType }) }))
       recorder.stop()
     })
     return () => {
@@ -102,20 +112,21 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
 
   const now = notes[index]
   return (
-    <main className="play rhythm" ref={stage}>
+    <main className={`play rhythm ${recital ? 'recital' : ''}`} ref={stage}>
       <header className="bar">
         {header}
         <span className="grow" />
         {record && <span className="rec">Gravando</span>}
-        <span className="count">{Math.round(bpm / pulse)} bpm</span>
+        {!recital && <span className="count">{Math.round(bpm / pulse)} bpm</span>}
       </header>
-      <TabStrip notes={notes} index={index} verdicts={verdicts} beatsPerBar={song.beatsPerBar} bars={barsOf(song)} track={track} />
+      <TabStrip notes={notes} index={index} {...(recital ? {} : { verdicts })} beatsPerBar={song.beatsPerBar} bars={barsOf(song)} track={track} />
       <p className="say" role="status">
-        {count !== null ? <strong className="countin" key={count}>{count}</strong> : <span className="legend-line">✓ certa <i>~ fora do tempo</i> <i>× outra nota</i> <i>– não ouvi</i></span>}
+        {count !== null ? <><strong className="countin" key={count}>{count}</strong>{cue}</> : recital ? null : <span className="legend-line">✓ certa <i>~ fora do tempo</i> <i>× outra nota</i> <i>– não ouvi</i></span>}
       </p>
       <div className="harp-holder">
         <InstrumentView inst={inst} lit={lit} target={now} />
       </div>
+      {side}
     </main>
   )
 }

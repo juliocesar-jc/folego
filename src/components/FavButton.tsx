@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cue } from '../audio/cues.ts'
 import { useFavorites, type Fav } from '../store/favorites.ts'
 import { Icon } from './Icon.tsx'
 import { Tip } from './Tip.tsx'
@@ -13,7 +14,7 @@ export function FavButton({ song, wide = false }: { song: Fav; wide?: boolean })
   const button = (
     <button
       className={`${wide ? 'quiet' : 'round'} fav`} data-fresh={fresh && on} aria-pressed={wide ? undefined : on} data-on={on} aria-label={wide ? undefined : label}
-      onClick={() => { setFresh(!on); toggle(song) }}
+      onClick={() => { setFresh(!on); toggle(song); if (!on) void cue('gosto') }}
     >
       <span className="fav-heart" aria-hidden="true"><Icon name="heart" fill={on} /></span>
       {wide && (on ? 'Nas favoritas' : 'Favoritar')}

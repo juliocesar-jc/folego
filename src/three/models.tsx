@@ -34,7 +34,7 @@ export default function Model({ inst, lit, target, held, next, player = false, l
     return (
       <FluteModel
         shape={shown ? fingering(inst.system, shown.midi) : null} next={next ? fingering(inst.system, next.midi) : null}
-        sounding={lit.length > 0} right={player || (!!target && lit.some((p) => p.midi === target.midi))} label={label} onSlow={onSlow}
+        sounding={lit.length > 0} right={player || (!!target && lit.some((p) => p.midi === target.midi))} asking={target?.label} label={label} onSlow={onSlow}
       />
     )
   }
@@ -42,7 +42,7 @@ export default function Model({ inst, lit, target, held, next, player = false, l
   return (
     <MelodicaModel
       keys={inst.keys} lit={lit} targets={target ? voicesOf(target) : held && !lit.length ? voicesOf(held) : []} next={next && voicesOf(next)}
-      player={player} label={label} onSlow={onSlow}
+      asking={target?.label} player={player} label={label} onSlow={onSlow}
     />
   )
 }

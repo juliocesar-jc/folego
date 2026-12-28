@@ -1,13 +1,15 @@
-import { useFrame, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Vector3 } from 'three'
 import type { Direction, Spot } from '../music/harmonica.ts'
 import { Air, AIR, haloMaterial } from './air.tsx'
+import { useTick } from './beat.tsx'
 import { engraving } from './engrave.ts'
 import { combGeometry, coverGeometry, HARP, holeX as x } from './harp.ts'
-import { free, useModel } from './load.ts'
+import { fit, free, useModel } from './load.ts'
 import { damp } from './motion.ts'
 import { newPlan, PlayerHand } from './PlayerHand.tsx'
+import { useQuality } from './quality.ts'
 import { Stage3D, type Point, type View } from './stage.tsx'
 
 export interface HarpProps {
@@ -47,8 +49,9 @@ function plain(): Group {
 function Body({ letter }: { letter: string }) {
   const model = useModel('gaita')
   const { invalidate } = useThree()
-  const body = useMemo(() => (model ?? plain()).clone(), [model])
-  const print = useMemo(() => engraving(letter), [letter])
+  const quality = useQuality()
+  const body = useMemo(() => fit((model ?? plain()).clone(), quality), [model, quality])
+  const print = useMemo(() => engraving(letter, quality.texture < 1024), [letter, quality])
   useEffect(() => {
     let lid: MeshStandardMaterial | null = null
     body.traverse((o) => {
@@ -88,7 +91,7 @@ function Holes({ lit, targets }: { lit: Spot[]; targets: Spot[] }) {
   const parts = useRef<(Mesh | null)[]>([])
   const mats = useMemo(() => TEN.map(() => {
     const m = haloMaterial()
-    m.uniforms.box!.value.set(HARP.hole / 2 - 0.02, HARP.mouth / 2 - 0.02)
+    m.uniforms.box!.value.set(HARP.hole / 2 - 0.01, HARP.mouth / 2 - 0.01)
     m.uniforms.round!.value = 0.06
     m.uniforms.line!.value = 0
     m.uniforms.glow!.value = 0.12
@@ -97,11 +100,11 @@ function Holes({ lit, targets }: { lit: Spot[]; targets: Spot[] }) {
   }), [])
   useEffect(() => () => mats.forEach((m) => m.dispose()), [mats])
   useEffect(() => invalidate(), [lit, targets, invalidate])
-  useFrame(({ clock }, dt) => {
+  useTick((dt, { time, live }) => {
     TEN.forEach((hole, i) => {
       const on = lit.find((s) => s.hole === hole)
       const want = targets.find((s) => s.hole === hole)
-      const goal = on ? 0.95 : want ? 0.32 + 0.12 * Math.sin(clock.elapsedTime * 4) : 0
+      const goal = on ? 0.95 : want ? 0.6 + 0.12 * Math.sin(time * 4) * live : 0
       const now = (state.current[i] = damp(state.current[i]!, goal, on ? 30 : 12, dt))
       const mesh = parts.current[i]
       if (mesh) mesh.visible = now > 0.01
@@ -114,7 +117,7 @@ function Holes({ lit, targets }: { lit: Spot[]; targets: Spot[] }) {
   return (
     <>
       {TEN.map((hole, i) => (
-        <mesh key={hole} ref={(m) => { parts.current[i] = m }} position={[x(hole), 0, FACE - 0.28]} material={mats[i]} scale={[1.3, 1.3, 1]} renderOrder={2}>
+        <mesh key={hole} ref={(m) => { parts.current[i] = m }} position={[x(hole), 0, FACE - 0.03]} material={mats[i]} scale={[1.3, 1.3, 1]} renderOrder={2}>
           <planeGeometry args={[1, 1]} />
         </mesh>
       ))}
@@ -130,10 +133,10 @@ function Mouth({ spots, sounding, soft }: { spots: Spot[]; sounding: boolean; so
   useEffect(() => () => m.dispose(), [m])
   useEffect(() => invalidate(), [spots, sounding, invalidate])
   const now = useRef({ x: 0, half: 0.4, power: 0, fresh: true })
-  useFrame(({ clock }, dt) => {
+  useTick((dt, { time, live }) => {
     const s = now.current
     const holes = spots.map((p) => p.hole)
-    const goal = spots.length ? (sounding ? 1 : soft ? 0.5 + 0.15 * Math.sin(clock.elapsedTime * 4) : 0.4) : 0
+    const goal = spots.length ? (sounding ? 1 : soft ? 0.75 + 0.15 * Math.sin(time * 4) * live : 0.4) : 0
     s.power = damp(s.power, goal, 14, dt)
     if (holes.length) {
       const [first, last] = [Math.min(...holes), Math.max(...holes)]
@@ -179,9 +182,9 @@ const RIGHT_WISH = wish(RIGHT.tips, [0.5, 0.7, 0.75, 0.8, 0.85])
 function Hands({ lit }: { lit: Spot[] }) {
   const left = useRef(newPlan(LEFT.tips))
   const right = useRef(newPlan(RIGHT.tips))
-  useFrame(({ clock }) => {
+  useTick((_, { time, live }) => {
     // A concha abre um pouco enquanto a nota soa e fecha no silêncio, como quem dá cor ao som.
-    const open = lit.length ? 0.16 + 0.05 * Math.sin(clock.elapsedTime * 2.6) : 0.03
+    const open = lit.length ? 0.16 + 0.05 * Math.sin(time * 2.6) * live : 0.03
     const p = right.current
     p.pivot.set(5.2, -1.6, -1)
     p.turn.setFromAxisAngle(HINGE, open)
@@ -223,7 +226,7 @@ export function HarpModel({ letter, lit, targets = [], next = [], label, player 
     return <Air key={`${dir}${hole}`} near={[x(hole), 0, FACE - 0.1]} far={[x(hole), -0.5, FACE + 3.4]} sag={[0, -0.9, 0]} inward={dir === 'blow'} color={AIR[dir]} on={on || want} faint={want} spread={0.7} size={0.13} />
   }
   return (
-    <Stage3D label={label} view={player ? HELD : ALONE} focus={focus} light={0.95} reach={13} wall={7} moving={player || lit.length > 0 || targets.length > 0} onSlow={onSlow}>
+    <Stage3D label={label} view={player ? HELD : ALONE} focus={focus} light={0.95} reach={13} wall={7} playing={lit.length > 0} asking={targets.map((s) => `${s.dir}${s.hole}`).join()} onSlow={onSlow}>
       <Body letter={letter} />
       <Holes lit={lit} targets={targets} />
       <Mouth spots={mouth} sounding={lit.length > 0} soft={targets.length > 0} />

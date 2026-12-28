@@ -1,4 +1,4 @@
-import { drillById, lessonsOf } from '../content/lessons.ts'
+import { allLessonsOf, drillById } from '../content/lessons.ts'
 import { voicesOf, type Instrument, type Play } from '../music/instrument.ts'
 import { playsOf } from '../music/plays.ts'
 import { fingering } from '../music/recorder.ts'
@@ -11,7 +11,7 @@ function common(inst: Instrument) {
   let count = counts.get(inst.id)
   if (!count) {
     counts.set(inst.id, (count = new Map()))
-    for (const l of lessonsOf(inst.id)) {
+    for (const l of allLessonsOf(inst.id)) {
       if (l.exercise.kind !== 'drill') continue
       for (const p of distinct(playsOf(inst, drillById(l.exercise.drill).notes))) count.set(p.label, (count.get(p.label) ?? 0) + 1)
     }
@@ -22,7 +22,7 @@ function common(inst: Instrument) {
 /** As notas mais próprias do exercício, na ordem em que são tocadas. */
 function telling(inst: Instrument, plays: Play[], most: number): Play[] {
   const all = distinct(plays), count = common(inst), heard = plays.flatMap(voicesOf)
-  const weight = (p: Play) => heard.filter((h) => h.label === p.label).length / count.get(p.label)!
+  const weight = (p: Play) => heard.filter((h) => h.label === p.label).length / (count.get(p.label) ?? 1)
   const best = new Set([...all].sort((a, b) => weight(b) - weight(a)).slice(0, most))
   return all.filter((p) => best.has(p))
 }

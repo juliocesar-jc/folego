@@ -99,7 +99,8 @@ export const holdProgress = (f: Follow, now: number): number => {
 }
 
 /** De primeira vale 1; com um erro antes, meio; depois disso, zero. */
+export const followPoints = (f: Follow): number[] => f.wrong.map((w) => (w.length === 0 ? 1 : w.length === 1 ? 0.5 : 0))
+
 export function followScore(f: Follow): number {
-  const points = f.wrong.reduce((n, w) => n + (w.length === 0 ? 1 : w.length === 1 ? 0.5 : 0), 0)
-  return Math.round((100 * points) / Math.max(1, f.wrong.length))
+  return Math.round((100 * followPoints(f).reduce((n, p) => n + p, 0)) / Math.max(1, f.wrong.length))
 }

@@ -11,6 +11,8 @@ TODOS = dict(treino.OBJETOS)
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mais.py')):
     import mais
     TODOS.update(mais.OBJETOS)
+import banda
+TODOS.update(banda.OBJETOS)
 
 for nome in (pecas.opcao('so') or ','.join(TODOS)).split(','):
     pecas.c.limpar()

@@ -17,6 +17,7 @@ self.addEventListener('fetch', (e) => {
 const LATER: { name: string; keep: number; mine: (path: string) => boolean }[] = [
   { name: 'folego-modelos', keep: 8, mine: (p) => p.endsWith('.glb') },
   { name: 'folego-arte', keep: 700, mine: (p) => p.startsWith('/arte/') },
+  { name: 'folego-som', keep: 8, mine: (p) => p.startsWith('/som/') },
   { name: 'folego-vitrine', keep: 220, mine: (p) => p.startsWith('/vitrine/') },
 ]
 self.addEventListener('fetch', (e) => {

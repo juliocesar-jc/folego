@@ -119,17 +119,17 @@
 .report pre { margin: 0; padding: 1.2rem 1.4rem; border-radius: var(--r); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); font: 500 0.95rem/1.6 ui-monospace, monospace; white-space: pre-wrap; max-height: 50dvh; overflow: auto; user-select: text; }
 
 /* Tablatura que corre */
-.strip { --unit: 84px; position: relative; flex: none; height: clamp(78px, 24vh, 124px); margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left))); overflow: hidden; background: #0000003d; }
+.strip { --base: 84px; --unit: clamp(var(--base), 52px / var(--short, 1), var(--base) * 2.4); position: relative; flex: none; height: clamp(78px, 24vh, 124px); margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left))); overflow: hidden; background: #0000003d; }
 .strip ol { position: absolute; inset: 0; left: 26%; transform: translate3d(calc(var(--at) * -1 * var(--unit)), 0, 0); transition: transform 240ms cubic-bezier(0.2, 0.8, 0.3, 1); }
 .strip ol.clocked { transition: none; will-change: transform; }
 .playhead { position: absolute; z-index: 2; inset-block: 0; left: 26%; width: 3px; margin-left: -5px; border-radius: 4px; background: var(--ink); }
 .barline { position: absolute; inset-block: 16%; left: calc(var(--start) * var(--unit) - 3px); width: 2px; border-radius: 2px; background: #ffffff30; }
-.cell { position: absolute; inset-block: 13%; left: calc(var(--start) * var(--unit)); width: calc(var(--beats) * var(--unit) - 6px); display: grid; align-content: center; justify-items: start; padding-left: min(0.75rem, 16%); border-radius: var(--r); color: var(--on-tone); transition: background 160ms, color 160ms; }
+.cell { position: absolute; inset-block: 13%; left: calc(var(--start) * var(--unit)); width: calc(var(--beats) * var(--unit) - 6px); display: grid; align-content: center; justify-items: start; padding-left: min(0.75rem, 14%); container-type: inline-size; white-space: nowrap; border-radius: var(--r); color: var(--on-tone); transition: background 160ms, color 160ms; }
 .cell.blow { background: var(--blow); }
 .cell.draw { background: var(--draw); }
 .cell.note { background: var(--note); }
-.cell b { font: 600 expanded clamp(1.14rem, 7.22vh, 1.9rem)/1.08 var(--display); letter-spacing: -0.02em; }
-.cell small { font-size: 0.85rem; font-weight: 600; line-height: 1.15; }
+.cell b { --most: clamp(1.14rem, 7.22vh, 1.9rem); font: 600 expanded max(0.8rem, min(var(--most), 100cqi / (var(--letters) * 0.74)))/1.08 var(--display); letter-spacing: -0.02em; }
+.cell small { font-size: clamp(0.66rem, 34cqi, 0.85rem); font-weight: 600; line-height: 1.15; }
 .cell:is(.ok, .off, .wrong, .missed) { background: var(--wall-top); color: var(--ink); }
 .cell:is(.wrong, .missed) { background: #5b4a45; }
 .cell.now { box-shadow: 0 0 0 3px var(--deep), 0 0 0 6px #fff; z-index: 1; }
@@ -157,7 +157,7 @@
 .lesson-card > .harp-big { align-self: stretch; }
 .stage3d canvas { display: block; }
 .legend-line { font-size: 1rem; font-weight: 500; color: var(--ink-2); }
-.legend-line i { font-style: normal; margin-left: 0.9rem; }
+.legend-line i { display: inline-block; font-style: normal; margin-left: 0.9rem; }
 .countin { font: 600 expanded 1.52rem/1.08 var(--display); color: var(--cta); animation: pop 260ms; }
 .rec { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; }
 .rec::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #ff5b45; animation: pulse 1.6s infinite; }
@@ -371,7 +371,7 @@
   .choose h1 { font-size: 1.6rem; }
   .choose > p { font-size: 1rem; line-height: 1.35; }
   .keep { font-size: 0.97rem; }
-  .strip { --unit: 72px; }
+  .strip { --base: 72px; }
   .lesson-text > p { font-size: 1.08rem; line-height: 1.4; }
   .lesson-text { gap: 0.45rem; }
   .lesson-text h1, .result-text h1 { font-size: 1.75rem; }
@@ -404,7 +404,7 @@
   .follow .bar .quiet { padding-inline: 0.8rem; font-size: 0.94rem; }
   .chip { flex: 1; font-size: 0.98rem; }
   .meter { order: 9; flex: 1 0 100%; max-width: none; margin: 0; }
-  .strip { --unit: 70px; }
+  .strip { --base: 70px; }
   .legend-line { font-size: 0.92rem; }
   .legend-line i { margin-left: 0.5rem; }
   .badge { gap: 1rem; }
@@ -490,9 +490,9 @@
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Fita com acordes: cartões mais largos, em qualquer tamanho de tela. */
-.strip.wide { --unit: 128px; }
+.strip.wide { --base: 128px; }
 .strip.wide .cell { white-space: nowrap; }
-@media (max-width: 560px) { .strip.wide { --unit: 112px; } .strip.wide b { font-size: 1.7rem; } }
+@media (max-width: 560px) { .strip.wide { --base: 112px; } .strip.wide b { --most: 1.7rem; } }
 
 /* Ver tocando: o app toca, as mãos mostram */
 .watch { gap: clamp(0.3rem, 1.4vh, 0.9rem); }
@@ -555,8 +555,8 @@
 @media (orientation: landscape) and (max-height: 480px) {
   .watch .strip { height: 62px; }
   .watch .cell { inset-block: 9%; }
-  .watch .cell b { font-size: 1.55rem; }
-  .watch .cell small { font-size: 0.78rem; line-height: 1; }
+  .watch .cell b { --most: 1.55rem; }
+  .watch .cell small { font-size: clamp(0.66rem, 34cqi, 0.78rem); line-height: 1; }
   .watch .bar .primary { min-height: 42px; }
   .watch .say { font-size: 1.5rem; }
   .round.big { width: 46px; height: 46px; }
@@ -580,3 +580,9 @@
 
 .team { gap: 1.25rem; justify-items: stretch; }
 @media (max-height: 480px) and (min-width: 700px) { .closing { padding-block: 1rem; } .closing h1 { font-size: 3.4rem; } .closing-text { gap: 0.7rem; } .closing .photo { max-height: 30vh; } .closing .summary li { min-height: 40px; } }
+/* As estrelas acendem uma a uma, junto com o sininho de cada. */
+.score .stars .on { animation: star-in 420ms cubic-bezier(0.2, 1.6, 0.4, 1) backwards; animation-delay: 350ms; }
+.score .stars .on:nth-child(2) { animation-delay: 540ms; }
+.score .stars .on:nth-child(3) { animation-delay: 730ms; }
+@keyframes star-in { from { scale: 0.2; rotate: -40deg; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .score .stars .on { animation: none; } }

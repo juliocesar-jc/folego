@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { cue } from '../audio/cues.ts'
 import { dailyPlan, describeBlock, goalOf, type Plan } from '../coach/plan.ts'
 import { badges } from '../coach/badges.ts'
 import { songReport, trainedDays, weeks } from '../coach/progress.ts'
@@ -98,6 +99,7 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
     const had = new Set(at(since).map((b) => b.id))
     return at(Infinity).filter((b) => !had.has(b.id))
   })
+  useEffect(() => void cue(won.length ? 'medalha' : week.met ? 'recorde' : 'feito'), [won, week.met])
   return (
     <main className="closing field-band">
       <Party pieces={week.met ? 80 : 44} />
@@ -110,6 +112,7 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
         {learned && <p><strong>{learned.title} entrou no seu repertório.</strong> A próxima meta é {songById(goalOf(coach)).title}.</p>}
         <div className="actions">
           <button className="primary" onClick={() => go('')}>Concluir</button>
+          {learned && <button className="quiet" onClick={() => go(`musica/${learned.id}/recital`)}>Fazer o recital</button>}
           <button className="quiet" onClick={() => go('progresso')}>Ver progresso</button>
         </div>
       </div>

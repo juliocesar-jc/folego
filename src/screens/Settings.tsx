@@ -161,6 +161,7 @@ export function SettingsScreen() {
             <select value={settings.quietAfter} onChange={(e) => set({ quietAfter: Number(e.target.value) })}>{[19, 20, 21, 22, 23, 24].map((h) => <option key={h} value={h}>{h === 24 ? 'Nunca' : `${h}h`}</option>)}</select>
           </label>
           <Check on={settings.headphones} onChange={(headphones) => set({ headphones })}>Uso fone para treinar</Check>
+          <Check on={settings.cues} onChange={(cues) => set({ cues })}>Sons do app, como o de uma estrela nova</Check>
           <Check on={!settings.flatHarp} onChange={(on) => set({ flatHarp: !on })}>Mostrar os instrumentos em 3D</Check>
         </Panel>
 
@@ -223,7 +224,7 @@ export function SettingsScreen() {
               if (f) void load(f)
             }} />
           </div>
-          <p className="hint">As gravações não entram na cópia. <a href="#/privacidade">Privacidade</a> e <a href="#/termos">termos</a>.</p>
+          <p className="hint">As gravações não entram na cópia. <a href="#/privacidade">Privacidade</a>, <a href="#/termos">termos</a> e <a href="#/creditos">créditos</a>.</p>
           <p role="status">{data}</p>
         </Panel>
       </div>

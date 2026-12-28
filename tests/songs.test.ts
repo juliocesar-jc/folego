@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { fitOf } from '../src/coach/reach.ts'
-import { drillsOf, instrumentOfDrill, jamById, jamsOf, lessonsOf, SKILLS, skillsOf } from '../src/content/lessons.ts'
+import { allLessonsOf, drillsOf, instrumentOfDrill, jamById, jamsOf, lessonsOf, SKILLS, skillsOf } from '../src/content/lessons.ts'
 import { findSong, GOAL_SONGS, SONGS, songById } from '../src/content/songs.ts'
-import { toAbc } from '../src/music/abc.ts'
+import { drawAbc, toAbc } from '../src/music/abc.ts'
+import { demoOf } from '../src/music/demo.ts'
 import { HARP_KEYS } from '../src/music/harmonica.ts'
 import { buildInstrument, INSTRUMENT_IDS, range, type Instrument } from '../src/music/instrument.ts'
 import { playsOf } from '../src/music/plays.ts'
@@ -83,7 +84,7 @@ describe('trilhas', () => {
   test('todo exercício e toda demonstração existem no instrumento', () => {
     for (const inst of ALL) {
       for (const d of drillsOf(inst.id)) expect(playsOf(inst, d.notes).length, `${inst.id} ${d.id}`).toBe(d.notes.trim().split(/\s+/).length)
-      for (const l of lessonsOf(inst.id)) for (const c of l.cards) if (c.demo) expect(playsOf(inst, c.demo).length, `${l.id}: ${c.demo}`).toBe(c.demo.trim().split(/\s+/).length)
+      for (const l of allLessonsOf(inst.id)) for (const c of l.cards) if (c.demo) expect(demoOf(inst, c.demo).length, `${l.id}: ${c.demo}`).toBe(c.demo.trim().split(/\s+/).filter((t) => !t.startsWith('z')).length)
       for (const j of jamsOf(inst.id)) if (jamById(j.id).notes) expect(playsOf(inst, jamById(j.id).notes).length).toBeGreaterThan(2)
     }
   })
@@ -113,6 +114,29 @@ describe('trilhas', () => {
     expect(playsOf(C, "-4*900 5 -3''")).toMatchObject([{ hold: 900, midi: 74 }, { midi: 76 }, { midi: 69, spot: { hole: 3, dir: 'draw', bend: 2 } }])
     expect(playsOf(buildInstrument('escaleta', gear), 'C4@1*2000')).toMatchObject([{ midi: 60, finger: 1, hold: 2000 }])
   })
+})
+
+test('o nome da nota segue o tom, igual ao da pauta', () => {
+  for (const inst of [buildInstrument('flauta', gear), buildInstrument('escaleta', gear)]) for (const s of SONGS) {
+    const { arrangement } = fitOf(s, inst)
+    const tonic = /K:(\S+)/.exec(toAbc(s, arrangement, inst.id) ?? '')?.[1]
+    if (!tonic || tonic === 'C') continue
+    const wrong = /^(F|.b)$/.test(tonic) ? '♯' : '♭'
+    expect(arrangement.notes.filter((n) => n.label.includes(wrong)), `${s.id} em ${tonic}, ${inst.id}`).toEqual([])
+  }
+  // O caso que apareceu: a flauta usa bemóis soltos, mas em Sol e Ré maior a nota é Fá sustenido.
+  const labels = SONGS.flatMap((s) => fitOf(s, buildInstrument('flauta', gear)).arrangement.notes.map((n) => n.label))
+  expect(labels).toContain('Fá♯')
+})
+
+test('a pauta escreve as doze notas em todos os tons', () => {
+  const notes = Array.from({ length: 12 }, (_, i) => ({ midi: 60 + i, start: i, beats: 1, label: '', sub: '', tone: 'note' as const }))
+  for (let tonic = 0; tonic < 12; tonic++) expect(drawAbc({ notes, beats: 12, beatsPerBar: 4 }, 'escaleta', tonic), String(tonic)).toMatch(/^X:1/)
+  const one = (midi: number, tonic: number) => drawAbc({ notes: [{ ...notes[0]!, midi }], beats: 1, beatsPerBar: 4 }, 'escaleta', tonic)!.split('\n').at(-1)
+  expect(one(71, 5)).toMatch(/^=B4/)
+  expect(one(69, 3)).toMatch(/^=A4/)
+  expect(one(65, 2)).toMatch(/^=F4/)
+  expect(one(66, 2)).toMatch(/^F4/)
 })
 
 test('cifra acompanha o tom da gaita', () => {

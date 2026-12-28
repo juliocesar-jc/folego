@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { chordNotes, Conductor } from '../audio/conductor.ts'
+import { chordNotes } from '../audio/band.ts'
+import { Conductor } from '../audio/conductor.ts'
 import { getAudio } from '../audio/context.ts'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import type { Jam } from '../content/lessons.ts'
@@ -36,7 +37,7 @@ export function JamStage({ inst, jam, seconds, header, onDone }: Props) {
     const chords = Array.from({ length: total }, (_, i) => ({ name: names[i % names.length]!, start: i * PER_BAR, beats: PER_BAR }))
     void getAudio().then((context) => {
       if (!live) return
-      const clock = new Conductor(context, { beats: total * PER_BAR, beatsPerBar: PER_BAR, chords }, jam.bpm, 'band', shift)
+      const clock = new Conductor(context, { beats: total * PER_BAR, beatsPerBar: PER_BAR, chords, style: names.every((n) => n.endsWith('7')) ? 'blues' : 'folk' }, jam.bpm, 'band', shift)
       conductor = clock
       timer = setInterval(() => {
         const now = clock.position

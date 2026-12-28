@@ -1,6 +1,7 @@
-import { useFrame, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial, Vector2, Vector3, type Mesh } from 'three'
+import { useTick } from './beat.tsx'
 import { calm, damp } from './motion.ts'
 import { useQuality } from './quality.ts'
 import type { Point } from './stage.tsx'
@@ -86,7 +87,7 @@ export function Air({ near, far, sag = [0, 0, 0], inward, color, on, faint = fal
   useEffect(() => () => geometry.dispose(), [geometry])
   useEffect(() => () => material.dispose(), [material])
   useEffect(() => invalidate(), [on, faint, inward, invalidate])
-  useFrame((_, dt) => {
+  useTick((dt, { live }) => {
     const u = material.uniforms
     const goal = on ? (faint ? 0.4 : 1) : 0
     u.power!.value = damp(u.power!.value, goal, on ? 18 : 24, dt)
@@ -103,8 +104,9 @@ export function Air({ near, far, sag = [0, 0, 0], inward, color, on, faint = fal
     u.speed!.value = faint ? 0.55 : 1.05
     u.spread!.value = spread
     u.size!.value = size
-    u.time!.value += still ? dt * 0.35 : dt
-    invalidate()
+    // Com a cena em repouso as fitas param onde estão, e ninguém pede quadro novo.
+    u.time!.value += (still ? dt * 0.35 : dt) * live
+    if (live > 0 || Math.abs(u.power!.value - goal) > 0.01) invalidate()
   })
   return <mesh ref={mesh} geometry={geometry} material={material} frustumCulled={false} renderOrder={5} />
 }
@@ -123,7 +125,8 @@ export function haloMaterial() {
         float w = fwidth(d);
         float edge = 1.0 - smoothstep(line - w, line + w, abs(d));
         float out_ = exp(-max(d, 0.0) / glow * 3.2) * step(0.0, d) * 0.5;
-        float in_ = fill * (1.0 - smoothstep(-0.02, 0.02, d));
+        // Mais forte no meio: dentro do furo, a luz vem do fundo.
+        float in_ = fill * (1.0 - smoothstep(-0.02, 0.02, d)) * (0.62 + 0.38 * exp(-dot(p, p) * 14.0));
         float a = max(edge, max(out_, in_)) * power;
         gl_FragColor = vec4(mix(tint, vec3(1.0), edge * 0.12), a);
         #include <colorspace_fragment>

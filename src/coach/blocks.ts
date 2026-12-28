@@ -1,4 +1,4 @@
-import { drillById, drillsOf, jamsOf, lessonsOf } from '../content/lessons.ts'
+import { allLessonsOf, drillById, drillsOf, jamsOf, lessonsOf } from '../content/lessons.ts'
 import { findSong } from '../content/songs.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import type { Block } from './plan.ts'
@@ -42,7 +42,7 @@ export function isBlock(b: unknown, inst: InstrumentId): b is Block {
     case 'read':
     case 'ear': return true
     case 'drill': return drillsOf(inst).some((d) => d.id === ref) && Boolean(drillById(ref))
-    case 'lesson': return lessonsOf(inst).some((l) => l.id === ref)
+    case 'lesson': return allLessonsOf(inst).some((l) => l.id === ref)
     case 'jam': return jamsOf(inst).some((j) => j.id === ref)
     case 'song': return Boolean(findSong(ref)) && MODES.includes(String(x.mode))
     case 'tap': return Boolean(findSong(ref))

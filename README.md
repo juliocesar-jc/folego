@@ -87,20 +87,27 @@ npm run test:e2e
 
 - `npm run check`: tipos do app, do servidor e do service worker.
 - `npm test`: músicas, importação, regras do coach, ritmo, reconhecimento com som sintético, lembretes, conta e limite de gasto da IA.
-- `npm run test:e2e`: o app no navegador, com som sintético no lugar do microfone e Google e Anthropic simulados. Exige `npx playwright install --with-deps chromium`.
+- `npx playwright test visual`: compara 12 telas com a foto aprovada em `tests/e2e/fotos`. Se a mudança foi de propósito, olhe as telas e rode com `--update-snapshots`.
+- `npx playwright test --project=safari`: abre as telas no motor do Safari. Exige `npx playwright install --with-deps webkit`.
+- `npm run test:e2e`: o app no navegador, com som sintético no lugar do microfone e Google e Anthropic simulados. Exige `npx playwright install --with-deps chromium webkit`.
 
-`node tests/bench/sopro.ts` mede a flauta e a escaleta, e `node tests/bench/run.ts` mede a gaita, e `node tests/bench/acordes.ts` mede os acordes, em salas com ruído, microfone sem graves e furo vizinho vazando.
+`node tests/bench/sopro.ts` mede a flauta e a escaleta, `node tests/bench/run.ts` mede a gaita e `node tests/bench/acordes.ts` mede os acordes, em salas com ruído, microfone sem graves e furo vizinho vazando.
+
+O GitHub roda tudo isso, menos as medições de `tests/bench`, a cada envio: veja `.github/workflows/testes.yml`.
 
 Som sintético não substitui instrumento de verdade: cada etapa só é aprovada depois do teste com os instrumentos.
 
 ## Onde fica cada coisa
 
+Para continuar o projeto, comece pelo [HANDOFF.md](HANDOFF.md): o que falta, as próximas etapas e como manter o design.
+
 | Pasta | Conteúdo |
 |---|---|
-| `src/content` | Lições, exercícios e músicas |
+| `src/content` | 283 lições, 15 trilhas por tema, exercícios e músicas |
 | `src/coach` | Montagem do treino, revisão, progresso e correções |
 | `src/practice` | Exercícios: seguir a tablatura, ritmo e treino silencioso |
-| `src/audio` | Microfone, reconhecimento das notas, metrônomo e acompanhamento |
+| `src/audio` | Microfone, reconhecimento das notas, som dos instrumentos, banda e avisos |
+| `src/recital` | Recital e cartaz |
 | `src/music` | Notas, afinação das gaitas e estrutura das músicas |
 | `src/import`, `src/library` | Leitura de arquivos, editor, transcrição e índice de músicas |
 | `src/omr` | Leitura de partitura por foto, no próprio aparelho |
@@ -123,6 +130,8 @@ Som sintético não substitui instrumento de verdade: cada etapa só é aprovada
 - `src/three/`: palco 3D, mãos e instrumentos. Os modelos ficam em `src/assets/modelos`.
 - `scripts/arte/`: gera os modelos e as fotos dos instrumentos no Blender; veja [como](scripts/arte/LEIA.md).
 - `scripts/capas/`: escolhe as obras de museu das capas e prepara as imagens. `src/components/SongCover.tsx` mostra a capa.
+- `scripts/som/`: monta os sons a partir das gravações livres; veja [como](scripts/som/LEIA.md).
+- `scripts/telas/`: fotografa as telas para conferir o visual.
 - `scripts/videos/`: monta a lista de vídeos das músicas.
 
 ## Créditos

@@ -1,0 +1,65 @@
+/* Quem toca junto: a plateia no escuro, e cada músico acende quando entra. */
+.ensemble { position: relative; }
+.ensemble > .chip-button { display: inline-flex; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
+.ensemble-count { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; margin-left: 0.15rem; border-radius: 99px; background: var(--accent-ink); color: var(--accent); font: 650 0.85rem/1 var(--display); }
+.ensemble-panel {
+  position: absolute; z-index: 6; right: 0; bottom: calc(100% + 0.9rem); width: min(30rem, calc(100vw - 2 * var(--gutter)));
+  display: grid; gap: 0.9rem; padding: 1rem; border-radius: var(--r-panel); background: var(--wall-up); box-shadow: 0 1.4rem 3rem -0.6rem #000a;
+  transform-origin: calc(100% - 3rem) 100%; animation: ensemble-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes ensemble-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+.seats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.seat { display: grid; grid-template-rows: 5.6rem auto 1fr; justify-items: center; gap: 0.1rem; padding: 0.5rem 0.5rem 0.8rem; border-radius: var(--r); background: var(--deep); color: var(--ink-2); text-align: center; overflow: clip; }
+.seat strong { font: 600 1rem/1.2 var(--display); color: var(--ink); }
+.seat small { font-size: 0.85rem; line-height: 1.25; }
+.seat-art { display: grid; place-items: center; width: 100%; height: 100%; filter: brightness(0.42) saturate(0.7); transition: filter 220ms, transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.seat-art :is(img, .photo) { max-width: 100%; max-height: 5.4rem; object-fit: contain; }
+.seat[aria-pressed='true'] { background: radial-gradient(90% 70% at 50% 18%, var(--wash), var(--wall-top) 90%); box-shadow: inset 0 0 0 2px var(--accent); }
+.seat[aria-pressed='true'] .seat-art { filter: none; transform: translateY(-2px) scale(1.05); }
+.seat[aria-pressed='true'] small { color: var(--ink); }
+.seat:disabled { opacity: 0.6; }
+@media (hover: hover) { .seat:not(:disabled, [aria-pressed='true']):hover .seat-art { filter: brightness(0.75); } }
+.fader { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: center; gap: 0.8rem; font-size: 1rem; }
+.fader-track { position: relative; height: 40px; }
+.fader-track::before, .fader-track::after { content: ''; position: absolute; top: 50%; left: 0; height: 8px; margin-top: -4px; border-radius: 8px; pointer-events: none; }
+.fader-track::before { right: 0; background: var(--fill-2); }
+.fader-track::after { width: calc(11px + (100% - 22px) * var(--part)); background: var(--accent); }
+.fader-track input { appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.fader-track input::-webkit-slider-runnable-track { height: 26px; background: none; }
+.fader-track input::-webkit-slider-thumb { appearance: none; width: 22px; height: 26px; border: 3px solid var(--wall-up); border-radius: 7px; background: var(--ink); }
+.fader-track input::-moz-range-track { height: 26px; background: none; }
+.fader-track input::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 26px; border: 3px solid var(--wall-up); border-radius: 7px; background: var(--ink); }
+@media (orientation: landscape) and (max-height: 480px) {
+  .ensemble-panel { grid-template-columns: 1fr 1fr; width: min(34rem, calc(100vw - 2 * var(--gutter))); padding: 0.7rem; gap: 0.5rem 1rem; }
+  .seats { grid-column: 1 / -1; }
+  .seat { align-content: center; grid-template: 'art name' auto 'art role' auto / 3.4rem minmax(0, 1fr); justify-items: start; column-gap: 0.6rem; padding: 0.4rem 0.6rem; text-align: left; }
+  .seat-art { grid-area: art; } .seat strong { grid-area: name; } .seat small { grid-area: role; }
+  .fader { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 560px) { .ensemble { position: static; } .ensemble-panel { left: 0; right: 0; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .ensemble-panel { animation: none; } .seat-art { transition: none; } }
+
+/* Na página da música: quem toca com você e o palco do recital. */
+.together { display: grid; gap: 1.2rem; }
+.together-play { display: grid; gap: 1.1rem; align-content: start; padding: 1.3rem; border-radius: var(--r-panel); background: var(--surface); }
+.cast { display: grid; grid-template-columns: 1fr 1.35fr 1fr; align-items: end; gap: 0.4rem; min-height: 11rem; border-radius: var(--r); padding: 0.6rem 0.4rem 1rem; background: radial-gradient(46% 74% at 50% 40%, var(--wash), transparent), var(--deep); }
+.cast li { display: grid; grid-template-rows: auto 2.5em auto; justify-items: center; text-align: center; color: var(--ink-2); }
+.cast span { display: grid; place-items: center; width: 100%; height: 6rem; filter: brightness(0.28) saturate(0.5); transition: filter 260ms; }
+.cast .you span { height: 7.6rem; }
+.cast .on span { filter: none; }
+.cast .photo { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cast strong { align-self: end; font: 600 1rem/1.25 var(--display); color: var(--ink); }
+.cast small { font-size: 0.88rem; line-height: 1.25; }
+.together-pick { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.together-play .actions { align-items: center; }
+.together-play .actions .hint { flex: 1 1 14rem; }
+.encore { position: relative; isolation: isolate; display: grid; align-content: end; gap: 0.6rem; min-height: 17rem; padding: 1.4rem; border-radius: var(--r-panel); overflow: clip; background: color-mix(in srgb, var(--deep) 60%, #000); color: var(--ink); text-align: left; }
+.encore::before { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(44% 26% at 50% 54%, color-mix(in srgb, var(--wash) 92%, #fff 8%), transparent 74%), conic-gradient(from 160deg at 50% -16%, transparent, color-mix(in srgb, var(--wash) 62%, transparent) 11deg 29deg, transparent 40deg); transition: opacity 300ms; opacity: 0.85; }
+.encore-stage { display: grid; place-items: center; height: 8.6rem; }
+.encore-stage .photo { max-width: 74%; max-height: 8.4rem; object-fit: contain; }
+.encore strong { display: block; font: 600 expanded 1.8rem/1.1 var(--display); }
+.encore span span { max-width: 38ch; color: var(--ink-2); }
+@media (hover: hover) { .encore:hover::before { opacity: 1; } .encore:hover .encore-stage { translate: 0 -4px; } .encore-stage { transition: translate 300ms; } }
+@media (min-width: 1000px) { .together { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+@media (max-width: 420px) { .cast small { font-size: 0.82rem; } .together-play { padding: 1rem; } .cast { min-height: 9.6rem; } }
+@media (prefers-reduced-motion: reduce) { .cast span, .encore-stage { transition: none; } }

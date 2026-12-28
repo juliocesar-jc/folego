@@ -1,10 +1,10 @@
 import {
-  drillById, drillsOf, jamName, lessonById, lessonsOf, SKILLS, type SkillId,
+  drillById, drillsOf, jamName, lessonById, lessonsOf, SKILLS, themeById, themeLessons, themesOf, type Lesson, type SkillId, type Theme,
 } from '../content/lessons.ts'
 import { allSongs, everySong, songById } from '../content/songs.ts'
 import type { Instrument, InstrumentId } from '../music/instrument.ts'
 import {
-  allSkills, daysAway, nextGoal, nextLesson, nextMode, songReport, trainedDays, type Attempt, type Practice, type SongMode,
+  allSkills, daysAway, nextGoal, nextInTheme, nextLesson, nextMode, songReport, trainedDays, type Attempt, type Practice, type SongMode,
 } from './progress.ts'
 import { distance, fitOf, knownSkills } from './reach.ts'
 
@@ -31,6 +31,8 @@ export interface Context {
   practice: Practice[]
   today: string
   goalSong: string | null
+  /** Trilha por tema escolhida para o treino do dia. Sem ela, vale a principal. */
+  theme?: string | null
   instrument: Instrument
 }
 
@@ -96,6 +98,13 @@ export function goalOf(ctx: Context): string {
   return nextGoal(ctx.attempts, ctx.instrument.id) ?? byReach(ctx).find((s) => !learned(s.id))?.id ?? 'saints'
 }
 
+/** A lição do dia: do tema escolhido enquanto ele durar, depois da trilha principal. */
+export function dueLesson(ctx: Pick<Context, 'attempts' | 'theme' | 'instrument'>): { lesson: Lesson | null; theme: Theme | null } {
+  const theme = ctx.theme ? themeById(ctx.theme) : undefined
+  const own = theme?.instrument === ctx.instrument.id ? nextInTheme(ctx.attempts, theme) : null
+  return own && theme ? { lesson: own, theme } : { lesson: nextLesson(ctx.attempts, ctx.instrument.id), theme: null }
+}
+
 const WARMUP: Record<InstrumentId, string> = { gaita: 'troca-andando', flauta: 'f-sol-la-si', escaleta: 'e-sobe-desce' }
 const WEAK: Record<InstrumentId, SkillId> = { gaita: 'aspirar', flauta: 'f-sopro', escaleta: 'e-cinco' }
 const LONG: Record<InstrumentId, SkillId> = { gaita: 'respirar', flauta: 'f-sopro', escaleta: 'e-sopro' }
@@ -133,7 +142,7 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
     }
   }
 
-  const lesson = nextLesson(ctx.attempts, inst)
+  const { lesson, theme } = dueLesson(ctx)
   const items: [number, (s: number) => Block][] = [[2, breath]]
   // A revisão varia do que a lição do dia já vai treinar.
   const fresh = lesson?.exercise.kind === 'drill' ? drillById(lesson.exercise.drill).skill : null
@@ -148,7 +157,9 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
   )
   return {
     title: 'Treino do dia', silent: false,
-    why: lesson
+    why: lesson && theme
+      ? `Antes dela, uma lição de ${theme.name}: ${lesson.title}.`
+      : lesson
       ? `Antes dela, uma lição nova: ${lesson.title.toLowerCase()}.`
       : `Antes dela, um reforço em ${SKILLS[weakest].name.toLowerCase()}.`,
     blocks: timed(minutes, items),
@@ -227,7 +238,13 @@ export function swapBlock(block: Block, ctx: Context): Block {
     case 'song':
     case 'tap': return { ...block, ref: next(byReach(ctx), block.ref) }
     case 'drill': return { ...block, ref: next(drillsOf(inst), block.ref) }
-    case 'lesson': return { ...block, ref: next(lessonsOf(inst), block.ref) }
+    case 'lesson': {
+      // Troca dentro do tema de onde a lição veio. As da trilha principal só ficam nele se a pessoa o segue.
+      const has = (t: Theme) => t.lessons.includes(block.ref)
+      const main = lessonsOf(inst)
+      const theme = themesOf(inst).find((t) => t.id === ctx.theme && has(t)) ?? (main.some((l) => l.id === block.ref) ? undefined : themesOf(inst).find(has))
+      return { ...block, ref: next(theme ? themeLessons(theme) : main, block.ref) }
+    }
     case 'breath': return { kind: 'drill', ref: drillsFor(LONG[inst], ctx.attempts, inst)[0]!, seconds: block.seconds }
     case 'read': return { kind: 'ear', seconds: block.seconds }
     case 'ear': return { kind: 'read', seconds: block.seconds }

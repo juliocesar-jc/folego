@@ -1,3 +1,4 @@
+import { SOURCE } from './fontes.ts'
 import { drills, lessons } from './make.ts'
 
 const YAMAHA = { name: 'Yamaha, como tocar flauta doce', url: 'https://www.yamaha.com/en/musical_instrument_guide/recorder/play/index.html' }
@@ -30,6 +31,10 @@ export const MORE_FLUTE_DRILLS = drills([
   ['f-mordente', 'f-ornamentos', 'Mordente', 'Desça um degrau e volte, bem depressa.', 'A5 G5 A5*900 B5 A5 B5*900 G5 F5 G5*900'],
   ['f-apogiatura', 'f-ornamentos', 'Apogiatura', 'A nota de enfeite cai na batida e escorrega para a principal.', 'B5 A5*900 A5 G5*900 C6 B5*900 A5 G5*1200'],
   ['f-corte', 'f-ornamentos', 'Corte celta', 'Um dedo levanta por um instante e separa duas notas iguais.', 'G5 A5 G5 B5 C6 B5 A5 B5 A5 G5 A5 G5'],
+  ['f-quente-frio', 'f-sopro', 'Ar quente, ar frio', 'Sol com ar lento e quente. Ré agudo com ar mais fino.', 'G5*1200 D6*1200 G5*1200 D6*1200 G5*1500'],
+  ['f-reta', 'f-sopro', 'Longas em linha reta', 'Cresça por dentro, sem empurrar a altura para cima.', 'A5*2200 B5*2200 C6*2200 G5*2600'],
+  ['f-sequencia', 'f-escala', 'Uma ideia, vários degraus', 'Três notas que sobem, começando sempre um degrau acima.', 'G5 A5 B5 A5 B5 C6 B5 C6 D6 C6 D6 E6 D6 C6 B5 A5 G5*900'],
+  ['f-grupeto', 'f-ornamentos', 'Grupeto', 'De cima, a nota, de baixo, a nota: uma volta em torno dela.', 'C6 B5 A5 B5*700 D6 C6 B5 C6*700 B5 A5 G5 A5*700 G5*1000'],
 ])
 
 export const MORE_FLUTE = lessons('flauta', [
@@ -157,4 +162,41 @@ export const MORE_FLUTE = lessons('flauta', [
     ['Primeiro simples', 'Toque sem enfeite nenhum, com ar constante e articulação leve.'],
     ['Depois sua', 'Na repetição, escolha dois lugares para um trinado ou mordente. Grave e compare.'],
   ], 'song:gifts', THOMANN, 'simple gifts flauta doce'],
+  [0, 'f-barriga', 'Respirar embaixo', 'Encher de ar sem levantar os ombros', [
+    ['Solte a barriga', 'O ar entra quando o abdome relaxa e se expande. Ombros e pescoço ficam quietos.'],
+    ['Devolva sem esforço', 'A flauta doce quase não oferece resistência. O trabalho é soltar o ar devagar, e não empurrar.'],
+  ], 'breath', SOURCE.tone, 'respiração diafragmática flauta doce iniciante', ['Os ombros não subiram']],
+  [1, 'f-ar-quente', 'Ar quente, ar frio', 'Mudar o ar conforme a altura', [
+    ['Grave é bafo', 'Para o Sol, solte um ar lento e quente, como quem embaça um espelho.', 'G5*1500'],
+    ['Agudo é sopro fino', 'Para o Ré, o ar corre mais rápido e frio. Mais rápido não quer dizer mais forte.', 'D6*1500'],
+    ['Quem muda é a barriga', 'Uma pressão pequena e suave acelera o ar. Lábios e garganta continuam soltos.'],
+  ], 'drill:f-quente-frio', SOURCE.tone, 'flauta doce velocidade do ar grave agudo', ['A garganta ficou solta']],
+  [1, 'f-borboletinha', 'Borboletinha', 'Tocar uma cantiga com quatro notas', [
+    ['Só a mão esquerda', 'Sol, Lá, Si e Dó. Cante a letra e descubra que notas se repetem.', 'G5 A5 B5 C6'],
+    ['Uma sílaba, uma língua', 'Cada sílaba cantada é um "du". Se você canta certo, a língua já sabe o ritmo.'],
+  ], 'song:borboletinha', SOURCE.middle, 'borboletinha tá na cozinha flauta doce'],
+  [4, 'f-reta-li', 'Longa em linha reta', 'Dar vida à nota sem desafinar', [
+    ['Mais ar sobe a nota', 'Na flauta doce, soprar mais rápido deixa a nota mais aguda. Soprar menos deixa mais grave.', 'A5*2500'],
+    ['Intensidade é outra coisa', 'Pense em uma linha que atravessa a sala. A nota ganha presença sem mudar de altura.', 'C6*2500'],
+  ], 'drill:f-reta', SOURCE.recorder, 'flauta doce afinação nota longa sopro'],
+  [4, 'f-sequencia-li', 'Uma ideia, vários degraus', 'Subir ao agudo repetindo um desenho', [
+    ['A mesma forma, mais alta', 'O barroco adora repetir uma ideia um degrau acima. O ouvido entende e espera a próxima.', 'G5*300 A5*300 B5*600 A5*300 B5*300 C6*600 B5*300 C6*300 D6*600'],
+    ['A última cruza a fresta', 'O quarto degrau chega ao Mi agudo. Prepare o polegar na nota anterior.', 'C6 D6 E6'],
+  ], 'drill:f-sequencia', SOURCE.sequence, 'sequência melódica barroca flauta doce exercício'],
+  [4, 'f-lomond', 'Loch Lomond', 'Subir ao agudo dentro de uma canção', [
+    ['O ponto alto é um só', 'A nota mais aguda aparece poucas vezes. Guarde o ar para ela e chegue sem empurrar.'],
+    ['Encontre as cinco notas', 'Muita melodia escocesa quase não usa a quarta e a sétima da escala. Isso deixa a mão mais livre.'],
+  ], 'song:lomond', SOURCE.penta, 'loch lomond flauta doce soprano'],
+  [5, 'f-grupeto-li', 'Grupeto', 'Dar uma volta em torno da nota', [
+    ['Quatro passos', 'A nota de cima, a principal, a de baixo e a principal. Tudo ligado.', 'C6*150 B5*150 A5*150 B5*900'],
+    ['Na virada da frase', 'Ele cabe bem no meio de uma nota longa, quando a melodia vai mudar de direção.', 'B5*600 C6*120 B5*120 A5*120 B5*300 C6*900'],
+  ], 'drill:f-grupeto', SOURCE.ornament, 'grupeto flauta doce ornamento barroco'],
+  [5, 'f-livre', 'Inventar com cinco notas', 'Improvisar sobre uma base', [
+    ['Cinco que combinam', 'Sol, Lá, Si, Ré e Mi agudo servem em todos os acordes desta base.', 'G5 A5 B5 D6 E6'],
+    ['Pergunte e responda', 'Uma frase que termina no Lá fica no ar. A mesma frase terminando no Sol descansa.', 'B5*400 D6*400 A5*900 z*300 B5*400 A5*400 G5*1000'],
+  ], 'jam:f-roda', SOURCE.penta, 'improviso flauta doce pentatônica de sol'],
+  [5, 'f-danny', 'Londonderry Air', 'Contar uma história do grave ao agudo', [
+    ['Três regiões', 'A melodia começa no grave, passa pelo meio e guarda o agudo para o fim. Planeje o ar de trás para a frente.'],
+    ['Enfeite no silêncio', 'Um grupeto ou um corte antes da nota mais alta, e nada depois dela.'],
+  ], 'song:danny', SOURCE.tone, 'danny boy flauta doce soprano'],
 ])

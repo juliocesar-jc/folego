@@ -1,4 +1,4 @@
-import type { Ref } from 'react'
+import { useMemo, type Ref } from 'react'
 import type { Verdict } from '../practice/rhythm.ts'
 import type { PlayNote } from '../music/arrange.ts'
 
@@ -25,8 +25,10 @@ export function TabStrip({ notes, index, verdicts, beatsPerBar, bars = 0, track 
   const at = notes[index]?.start ?? (notes.at(-1)?.start ?? 0) + 1
   // Acordes têm nomes mais longos: “−123”, “Dó maior”.
   const wide = notes.some((n) => n.label.length > 3 || n.sub.includes(' '))
+  // A fita estica nas músicas de notas curtas, para o nome caber. Um enfeite isolado não conta.
+  const short = useMemo(() => notes.map((n) => n.beats).sort((a, b) => a - b)[Math.floor(notes.length * 0.05)] ?? 1, [notes])
   return (
-    <div className={wide ? 'strip wide' : 'strip'} role="group" aria-label="Tablatura">
+    <div className={wide ? 'strip wide' : 'strip'} style={{ '--short': short } as React.CSSProperties} role="group" aria-label="Tablatura">
       <span className="playhead" aria-hidden="true" />
       <ol ref={track} className={track ? 'clocked' : ''} style={{ '--at': track ? 0 : at } as React.CSSProperties}>
         {beatsPerBar && Array.from({ length: bars + 1 }, (_, i) => (
@@ -40,7 +42,7 @@ export function TabStrip({ notes, index, verdicts, beatsPerBar, bars = 0, track 
               key={i}
               className={`cell ${n.tone} ${state}`}
               aria-current={i === index ? 'step' : undefined}
-              style={{ '--start': n.start, '--beats': n.beats } as React.CSSProperties}
+              style={{ '--start': n.start, '--beats': n.beats, '--letters': Math.max(n.label.length, 2) } as React.CSSProperties}
             >
               <b>{n.label}</b>
               <small>{n.sub}</small>

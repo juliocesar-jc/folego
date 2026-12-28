@@ -1,7 +1,10 @@
+import type { Voice } from './duet.ts'
 import { fingersFor } from './fingers.ts'
 import { parseTab } from './harmonica.ts'
+import { majorOf, SIGNATURE } from './harmonize.ts'
 import { playOf, spotPlay, type Instrument, type Play } from './instrument.ts'
-import type { Chord, Song } from './song.ts'
+import { noteName } from './notes.ts'
+import type { Chord, Song, Style } from './song.ts'
 
 export interface PlayNote extends Play {
   /** Em tempos. */
@@ -15,12 +18,16 @@ export interface Arrangement {
   chords: Chord[]
   beats: number
   beatsPerBar: number
+  /** Decide a levada da banda. */
+  style?: Style
   /** Semitons somados aos acordes para acompanhar o instrumento. */
   chordShift: number
   /** Semitons entre o que está escrito e o que se toca, fora oitavas. */
   transposed: number
   /** Notas que não existem no instrumento e ficaram de fora. */
   missing: number
+  /** Outros instrumentos que o app toca junto. */
+  voices?: Voice[]
 }
 
 const MISSING = 60
@@ -52,7 +59,8 @@ function demands(inst: Instrument, midis: number[]): number {
   return black + (midis.some((m) => m < 79) ? 0.3 : 0) + (midis.some((m) => m >= 88) ? 0.9 : 0)
 }
 
-const wrap = (n: number) => ((n % 12) + 18) % 12 - 6
+/** O caminho mais curto entre dois tons, em semitons. */
+export const wrap = (n: number) => ((n % 12) + 18) % 12 - 6
 
 /** Melhor transposição para o instrumento. Músicas do catálogo já nascem na posição certa da gaita. */
 export function bestShift(song: Pick<Song, 'notes' | 'own' | 'cross'>, inst: Instrument): number {
@@ -87,9 +95,14 @@ export function arrange(song: Song, inst: Instrument): Arrangement {
     const play = spot && inst.id === 'gaita' ? spotPlay(inst.harp, spot) : playOf(inst, n.midi + shift, song.cross)
     if (play) notes.push({ ...play, start: n.start, beats: n.beats })
   }
+  // O nome segue o tom, como na pauta: em Ré maior é Fá♯, não Sol♭.
+  if (inst.id !== 'gaita' && notes.some((n) => /[♯♭]/.test(n.label))) {
+    const count = SIGNATURE[majorOf(notes)]!
+    if (count) for (const n of notes) ({ name: n.label, letter: n.sub } = noteName(n.midi, count < 0))
+  }
   if (inst.id === 'escaleta') fingersFor(notes).forEach((finger, i) => { notes[i]!.finger = finger })
   return {
-    notes, chords: song.chords, beats: song.beats, beatsPerBar: song.beatsPerBar,
+    notes, chords: song.chords, beats: song.beats, beatsPerBar: song.beatsPerBar, style: song.style,
     chordShift: wrap(shift), transposed: wrap(shift - (inst.id === 'gaita' ? inst.harp.notes[0]!.midi - 60 : 0)),
     missing: song.notes.length - notes.length,
   }

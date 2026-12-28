@@ -12,6 +12,7 @@ import { ChartLineUpIcon } from '@phosphor-icons/react/dist/csr/ChartLineUp'
 import { ChatCircleIcon } from '@phosphor-icons/react/dist/csr/ChatCircle'
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check'
 import { ClipboardTextIcon } from '@phosphor-icons/react/dist/csr/ClipboardText'
+import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/csr/DownloadSimple'
 import { EarIcon } from '@phosphor-icons/react/dist/csr/Ear'
 import { EyeIcon } from '@phosphor-icons/react/dist/csr/Eye'
 import { FastForwardIcon } from '@phosphor-icons/react/dist/csr/FastForward'
@@ -40,6 +41,7 @@ import { SlidersHorizontalIcon } from '@phosphor-icons/react/dist/csr/SlidersHor
 import { SparkleIcon } from '@phosphor-icons/react/dist/csr/Sparkle'
 import { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh'
 import { SkipForwardIcon } from '@phosphor-icons/react/dist/csr/SkipForward'
+import { StairsIcon } from '@phosphor-icons/react/dist/csr/Stairs'
 import { StarIcon } from '@phosphor-icons/react/dist/csr/Star'
 import { TargetIcon } from '@phosphor-icons/react/dist/csr/Target'
 import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash'
@@ -56,6 +58,7 @@ const GLYPHS = {
   jam: GuitarIcon, quick: LightningIcon, moon: MoonStarsIcon, edit: PencilSimpleIcon, file: FileArrowUpIcon, paste: ClipboardTextIcon,
   mic: MicrophoneIcon, bell: BellIcon, spark: SparkleIcon, camera: CameraIcon, clap: HandsClappingIcon, friends: UsersThreeIcon, world: GlobeIcon,
   pause: PauseIcon, heart: HeartIcon, shuffle: ShuffleIcon, lock: LockSimpleIcon, rewind: RewindIcon, forward: FastForwardIcon, skip: SkipForwardIcon, repeat: RepeatIcon,
+  download: DownloadSimpleIcon, stairs: StairsIcon,
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof GLYPHS

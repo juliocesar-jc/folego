@@ -3,6 +3,7 @@ import { chordKey } from '../audio/chord.ts'
 import type { Heard, Wanted } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
 import { playNotes, type Player } from '../audio/synth.ts'
+import { markBars } from '../coach/bars.ts'
 import { ask, correct } from '../coach/feedback.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
@@ -10,7 +11,7 @@ import { TabStrip } from '../components/TabStrip.tsx'
 import type { PlayNote } from '../music/arrange.ts'
 import type { Instrument, Play } from '../music/instrument.ts'
 import { heardKey, heardPlays } from './heard.ts'
-import { follow, followScore, holdProgress, isDone, skipStep, startFollow } from './follow.ts'
+import { follow, followPoints, followScore, holdProgress, isDone, skipStep, startFollow } from './follow.ts'
 import { missOf, type Outcome } from './task.ts'
 
 const QUIET_MS = 7000
@@ -71,9 +72,10 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
     const id = setTimeout(() => finish.current({
       score: followScore(s),
       misses: s.wrong.flatMap((w, i) => (w.length ? [missOf(notes[i]!)] : [])),
+      ...(beatsPerBar && bars ? { bars: markBars(notes.map((n) => n.start), followPoints(s), beatsPerBar, bars) } : {}),
     }), 500)
     return () => clearTimeout(id)
-  }, [done, notes])
+  }, [done, notes, beatsPerBar, bars])
 
   const silent = heard.kind === 'silence'
   useEffect(() => {

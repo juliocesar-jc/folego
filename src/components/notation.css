@@ -1,0 +1,32 @@
+/* Pauta das lições de leitura: linhas claras sobre a parede da sala. */
+.notation { width: 100%; display: grid; place-items: center; color: var(--ink); }
+.notation > div { width: 100%; opacity: 0; transition: opacity 260ms ease; }
+.notation[data-state='ready'] > div { opacity: 1; }
+.notation .abcjs-staff { opacity: 0.55; }
+.notation .abcjs-note { transition: fill 140ms ease, color 140ms ease; }
+.notation .abcjs-note.now { color: var(--accent); fill: var(--accent); }
+
+.lesson-staff { align-self: center; width: 100%; display: grid; gap: clamp(1rem, 5dvh, 3rem); align-content: center; justify-items: center; }
+.lesson-staff .notation { max-width: 780px; }
+.lesson-staff > :is(.recorder, .keyboard, .harmonica) { width: min(100%, 720px); }
+
+/* Pergunta de leitura: a nota grande de um lado, a pergunta e os nomes do outro. */
+.play > .reading.on-staff { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: clamp(1rem, 3.4dvh, 2rem); width: 100%; }
+.reading.on-staff > p { min-height: 2.5em; display: grid; align-content: end; font: 600 expanded clamp(1.3rem, 1rem + 1.4vw, 2.1rem)/1.15 var(--display); letter-spacing: -0.02em; text-wrap: balance; text-align: center; }
+.reading.on-staff .notation { width: min(80vw, 24rem); }
+.reading.on-staff .names { display: flex; flex-flow: row wrap; justify-content: center; }
+.staff-place { width: min(92vw, 640px); }
+@media (orientation: landscape), (min-width: 900px) {
+  .play > .reading.on-staff { grid-template: 'ask staff' 1fr 'names place' 1fr / minmax(0, 1fr) minmax(0, 1.15fr); justify-items: start; column-gap: clamp(1.5rem, 5vw, 5rem); max-width: 1160px; margin-inline: auto; }
+  .reading.on-staff > p { grid-area: ask; align-self: end; text-align: left; }
+  .reading.on-staff .names { grid-area: names; align-self: start; justify-content: start; }
+  .reading.on-staff .notation { grid-area: staff; place-self: end center; width: min(100%, 27rem, 62dvh); }
+  .staff-place { grid-area: place; align-self: start; width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .play > .reading.on-staff { grid-template-rows: auto auto; gap: 0.7rem 2rem; }
+  .reading.on-staff > p { min-height: 0; font-size: 1.15rem; }
+  .reading.on-staff .names { gap: 0.45rem; }
+  .reading.on-staff .names button { min-width: 58px; min-height: 46px; padding-inline: 0.3rem; font-size: 1rem; }
+  .reading.on-staff .notation { width: min(100%, 46dvh); }
+}

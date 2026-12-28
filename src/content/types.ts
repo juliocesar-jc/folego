@@ -21,8 +21,10 @@ export interface Drill {
 export interface Card {
   title: string
   text: string
-  /** Notas que o desenho toca para mostrar a ideia. */
+  /** Notas que o desenho toca para mostrar a ideia. "*300" é a duração em ms (600 é uma batida) e "z*300" é silêncio. */
   demo?: string
+  /** Desenha a demonstração na pauta, com compasso e tom: "4/4 C". */
+  staff?: string
 }
 
 export interface Jam {
@@ -36,7 +38,8 @@ export interface Jam {
 
 export type LessonExercise =
   | { kind: 'drill'; drill: string }
-  | { kind: 'read' }
+  /** Com `notes`, a pergunta vem escrita na pauta e só usa essas notas. */
+  | { kind: 'read'; notes?: string }
   | { kind: 'breath' }
   | { kind: 'tap'; song: string }
   | { kind: 'song'; song: string }
@@ -59,4 +62,23 @@ export interface Lesson {
 export interface Course {
   levels: { level: Level; name: string; text: string }[]
   lessons: Lesson[]
+}
+
+/** Um curso curto escolhido pelo que a pessoa quer tocar, ao lado da trilha principal. */
+export interface Theme {
+  id: string
+  instrument: InstrumentId
+  name: string
+  /** O que se toca aqui, em uma frase. */
+  text: string
+  /** A partir de que nível da trilha principal faz sentido começar. */
+  level: Level
+  /** Obra de src/content/art.ts. */
+  art: string
+  /** De 6 a 10 lições, em ordem. Podem vir da trilha principal. */
+  lessons: string[]
+  /** O que a pessoa sabe fazer no fim. */
+  able: string[]
+  /** Músicas que ficam ao alcance depois do curso. */
+  songs: string[]
 }

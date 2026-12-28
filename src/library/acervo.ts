@@ -8,7 +8,7 @@ import { isPacked, PACK_STYLES, SHARDS, shardOf, unpackNotes, type Entry } from 
 import { fetchSaved, JSON_TYPE, TABLE } from './saved.ts'
 
 /** Muda junto com os arquivos de public/acervo, para o aparelho baixar os novos. */
-const VERSION = 6
+const VERSION = 7
 const STORE = 'folego-acervo'
 type Read = (name: string) => Promise<string>
 const download: Read = (name) => fetchSaved(`/acervo/${name}?v=${VERSION}`, STORE, name.endsWith('.json') ? JSON_TYPE : TABLE)

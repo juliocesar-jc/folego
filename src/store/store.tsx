@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { setTimbre, warmUp } from '../audio/bank.ts'
+import { setCues } from '../audio/cues.ts'
 import { dayKey } from '../coach/days.ts'
 import type { Attempt, Practice } from '../coach/progress.ts'
 import type { Context as CoachContext } from '../coach/plan.ts'
@@ -6,7 +8,7 @@ import { paintBar } from '../components/room.ts'
 import { setOwnSongs } from '../content/songs.ts'
 import { loadPacked } from '../library/acervo.ts'
 import { isPacked } from '../library/pack.ts'
-import { buildInstrument, type Instrument } from '../music/instrument.ts'
+import { buildInstrument, type Instrument, type InstrumentId } from '../music/instrument.ts'
 import type { Song } from '../music/song.ts'
 import { DEFAULTS, loadAll, put, type Settings, type Workout } from './db.ts'
 
@@ -61,6 +63,18 @@ function useField(inst: string | undefined) {
   }, [inst])
 }
 
+/** O som do instrumento chega com o app já aberto e parado, sem disputar com a primeira tela. */
+function useSounds(inst: InstrumentId | undefined, cues: boolean | undefined) {
+  useEffect(() => setCues(cues ?? true), [cues])
+  useEffect(() => {
+    if (!inst) return
+    setTimbre(inst)
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    const id = setTimeout(() => void warmUp(), 1800)
+    return () => clearTimeout(id)
+  }, [inst])
+}
+
 function useToday(): string {
   const [today, setToday] = useState(() => dayKey(new Date()))
   useEffect(() => {
@@ -80,6 +94,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [broken, setBroken] = useState(false)
   const today = useToday()
   useField(data?.settings.instrument)
+  useSounds(data?.settings.instrument, data?.settings.cues)
 
   /** Gravações em andamento: reler o banco no meio delas apagaria da tela o que acabou de entrar. */
   const writing = useRef<Promise<unknown>>(Promise.resolve())
@@ -151,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store | null>(() => data && {
     ...data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout,
-    coach: { attempts: data.attempts, practice: data.practice, today, goalSong: data.settings.goalSong, instrument },
+    coach: { attempts: data.attempts, practice: data.practice, today, goalSong: data.settings.goalSong, theme: data.settings.themes[instrument.id] ?? null, instrument },
   }, [data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout])
 
   if (!value) return <main className="loading" aria-busy="true"><p className="logo">Fôlego</p></main>

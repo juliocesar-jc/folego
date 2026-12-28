@@ -34,6 +34,25 @@ function tune(id: string, bpm: number, lead: number): Buffer {
   return pack([...parts, hush(20, 5)])
 }
 
+/** Os primeiros compassos de uma música, uma vez em cada degrau da subida de andamento. */
+function climb(id: string, bars: number, tempos: number[]): Buffer {
+  const { notes, beatsPerBar } = songById(id)
+  const parts = [hush(RHYTHM_LEAD - beatsPerBar * (60 / tempos[0]!), 1)]
+  tempos.forEach((bpm, pass) => {
+    const beat = 60 / bpm
+    let at = 0
+    // A contagem de um compasso vem antes de cada passada. A primeira já está no silêncio do começo, menos este tanto.
+    parts.push(hush((pass ? 0.15 : 0) + beatsPerBar * beat, pass))
+    notes.filter((n) => n.start < bars * beatsPerBar).forEach((n, i) => {
+      if (n.start > at) parts.push(hush((n.start - at) * beat, i + 50))
+      parts.push(reed([{ midi: n.midi }], n.beats * beat - 0.09, RATE, voice, i + 2), hush(0.09, i + 200))
+      at = n.start + n.beats
+    })
+    parts.push(hush((bars * beatsPerBar - at) * beat + 0.45, pass + 70))
+  })
+  return pack([...parts, hush(20, 5)])
+}
+
 /** A mesma música cantada, uma oitava abaixo, por uma voz sintética com vibrato e respiração. */
 function sung(id: string, bpm: number): Buffer {
   const beat = 60 / bpm
@@ -84,4 +103,9 @@ export default function setup() {
   writeFileSync(`${DIR}cantar.wav`, sung('mary', 100))
   // No modo com ritmo a música precisa entrar junto com o fim da contagem.
   writeFileSync(`${DIR}ritmo.wav`, tune('mary', 55, RHYTHM_LEAD))
+  writeFileSync(`${DIR}subida.wav`, climb('mary', 1, [55, 64, 74, 83, 92]))
+  // Um Lá bem baixo e firme, para o afinador e a nota longa.
+  writeFileSync(`${DIR}afinador.wav`, pack([hush(5, 1), reed([{ midi: 81, cents: -20 }], 9, RATE, voice, 3), hush(20, 5)]))
+  // No andamento normal a contagem é mais curta.
+  writeFileSync(`${DIR}recital.wav`, tune('mary', 92, RHYTHM_LEAD - 4 * (60 / 55 - 60 / 92)))
 }

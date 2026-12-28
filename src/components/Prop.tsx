@@ -1,5 +1,5 @@
 /** Objetos de estúdio feitos em scripts/arte/blender/objetos: mesma luz, mesma lente, sombra de contato na própria imagem. */
-export type PropName = 'breath' | 'drill' | 'lesson' | 'song' | 'read' | 'tap' | 'ear' | 'silent' | 'jam' | 'aquecer' | 'limpa' | 'musica' | 'silencio' | 'novo' | 'cantar' | 'colar' | 'arquivo' | 'lote' | 'foto' | 'microfone' | 'escrever' | 'favoritas' | 'minhas' | 'lembrete' | 'estojo' | 'trofeu'
+export type PropName = 'breath' | 'drill' | 'lesson' | 'song' | 'read' | 'tap' | 'ear' | 'silent' | 'jam' | 'aquecer' | 'limpa' | 'musica' | 'silencio' | 'novo' | 'cantar' | 'colar' | 'arquivo' | 'lote' | 'foto' | 'microfone' | 'escrever' | 'favoritas' | 'minhas' | 'lembrete' | 'estojo' | 'trofeu' | 'banda'
 
 const FILES = import.meta.glob<string>('../assets/objetos/*.webp', { eager: true, import: 'default' })
 
@@ -7,7 +7,7 @@ const PIECE: Record<PropName, string> = {
   breath: 'catavento', drill: 'metronomo', lesson: 'caderno', song: 'vinil', read: 'estante', tap: 'tambor', ear: 'fones', silent: 'abajur', jam: 'microfone',
   aquecer: 'ampulheta', limpa: 'diapasao', musica: 'vinil', silencio: 'abajur', novo: 'blocos',
   cantar: 'microfone', colar: 'prancheta', arquivo: 'pasta', lote: 'lote', foto: 'camera', microfone: 'gramofone', escrever: 'lapis',
-  favoritas: 'coracao', minhas: 'caixa', lembrete: 'sino', estojo: 'estojo', trofeu: 'trofeu',
+  favoritas: 'coracao', minhas: 'caixa', lembrete: 'sino', estojo: 'estojo', trofeu: 'trofeu', banda: 'pandeiro',
 }
 
 /** Quanto da imagem sobra embaixo do objeto. Quem o apoia em uma prateleira desconta isso. */

@@ -1,3 +1,4 @@
+import { SOURCE } from './fontes.ts'
 import { drills, lessons } from './make.ts'
 
 const HOLD = { name: 'Wikibooks, como segurar', url: 'https://en.wikibooks.org/wiki/Harmonica/Basic_Holding_and_Playing_a_Harmonica' }
@@ -36,6 +37,8 @@ export const MORE_HARP_DRILLS = drills([
   ['g-agudo-blues', 'bends-soprados', 'Blues no alto da gaita', 'Primeira posição, com o 8 e o 9 dobrados.', "7 8' 8 9 9' 9 8 8' 7"],
   ['g-quinta', 'improviso', 'Quinta posição', 'Mi menor sem nenhum bend: comece e termine no 2 soprado.', '2 -2 -3 -4 5 -4 -3 -2 2'],
   ['g-overblow-escala', 'overblow', 'Overblow dentro da frase', 'O 6 overblow liga o Lá ao Si.', '6*500 -6*500 6o*500 -7*500 7*700'],
+  ['g-tapa-nota', 'lingua', 'Acorde que vira nota', 'Comece com três furos e feche dois com a língua.', '2+3+4 4 2+3+4 4 3+4+5 5 4+5+6 6 3+4+5 5 2+3+4 4'],
+  ['g-solta-acorde', 'lingua', 'Nota que vira acorde', 'Segure a nota, tape tudo e solte o acorde de uma vez.', '-4 -1+-2+-3 -4 -1+-2+-3 -5 -2+-3+-4 -4 -1+-2+-3'],
 ])
 
 export const MORE_HARP = lessons('gaita', [
@@ -191,4 +194,12 @@ export const MORE_HARP = lessons('gaita', [
     ['Ouça a letra', 'É um canto de viagem, em tom menor. Pense na frase como fala, com pausas.'],
     ['Do seu jeito', 'Escolha onde entra um vibrato, uma mão aberta ou um bend. Grave e compare duas versões.'],
   ], 'song:wayfaring', POSITIONS, 'wayfaring stranger gaita diatônica'],
+  [4, 'g-tapa', 'O tapa de língua', 'Dar corpo ao começo de cada nota', [
+    ['Primeiro o acorde', 'Sopre três furos com a nota da melodia na ponta direita da boca.', '2+3+4'],
+    ['Depois o tapa', 'A língua cai sobre os outros dois e só a melodia continua. O acorde dura um estalo.', '2+3+4*150 4*700 3+4+5*150 5*700'],
+  ], 'drill:g-tapa-nota', SOURCE.tongueHarp, 'tongue slap gaita como fazer', ['A língua ficou chata, sem entrar nos furos']],
+  [4, 'g-puxada', 'A puxada', 'Soltar um acorde como um golpe', [
+    ['Tape tudo', 'Depois da nota, cubra todos os furos com a língua por um instante. O ar se acumula atrás dela.', '-4*600'],
+    ['Solte', 'Recolha a língua de uma vez. O acorde sai com estalo, melhor puxando do que soprando.', '-4*600 -1+-2+-3*300'],
+  ], 'drill:g-solta-acorde', SOURCE.tongueHarp, 'pull off língua gaita blues'],
 ])

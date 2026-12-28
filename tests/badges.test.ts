@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { badges, bestStreak } from '../src/coach/badges.ts'
 import type { Attempt, Practice, Week } from '../src/coach/progress.ts'
@@ -23,6 +24,15 @@ describe('selos', () => {
     const same = [80, 85, 90, 92, 94].map((s) => play('a', s))
     expect(got({ attempts: same, practice: [], weeks: [] })).not.toContain('musica5')
     expect(got({ attempts: ['a', 'b', 'c', 'd', 'e'].map((r) => play(r, 88)), practice: [], weeks: [] })).toContain('musica5')
+  })
+  it('recital e dueto contam à parte, e só quando a música saiu', () => {
+    const night = play('a', 85, { stage: 'recital' })
+    expect(got({ attempts: [night], practice: [], weeks: [] })).toContain('recital')
+    expect(got({ attempts: [play('a', 30, { stage: 'recital' })], practice: [], weeks: [] })).not.toContain('recital')
+    expect(got({ attempts: Array.from({ length: 5 }, () => play('a', 70, { stage: 'grupo', partial: true })), practice: [], weeks: [] })).toContain('dueto')
+  })
+  it('cada selo tem a medalha acesa e a apagada', () => {
+    for (const { id } of badges({ attempts: [], practice: [], weeks: [] })) for (const end of ['', '-off']) expect(existsSync(new URL(`../src/assets/medalhas/${id}${end}.webp`, import.meta.url)), id + end).toBe(true)
   })
   it('dia curto não conta', () => {
     expect(got({ attempts: [], practice: [1, 2, 3, 4].map((n) => day(n)).concat(day(5, 60)), weeks: [] })).not.toContain('dia5')

@@ -1,8 +1,9 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { NeutralToneMapping, DirectionalLight, Euler, Group, PCFShadowMap, PerspectiveCamera, Vector3 } from 'three'
+import { BeatContext, newBeat, Pulse, useTick } from './beat.tsx'
 import { calm, clamp, damp } from './motion.ts'
-import { dprFor, isPinned, lower, qualityOf, QualityContext, startLevel, useQuality } from './quality.ts'
+import { dprFor, isPinned, judge, qualityOf, QualityContext, startLevel, useQuality } from './quality.ts'
 import { studio } from './studio.ts'
 
 export type Point = readonly [number, number, number]
@@ -81,7 +82,7 @@ function Turntable({ rest, spin, children }: { rest: Point; spin: RefObject<Spin
   useEffect(() => {
     spin.current.wake = () => invalidate()
   }, [spin, invalidate])
-  useFrame((_, dt) => {
+  useTick((dt) => {
     const s = now.current
     const goal = spin.current
     if (!group.current || Math.abs(goal.x - s.x) + Math.abs(goal.y - s.y) < 0.001) return
@@ -130,7 +131,7 @@ function CameraRig({ view, room, focus }: { view: View; room: RefObject<Room | n
     now.current.fresh = true
     invalidate()
   }, [frame, size, invalidate])
-  useFrame((_, dt) => {
+  useTick((dt) => {
     const free = room.current ?? { x: 0, y: 0, width: size.width, height: size.height }
     const crop = view.crop ?? 1
     const scale = Math.min(free.width / (frame.width * crop), free.height / frame.height)
@@ -169,24 +170,40 @@ const WINDOW = 70
 const PATIENCE = 2.5
 
 /** Mede os quadros enquanto algo se mexe. O reconhecimento da nota tem prioridade: primeiro baixa a qualidade, só depois desiste do 3D. */
-function Watch({ onSlow }: { onSlow: () => void }) {
+function Watch({ onLevel }: { onLevel: (level: number | null) => void }) {
   const seen = useRef({ frames: -10, time: 0 })
+  const before = useRef<number | null>(null)
   const { level } = useQuality()
   useEffect(() => {
     // Trocar de nível custa alguns quadros: eles não contam.
     seen.current = { frames: -10, time: 0 }
   }, [level])
-  useFrame((_, dt) => {
+  useTick((_, { gap }) => {
     const s = seen.current
-    if (isPinned()) return
+    // Quadro depois de um repouso não diz nada sobre o aparelho.
+    if (isPinned() || gap > 0.5) return
     s.frames++
     if (s.frames <= 0) return
-    // Uma travada isolada, como voltar de outra aba, pesa pouco.
-    s.time += Math.min(dt, 0.25)
+    // Uma travada isolada pesa pouco.
+    s.time += Math.min(gap, 0.25)
     if (s.frames < WINDOW && (s.time < PATIENCE || s.frames < 8)) return
-    if (s.time / s.frames > (level === 2 ? 0.05 : 0.024)) onSlow()
+    const average = s.time / s.frames
+    const next = judge(level, average, before.current)
+    before.current = next !== null && next > level ? average : null
     seen.current = { frames: 0, time: 0 }
+    if (next !== level) onLevel(next)
   })
+  return null
+}
+
+/** De volta à tela, um quadro novo: o desenho de antes pode ter sido descartado. */
+function Wake({ visible }: { visible: boolean }) {
+  const { invalidate } = useThree()
+  useEffect(() => {
+    if (!visible) return
+    const id = requestAnimationFrame(() => invalidate())
+    return () => cancelAnimationFrame(id)
+  }, [visible, invalidate])
   return null
 }
 
@@ -200,23 +217,38 @@ interface StageProps {
   /** Meia largura coberta pelas sombras e distância da parede do fundo. */
   reach?: number
   wall?: number
-  moving: boolean
+  /** Uma nota soa agora. */
+  playing: boolean
+  /** O que se espera da pessoa; muda quando a pergunta muda. Vazio, a cena pode parar. */
+  asking?: string
   /** O aparelho não deu conta nem no nível mais simples: trocar pelo desenho. */
   onSlow: () => void
   children: ReactNode
 }
 
-export function Stage3D({ label, view, focus, light = 1, reach = 12, wall = 7, moving, onSlow, children }: StageProps) {
+export function Stage3D({ label, view, focus, light = 1, reach = 12, wall = 7, playing, asking = '', onSlow, children }: StageProps) {
   const [visible, setVisible] = useState(true)
+  const [life, setLife] = useState(0)
+  const beat = useMemo(newBeat, [life])
   const [level, setLevel] = useState(startLevel)
   const [shape, setShape] = useState({ aspect: 0, width: 1, height: 1 })
   const area = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
   const room = useRef<Room | null>(null)
   useEffect(() => {
-    const check = () => setVisible(document.visibilityState === 'visible')
+    // Rolada para fora da tela ou em outra aba, a cena não desenha nada.
+    let seen = true
+    const check = () => setVisible(seen && document.visibilityState === 'visible')
+    const watch = new IntersectionObserver((all) => {
+      seen = all.at(-1)!.isIntersecting
+      check()
+    }, { rootMargin: '80px' })
+    watch.observe(canvas.current!)
     document.addEventListener('visibilitychange', check)
-    return () => document.removeEventListener('visibilitychange', check)
+    return () => {
+      watch.disconnect()
+      document.removeEventListener('visibilitychange', check)
+    }
   }, [])
   useLayoutEffect(() => {
     const measure = () => {
@@ -263,27 +295,25 @@ export function Stage3D({ label, view, focus, light = 1, reach = 12, wall = 7, m
   }
   const quality = qualityOf(level)
   const shot = useMemo(() => view(shape.aspect || 1), [view, shape.aspect])
-  const slow = () => {
-    const next = lower(level)
-    if (next === null) onSlow()
-    else setLevel(next)
-  }
+  const change = (next: number | null) => (next === null ? onSlow() : setLevel(next))
   return (
     <div className="stage3d" role="img" aria-label={label} ref={area} onPointerDown={grab} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
       <div className="stage3d-view" ref={canvas}>
         {shape.aspect > 0 && (
           <Canvas
             dpr={dprFor(quality, shape.width, shape.height)} shadows={{ type: PCFShadowMap }} camera={{ fov: 20, position: [0, 0, AWAY] }}
-            frameloop={visible && moving ? 'always' : 'demand'}
+            key={life} frameloop={visible ? 'demand' : 'never'} onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextrestored', () => setLife((n) => n + 1), { once: true })}
             gl={{ antialias: true, alpha: true, powerPreference: 'low-power', toneMapping: NeutralToneMapping, toneMappingExposure: 1 }}
           >
-            <QualityContext value={quality}>
+            <QualityContext value={quality}><BeatContext value={beat}>
+              <Pulse playing={playing} asking={asking} />
+              <Wake visible={visible} />
               <Reflections power={light} />
               <CameraRig view={shot} room={room} focus={focus} />
-              <Watch onSlow={slow} />
+              <Watch onLevel={change} />
               <Lights power={light} reach={reach} wall={wall} />
               <Turntable rest={shot.rest} spin={spin}>{children}</Turntable>
-            </QualityContext>
+            </BeatContext></QualityContext>
           </Canvas>
         )}
       </div>

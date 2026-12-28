@@ -15,4 +15,11 @@ test('confere cada nota contra o metrônomo', async ({ page }) => {
   const [a] = await saved(page, 'attempts')
   expect(a).toMatchObject({ mode: 'slow', skill: 'ritmo' })
   expect(a!.score).toBeGreaterThanOrEqual(85)
+  // O mapa guarda um número por compasso, aparece no resultado e fica na página da música.
+  const { from, marks } = a!.bars as { from: number; marks: number[] }
+  expect(from).toBe(0)
+  expect(marks).toHaveLength(8)
+  await expect(page.getByRole('img', { name: /^Precisão por compasso/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Sair da música' }).click()
+  await expect(page.getByRole('option', { name: `Compasso 3, precisão ${marks[2]}` })).toBeVisible()
 })

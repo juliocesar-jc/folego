@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { writeDown } from '../src/audio/written.ts'
 import { SONGS } from '../src/content/songs.ts'
 import { isAudio } from '../src/import/audio.ts'
@@ -19,6 +19,9 @@ const heard = (name: string, click = false) => {
   const samples = sing(cut.sung, who, RATE, 2) as Float32Array<ArrayBuffer>
   return { ...cut, got: writeDown({ samples, rate: RATE, ...(click ? { click: { beat, zero: 0.45, beatsPerBar: 4 } } : {}) }) }
 }
+
+// Analisar segundos de voz pesa: num servidor compartilhado, passa dos 5 s de costume.
+vi.setConfig({ testTimeout: 30_000 })
 
 describe('cantar', () => {
   for (const name of ['voz limpa, "da"', 'boca fechada, "mm"', 'assobio', 'violão ou piano']) {

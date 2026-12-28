@@ -3,13 +3,14 @@ import type { Level } from '../../music/song.ts'
 import type { Card, Drill, Lesson, LessonExercise } from '../types.ts'
 
 type Source = Lesson['source']
-type CardRow = [title: string, text: string, demo?: string]
+/** O quarto campo desenha a demonstração na pauta: compasso e tom, como "3/4 G". */
+type CardRow = [title: string, text: string, demo?: string, staff?: string]
 /** Uma lição em uma linha: nível, id, título, objetivo, cartões, exercício, fonte, busca de vídeo e conferência. */
 export type LessonRow = [level: Level, id: string, title: string, goal: string, cards: CardRow[], exercise: string, source: Source, video: string, checklist?: string[]]
 
-const card = ([title, text, demo]: CardRow): Card => ({ title, text, ...(demo ? { demo } : {}) })
+const card = ([title, text, demo, staff]: CardRow): Card => ({ title, text, ...(demo ? { demo } : {}), ...(staff ? { staff } : {}) })
 
-/** "drill:id", "song:id", "tap:id", "jam:id", "read" ou "breath". */
+/** "drill:id", "song:id", "tap:id", "jam:id", "read", "read:G5 A5" (ler na pauta) ou "breath". */
 function exercise(text: string): LessonExercise {
   const [kind, ref = ''] = text.split(':') as [string, string?]
   switch (kind) {
@@ -17,7 +18,7 @@ function exercise(text: string): LessonExercise {
     case 'song': return { kind, song: ref }
     case 'tap': return { kind, song: ref }
     case 'jam': return { kind, jam: ref }
-    case 'read': return { kind }
+    case 'read': return ref ? { kind, notes: ref } : { kind }
     default: return { kind: 'breath' }
   }
 }

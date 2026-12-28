@@ -66,12 +66,14 @@ export function InstrumentView({ inst, lit = NOTHING, target, held, next, big = 
   if (!big || settings.flatHarp || !hasWebGL()) return flat
   // Nem no nível mais simples o aparelho deu conta: fica o desenho, e dá para religar nos ajustes.
   const giveUp = () => set({ flatHarp: true })
+  // De cima, o dedo esconde qual furinho ficou livre: a legenda diz.
+  const half = shape ? shape.indexOf(0.5, 1) : -1
   const spoken = shape ? `${label} ${describeFingering(shape)}.` : targets.length ? `${label} ${targets.map((p) => p.label).join(', ')}.` : label
   return (
     <Fallback flat={flat}>
       <Suspense fallback={flat}>
         <Model inst={inst} lit={lit} target={target} held={held} next={next} player={player} label={spoken} onSlow={giveUp} />
-        {shape && <p className={`thumb-note ${shape[0] === 0.5 ? 'half' : ''}`}>Polegar, atrás: <strong>{THUMB[shape[0]!]}</strong></p>}
+        {shape && <p className={`thumb-note ${shape[0] === 0.5 ? 'half' : ''}`}>Polegar, atrás: <strong>{THUMB[shape[0]!]}</strong>{half > 0 && <><br />Furo {half}: <strong>só metade</strong></>}</p>}
       </Suspense>
     </Fallback>
   )

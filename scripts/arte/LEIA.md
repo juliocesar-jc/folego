@@ -8,6 +8,7 @@ Tudo sai de scripts: não há arquivo `.blend`. O mesmo script faz o modelo leve
 | `blender/gaita.py`, `flauta.py`, `escaleta.py` | Um instrumento cada, com as medidas de `src/three/{harp,recorder,melodica}.ts` |
 | `gravura.mjs` | Desenha nome e números com a Archivo, só para as fotos |
 | `comprimir.sh` | GLB final: WebP e meshopt (precisa de `MeshoptDecoder` no `GLTFLoader`) |
+| `aliviar.mjs` | Depois do anterior: soma a cada malha pesada uma parte leve, no mesmo arquivo, para as sombras e os aparelhos fracos |
 | `revelar.mjs` | PNG do Blender → `src/assets/*.webp` |
 | `prova.html` | Abre um GLB no three.js: `/scripts/arte/prova.html?m=flauta&rx=0.9&zoom=3&x=-4` com `npm run dev` |
 
@@ -22,6 +23,7 @@ B="blender -b --factory-startup -P"
 $B blender/gaita.py -- modo=glb                  # também flauta.py e escaleta.py
 $B blender/escaleta.py -- modo=glb teclas=37
 ./comprimir.sh gaita flauta escaleta escaleta-37
+node aliviar.mjs entrada.glb saida.glb            # um arquivo por vez, a mão (src/assets/maos/mao.glb) também; pacotes necessários no topo do script
 $B blender/gaita.py -- modo=foto amostras=256 escala=1.05
 $B blender/gaita.py -- modo=cena amostras=384
 node revelar.mjs gaita cena-gaita                # idem flauta e escaleta
@@ -34,9 +36,11 @@ Para testar rápido: `escala=0.4 amostras=48 vista=perto`. Sem placa CUDA, use `
 | Arquivo | O que faz |
 |---|---|
 | `papelaria.mjs` | Impressos: partitura gravada pelo abcjs, tablatura, escala do metrônomo, capa e rótulo do disco |
-| `medalhas.mjs` | Desenho chapado e contorno das 14 medalhas |
+| `medalhas.mjs` | Desenho chapado e contorno das 18 medalhas |
 | `blender/objetos/pecas.py` | Oficina: torno, recorte com chanfro, tubo, folha; madeira, latão, laca, couro, papel, vidro; estúdio e enquadramento |
 | `blender/objetos/treino.py`, `mais.py` | Um objeto por função |
+| `blender/objetos/banda.py` | Pandeiro |
+| `blender/objetos/palco.py`, `revelar-palco.mjs` | Metrônomo da tela Metrônomo, em três camadas: caixa, haste e peso. Vai para `src/assets/palco` |
 | `blender/objetos/fotos.py` | Fotografa os objetos |
 | `blender/objetos/medalhas.py` | Desenho vira cloisonné: filete em cada troca de cor, esmalte por dentro, latão maciço em magenta. `-off` é a peça em ardósia |
 | `blender/objetos/icone.py` | Ícone do app, três variações; vale a `c` |

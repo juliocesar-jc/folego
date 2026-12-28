@@ -1,0 +1,32 @@
+/* A escada: seis degraus maciços, encostados, do mais lento ao andamento normal. */
+.stairs { --tall: clamp(74px, 21vh, 170px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 0; width: 100%; height: calc(var(--tall) + 1.9rem); }
+.stair { display: grid; align-content: end; justify-items: center; gap: 0.3rem; color: var(--ink-2); }
+.stair b { font: 600 expanded 1.02rem/1 var(--display); letter-spacing: -0.02em; }
+.stair i { display: grid; place-items: end center; width: 100%; height: calc(var(--tall) * (0.2 + var(--rise) * 0.8)); padding-bottom: 0.4rem; border-top: 4px solid color-mix(in srgb, var(--ink) 46%, transparent); background: var(--fill-2); font-style: normal; transition: background 240ms; }
+.stair small { font: 640 0.92rem/1 var(--display); color: var(--ink); }
+.stair.climbed { color: var(--ink); }
+.stair.climbed i { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 38%, var(--deep)); }
+.stair.now { color: var(--accent); }
+.stair.now b { font-size: 1.5rem; }
+.stair.now i { border-color: var(--accent); background: var(--accent); }
+.stair.now small { color: var(--accent-ink); }
+
+/* Tocando, só importa onde a pessoa está; as notas de cada degrau ficam para o fim. */
+.rhythm > .stairs small { display: none; }
+/* No palco: em pé, a escada fica entre a tablatura e o instrumento; deitado, ao lado dele. */
+.rhythm > .stairs { order: 1; flex: none; margin-block: auto 0; max-width: 34rem; margin-inline: auto; }
+.rhythm > .harp-holder { order: 2; }
+.rhythm:has(> .stairs) .harp-holder { margin-top: 0; }
+.climb-cue { margin-left: 0.8rem; font-weight: 600; }
+.climb-end .stairs { --tall: clamp(110px, 40vh, 250px); width: min(82vw, 27rem); }
+.climb-wait { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 1.6rem; text-align: center; }
+.climb-wait .stairs { max-width: 30rem; }
+.climb-wait p { color: var(--ink-2); font-size: 1.14rem; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .rhythm:has(> .stairs) { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 1.6rem; }
+  .rhythm:has(> .stairs) > :is(.bar, .strip, .say) { grid-column: 1 / -1; }
+  .rhythm > .stairs { --tall: 24vh; align-self: end; margin: 0; }
+  .rhythm:has(> .stairs) > .harp-holder { align-self: end; }
+  .stair b { font-size: 0.86rem; }
+  .stair.now b { font-size: 1.15rem; }
+}

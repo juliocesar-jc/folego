@@ -1,13 +1,17 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { cue } from '../audio/cues.ts'
 import type { Microphone } from '../audio/microphone.ts'
+import { barsName, hardestPart } from '../coach/bars.ts'
 import { PASS, playerLevel, songReport, starsFor } from '../coach/progress.ts'
 import { fitOf } from '../coach/reach.ts'
 import { Prop } from '../components/Prop.tsx'
 import { Stars } from '../components/Icon.tsx'
+import { SongMap } from '../components/SongMap.tsx'
 import { CountUp, Party } from '../components/Party.tsx'
 import { drillById, jamById } from '../content/lessons.ts'
 import { songById } from '../content/songs.ts'
 import type { Arrangement } from '../music/arrange.ts'
+import { joined } from '../music/duet.ts'
 import { playsOf } from '../music/plays.ts'
 import { barsOf, sliceBars, type Level } from '../music/song.ts'
 import { db } from '../store/db.ts'
@@ -18,6 +22,7 @@ import { JamStage } from './JamStage.tsx'
 import { MicGate } from './mic.tsx'
 import { RhythmStage } from './RhythmStage.tsx'
 import { BreathStage, EarStage, ReadStage, TapStage } from './SilentStages.tsx'
+import { StaffStage } from './StaffStage.tsx'
 import { attemptOf, MODE_NAME, needsMic, taskTitle, ungraded, type Outcome, type Task } from './task.ts'
 
 const SLOW = 0.6
@@ -52,7 +57,8 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
   const song = useMemo<{ part: Arrangement; bpm: number; pulse?: number; level: Level } | null>(() => {
     if (task.kind !== 'tap' && task.kind !== 'song') return null
     const { bpm, pulse } = songById(task.ref)
-    const { arrangement, level } = fitOf(songById(task.ref), inst)
+    const { arrangement: alone, level } = fitOf(songById(task.ref), inst)
+    const arrangement = task.kind === 'song' && task.together ? joined(songById(task.ref), inst, alone, task.together) : alone
     const bars = task.kind === 'tap' ? [0, 8] as [number, number] : task.bars
     return { part: bars ? sliceBars(arrangement, ...bars) : arrangement, bpm, pulse, level }
   }, [task, inst])
@@ -62,13 +68,16 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
     // Zero em tudo quer dizer que ninguém tocou: não vira histórico.
     if (o.score > 0) addAttempt(attemptOf(task, o, ease, inst.id, lesson))
     if (o.recording && task.kind === 'song') {
-      void db.recordings.add({ id: crypto.randomUUID(), at: Date.now(), song: task.ref, score: o.score, audio: o.recording })
+      void db.recordings.add({ id: crypto.randomUUID(), at: Date.now(), song: task.ref, score: o.score, audio: o.recording, ...(o.lead ? { lead: o.lead } : {}) })
     }
     setLow((n) => (o.score < STUCK_BELOW ? n + 1 : 0))
     setResult({ ...o, best })
   }, [task, ease, lesson, attempts, addAttempt, inst])
 
   if (result) {
+    // O palco conta os compassos do começo do trecho; a música, do começo dela.
+    const shift = (task.kind === 'song' && task.bars?.[0]) || 0
+    const hard: [number, number] | null = result.hard ? [result.hard[0] + shift, result.hard[1] + shift] : result.bars ? hardestPart(result.bars.marks) : null
     const again = () => {
       setResult(null)
       setRound(round + 1)
@@ -77,9 +86,12 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
       setLow(0)
       setEase(Math.min(2, ease + 1))
       // Na música, facilitar é tocar só o trecho que mais errou.
-      if (task.kind === 'song') setTask({ ...task, bars: result.hard ?? task.bars ?? [0, 4] })
+      if (task.kind === 'song') setTask({ ...task, bars: hard ?? task.bars ?? [0, 4] })
       again()
     }
+    /** Só o trecho difícil, sem facilitar mais nada: é estudo, não desistência. */
+    const only: Choice | null = task.kind === 'song' && !task.bars && hard && result.score < PASS && !reps
+      ? { label: `Só ${hard[1] - hard[0] === 1 ? 'o' : 'os'} ${barsName(hard)}`, act: () => change({ ...task, bars: hard, record: false }) } : null
     const change = (t: Task) => {
       setTask(t)
       setEase(0)
@@ -95,20 +107,21 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
     else if (reps && enough) options = [repeat, next]
     else if (low >= 2 && mic) options = [repeat, { label: 'Facilitar', act: easier }, { label: 'Pular por hoje', act: () => onNext(result) }]
     else if (task.kind === 'song' && (ease > 0 || task.bars) && result.score >= 80) {
-      options = [{ label: 'Tocar inteira', act: () => change({ kind: 'song', ref: task.ref, mode: task.mode, ...(task.speed ? { speed: task.speed } : {}) }) }, next, repeat]
+      options = [{ label: 'Tocar inteira', act: () => change({ kind: 'song', ref: task.ref, mode: task.mode, ...(task.together ? { together: task.together } : {}), ...(task.speed ? { speed: task.speed } : {}) }) }, next, repeat]
     } else if (task.kind === 'song' && task.mode !== 'play' && !task.bars && !reps && result.score >= 80) {
       const mode = task.mode === 'learn' ? 'slow' : 'play'
       const up: Choice = { label: `Ir para ${MODE_NAME[mode].toLowerCase()}`, act: () => change({ ...task, mode }) }
-      options = timeLeft && !enough ? [next, up, repeat] : [up, next, repeat]
+      options = timeLeft && !enough ? [next, up, repeat] : only ? [only, up, next] : [up, next, repeat]
     } else if (ease > 0 && good) options = [{ label: 'Voltar ao normal', act: () => change(first) }, next]
-    else options = good || (timeLeft && !enough) ? [next, repeat] : [repeat, next]
-    return <Result key={round} task={task} result={result} stuck={low >= 2} header={header} options={options} mic={mic} auto={mic && result.score > 0 ? 15 : undefined} partial={ease > 0 || (task.kind === 'song' && task.bars !== undefined)} />
+    else options = good || (timeLeft && !enough) ? [next, repeat] : only ? [only, repeat, next] : [repeat, next]
+    return <Result key={round} task={task} result={result} stuck={low >= 2} header={header} options={options} mic={mic} song={task.kind === 'song' && result.bars ? { part: song!.part, marks: result.bars.marks } : null}
+      auto={mic && result.score > 0 ? 15 : undefined} partial={ease > 0 || (task.kind === 'song' && task.bars !== undefined)} />
   }
 
   const shared = { header, onDone: finish }
   switch (task.kind) {
     case 'breath': return <BreathStage key={round} {...shared} seconds={task.seconds} />
-    case 'read': return <ReadStage key={round} {...shared} inst={inst} />
+    case 'read': return task.notes ? <StaffStage key={round} {...shared} inst={inst} notes={task.notes} /> : <ReadStage key={round} {...shared} inst={inst} />
     case 'ear': return <EarStage key={round} {...shared} />
     case 'jam': return <JamStage key={round} {...shared} inst={inst} jam={jamById(task.ref)} seconds={task.seconds} />
     case 'tap': return <TapStage key={round} {...shared} song={song!.part} pulse={song!.pulse} bpm={Math.round(song!.bpm * SLOW)} />
@@ -157,11 +170,13 @@ interface ResultProps {
   options: Choice[]
   mic: Microphone | null
   auto?: number
+  /** O que foi tocado, para mostrar onde estão os tropeços. */
+  song: { part: Arrangement; marks: (number | null)[] } | null
 }
 
-function Result({ task, result, stuck, partial, header, options, mic, auto }: ResultProps) {
+function Result({ task, result, stuck, partial, header, options, mic, auto, song }: ResultProps) {
   const { instrument: inst } = useStore()
-  const full = task.kind === 'song' && task.mode === 'play' && !partial && !(task.speed && task.speed < 1)
+  const full = task.kind === 'song' && task.mode === 'play' && task.together?.part !== 'second' && !partial && !(task.speed && task.speed < 1)
   const record = full && result.score > (result.best ?? -1)
   const misses = [...new Set(result.misses)].slice(0, 4).map((m) => m.replace('-', '−'))
   const title = task.kind === 'breath' ? 'Pronto, corpo aquecido'
@@ -174,6 +189,16 @@ function Result({ task, result, stuck, partial, header, options, mic, auto }: Re
     : stuck ? 'Acontece com todo mundo. Como você quer seguir?'
       : misses.length ? `${misses.length === 1 ? 'A nota que mais pediu atenção foi' : 'As notas que mais pediram atenção foram'} ${misses.join(', ')}.`
         : result.score >= PASS ? 'Tudo no lugar.' : 'Mais uma vez, com calma, já melhora.'
+  const stars = full ? starsFor(result.score) : 0
+  const topped = record && result.best !== null
+  useEffect(() => {
+    if (stuck) return void cue('quase')
+    if (!stars) return void cue('feito')
+    // Uma nota por estrela, no passo em que elas acendem; o recorde fecha a frase.
+    const waits = Array.from({ length: stars }, (_, i) => setTimeout(() => void cue('estrela', i), 350 + i * 190))
+    if (topped) waits.push(setTimeout(() => void cue('recorde'), 500 + stars * 190))
+    return () => waits.forEach(clearTimeout)
+  }, [stuck, stars, topped])
   return (
     <main className="play result">
       <header className="bar">{header}</header>
@@ -184,7 +209,7 @@ function Result({ task, result, stuck, partial, header, options, mic, auto }: Re
             <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><circle className="score-on" cx="50" cy="50" r="46" pathLength="1" /></svg>
             <strong><CountUp to={result.score} /></strong>
             <small>de 100</small>
-            {full && <Stars count={starsFor(result.score)} />}
+            {full && <Stars count={stars} />}
             {record && result.best !== null && <Prop of="trofeu" size="full" />}
           </div>
         )}
@@ -194,6 +219,11 @@ function Result({ task, result, stuck, partial, header, options, mic, auto }: Re
           <p>{text}</p>
           {record && result.best !== null && <p>Antes era {result.best}.</p>}
           {full && result.best !== null && !record && <p className="hint">Seu recorde é {result.best}.</p>}
+          {song && song.marks.length > 1 && (
+            <div className="result-map">
+              <SongMap song={song.part} marks={song.marks} from={(task.kind === 'song' && task.bars?.[0]) || 0} hard={hardestPart(song.marks)} />
+            </div>
+          )}
           <Choices options={options} mic={mic} inst={inst} auto={auto} />
         </div>
       </section>

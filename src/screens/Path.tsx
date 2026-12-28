@@ -1,36 +1,45 @@
 import { useState } from 'react'
+import { dueLesson } from '../coach/plan.ts'
 import { lessonStates, nextLesson, playerLevel } from '../coach/progress.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
 import { LessonArt } from '../components/BlockArt.tsx'
 import { Prop } from '../components/Prop.tsx'
 import { Sheet } from '../components/Sheet.tsx'
+import { ThemeShelf } from '../components/ThemeShelf.tsx'
 import { Trail } from '../components/Trail.tsx'
 import { COURSES, type Lesson } from '../content/lessons.ts'
 import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 
 export function Path() {
-  const { attempts, instrument } = useStore()
+  const { attempts, instrument, coach } = useStore()
   const inst = instrument.id
   const { levels, lessons } = COURSES[inst]
   const states = lessonStates(attempts, inst)
   const [ahead, setAhead] = useState<Lesson | null>(null)
   const open = nextLesson(attempts, inst)
   const now = playerLevel(attempts, inst)
+  // Quem segue um tema vê a próxima lição dele primeiro. A trilha principal continua logo abaixo.
+  const { lesson: due, theme } = dueLesson(coach)
   const enter = (l: Lesson) => (states.get(l.id) === 'ahead' ? setAhead(l) : go(`licao/${l.id}`))
   return (
     <div className="path">
       <header className="next-up field-band bleed">
         <InstrumentPicker />
-        <h1>Trilha <small>{open ? `Lição ${lessons.indexOf(open) + 1} de ${lessons.length}` : `${lessons.length} lições feitas`}</small></h1>
-        {open ? <>
-          <h2>{open.title}</h2>
-          <p>{open.goal}</p>
-          <button className="primary" onClick={() => go(`licao/${open.id}`)}>Começar a lição</button>
-          <div className="next-art" aria-hidden="true"><LessonArt key={open.id} lesson={open} inst={instrument} /></div>
+        <h1>{theme ? theme.name : 'Trilha'} <small>{theme && due ? `Lição ${theme.lessons.indexOf(due.id) + 1} de ${theme.lessons.length}` : open ? `Lição ${lessons.indexOf(open) + 1} de ${lessons.length}` : `${lessons.length} lições feitas`}</small></h1>
+        {due ? <>
+          <h2>{due.title}</h2>
+          <p>{due.goal}</p>
+          <div className="actions">
+            <button className="primary" onClick={() => go(`licao/${due.id}`)}>Começar a lição</button>
+            {theme && <button className="quiet" onClick={() => go(`tema/${theme.id}`)}>Ver o tema</button>}
+          </div>
+          <div className="next-art" aria-hidden="true"><LessonArt key={due.id} lesson={due} inst={instrument} /></div>
         </> : <><h2>Trilha completa</h2><div className="next-art" aria-hidden="true"><Prop of="trofeu" /></div></>}
       </header>
+      <ThemeShelf />
+      <h2>Trilha principal</h2>
       {levels.map(({ level, name, text }) => {
         const list = lessons.filter((l) => l.level === level)
         const done = list.filter((l) => ['done', 'mastered'].includes(states.get(l.id)!)).length

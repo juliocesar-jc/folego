@@ -1,10 +1,16 @@
-import { lessonsOf, skillsOf, type Lesson, type SkillId } from '../content/lessons.ts'
+import { lessonsOf, skillsOf, themeLessons, type Lesson, type SkillId, type Theme } from '../content/lessons.ts'
 import { GOAL_SONGS } from '../content/songs.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import type { Level } from '../music/song.ts'
 import { addDays, daysBetween, weekStart } from './days.ts'
 
 export type SongMode = 'learn' | 'slow' | 'play'
+
+/** Acerto por compasso, de 0 a 100. `from` é o primeiro compasso tocado; null é compasso sem nota. */
+export interface BarMarks {
+  from: number
+  marks: (number | null)[]
+}
 
 export interface Attempt {
   id: string
@@ -24,6 +30,10 @@ export interface Attempt {
   partial?: boolean
   /** Nota pedida e o que saiu errado, para achar padrões. */
   misses?: string[]
+  /** Tocada num recital ou acompanhada de outro instrumento. */
+  stage?: 'recital' | 'grupo'
+  /** Só músicas, e só nos registros feitos depois que o mapa existe. */
+  bars?: BarMarks
 }
 
 export interface Practice {
@@ -81,10 +91,13 @@ const passDays = (lesson: Lesson, attempts: Attempt[]) =>
   new Set(attempts.filter((a) => a.lesson === lesson.id && !a.partial && a.score >= PASS).map((a) => a.day)).size
 
 /** "ahead" pode ser aberta, mas o app avisa o que falta antes. */
-export function lessonStates(attempts: Attempt[], inst: InstrumentId = 'gaita'): Map<string, LessonState> {
+export const lessonStates = (attempts: Attempt[], inst: InstrumentId = 'gaita') => statesOf(lessonsOf(inst), attempts, nextLesson(attempts, inst))
+/** Uma lição da trilha principal que já foi feita conta também no tema. */
+export const themeStates = (attempts: Attempt[], theme: Theme) => statesOf(themeLessons(theme), attempts, nextInTheme(attempts, theme))
+
+function statesOf(list: Lesson[], attempts: Attempt[], next: Lesson | null): Map<string, LessonState> {
   const states = new Map<string, LessonState>()
-  const next = nextLesson(attempts, inst)
-  for (const lesson of lessonsOf(inst)) {
+  for (const lesson of list) {
     const days = passDays(lesson, attempts)
     if (days > 0) states.set(lesson.id, days >= 2 ? 'mastered' : 'done')
     else states.set(lesson.id, lesson.id === next?.id ? 'open' : 'ahead')
@@ -99,13 +112,21 @@ const PATIENCE = 3
  * A primeira lição que falta. Técnicas como o bend levam semanas: depois de alguns
  * dias na mesma, o coach alterna com a seguinte do nível em vez de travar.
  */
-export function nextLesson(attempts: Attempt[], inst: InstrumentId = 'gaita'): Lesson | null {
-  const missing = lessonsOf(inst).filter((l) => passDays(l, attempts) === 0)
+export const nextLesson = (attempts: Attempt[], inst: InstrumentId = 'gaita'): Lesson | null =>
+  nextOf(lessonsOf(inst), attempts, (l, first) => l.level === first.level)
+/** Em um curso curto a ordem importa mais: só a lição seguinte entra na alternância. */
+export const nextInTheme = (attempts: Attempt[], theme: Theme): Lesson | null => {
+  const list = themeLessons(theme)
+  return nextOf(list, attempts, (l, first) => list.indexOf(l) - list.indexOf(first) < 2)
+}
+
+function nextOf(list: Lesson[], attempts: Attempt[], near: (l: Lesson, first: Lesson) => boolean): Lesson | null {
+  const missing = list.filter((l) => passDays(l, attempts) === 0)
   const first = missing[0]
   if (!first) return null
   const tried = (l: Lesson) => new Set(attempts.filter((a) => a.lesson === l.id).map((a) => a.day)).size
   if (tried(first) < PATIENCE) return first
-  return missing.filter((l) => l.level === first.level).toSorted((a, b) => Math.floor(tried(a) / PATIENCE) - Math.floor(tried(b) / PATIENCE))[0]!
+  return missing.filter((l) => near(l, first)).toSorted((a, b) => Math.floor(tried(a) / PATIENCE) - Math.floor(tried(b) / PATIENCE))[0]!
 }
 
 export const playerLevel = (attempts: Attempt[], inst: InstrumentId = 'gaita'): Level => {

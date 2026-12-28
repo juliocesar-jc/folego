@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from 'three'
-import type { HandRig } from './hand.ts'
+import { ballAt, type HandRig } from './hand.ts'
 
 /** Onde a mão está no instrumento: centro dos nós dos dedos, para onde os dedos apontam e para onde o dorso olha. */
 export interface Hold {
@@ -41,6 +41,8 @@ export interface Wish {
   middle?: number
   root?: number
   roll?: number
+  /** Para onde olha a superfície tocada. Com ela, a ponta do dedo encosta sem afundar. */
+  normal?: Vector3
   /** Quanto este dedo pesa na escolha. */
   weight?: number
 }
@@ -51,6 +53,7 @@ export interface Wish {
  */
 export function settle(rig: HandRig, guess: Placed, scale: number, right: boolean, wishes: Wish[], freedom = 1): Placed {
   const seen = new Vector3()
+  const goals = wishes.map((w) => (w.normal ? ballAt(w.finger, w.target, w.normal, scale, new Vector3()) : w.target))
   const trial: Placed = { position: new Vector3(), quaternion: new Quaternion() }
   const axis = new Vector3()
   const twist = new Quaternion()
@@ -65,8 +68,8 @@ export function settle(rig: HandRig, guess: Placed, scale: number, right: boolea
   const cost = (x: number[]) => {
     const placed = build(x)
     let sum = 0
-    for (const w of wishes) {
-      const b = rig.reach(w.finger, toHand(w.target, placed, scale, right, seen), w.roll, false)
+    for (const [i, w] of wishes.entries()) {
+      const b = rig.reach(w.finger, toHand(goals[i]!, placed, scale, right, seen), w.roll, false, !!w.normal)
       let own = 40 * b.miss ** 2 + (b.middle - (w.middle ?? 0.75)) ** 2 + 0.6 * (b.root - (w.root ?? 0.45)) ** 2 + 1.6 * b.aside ** 2
       // Fora do natural custa caro: dedo para trás ou aberto demais.
       own += 14 * Math.max(0, Math.abs(b.aside) - 0.22) ** 2 + 8 * Math.max(0, -b.root) ** 2

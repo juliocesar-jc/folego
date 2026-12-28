@@ -1,0 +1,2331 @@
+% Melodias brasileiras transcritas de livros antigos em domínio público, conferidas lado a lado com a página impressa.
+% S: livro e página do PDF. C: autor; sem ele, o livro publica a melodia como popular. Veja LEIA.md.
+
+X:1
+T:Mariquinhas
+S:alexina-017
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 13
+M:2/4
+L:1/8
+K:Bb
+F F | B B B A | G G z G/A/ | c B A G |
+F2 z F | G/G F/ G A | B F G E | D D C C | B, z :|
+
+X:2
+T:Na Bahia Tem (versão de 1911)
+S:alexina-019
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 15
+M:2/4
+L:1/8
+K:D
+D D F F | A4 | G2 F2 | E2 z2 |
+B B A G | F2 D/D/ z | F F E E | D2 z2 :|
+
+X:3
+T:Tenho um Cachorrinho
+S:alexina-021
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 17
+M:2/4
+L:1/8
+K:C
+G G G E | C- C z E | G2 F E | D2 z2 |
+F F F D | B,- B,/ z/ D D | D2 C2 | G2 z2 |
+G G G E | C C/ z/ E E | E E D D | F2 z2 |
+F F F D | B, B, B A | G F E D | C2 z2 :|
+
+X:4
+T:João Corta Pau
+S:alexina-022
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 18
+M:2/4
+L:1/8
+K:Bb
+D | F2 D E | F2 z F | B A G F | E2 z E |
+E E C D | E E E G | F E D C | D2 z :|
+
+X:5
+T:Minha Mãe
+S:alexina-025
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 21
+M:2/4
+L:1/8
+K:C
+G/G/ | c3/2B/ A G | G/G/ z z E/E/ | F3/2E/ F A |
+G2 z G/G/ | F D B, G, | C2 G G | A A B B | c2 z :|
+
+X:6
+T:Nossa Senhora Faz Meias
+S:alexina-027
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 23
+M:2/4
+L:1/8
+K:Eb
+E/E E/ E D/E/ | B2 A/ z/ D | B A/ D G F/ |
+E2 z2 | _G/G G/ G G/G/ | G3 F/ z/ |
+E/E E/ E D/E/ | F2 z2 | A/A A/ A _G/F/ |
+_G3 B/ z/ || DE F G | BA F _G || E3 z :|
+
+X:7
+T:Dó, Ré, Mi
+S:alexina-028
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 24
+M:2/4
+L:1/8
+K:C
+z C3 | D4 | E4 | F4 | G z (3G A G |
+F2 (3F G F | E2 (3E F E | D2 (3D E D :| C2 z2 |]
+
+X:8
+T:Aqui Vai Quitanda Boa
+S:alexina-029
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 25
+M:2/4
+L:1/8
+K:C
+A A | G3/2E/ C A | G3/2E/ C C | D3/2C/ D E |
+C C/ z/ z/ A A/ | G3/2E/ C A | G3/2E/ C C/D/ | D3/2C/ D E | C3/2C/ |]
+
+X:9
+T:Taturana
+S:alexina-031
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 27
+M:2/4
+L:1/8
+K:Bb
+F/F/ | F z/ F/ F/ z/ F/F/ | F z z F/F/ |
+F G/A/ B c/_d/ | =d2 z e/d/ | c G/G/ G G/G/ |
+B3/2 F/ z F/G/ | A G/F/ E D/C/ | B,2 z |]
+
+X:10
+T:Vem Cá, Bitu
+S:alexina-033
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 29
+M:2/4
+L:1/8
+K:C
+G | G3/2F/ E G | G3/2F/ E G | A G F E |
+D2 z D/E/ | F D/E/ F D/E/ | F2 z G/A/ | G3/2F/ E D | C2 z :|
+
+X:11
+T:Um, Dois e Três
+S:alexina-035
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 31
+M:2/4
+L:1/8
+K:D
+A2 A F | D2 z2 | A A A F | E2 z2 |
+G G G E | A A A B | A G F E | D2 z2 |
+A/A A/ A F | D2 z F | A/A A/ A F | E2 z F |
+G F G E | A A A B | A G F E | D z z2 :|
+
+X:12
+T:Ba, Be, Bi, Bo, Bu
+S:alexina-037
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 33
+M:2/4
+L:1/8
+K:C
+c B A G | A2 z B/c/ | d c B A |
+G2 G3/2G/ | A A B B | c G A F | E E D D | C2 z2 |]
+
+X:13
+T:Seu João Aí Vem
+S:alexina-039
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 35
+M:2/4
+L:1/8
+K:D
+A/ | A B G/z/E/F/ |
+G A F/z/D/E/ | F G E/z/C/D/ | E F D3/2 |]
+
+X:14
+T:A Baratinha
+S:alexina-041
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 37
+M:2/4
+L:1/8
+K:F
+C C | C A G F | F E E F | G ^F G A |
+F3/2 z/ A A | A D D D | _E D E D | _E D E D |
+G3/2 z/ G A | c B ^F G | B A E F | A G D E | F3/2 z/ :|
+
+X:15
+T:Eu Vi uma Barata
+S:alexina-042
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 38
+M:2/4
+L:1/8
+K:F
+z C | F F A3/2G/ | F F E F | G G C C |
+F2 z c | c2 (3B A G | F F C C | D D E E | F z :|
+
+X:16
+T:Ba-bé
+S:alexina-043
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 39
+M:3/4
+L:1/8
+K:Ab
+E A | A G F E E z | A2 E2 C D | E4 E F |
+E3 z C D | E2 z E F F | E3 z A B | c2 B A G B | A z |]
+
+X:17
+T:Sapo Jururu (versão de 1911)
+S:alexina-045
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 41
+M:2/4
+L:1/8
+K:Bb
+F3/2G/ F D | B2 z F | G2 F D | E3/2E/ z2 |
+c3/2c/ c d | e3/2c/ A/F/F/z/ | A3/2A/ A G | F B2 z |]
+
+X:18
+T:O Piolho
+S:alexina-047
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 43
+M:2/4
+L:1/8
+K:Bb
+F F F E | D D D F | B c B A | G z2 G |
+c c c B | A B A G | F G F E | D2 z2 |]
+
+X:19
+T:Atché!
+S:alexina-049
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 45
+M:2/4
+L:1/8
+K:Eb
+B3/2B/ | B, B,/A/ G F | E3/2E/ G B |
+B3/2A/ G F | E3/2-E/ z B,/B,/ | E F G A |
+B B z/ B B/ | c B A G | F2 z G |
+A G A F | D D d3/2c/ | B A G F | E z |]
+
+X:20
+T:O Caranguejo
+S:alexina-051
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 47
+M:6/8
+L:1/8
+K:F
+C | A A F F E F | ^F2 G z C C |
+B3 G F G | A3 z2 A | A c B A G F |
+D2 B/B/ B2 z | C C C/E3/2 D E | F3 z2 |]
+
+X:21
+T:O Limão
+S:alexina-053
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 49
+M:2/4
+L:1/8
+K:C
+E/F/ |: G c c c | B A/G/ F F/G/ | A c B A |
+A G/F/ E G | G F/E/ D F | F E/D/ C E/A/ |
+G F E D |1 D C/B,/ C E/F/ :|2 F E D C |]
+
+X:22
+T:A Borboleta
+S:alexina-054
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 50
+M:2/4
+L:1/8
+K:C
+E |: E D E F | G2 G/ z/ c | A c B A |
+G2 z G | c B A G | c3/2G/ z E | D E F G |1 E2 z E :|2 C2 z2 |]
+
+X:23
+T:Senhor Mestre
+S:alexina-056
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 52
+M:4/4
+L:1/8
+K:C
+G2 | c3 G B A G A |
+G2 E z2 E D E | F2 D D D D C D | E2 C z |:
+z2 G G | c c G G B A G A |
+G2 E z z E D E | F F D D D D C D | E2 C z :|
+
+X:24
+T:Você me Chamou de Feio
+S:alexina-058
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 54
+M:2/4
+L:1/8
+K:Bb
+B | B/B B/ B B | B F/ z/ F F |
+A G F E | D2 z/ D C/ | C D E C |
+D D/ z/ F F | A G E C | B,2 z |]
+
+X:25
+T:Pulga, Eu te Peço
+S:alexina-064
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 60
+M:6/8
+L:1/8
+K:G
+z2 z B, B, C | D2 D B B B | A2 E A A G |
+F F E D E F | G2 z || D D G | F2 F E F E |
+D2 D B B B | c2 A F E F | G3/2G/ z |]
+
+X:26
+T:O Velho Quer Ser Rapaz
+S:alexina-067
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 63
+M:2/4
+L:1/8
+K:C
+G | E E/D/ E F | G3/2G/ z A | F F/E/ F G |
+E C C C | A2 A G | F F/ z/ A A |
+c c/c/ B A | G3/2 z/ G G | c2 E F |
+G3/2G/ z A | F F/E/ F G | E3/2E/ z |]
+
+X:27
+T:Terezinha de Jesus (versão de 1911)
+S:alexina-069
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 65
+M:3/4
+L:1/8
+K:Eb
+G E | C2 C2 G E | C2 C2 G G |
+A2 G2 F =E | F2 z2 F F | F F E2 D C |
+A2 G2 G A | G2 F2 E D | C2 z2 :|
+
+X:28
+T:Pica-Pau (cantiga de roda)
+S:alexina-071
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 67
+M:2/4
+L:1/8
+K:Eb
+B B/B3/2 B/B/ | =A3/2G/ F E | D3/2E/ F G |
+F2 z2 | A/A A/ A A/A/ | G3/2F/ A G |
+F/F F/ E E | D3/2F/ A G | C3/2E/ E E |
+D3/2F/ A G | C B/B/ B B | =A3/2G/ F E |
+D3/2E/ F G | F3/2E/ D C | B, F/F/ F G | F2 z2 :|
+
+X:29
+T:O Cravo e a Rosa (versão de 1911)
+S:alexina-074
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 70
+M:3/4
+L:1/8
+K:C
+G | G2 E c B A | G2 E2 z A |
+A2 F c B A | G2 G z G2 | c2 c B d c |
+B2 A z A2 | G2 B A F D | C2 C2 z |]
+
+X:30
+T:Olha o Passarinho, Dominó
+S:alexina-074b
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 70
+M:2/4
+L:1/8
+K:C
+G/G/ | F E G G | D3/2C/ B,/ z/ G | A B G G |
+E3/2D/ C/ z/ c/c/ | d c B B | F3/2E/ D/ z/ A |
+B A G G | E3/2D/ C/ z/ G/G/ | F E G G |
+D3/2C/ B,/ z/ G/G/ | A B G2 | E3/2D/ C/ z/ c/c/ |
+d c B2 | F3/2E/ D/ z/ A/A/ | B A G2 | E3/2D/ C/ z/ |]
+
+X:31
+T:Eu Quero, Papai
+S:alexina-077
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 73
+M:2/4
+L:1/8
+K:C
+E2 | c2 (3B A ^G | A E z E | c2 (3B A ^G |
+A2 z G/G/ | G F D A | A G E G |
+G F D B, | C2 z G | G/G F/ F A |
+A/A G/ G c | B3/2G/ F D | C z |]
+
+X:32
+T:Sinhazinha Está Doente
+S:alexina-089
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 85
+M:4/4
+L:1/8
+K:F
+A A F F G A B B/ z/ | G F E C D E F z |
+A A F F G A B B/ z/ | G F E C D E F z |]
+
+X:33
+T:Começou a Peneirar, Chiquinha
+S:alexina-091
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 87
+M:2/4
+L:1/8
+K:C
+z2 z G/G/ | G G/G/ G3/2G/ | G3/2G/ z F/F/ |
+F E/E/ D2 | A/A/A/G/ F/E/C/ z/ | E/E/E D/D/C :|
+
+X:34
+T:Olha a Tumba
+S:alexina-093
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 89
+M:6/8
+L:1/8
+K:C
+z2 E/E/ | C E/E/ D D C C |
+B, D/ z/ D D D D | G, F/F/ E E D D | C3/2C/ z :|
+
+X:35
+T:Você Gosta de Mim, Ó Carola
+S:alexina-095
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 91
+M:2/4
+L:1/8
+K:G
+E3/2F/ G F/E/ | B B/G/ E E |
+F3/2G/ A G/F/ | c/c B/ A A | A3/2B/ c B/A/ |
+B B/G/ E E | F3/2G/ A G/F/ | E B/G/ E E |]
+
+X:36
+T:Manoel Corisco
+S:alexina-100
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 96
+M:6/8
+L:1/8
+K:F
+C F | A C F A C F | c c z2 C F |
+A G F A G F | G2 z2 C F | A C F A C F |
+c c z2 d3/2c/ | B C3/2A/ G C3/2G/ | F2 z2 |]
+
+X:37
+T:Dançarei
+S:alexina-106
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 102
+M:3/4
+L:1/8
+K:C
+c2 A2 |: G2 C2 D2 | E2 F2 E2 | C2 C4 |
+z2 c2 A2 | G2 C2 D2 | E2 F2 G2 | A6- | A2 F2 G2 |
+A2 A2 A2 | A2 G2 F2 | E2 G4 | z2 A2 G2 |
+B,2 A2 G2 | F2 E2 D2 | C6- |1 C2 c2 A2 :|2 C4 z2 |]
+
+X:38
+T:Peneirar Fubá
+S:alexina-118
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 114
+M:2/4
+L:1/8
+K:Eb
+G2 | B2 G2 | B2 G2 | E4 | G2 G2 |
+A2 G2 | A2 F2 | D4 | G2 G2 | A2 G2 | A2 F2 |
+D4- | D2 d3/2c/ | B2 A2 | G2 F2 | E4- | E2 z2 |]
+B2 B/B/B/A/ | G4 | B2 B/B/B/G/ | A4 |
+A2 A/A/A/G/ | F4 | B2 B/B/B/A/ | G4 |]
+
+X:39
+T:Maria Caxuxa
+S:alexina-121
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 117
+M:3/8
+L:1/8
+K:G
+G/F/G/A/ | B G D | D E B, | D2 ^C |
+=C A/^G/A/B/ | c A F | D E C | E2 D |
+B, G/F/G/A/ | B G D | D E B, | D2 ^C |
+=C A/^G/A/B/ | c A F | D E F | G |]
+
+X:40
+T:Vulcano
+S:alexina-129
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 125
+M:2/4
+L:1/8
+K:Eb
+B, |: E2 E E | E2 B,/ z/ B, | G2 G G | G2 E E/E/ | B B B B |
+B B e e/ z/ | B/B G/ A F |1 E2 z B, :|2 E3 |]
+
+X:41
+T:Frei Martinho
+S:alexina-131
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 127
+M:2/4
+L:1/8
+K:F
+F F | F C F F |
+F C/ z/ A/A/A/A/ | c c C C |1 F z F F :|2 F2 |]
+
+X:42
+T:Papagaio Verdadeiro
+S:alexina-137
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 133
+M:2/4
+L:1/8
+K:F
+F C | F C F G | A F A G |
+A G A B | c3/2 z/ c c/c/ | d2 B B/B/ |
+c3/2 z/ A A/A/ | G G c c | F3/2 z/ F C |
+F C F G | A F A G | A G A B | c3/2 z/ c c | d2 B B |
+c3/2 z/ A A | G z c c | F z |]
+
+X:43
+T:Como Pode o Peixe Vivo (Peixe Vivo)
+S:alexina-139
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 135
+M:2/4
+L:1/8
+K:Eb
+B B | B3/2A/4A/4 F c | c B G B |
+B A F D | E3/2 z/ G B | B A F c |
+cB G B | B A F D | E3/2 z/ G B |
+B A F c | c B G B | B A F D | E2 |]
+
+X:44
+T:Ó de Casa, Nobre Gente (Cantiga de Reis)
+S:alexina-144
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 140
+M:2/4
+L:1/8
+K:Eb
+B3 A | G A B c | B3/2A/ G z |
+z F2 G | F G F G | F3/2E/ D z |
+z B2 A | G A B c | B3/2A/ G z |
+z F2 G | F G F G | FE D z :|
+
+X:45
+T:Zé Pereira
+S:alexina-147
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 143
+M:2/4
+L:1/8
+K:F
+C/C/ | C F F E | F2 C z |
+C A A G | A2 z F/F/ | F c c c |
+cA F A | B/B B/ A A | G2 A A/A/ |
+c2 A A/A/ | c2 z2 | G c G c | F F/ z/ z :|
+
+X:46
+T:O Toucinheiro
+S:alexina-152
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 148
+M:2/4
+L:1/8
+K:C
+z/ G/G/G/ | c c B A/G/ |
+F3/2F/ z/ D/D/D/ | G G/G/ G G |
+C3/2C/ z/ G/G/G/ | c c B A/G/ |
+F-F2 D/D/ | G G/G/ G G | C C/ z/ |]
+
+X:47
+T:Esses Mocinhos de Agora (cantiga)
+S:alexina-155
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 151
+M:2/4
+L:1/8
+K:C
+C C/C/ C A/A/ | A2 A z |
+c3/2c/ c/B/ A | G2 z2 | G3/2G/ G F/E/ |
+G G/F/ E/D/D/ z/ | F3/2F/ A G/F/ | E2 z2 |]
+
+X:48
+T:Caranguejo Andava Atrás
+S:alexina-157
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 153
+M:6/8
+L:1/8
+K:F
+A G | F2 E F G F | E2 z2 B A |
+G3 ^F G ^G | A2 z2 c2 | B2 A G F E |
+D B/B/ B C C C | C D E F |]
+
+X:49
+T:Tic-tão
+S:alexina-163
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 159
+M:3/4
+L:1/8
+K:F
+F G A A G F | C C (3C E G B3/2B/ |
+C2 (3E G c (3B A G | F2 (3F A c z2 |
+F G A A F F | D D (3D E D z2 |
+E E E E G G | F2 (3F c F z2 |]
+
+X:50
+T:O Meu Pião
+S:alexina-165
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 161
+M:2/4
+L:1/8
+K:F
+C C | F2 (3A G B | A3/2c/ B G |
+A2 (3A G G | F z E F | G3/2G/ (3G G G |
+A3/2c/ =B A | G2 (3=B A B | c2 |]
+
+X:51
+T:Na Chegada do Imperador
+S:alexina-169
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 165
+M:2/4
+L:1/8
+K:C
+G c | c B B A |
+A3/2 z/ A B | B A A G | G3/2 z/ E A |
+A G G F | F2 D G | G F F E |
+E z C C | C A A G | F F c B |
+d c B A | G3/2 z/ G G | d d G G |
+c c G G | A G A B | c2 |]
+
+X:52
+T:Chegou, Chegou
+S:alexina-171
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 167
+M:2/4
+L:1/8
+K:F
+z c | A A G F | BE z B |
+E E D C | AF z c | A A G F |
+B B d d | c c E G | F F |]
+
+X:53
+T:O Lopes Comeu Pimenta
+S:alexina-173
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 169
+M:2/4
+L:1/8
+K:C
+z2 z G | E/E G/ A G | E E z G |
+E/E G/ A G | B B z B | A/A c/ B A |
+G G z G | F/F A/ G F | E/E z/ z2 |]
+z3/2 G/G G | G/E E/ E E | E/C C/ C C |
+C/D E/ F E | D z/ F/F F | F/D D/ D D |
+D/B, B,/ B, B, | B,/D F/ E D | C2 z2 |]
+
+X:54
+T:Garibaldi Foi à Missa
+S:alexina-175
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 171
+M:2/4
+L:1/8
+K:C
+C/E/ |: G3/2G/ G E | C2 C E |
+G G G E | D D z D/E/ | F F F D |
+G2 G A | G F E D | C2 z z |]
+
+X:55
+T:Olha o Corisco
+S:alexina-179
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 175
+M:2/4
+L:1/8
+K:D
+A/ | A/A/A/A/ E/E/E/E/ |
+C/C/D/D/ B, z/ ^G/ | ^G/G/G/E/ E/E/E/E/ | F ^G A A :|
+
+X:56
+T:A Morte de um Soldado Brasileiro
+S:alexina-181
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 177
+M:4/4
+L:1/8
+K:Ab
+C3/2C/ A3/2A/ A3/2A/ G3/2B/ |
+A3/2G/ G F z z2 F | d3/2d/ d3/2d/ d3/2G/ A B |
+c3 c z2 d3/2c/ | B2 B A G d c B |
+A2 G F B2 A2 | G A B d c B A G | F3 z z4 |]
+
+X:57
+T:Atirei um Cravo na Água
+S:alexina-183
+N:Cantiga popular. Cantigas das Creanças e do Povo, de Alexina de Magalhães Pinto, 1911, p. 179
+M:2/4
+L:1/8
+K:C
+G G | G G A G | E E E E |
+E E F E | C C/ z/ E E | E E F E |
+C C/ z/ C C | C C D C | C C/ z/ :|
+
+X:58
+T:Pai João (lundu)
+S:brito-029
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 3
+M:4/4
+L:1/8
+K:C
+z2 cd ee eg | fe dc BA GF |
+E2 cc cc cc | B2 BB BG AB | c4 :|
+
+X:59
+T:Quando Meu Peito
+S:brito-031
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 5
+M:2/4
+L:1/8
+K:Eb
+B, |: DF dB | FD _G2 | F2 E2 | C2 z c |
+cB B=A | c=A F2 | C2 F2 | z2 z F |
+Bc BF | DB, A2 | B2 A2 | _G2 z G |
+GG GF | =EF _G2 | F2 B,2- |1 B,2 z B, :|2 B,2 z2 |]
+
+X:60
+T:Menina, por que Razão
+S:brito-033
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 7
+M:2/4
+L:1/8
+K:Ab
+E |: E/C/E AA | B2 z G/G/ | G/F/G AG |1
+F2 z E :|2 FE/E/ c/B/c |: dB/B/ BG/E/ | cA z E |1
+F/F/F ED | C2 c/B/c :|2 F/F/F GG | A3 z |]
+
+X:61
+T:Canto do Pescador
+S:brito-035
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 9
+M:6/8
+L:1/8
+K:Ab
+E |: EEE EEE | F2 z E2 E | c2 G BAE | G2 z F2 F |
+d2 =A cBF | A2 z G2 D | AGD AGD | F2 z E2 C |
+C=EG cdc | B2 z AGF | =E2 G cdc | B3 A3 |
+ed=A cBG | F3 E3 | GFC EDB, |1 A,3- A, z E :|2 A,3- A, z2 |]
+
+X:62
+T:Hino da Descrente
+S:brito-038
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 12
+M:6/8
+L:1/8
+K:A
+CD |: EFG AGA | c3 ACD |
+EFG AGA | B3- BBB | dcB AGF | F3 EEE |1
+GFE DCD | E3- ECD :|2 GFE DCB, | A,3 z BB |]
+BBB ^dcB | B3 eBc | ^dcB dcd | e3 z fe |
+dBA GFE | A3 z fe | dBA GFE | A3 z AB |
+ccc edc | e3 dFd | cEc BFG | A3- A3 |]
+
+X:63
+T:Quisera Ser Borboleta
+S:brito-041
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 15
+M:6/8
+L:1/8
+K:Ab
+EEE FFE | =D3 F3 | DDD FED | C6 |
+EEE FFF | G6 | GFG AGF | G6 |]
+AFD B,AG | F3 E3 | EEE DCB, | E6 |
+AFD B,AG | F3 E3 | EEE DCB, | A,6 |]
+
+X:64
+T:Ao Luar
+S:brito-043
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 17
+M:3/4
+L:1/8
+K:C
+z2 A,B, CD | EE AA AB | cB AG FE | E2 B,4 |
+z2 ED CB, | EE ED CB, | EE ED CB, | E6 |
+z2 A,B, CD | EE AA AB | cB AG FE | G2 F4 |
+d2 dd cB | c2 dc BA | B2 cB A^G | A6 :|
+
+X:65
+T:Canção do Trovador
+S:brito-051
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 25
+M:6/8
+L:1/8
+K:F
+DF |: AAA AAB | A3 GEF | GGG AAG | F/E/ D2 z DF |
+AAA ddd | B3 GGB | AGF EFE |1 D4- DF :|2 D4 z2 |]
+
+X:66
+T:A Gentil Carolina
+S:brito-053
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 27
+M:3/4
+L:1/8
+K:C
+cB |: A2 c2 B2 | A2 G2 F2 | E6 | z2 B2 A2 | ^G2 B2 A2 |
+F2 E2 ^D2 | E6- | E2 E2 E2 | A2 A2 A2 | _B2 A2 G2 | F6- | F2 D2 F2 |
+E2 A2 c2 | B2 A2 ^G2 | A6- |1 A2 z2 cB :|2 A4 z2 |]
+
+X:67
+T:O Vago Mestre
+S:brito-056
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 30
+M:6/8
+L:1/8
+K:Ab
+B,GG | FEB, B,GG | FEB, B,GG | FEE EDE |
+F3 CAA | GFC CAA | GFC CAA | GF=E FEF |
+B3 B,GG | FEE B,GG | FEC CCC | DC=B, CDC |
+F3 CCC | GFC CCC | FEB, B,B,B, | E=D^C DGF | E6 |]
+
+X:68
+T:O Poeta e a Fidalga
+S:brito-060
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 34
+M:3/4
+L:1/8
+K:D
+F2 F2 F2 | F2 E2 D2 | F6 | D6 | B2 A2 G2 | F2 E2 D2 |
+E6- | E6 | G2 G2 G2 | G2 F2 E2 | G6 | C6 | c2 B2 A2 |
+G2 F2 G2 | A6- | A6 | F2 F2 F2 | F2 E2 D2 | F6- | F6 |
+B2 A2 G2 | F2 G2 A2 | B6- | B6 | G2 G2 G2 | G2 A2 B2 |
+B6 | A6 | F2 E2 D2 | E2 G2 C2 | D6- | D4 z2 |]
+
+X:69
+T:Fado Primavera
+S:brito-063
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 37
+M:4/4
+L:1/8
+K:C
+E EE |: EG FE ED ^CD | A6 DD |
+ED ^CD G4 |1 z4 z E EE :|2 G6 GA |: Bc BA cB GE |
+B6 ^FG | AB cB E4 |1 z4 z2 GA :|2 z8 |]
+
+X:70
+T:Sempre te Amando
+S:brito-065
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 39
+M:3/4
+L:1/8
+K:F
+C AE |: GF GF A,C | F2 EC B^F | AG cB DE | F2 z c BA |
+AG BB AG | GF CC FG | FE ^DE AG |1 F3 C AE :|2 F4 z2 |]
+
+X:71
+T:Mucama
+S:brito-067
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 41
+M:2/4
+L:1/8
+K:C
+E (3EEF |: A2 G z | z3/2 c/ (3cBA | c2 B2 | z3/2 B/ (3dcB |
+A2 G2 | z3/2 G/ (3BAF | E4 |1 z E (3EEF :|2 E4 |]
+z3/2 E/ (3EEE | F2 E2 | z3/2 B/ (3dcB | B2 A2 | z3/2 E/ (3EEE |
+F2 E2 | z3/2 B/ (3dcB | e4 | z3/2 d/ (3dcB | A2 G2 |
+z3/2 G/ (3BAF | E2 z E | F A2 B | c G2 E | G F2 D |
+G3 E | F A2 B | c G2 A | G F2 D | C4 |]
+
+X:72
+T:Ai! Meu Bem, se Eu Não te Amo
+S:brito-069
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 43
+M:6/8
+L:1/8
+K:F
+AF |] D2 A B2 A | G E2 A,^CE | G2 G A2 G | F4 AG |
+^F2 F G2 A | B3 GFE | F2 D E2 ^C | D4 z2 |]
+
+X:73
+T:Canção do Boiadeiro
+S:brito-071
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 45
+M:3/4
+L:1/8
+K:D
+AA BA |] FF FF GF | DD DD ED | A,A, FF GF | E2 G4 |
+z2 GG AG | EE EE FE | CC AA ^GA | cB AG FE | AG FE DC |
+D6 | z2 DD DD |: B2 G4 | z2 dd cB | B2 A4 |
+dc BA cB | E4 AG | FE FE D2 |1 z2 DD DD :|2 z6 |]
+
+X:74
+T:A Nossa Amizade
+S:brito-074
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 48
+M:2/4
+L:1/8
+K:F
+A, |: DD FA | D2 AA | B2 AG | E4 |
+G2 ^FG | B2 AG | F2 E^C |1 D3 A, :|2 D4 |]
+
+X:75
+T:Vem Cá, Meu Anjo
+S:brito-076
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 50
+M:2/4
+L:1/8
+K:A
+E F/E/C |: D/D/B, GF | F/E/E c/B/A |1
+A/G/F AG | F/E/E F/E/C :|2 A/G/G cB |] AA B=c |
+c/c/c BB | A/A/A cc | G/G/G cc | AF GA |
+B/B/B AA | G/G/G BB | F/F/F BB | E2 E F/E/ |]
+C D/D/B, GF | F/E/E c/B/A | A/G/G cB | A4 |]
+
+X:76
+T:Perdão, Senhor, Meu Deus
+S:brito-080
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 54
+M:2/4
+L:1/8
+K:A
+E |: A2 z/G/F/E/ | F3/2E/ EF | F2 G2 | z2 B,D | G2 FE |
+F3 E/D/ | C4 | z2 CC | C2 ^EG | cB AG | G4 | F2 B,B, |
+B,2 ^DF | BA GF | E4 | z2 GF | D2 DE | FG AG |
+F4 | C2 Bc | dB GE | FE DB, |1 A,3 E :|2 A,4 |]
+
+X:77
+T:Minha Esperança
+S:brito-082
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 56
+M:3/4
+L:1/8
+K:F
+A,2 D2 F2 | B2 A3 ^G | A6 | F6 | A,2 D2 F2 | B2 A3 G |
+E6- | E6 | A,2 ^C2 E2 | B2 A3 ^G | A6 | E6 | A,2 ^C2 E2 |
+B2 A3 G | F6 | D6 | D2 F2 A2 | d2 d3 d | d6 | A6 |
+D2 F2 A2 | d2 d3 d | B6 | G6 | G2 A2 B2 | d2 c2 B2 |
+A6 | F6 | A,2 ^C2 E2 | B2 A3 ^C | D6- | D6 |]
+
+X:78
+T:Se Não me Amas, Oh! Mulher
+S:brito-087
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 61
+M:2/4
+L:1/8
+K:Eb
+z G ec | G2 FE | DF ED | D2 C2 | z2 GG | c2 BG |
+=E_d c=B | _B2 A2 | z2 cc | d2 =BG | AG ^FG | e3 d |
+c2 dc | d2 =BG | GF ED | C2 z2 | z2 de | f2 d=B |
+AG ^FG | e3 d | c2 dc | d2 =BA | GF ED | C2 z2 |]
+
+X:79
+T:Não És Tu
+S:brito-092
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 66
+M:4/4
+L:1/8
+K:E
+ED |: C2 =C^C D2 ED | C6 ED | C2 DE F2 GA |
+G6 AG | F2 ED D2 CB, | B,2 E2 z2 EE |
+F2 ED D2 CB, | E4 z2 EF | G2 GG B2 AG |
+BA C4 CA | G2 B,G F2 CD |1 E6 ED :|2 E6 z2 |]
+
+X:80
+T:Perdão, Emília
+S:brito-094
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 68
+M:4/4
+L:1/8
+K:F
+A AF |] DD DF A2 F2 | D4 z A AF |
+DD FA d2 ^c2 | e4 z e ed | d^c ec A2 G2 |
+B2 A2 z A GF | AA AG F2 E2 | D4 z c cd |:
+cB GE e2 d2 | c2 f2 z c cd | cB GE A2 G2 |1
+G2 F2 z c cd :|2 F4 z4 |]
+
+X:81
+T:Gosto de Ti Porque Gosto
+S:brito-097
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 71
+M:6/8
+L:1/8
+K:Ab
+ECE AGF | E3 D3 | GGG GFE | A6 |
+cBA GBA | G3 F3 | EGF CDB, | A,6 |]
+
+X:82
+T:Acorda, Adalgisa
+S:brito-099
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 73
+M:3/4
+L:1/8
+K:C
+EE cB |: BA EE cB | BA AA ^GA | B6 |
+z2 EE dc | cB EE dc | cB ^GA Bc | A6 |
+z2 EE EE | AA AA AB | cB AG FE | A6 | z2 DE FA |
+AA CD EA | ^GG EE FE |1 A,2 EE cB :|2 A,4 z2 |]
+
+X:83
+T:O Sapo na Lagoa
+S:brito-101
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 75
+M:4/4
+L:1/8
+K:D
+AA |: BB AA FF DD | E2 E2 z G GG |
+AA GG EE CC | D2 F4 FF | DD DD DD CB, |
+A,2 E4 GG | AA GG EE CC |1 D2 F4 AA :|2 D4 z4 |]
+
+X:84
+T:Rosa do Sertão
+S:brito-103
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 77
+M:4/4
+L:1/8
+K:Eb
+B,EG |: BB BB B2 B2 | c4 B3/2G/ GF |
+=EG GB A2 G2 | F4- F C FA | cc cc cc dc |
+e4 Be dc | cB =AB _A2 B2 |1 G4- G B,EG :|2
+G6 z2 || c4- c d ef | B4- B c de |
+A4- A B cd | G4- G B AG | c4- c A GF |
+B2 B2 f2 e2 | F2 A2 c2 B2 | E6 z2 |]
+
+X:85
+T:Deixei Cabanas
+S:brito-105
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 79
+M:3/4
+L:1/8
+K:E
+g2 g2 g2 | f4 e2 | e2 d2 e2 | c4 c2 | G2 G2 G2 |
+d4 d2 | g2 f2 =c2 | ^c6 :| G2 G2 G2 | g4 f2 |
+G2 G2 G2 | f4 e2 | G2 G2 G2 | e4 d2 | g2 f2 =c2 | ^c6 |]
+
+X:86
+T:A Casinha Pequenina
+S:brito-108
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 82
+M:2/4
+L:1/8
+K:F
+A AA |: Ac BA | AG ^FG | B4 | z2 EE | FG AB |
+A4 |1 z A AA :|2 B2 BA | GG BA | GF AG |
+FA GF | E2 G2 |1 F2 E2 | A4 :|2 _D2 E2 | D4 |]
+
+X:87
+T:Quero Fugir-te
+S:brito-110
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 84
+M:3/4
+L:1/8
+K:G
+D/E/D/^C/D/ |] B2 DB DB | c2 Dc Dc | d2 Dc Dc |
+B2 z D ^CD | d2 Ed Ed | c2 _Ec Ec |
+B2 DA EF | G2 z A ^GA |: A2 GG B,G | G2 FF A,F |
+F2 EE B,^C |1 D2 z A ^GA :|2 D2 z D ^CD |]
+B2 DB DB | c2 Dc Dc | d2 Dc Dc | B2 z D ^CD | d2 Ed Ed | c2 _Ec Ec | B2 DA EF | G4 z2 |]
+
+X:88
+T:Meu Coração Está Vazio
+S:brito-112
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 86
+M:6/8
+L:1/8
+K:C
+EEE EDC | B,2 D F3 | FFF FED | C2 E G3 |
+GGG GEC | B3 A3 | BBB BAB | A3 G3 |
+DDD DE^F | A3 Gcd | c3 BAB | A3 G3 |
+DDD DE^F | A3 GBc | BAG FED | C6 |]
+
+X:89
+T:Foste Falsa Ontem à Noite
+S:brito-114
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 88
+M:3/4
+L:1/8
+K:D
+z2 B,2 D2 | F4 F2 | F4 F2 | G6 | F2 B,2 D2 | F4 d2 |
+c4 B2 | E6 | z2 E2 E2 | c4 B2 | ^A4 B2 | d6 | B2 F2 G2 |
+F4 E2 | D4 C2 | B,6 || z2 F2 G2 | E6 | c2 E2 F2 | D6 |
+B2 B2 B2 | B4 ^A2 | B4 c2 | d6 | d2 c2 B2 | E4 G2 |
+c4 B2 | D2 F4 | z2 B2 B2 | ^A4 F2 | G4 F2 | B,6 |]
+
+X:90
+T:Seu Nastaço Chegou de Viagem
+S:brito-116
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 90
+M:4/4
+L:1/8
+K:A
+EE |: E2 EE E2 E2 | E4 C2 CD |
+E2 FG A2 B2 |1 c4 A2 EE :|2 c6 dc |:
+B2 FF F2 F2 | A2 E4 EF | G2 FE D2 CD |1
+E6 dc :|2 G2 FE D2 CB, | A,4 z4 |]
+
+X:91
+T:Quisera Amar-te
+S:brito-119
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 93
+M:4/4
+L:1/8
+K:F
+C FG |: AA dc A2 G2 | G4 FC FG | AA dc B2 A2 |
+D4 z d ^cd | ed BG D2 _D2 | C2 FA c2 f2 | de cd B2 G2 |1
+F4 z C FG :|2 F4 z4 |]
+
+X:92
+T:Como o Orvalho da Noite
+S:brito-121
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 95
+M:3/4
+L:1/8
+K:E
+E2 D2 E2 | G2 F2 E2 | E4 A2 :: c2 c2 c2 |
+c2 B2 c2 | =d6 | F6 | E2 c2 A2 | =D2 B2 G2 | A6 :|
+
+X:93
+T:Estes Mocinhos d'Agora (canção)
+S:brito-126
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 100
+M:2/4
+L:1/8
+K:D
+AG |: FE FG | AA AB | GF GA |1
+F2 AG :|2 F2 DD || BB BB | B2 BB |
+Bd cB | A2 AA | AG GG | GF FF |
+FE B,C |1 D2 AG :|2 D4 |]
+
+X:94
+T:O que É Simpatia
+C:Chiquinha Gonzaga (1847–1935)
+S:brito-128
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 102
+M:3/4
+L:1/8
+K:F
+C3/2D/ EG FD | E2 E2 z E | (3AGF D2 E2 |
+C4 z A | (3GFC D2 C2 | B,4 z G | (3EEC D2 C2 |
+A,4 z A, | (3A,A,A, A,2 E2 | A,4 z A, | (3EEE E2 E2 |
+A6 | B,3/2C/ AG FD | C6 | B,3/2C/ DC GE | F6 |]
+
+X:95
+T:Nas Horas Longas
+S:brito-130
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 104
+M:2/4
+L:1/8
+K:Bb
+D DE |: G2 F2 | z B/A/ c/B/A/G/ | G2 F2 | z FGD | F2 E2 | z c/A/ FE | D4 |1 z DDE :|2 D2 z F |:
+BA B2 | G2 z B/A/ | c/B/A/G/ G2 | F2 z F | GD F2 | E2 z c/A/ |1 FE D2- | D2 z F :|2 FE D2- | D2 z2 |]
+
+X:96
+T:Caso de Amor Tão Fingido
+S:brito-132
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 106
+M:3/4
+L:1/8
+K:E
+|: G2 G2 G2 | G2 F2 E2 | B,6 | z2 E2 F2 | A4 G2 | F4 E2 | F6 | z2 F2 F2 |
+G4 F2 | G4 F2 | B,2 E4 | z2 D2 E2 | G4 F2 | A4 G2 | E6 | z6 ::
+D2 D2 D2 | F2 E2 D2 | C6 | z6 | A2 A2 A2 | A2 G2 F2 | G6 | z2 A2 G2 |
+F4 B,2 | G4 F2 | E2 B,4 | z2 D2 E2 | F4 F2 | A4 G2 | E6- | E4 z2 :|
+
+X:97
+T:Tristes Saudades
+C:Damião Barbosa de Araújo (1778–1856)
+S:brito-134
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 108
+M:2/4
+L:1/8
+K:Bb
+B3 A | G^F GA | E4 | D2 z2 | c3 B | BA GA |
+c3/2B/ G2 | z2 BB | B2 A2 | z ABc |
+ed cd | fe Gc | F2 B2 | z AGA |
+c4 | B2 z2 :: F2 FF | F2 F/G/A/B/ | c2- c/B/A/G/ | F2 z2 |
+F2 FF | F2 G/A/B/c/ | d2- d/e/=e/f/ | B2 z2 |
+A2 G/^F/_E/D/ | A2 G/^F/E/D/ | B2 A/G/^F/G/ | c2 B/A/^G/A/ |
+d4 | ^F2 B3/2A/ | A2 G2 | z4 :| z2 z B | B2 AG | ^F2 GA |
+D2 =E^F | G2 ^FG | AA GA | B2 cd | fe GA |
+c2 Bc | B2 AG | G2 ^FE | D2 =E^F | A2 Ge |
+ee dc | B2 AG | ^F2 B3/2A/ | A2 G z |]
+
+X:98
+T:Remai, Remai
+S:brito-142
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 116
+M:3/4
+L:1/8
+K:C
+E2A2G2 | E2D2C2 | E6 | z6 | E2A2G2 | E2D2C2 |
+D6 | z6 | F2B2A2 | F2E2D2 | F6 | z6 | B2A2G2 | B2A2F2 |
+E6 || z4 E2 | G6 | z4 A2 | E6 | z4 E2 | D4 C2 |
+B,4 C2 | G6 | z4 F2 | A6 | z4 B2 | F6 | z4 F2 | E4 D2 |
+^C4 D2 | G6 | z6 || z4 E2 | G6 | z4 A2 | E6 | z4 E2 | D4 C2 |
+B,4 C2 | c6 | z4 A2 | B6 | z4 A2 | G6 | z4 A2 | G4 ^F2 |
+=F4 D2 | C6 |]
+
+X:99
+T:Pálida Madona
+S:brito-183
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 157
+M:4/4
+L:1/8
+K:D
+F | FF FF GF GB | G2 G2 z2 F3/2^G/ |
+A2 ^G3/2F/ cB GA | F2 z2 z B B3/2F/ | G2- G3/2A/ B^A Bc |
+BA ^GB A2 B3/2F/ | G2 G3/2A/ BB AG | F2 z2 z D D3/2E/ |
+F2 ^EF GF EF | d2 B2 cB AG | FD E^E F=E DC |
+B,2 z2 z4 |]
+
+X:100
+T:Não Corras na Areia
+S:brito-187
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 161
+M:6/8
+L:1/8
+K:G
+D |: Bc^G BAD | ABF AGD | GAE GFC |1 FGF EDD :|2 FEF G3 |]
+
+X:101
+T:Borboleta, Meus Encantos
+S:brito-189
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 163
+M:2/4
+L:1/8
+K:C
+c3/2B/ |: A2 GB/A/ | G2 Fd | (3dBG AF |1
+E z c3/2B/ :|2 E z G/A/ || (3_BBB BB | (3AAA AA | (3_AAA AA |
+G2 z G/G/ | (3=AAA BB | cc Bc | ed ^cd | g2 ag |
+gf gf | fe f^c | ed AB |1 c2 c3/2B/ :|2 c4 |]
+
+X:102
+T:Cantatas de Reis
+S:brito-196
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 170
+M:4/4
+L:1/8
+K:C
+EF |: G4- GE FG | A2 A2 z2 AA | A2 A2 A2 A2 | G2 ^F2 AG =FE |
+D2 EF G2 G2 | F2 E2 z2 cd || c4- cB B_B | _B2 A2 z2 =Bc | d2 c2 B2 A2 |
+G2 ^F2 AG =FE | D2 E2 G2 G2 |1 F2 E2 z2 z E/F/ :|2 FE z E/F/ G/^FG/ c/Bc/ |
+c/AA/ c/BA/ A/GG/ _B/AG/ | G/=FF/ A/G^F/ G/EE/ E/DE/ | =F4 z4 |]
+
+X:103
+T:A Mulata
+C:Xisto Bahia (1841–1894)
+S:brito-210
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 184
+M:2/4
+L:1/8
+K:Eb
+B/BB/ B/BB/ | B3/2B/ d2- | d/cc/ c/cc/ | c3/2B/ e2- |
+e/gf/ e/dc/ | B3/2A/ d2- | d/cB/ c/BA/ | G/EE/ E/FG/ |:
+A2 c2- | c/cc/ c/=Bc/ | e3/2B/ g2- | g/fe/ e/dc/ |
+c3/2B/ d2- | d/cB/ A/GF/ | E2 z2 :|
+
+X:104
+T:Tá, Tê, Ti, Tó, Tu
+S:brito-222
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 196
+M:6/8
+L:1/8
+K:F
+AGF AGF | d3 c2 z | GAB =BcE | F2 z z3 |
+AGF AGF | d3 c2 z | =Bc^c dfe | c2 z z3 |
+AAA =BBB | c2 e A2 z | A^GA =BGE | A3- A2 z |
+BAG GAB | c3 f2 z | d/z/d/z/=B/z/ c/z/G/z/A/z/ |
+F/z/d/z/=B/z/ c/z/G/z/A/z/ | F2 z z3 |]
+
+X:105
+T:Beijo a Mão que me Condena
+C:José Maurício Nunes Garcia (1767–1830)
+S:brito-226
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 200
+M:3/4
+L:1/8
+K:F
+A4 (3cBG | A3/2G/ F2 z A | G4 A3/2G/ | F2 E2 z2 |
+F4- F3/2^F/ | G3/2E/ C2 z2 | F4 d3/2c/ | c3/2B/ G2 z2 | F2 E2 D2 |
+C2 B2 A2 | A4 A3/2^F/ | A2 G2 z2 | B2 A2 G2 | F4 F3/2F/ |
+G4 z/4F/4E/4G/4F/4E/4F/4D/4 | D2 C2 z2 :|
+
+X:106
+T:As Clarinhas e as Moreninhas
+C:Joaquim Callado (1848–1880)
+S:brito-237
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 211
+M:2/4
+L:1/8
+K:C
+z2 z/ E/A/c/ | fe z/ e/f/e/ | dc z/ c/d/^d/ |
+e^G z/ B/d/e/ | dc z/ E/A/c/ | fe z/ e/f/e/ |
+dc z/ c/d/^d/ | eE z/ E/c/B/ | AA z/ G/f/e/ |
+ed z/ c/B/A/ | AG z/ E/G/c/ | ed z/ B/d/f/ |
+ec z/ G/^F/G/ | _BA z/ ^c/e/f/ | ed z/ A/d/c/ |
+cB z/ G/e/d/ | cc z2 |]
+
+X:107
+T:Bela Ninfa de Minh'Alma
+C:Carlos Gomes (1836–1896)
+S:brito-249
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 223
+M:4/4
+L:1/8
+K:F
+A3 ^G AGAB | d4 c2 z2 | f3 e fcAF | E4 D2 z2 |
+d3 ^c edBG | F4 E2 z2 | G3 A Bced | c4 A2 z2 |
+A3 ^c egfe | f3 e d2 z2 | A3 ^c egfe | f3 e d2 z2 |
+d3 c edcB | A2 f2 z GBd | dccF A2 G2 | G2 F2 c3 d |
+c2 f2 A3 B | A2 c2 F3 G | A2 CC ABcd | d2 c2 c3 _d |
+_d2 G2 G3 B | B2 E2 E3 D | C3 E GBed | c2 A2 A3 ^c |
+d2 AA A3 E | F2 D2 A3 ^c | d2 AA A3 E | F2 D2 c3 d | c2 f2 A3 B |
+A2 c2 F3 G | A2 CC ABc^c | e2 d2 d3 d | d2 G2 B3 B |
+B2 E2 E3 D | C3 E GBdc | f4 z4 |]
+
+X:108
+T:Tenho Ciúmes
+S:brito-250
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 224
+M:6/8
+L:1/8
+K:C
+|: EE^D ECC | EFE D3 | FFF GFE | D^CD G3 ::
+CEG cB_B | AFG A3 | CDE G,CE | DGB, C3 :|
+
+X:109
+T:Nestas Praias de Límpidas Areias
+S:brito-265
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 239
+M:4/4
+L:1/8
+K:D
+A,D |: F2 FA GF ED | D4 C2 A,A, | G2 GG GB AE |
+G4 F2 AA |: d2 AF FF GA | c4 B2 GE | D2 BA AG FE |1
+F4 D2 A,D :|2 D6 z2 |]
+
+X:110
+T:Poesia e Amor
+C:Chiquinha Gonzaga (1847–1935)
+S:brito-273
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 247
+M:3/4
+L:1/8
+K:G
+D | G2 G2 G2 | G2 F2 d2 | F2 F2 E2 | E2 D3 D | G2 G2 G2 |
+G2 F2 d2 | F2 F2 E2 | D2 z2 z D | G2 G2 G2 | G2 F3 F | ^c2 d2 e2 |
+f4 f2 | e2 d2 _B2 | A4 DE | FE A3 ^C | D4 z D | c2 c2 ^G2 |
+B2 A2 E2 | G2 F2 C2 | E_E D3 D | c2 c2 ^G2 | B2 A2 E2 | G2 F2 E2 |
+D4 z D | D2 =G2 A2 | B2 B2 z B | d2 c2 ^G2 | B2 A3 A | ec _E3 B |
+A2 G2 GA | BD C3 A | G4 z2 |]
+
+X:111
+T:Sempre Ela
+C:Xisto Bahia (1841–1894)
+S:brito-277
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 251
+M:3/4
+L:1/8
+K:Eb
+B,EG | BBB =ABc | B2 Bedc | cDDF cB |
+G2- GB,EG | BBB =ABc | B2 BB=AG | dd^cd ed |
+G2- GBA=E || GFFc B3/2=A/ | c2 BBef | edfAcF |
+B2- BBA=E | GFFc B3/2=A/ | c2 BEEc |
+c2 DF F3/2B,/ | E3 z3 |]
+
+X:112
+T:Ciúmes
+S:brito-302
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 276
+M:4/4
+L:1/8
+K:B
+B, (3B,CB, |: G4 (3zGG (3G=AE | G4 (3zFB, (3B,CB, |
+=A4 (3zAB (3cB^A | B4 (3zB,B, (3B,CB, | B4 z2/3z2/3G2/3 (3BGE |
+C4 z2/3z2/3c2/3 (3dcA | (3cBG (3cBG (3BAF (3BAF |1 E4 (3zB,B, (3B,CB, :|2 E4 z4 |]
+
+X:113
+T:O Guarani (modinha popular)
+S:brito-304
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 278
+M:4/4
+L:1/8
+K:A
+E |: F2G2A2B2 | A2A2A2G2 | F2F2F2E2 | F6 F2 | G2G2G2A2 |
+G2G2G2F2 | D2D2D2E2 | E6 E2 | =F2F2=G2C2 | A6 A2 | A2A2B2A2 |
+G6 E2 | F2G2d2c2 | B2A2F2D2 | C2C2 C3 B, |1 A,6 z E :|2 A,4 z4 |]
+
+X:114
+T:Modinha do Capadócio
+S:brito-306
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 280
+M:4/4
+L:1/8
+K:Eb
+GG |: c2 GE CG AG | F2 D4 GG | d2 =BA GF ED |
+C6 GG | cd ed cB AG | B4 AF GA | G2 d=B GF ED |1
+C6 GG :|2 C4 z4 |]
+
+X:115
+T:Marinheiro
+S:brito-314
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 288
+M:4/4
+L:1/8
+K:G
+D |: (3GGG GF A3 G | (3FFF EE C3 A, | (3FFF FE G3 F |1
+(3EDD CC B,3 D :|2 (3EDD CC B,4 || (3zB,C (3DED C2 A2 |
+(3zDE (3FGA B4 | (3AGF (3AGE E2 D2 | (3FEB, (3DCA, G,2 z2 |]
+
+X:116
+T:A Nau Catarineta
+S:brito-330
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 304
+M:2/4
+L:1/8
+K:F
+|: A/AA/ A/cB/ | A2 G2 | c/dc/ B/AG/ | F2 z2 |
+A/AA/ A/GA/ | B/GE/ CC | E/EF/ G/FE/ | F2 z2 |
+A/AA/ A/GA/ | B/GE/ CC | E/EF/ G/FE/ | F2 z2 :|
+
+X:117
+T:O Seu Antonho Gerardo
+S:brito-334
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 308
+M:2/4
+L:1/8
+K:Bb
+D/D/ | FD F3/2C/ | CC C/EF/ | GE G3/2B,/ | B,B, B,/BA/ |
+GF F3/2C/ | C/EF/ GF | F3/2B,/ B,B, | B, z B3/2A/ | GF F3/2C/ |
+CE F3/2F/ | B,2 z2 |]
+
+X:118
+T:O Bumba Meu Boi
+S:brito-341
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 315
+M:2/4
+L:1/8
+K:C
+GG | A/AA/ B/BB/ | c/GG/ G/^FG/ | A/GF/ E/DC/ |
+D2 GG | A/AA/ B/BB/ | c/GG/ G/^FG/ | A/GF/ E/DC/ | D2 z2 |
+z2 GG | GE2G | D4 | C4 | A,A, GG |
+A/AA/ B/BB/ | c/GG/ G/^FG/ | A/GF/ E/DC/ |
+D2 GG | A/AA/ B/BB/ | c/GG/ G/^FG/ | A/GF/ E/DC/ | D2 z2 |]
+
+X:119
+T:O Pica-Pau (canção)
+S:brito-345
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 319
+M:2/4
+L:1/8
+K:Bb
+(3F/F/F/ | B3/2B/ Bc | A3/2A/ FF | D3/2E/ FG |
+C z E3/2E/ | D3/2E/ FG | C z F3/2G/ |:
+_A3/2A/ AA | G3/2E/ GG | F3/2D/ FF |1
+D2 z F/G/ :|2 D2 D/_A/A/A/ | G/EE/ G/GG/ |
+F F3/2_A/A/A/ | G/EE/ G/GG/ | F2 F/E/D/C/ |
+G/GG/ FF | E2 F/E/D/C/ | G/GG/ FF | E2 z2 |]
+
+X:120
+T:Queres que Eu Chore?
+S:brito-348
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 322
+M:4/4
+L:1/8
+K:Eb
+B,CD |: E2B,2 z G/G/ BA | G4 z E FG |
+A2c2 z e/e/ dc | G2B2 z B/B/ dc | B2A2 z A/A/ GF |
+c2B2 z A CF | E2B,2 z D/E/ GF |1 E4- E B,CD :|2 E6 z2 |]
+
+X:121
+T:Quero Ser Pobre na Minha Terra
+S:brito-354
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 328
+M:4/4
+L:1/8
+K:B
+F FG |: F2 z D D2 C2 | C4 B,F GF |
+A2 z G F2 E2 |1 D4 z F FG :|2 D4 BA || G4 Ec BA |
+G2 F3 B AG | F2 FC E2 D2 | B,4 z4 |]
+
+X:122
+T:Maura
+S:brito-356
+N:Canção popular. Canções Populares do Brazil, de Júlia de Brito Mendes, 1911, p. 330
+M:6/8
+L:1/8
+K:C
+GEG cBA | G3 F3 | BBB BAG | c3- c3 |
+edc Bdc | B3 A3 | GBA EFD | C6 |]
+
+X:123
+T:Higiene
+S:ensaio-045a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 35
+M:3/8
+L:1/8
+Q:1/4=76
+K:F
+A | ccA | FFA | ccA | GGA | BBG | EEG | BBG | FF :|
+
+X:124
+T:Nigue Ninhas
+S:ensaio-045b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 35
+M:2/4
+L:1/8
+Q:1/4=58
+K:Db
+d/d/d/d/ ec | dd/d/ ee/e/ | aa/a/ ff/d/ | BA/B/ AA |
+d2 ec | d2 ec | d2 ec | d2 aa/a/ | f2 BA/B/ | A4 |]
+
+X:125
+T:A Pombinha Voou
+S:ensaio-046b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 36
+M:2/4
+L:1/8
+Q:1/4=96
+K:E
+B2 | B2 Ge | dc B2 | A2 c2 | c2 Ae | dc B2 | B2 B2 |
+e2 ed | fe d2 | c2 c2 | B2 dc | AF E2 | E2 BB |
+B2 BA | G2 e2 | c2 AA | AA AG | FB dc | B2 GG | G2 GF |
+E2 A2 | G2 FF | FF FE | DF GF | E4 |]
+
+X:126
+T:Canoinha Nova
+S:ensaio-046c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 36
+M:2/4
+L:1/8
+Q:1/4=96
+K:C
+z ccB | A z Af- | fd BA | G z Ge- | ec G^G | AA AA | d3 G | c4 :|
+
+X:127
+T:Sodade
+S:ensaio-047a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 37
+M:2/4
+L:1/8
+Q:1/4=84
+K:F
+F/G/ | A/A/A/B/ A3/2G/ | FF z G/A/ | B/B/B/c/ B3/2A/ | GG z A/B/ |
+c/c/c/d/ c/BA/ | GF z c/B/ | A/G/B/A/ G/FE/ | FF z :|
+
+X:128
+T:Padre Francisco
+S:ensaio-047b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 37
+M:2/4
+L:1/8
+Q:1/4=88
+K:A
+z/ EE/ E/EE/ | c2 A2 | z/ EE/ E/DC/ | B,4 | z/ EE/ E/EE/ |
+d2 B2 | z/ EE/ E/FG/ | A4 ||[K:E] z G/B/ B/G/G/B/ | B/G/G/B/ B/A/G/F/ |
+E B/B/ d/c/A/F/ | c/B/G/E/ B/A/F/D/ | E B/B/ AB/B/ |
+GG/G/ F/E/D/F/ | E B/B/ d/c/A/F/ | c/B/G/E/ B/A/F/D/ | E3 z |]
+
+X:129
+T:Sambalelê (versão de 1928)
+S:ensaio-048a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 38
+M:2/4
+L:1/8
+Q:1/4=100
+K:D
+D/DF/ (3AFD | E2 G2 | C/CE/ (3GEC | D2 F2 | D/DF/ (3AFD | E2 G2 |
+C/CE/ (3GEC | D2 D2 | DD FF | E/GE/ GE | C/CC/ E/EE/ |
+D/FD/ FF | DD FF | E/GE/ GE | C/CC/ E/EE/ | DF/E/ DD |]
+
+X:130
+T:Ronda
+S:ensaio-048b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 38
+M:4/4
+L:1/8
+Q:1/4=168
+K:G
+G/G/ GGAB | cccc eedc | cBBB ddcB |
+BAcc BAAA | GG z2 z4 |]
+
+X:131
+T:Pedreiros
+S:ensaio-049a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 39
+M:2/4
+L:1/8
+Q:1/4=48
+K:A
+CA, A,F, | DB, z2 | E/E/E/F/ DE | CA, z2 |: cA AF | ED z2 | B/B/B/B/ GG | EC z2 |]
+
+X:132
+T:Eh, Companheiro
+S:ensaio-049b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 39
+M:2/2
+L:1/8
+Q:1/4=84
+K:C
+c2 GG F2 G2 | B4 z4 | BB GG F2 E2 | c4 z4 | e2 cc A2 G2 |
+d4 z4 | f2 dc B2 d2 | c4 z4 | c2 GF F2 G2 | B4 z4 |
+d2 cB AG FD | c4 z4 | e2 cc A2 G2 | d4 z4 | f2 dc B2 d2 | c4 z4 :|
+
+X:133
+T:Cana-fita
+S:ensaio-049c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 39
+M:4/4
+L:1/8
+Q:1/4=112
+K:C
+Ac Bd | c3 B Ac Bd | c4 ABcd | e3 c Ac BB |
+A A2 z AA ^ce |: a3 a gg fe | g3 f ee d_d |
+|1 c3 B BB A^G | A A2 z AA ^ce :|2 c3 B Ac BB | A A2 z |]
+
+X:134
+T:Ai! Baiana
+S:ensaio-050
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 40
+M:4/4
+L:1/8
+Q:1/4=160
+K:Eb
+B,2 E2 EG BA | G2 EE EG BA | G2 EE EG BA |
+G2 B,2 B, A AA | A2 F2 FG GG | G2 E2 EG GG | G2 B2 FF FD |
+D2 B,4 B,2 |: A6 B2 | G2 G2 z2 G2 | F2 F2 (3A2G2E2- | E6 z2 :|
+
+X:135
+T:Subi pelo Tronco
+S:ensaio-052a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 42
+M:2/4
+L:1/8
+Q:1/4=104
+K:D
+z A dd/d/ | cc/c/ BB/B/ | AA FG | AA GG | FF FG | AA GG | FF z2 :|
+
+X:136
+T:Rema que Rema
+S:ensaio-052b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 42
+M:2/4
+L:1/8
+Q:1/4=92
+K:C
+z/ D/E/F/ | G/GG/ c/G/G/G/ | G3/2E/ z/ D/E/F/ | G/GG/ c/G/G/A/ |
+_B3/2A/ z/ A/=B/A/ | G3/2F/ ED/E/ | F3/2D/ z/ D/E/F/ | A/GF/ ED/E/ | F3/2D/ :|
+
+X:137
+T:Fandango da Praia do Peixe nº 1
+S:ensaio-052c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 42
+M:3/8
+L:1/8
+Q:1/4=66
+K:C
+z3/2 G/c/e/ | a3/2g/g/e/ | c3/2e/e/c/ | A3/2G/G/B/ | d3/2c/c/e/ | c3 :|
+
+X:138
+T:Fandango da Praia do Peixe nº 2
+S:ensaio-052d
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 42
+M:2/4
+L:1/8
+Q:1/4=126
+K:C
+z/ G/c/e/ | g/G/c/e/ d/G/B/d/ | c z/ c'/ b/a/g/f/ | e z/ d/ c/B/A/G/ | E2 :|
+
+X:139
+T:Jabirá
+S:ensaio-053
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 43
+M:2/4
+L:1/8
+Q:1/4=100
+K:F
+z AAB |: c3/2B/ A/G/A- | A AAB | c2 dB- | B GGA |
+B3/2A/ G/F/G- | G GGA | B2 cA- |1 A AAB :|2 A cBA |:
+c3 A | F cBA | B3 G | E BAG | B3 G | E BAG | A4- |1 A cBA :|2
+A AAc |: G2 G/G/G- | G GG_G | F2 AB | cc BA | B2 GD |1
+GG BG | c4- | c AAc :|2 GG DE | A4- | A z z2 |]
+
+X:140
+T:Dança do Caroço
+S:ensaio-054a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 44
+M:2/4
+L:1/8
+Q:1/4=72
+K:Eb
+e | e/ee/ fe | g3 b- | b/ag/ fe | e3 e- | e/ee/ fe |
+g3 b- | b/ag/ fe | e3 b | b/ag/ fa | a/gf/ eg | g/fe/ fe |
+e3 b | b/ag/ fa | a/gf/ eg | g/fe/ fe | e3 |]
+
+X:141
+T:Cará
+S:ensaio-054b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 44
+M:2/4
+L:1/8
+Q:1/4=92
+K:Bb
+|: d/de/ f2 | e/ef/ g2 | c/cd/ e2 |1 d/de/ f2 :|2 d/fd/ Bb |:
+a3/2f/ gf | f3 f | f3/2d/ ed | c3 b | a/af/ gf | f3 f | f3/2d/ ed |1 d3 b :|2 d3 z |]
+
+X:142
+T:Quadrilha de Marajó
+S:ensaio-054c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 44
+M:2/4
+L:1/8
+Q:1/4=112
+K:C
+AB | c/B/A/G/ FE | B,2 DE | B,2 DE | C2 AB | c/B/A/G/ FE | D2 DF | EA ^GB |
+AE cB | AE cA | BE dc | BE dB | cE AB | c/B/A/G/ FE | D2 DF | EA ^GB | A2 :|
+
+X:143
+T:Tanguinho do Clarinetista
+S:ensaio-055a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 45
+M:2/4
+L:1/8
+Q:1/4=96
+K:Db
+|: f | f/ff/ ag | f/ff/ ag | ff ef |1 dB z f :|2 dB z F |
+f2 ef | dB z d | c3/2B/ =Ac | B2 z F | f2 ef | dB z d | c3/2B/ =Ac | B3 :|
+
+X:144
+T:Vacariana
+S:ensaio-056
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 46
+M:3/4
+L:1/8
+Q:1/4=112
+K:D
+z dB dBd | z cA cAc | z BG BGB | z B/A/ FB FA | z B/A/ FB FA |
+z A/G/ EA EG | z A/G/ EA EG | z FD F D2 |: d2 d2 d2 | c2 c2 c2 | B2 B2 B2 |
+z B/A/ FB FA | z B/A/ FB FA | z A/G/ EA EG | z A/G/ EA EG | z FD FDF |]
+|: z G/F/ DF DF | z A/G/ EA EG | z A/G/ EA EG | z B/A/ FB FA |
+z B/A/ FB FA | c2 c2 c2 | z cA cAc | d2 d2 d2 |]
+
+X:145
+T:Algodão
+S:ensaio-057a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 47
+M:2/4
+L:1/8
+Q:1/4=104
+K:C
+E/F/ G/G/A/B/ | cB G2 | z B/A/ G/E/G/F/ |: E E/E/ D/E/F/F/ :|
+E/E/E/F/ G/G/A/B/ | cB G2 | z B/A/ G/E/G/F/ | E3 z |]
+
+X:146
+T:De Manhã
+S:ensaio-057b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 47
+M:2/4
+L:1/8
+Q:1/4=126
+K:A
+|: E | A/AG/ FE | F2 EC | E/DC/ (3B,B,C- | C2 z :| G | B/AG/ (3FFG- |
+GG z B | B/AG/ FF | GG z G | G/FG/ AG | FE z C | E/DC/ (3B,B,C- | CC z |]
+
+X:147
+T:Fandango da Madrugada
+S:ensaio-058b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 48
+M:2/4
+L:1/8
+Q:1/4=104
+K:D
+|: A | B/BB/ AG | FF EF | GG GG |1 FA- A :|2 FF z :|
+z f/f/ f/f/f/e/ | g3/2f/ ed | cB AG | F2 F |]
+A2 GF | E2 EF | G2 AA | F4 | A2 GF | E2 EF | G2 FE | D3 |]
+
+X:148
+T:Nau Catarineta (versão de 1928)
+S:ensaio-062a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 52
+M:2/4
+L:1/8
+Q:1/4=96
+K:Bb
+B3/2A/ G3/2F/ | G2 E2 | E3/2E/ E3/2E/ | E3 z | A3/2G/ F3/2E/ | F2 D2 |
+D3/2D/ D3/2D/ | D3 z | F/F/F/G/ (3GF3/2E/ | D2 D2 | F3/2G/ F3/2E/ | F2 D2 |]
+
+X:149
+T:Despedida do Pastoril
+S:ensaio-062b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 52
+M:4/4
+L:1/8
+Q:1/4=66
+K:F
+C/EG/ BA/G/ | AA GF EE DD | C4 C/EG/ BA/G/ | AA GF EC AG | F4 :|
+
+X:150
+T:As Taieiras
+S:ensaio-063a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 53
+M:2/4
+L:1/8
+Q:1/4=108
+K:D
+dd/d/ | d2 d2- | d/Bc/ dc/B/ | BA3 | A/AA/ AA/B/ | cA/A/ BA/G/ |
+FD/E/ FG | A3/2A/ BA/G/ | F/DE/ FG | A3/2A/ BA/G/ | F/A3/2 |]
+
+X:151
+T:Ou-lê-lê-lê
+S:ensaio-063b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 53
+M:2/4
+L:1/8
+Q:1/4=120
+K:C
+G AB | c4- | c/cc/ B3/2B/ | A4- | A ABc | d/dB/ B/A/G- |
+G/dd/ B3/2A/ | B/GG/ G2- | G eed | c/cc/ c/c/c- | c/cc/ B3/2A/ | A/AA/ A2- |
+A/AA/ Bc | d/dd/ d/d/d- | d/dd/ BA | B3/2A/ B/A/G- | G GAB | e4- |
+e/dd/ c3/2B/ | A4- | A ABc | d/dd/ d/d/d- | d/dd/ BA | B3/2A/ B/A/G- | G |]
+
+X:152
+T:Samba do Matuto
+S:ensaio-064a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 54
+M:2/4
+L:1/8
+Q:1/4=72
+K:C
+z/ E/E/F/ | GA/B/ c/c/B/A/ | G_B BA | GA/G/ F/E/D/C/ |
+G2 z/ E/E/F/ | G/G/A/B/ c/d/B/A/ | G/G_B/ BB/A/ | G/G/A/G/ F/E/D/C/ | G2 :|
+
+X:153
+T:Coração Santo
+S:ensaio-065a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 55
+M:3/4
+L:1/8
+Q:1/4=60
+K:Bb
+DGA | B2 B cde | d2 z dcB | B2 A ed^F | G2 z :| ded | d2 c cdc |
+c2 B BcB | B2 A ABc | d2 z ded | d2 c ced | c2 B BAG | e2 d DB3/2A/ | G2 z |]
+
+X:154
+T:Terço
+S:ensaio-066a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 56
+M:4/4
+L:1/8
+Q:1/4=58
+K:F
+C FFFG | A3 F B3 A | G3 C EEEF | GGGE AAAG |
+FF z C F3 C | F3 C FFED | C3 B BBBB | A2 FA GFEG |
+F2 z2 (3FFF FG | A A2 F B3 A | G2 G2 EEEF | G3 E AAAG | F2 F2 |]
+
+X:155
+T:Canto do Juazeiro
+S:ensaio-066b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 56
+M:2/4
+L:1/8
+Q:1/4=72
+K:C
+z2 A/B/c/d/ | ec A/B/c/d/ | ec A/B/c/d/ | ec A/B/c/B/ | AA ee |
+z/ e/e/e/ eg | g/f/f/f/ fa | f/e/e/e/ ce | d/d/e/e/ cA | c2 c2 :|
+z/ e/e/e/ aa | e4- | e/d/d/d/ d/d/d/d/ | f/e/c/c/ c/c/c/c/ | e/d/d/d/ B/B/A/^G/ | A4 |]
+
+X:156
+T:Soldado da Guerra do Paraguai
+S:ensaio-067a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 57
+M:3/4
+L:1/8
+Q:1/4=132
+K:Bb
+F2 | A2 G2 F2 | A2 G2 F2 | A2 G2 F2 | E4 F2 | A2 G2 F2 | A2 G2 F2 | A2 G2 F2 | D6 |
+D2 C2 D2 | E6 | E2 D2 E2 | F4 B2 | d2 c2 B2 | A4 A2 | A2 G2 A2 | B4 |]
+
+X:157
+T:Recrutas Cearenses
+S:ensaio-067b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 57
+M:4/4
+L:1/8
+Q:1/4=116
+K:C
+c2 AB c2 AB | cBAG F2 D z | ddde dBAB | c2 B2 A2 z2 |]
+
+X:158
+T:Quando Eu For pra Cadeia
+S:ensaio-068a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 58
+M:2/4
+L:1/8
+Q:1/4=116
+K:Eb
+B, |: E/E/E/E/ EF | G G/G/ GG | F F/F/ FG |1 E3 B, :|2
+E4 | A3 G | GF z F | G3 F | FE z E | F3 E | E_D z D | E2 _D2 | C3 |]
+
+X:159
+T:Chula da Cachaça
+S:ensaio-068b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 58
+M:2/4
+L:1/8
+Q:1/4=88
+K:F
+z/ D/D/F/ | A/A/D/F/ G/G/F/E/ | A2 z/ A/A/G/ | ^F/F/F/A/ c/c/B/A/ |
+B2 z/ G/G/A/ | c/B/B/G/ G/E/F/G/ | BA z/ D/E/F/ | A/F/G/F/ E/E/D/^C/ | DD :|
+
+X:160
+T:Lá Vem Seu Juca
+S:ensaio-069a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 59
+M:4/4
+L:1/8
+Q:1/4=138
+K:Eb
+z B, E3/2F/ | E2 D2 z A F3/2C/ | C2 B,2 z G E3/2B,/ | B,2 A,2 z F/F/ D3/2B,/ |
+E2 E2 z B,/B,/ C3/2B,/ | D4 z B,/B,/ C/CB,/ | E3/2E/ G3/2F/ ED CB, | F3/2F/ F2 z B,CD | E4 |]
+
+X:161
+T:Capim da Lagoa
+S:ensaio-069b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 59
+M:2/4
+L:1/8
+Q:1/4=66
+K:G
+B/B/ | dd BG | DD BB | dd BG | ec/B/ A/G/F/E/ | G/D/G/A/ B/d/A/B/ | G2 z2 |
+z B/B/ d/cB/ | d3/2d/ c3/2c/ | B G/G/ B/AG/ | B3/2B/ A3/2A/ |
+G2 d2- | dd/d/ c3/2c/ | B G/G/ B/AG/ | B3/2B/ A3/2A/ | G4 |]
+
+X:162
+T:Maria Mulé
+S:ensaio-070a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 60
+M:2/4
+L:1/8
+Q:1/4=108
+K:A
+A2 c | AF AG | F/EC/ EE | d3/2B/ B/AG/ | A
+CCD | EF GA | F/EC/ EE | d3/2B/ B/AG/ | A2 |]
+
+X:163
+T:Mineiro Pau
+S:ensaio-070b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 60
+M:2/4
+L:1/8
+Q:1/4=120
+K:Eb
+E/ EE | C3/2E/ EE | C2 GG | AG FE | D3/2F/ FF |
+D3/2F/ FF | D2 AA | GF ED | C3/2E/ EE | C3/2E/ EE | C2 CD |
+EF GA | D/DF/ FF | D3/2F/ FF | D2 AA | GF ED | C3 |]
+
+X:164
+T:Mulher, Não Vá
+S:ensaio-071a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 61
+M:2/4
+L:1/8
+Q:1/4=116
+K:F
+C/ FA | F z/ C/ FA | F z fe | dc BA |
+G z/ E/ GB | G z/ E/ GB | G z ed | cB AG | F z |]
+
+X:165
+T:Onde Vais, Helena
+S:ensaio-071b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 61
+M:4/4
+L:1/8
+Q:1/4=84
+K:G
+B,D | G3 F ED B,D | G3 E A2 cA | F3 E ED B,D | G3 F D2 B,D |
+GE GF D2 B,D | GE GE A2 cA | FE GF D2 B,D | G3/2A/- (3AFD D2 :|
+
+X:166
+T:Nunca Mais Eu Vi
+S:ensaio-072a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 62
+M:2/4
+L:1/8
+Q:1/4=96
+K:A
+C CD |: E2 A2 | G2 AG | FE CE | EC CD | E2 A2 | G2 AC |
+AC AG | EE AC | AC AG | EE AA | AA AG | BB AA | FE CE | EC CD :|
+
+X:167
+T:Balão, Mané Mirá
+S:ensaio-072b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 62
+M:4/4
+L:1/8
+Q:1/4=96
+K:F
+FF | F3/2F/ ED C3 G | G3 G G2 CC | C3/2C/ CC F3 F |
+F3 F F2 CC | C3/2C/ CC BB BB | B3/2B/ BB BB dd | d3/2c/ cB A2 cc |
+c2 (3BAG BA AG | G/GF/ ED C2 CC | B4/3A2/3 GA GF :|
+
+X:168
+T:Engenho Novo
+S:ensaio-074a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 64
+M:2/4
+L:1/8
+Q:1/4=88
+K:E
+z/ G/G/G/ | BB z/ A/A/A/ | cc z/ G/G/G/ | B/B/B/A/ F/F/A/A/ | G2 z/ G/G/G/ |
+B/B/B/A/ F/F/A/A/ | c/c/c/B/ G/G/G/G/ | B/B/B/A/ F/F/A/A/ | G2 :|
+
+X:169
+T:Engenho Novo (Paraíba)
+S:ensaio-074b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 64
+M:2/4
+L:1/8
+Q:1/4=88
+K:C
+z/ c/c/c/ | d2- d/c/c/c/ | e2- e/c/c/c/ | d/d/d/B/ G/G/G/B/ | c2 z/ c/c/c/ |
+d/d/d/B/ G/G/G/B/ | e/e/e/c/ G/G/G/B/ | d/d/d/B/ G/G/G/B/ | c2 :|
+
+X:170
+T:É Lampa (cantiga de Lampião)
+S:ensaio-074c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 64
+M:2/4
+L:1/8
+Q:1/4=76
+K:Bb
+B3/2A/ | BA GF | G2 B3/2A/ | BA GF | D2 |: GG | GF ED |
+B,B, B,3/2D/ |1 DC B,D | F2 :|2 F3/2E/ ED | B,2 z D | DC CB, |
+B,B, z D | FF FE | D2 GG | GF ED | B,B, B,D | FE ED | B,2 |]
+
+X:171
+T:Mulher Rendeira
+S:ensaio-075
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 65
+M:2/4
+L:1/8
+Q:1/4=100
+K:A
+z/ EE/ | GE EC | FF z/ EE/ | GE EE | EE z3/2 G/ | B3/2B/ GE |
+AA z3/2 G/ | B3/2B/ GE | E2 z/ EE/ | GE EC | FF z/ EE/ | GE EE | E2 :|
+
+X:172
+T:A Mulher de Lampião
+S:ensaio-076a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 66
+M:2/4
+L:1/8
+Q:1/4=100
+K:F
+FF | AF FC | G2 GG | cB AG | F2 FF | AF FC |
+GG GG | cB AG | F2 z2 | A3/2F/ FC | G2 G2 | A3/2F/ F3/2D/ | F2 z2 :|
+
+X:173
+T:Ai, Lioné
+S:ensaio-077a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 67
+M:2/4
+L:1/8
+Q:1/4=72
+K:G
+z d- d/BG/ | D d- d/gf/ | ec/B/ A/G/F/E/ | GD G/AB/ | d/AB/ G z |]
+
+X:174
+T:Vapor de Seu Tertulino
+S:ensaio-077b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 67
+M:2/4
+L:1/8
+Q:1/4=66
+K:E
+z E/G/ | B3/2A/ AF/G/ | A/AG/ E/E/G/G/ | GF/F/ FE/D/ |
+EE z E/G/ | B3/2A/ AF/G/ | A/AG/ E/E/G/G/ | GF/F/ FE/D/ | EE |]
+
+X:175
+T:Mariá
+S:ensaio-078a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 68
+M:2/4
+L:1/8
+Q:1/4=120
+K:B
+D/E/ | FB BA | Gc cB | A/A/A/G/ GF/D/ | B,4 | B2 F3/2D/ | C4 | A2 EC | B,2 :|
+
+X:176
+T:Eu Vou, Você Não Vai
+S:ensaio-078b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 68
+M:2/4
+L:1/8
+Q:1/4=80
+K:F
+cc |: dA/A/ BA/F/ | A2 C/CE/ | GG/A/ FE/D/ | D2 z c/c/ | c/c/B/A/ B/A/B/A/ |
+G/G/G/G/ G/G/c/c/ | c/c/B/A/ B/A/B/A/ | G/G/G/G/ GD/D/ | D2 cc :|
+
+X:177
+T:Iaiá, Ioiô
+S:ensaio-078c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 68
+M:2/4
+L:1/8
+Q:1/4=60
+K:F
+C | F3/2G/ A/A/c/c/ | B/A/G/F/ E3/2C/ | E3/2G/ B/d/d/d/ | c/B/A/G/ F2 :|
+
+X:178
+T:Sapo Cururu
+S:ensaio-079b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 69
+M:2/4
+L:1/8
+Q:1/4=66
+K:Ab
+E3/2F/ EC | A3 z | E3/2F/ EC | A3 z | cc cc | B/BG/ EE |
+FF ED | C C/D/ EF | B, B,/C/ DE | C3/2D/ EF | B,/B,/B,/C/ DE | C4 |]
+
+X:179
+T:Refrão Cearense
+S:ensaio-080b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 70
+M:2/4
+L:1/8
+Q:1/4=92
+K:C
+E/G/ | ED/F/ DC/E/ | G2 z E/G/ | ED/F/ DC/E/ | C2 z :|
+
+X:180
+T:Eh, Tum
+S:ensaio-081b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 71
+M:2/4
+L:1/8
+Q:1/4=69
+K:E
+z E | CE CE | CE/E/ EE | CE CE | CF/F/ FF |
+DF DF | EG/G/ G/D/E/F/ | G/G/G/F/ D/D/E/D/ | C2 :|
+
+X:181
+T:Vira a Bombordo
+S:ensaio-082b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 72
+M:2/4
+L:1/8
+Q:1/4=88
+K:Eb
+G/FD/ | C/G,D/ FE/D/ | EC/E/ G2 | D/DF/ FE/D/ |
+G4 | F2 FE/D/ | EC/E/ G2 | z/ DF/ F=B,/B,/ | C2 |]
+
+X:182
+T:Cabocla Bonita
+S:ensaio-083a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 73
+M:2/4
+L:1/8
+Q:1/4=69
+K:G
+DG | FD EE | D2 Dc | BB AA | G2 |: Dc |
+BB AB | cB/A/ GF/E/ | DB, DG | FD EE | D2 :|
+
+X:183
+T:Comprei uma Galinha
+S:ensaio-083b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 73
+M:3/4
+L:1/8
+Q:1/4=92
+K:E
+GG | G3 G GG | A2 G2 GG | A3 G FE | D2 D2 FF |
+F3/2F3/2F3/2G3/2 | A2 G2 BA | G3/2F3/2E3/2D3/2 | C2 C2 z2 | c4 BA | G2 G2 z2 |
+D2 DD EF | G2 G2 z2 | F4 ED | C2 C2 EE | D2 F2 ED | C2 C2 |]
+
+X:184
+T:Meu Barco É Veleiro
+S:ensaio-085a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 75
+M:2/4
+L:1/8
+Q:1/4=92
+K:Bb
+GG Bd | d2 d2 | cB AG | G2 ^Fc | cc de | dd fe | dc BA | A G2 z |]
+
+X:185
+T:Romance Sertanejo
+S:ensaio-086b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 76
+M:4/4
+L:1/8
+Q:1/4=76
+K:C
+e |: aa/e/ fe cA2c | e/ed/ Bc A2 z e :: df/d/ fd ce/c/ ec |
+B/Bd/ fe e2 z e | df/d/ fd ce/c/ ec |1 e/dc/ Bc A2 z e :|2 e/eB/ dc A z |]
+
+X:186
+T:Toada do Trapiá
+S:ensaio-086c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 76
+M:2/4
+L:1/8
+Q:1/4=92
+K:C
+A, | FE/D/ FE/D/ | F3 F | AF/E/ DC | E2 z A, | FE/D/ FE/D/ | F3 F |
+AF/E/ DC | E2 z E |: AF/E/ DC | B,3 E | AF/E/ DC/B,/ | A,2 z E |
+AF/E/ DC | B,3/2D/ FE/D/ |1 ED/C/ B,C | A,2 z E :|2 C/E/D/C/ B,/D/C/B,/ | A,2 z |]
+
+X:187
+T:Tatu É Caboclo do Sul
+S:ensaio-087a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 77
+M:2/4
+L:1/8
+Q:1/4=100
+K:D
+z A | AA/A/ BB/B/ | A2 z D/D/ | DD/D/ EE/E/ | D2 z A/A/ | AA/A/ BB/B/ |
+AA/A/ GG/G/ | FF/F/ EE/E/ | D2 z A | d3/2c/ dc/B/ | A2 AA |
+d3/2c/ dc/B/ | A2 z F | A3/2A/ AG/F/ | GG/F/ EF | GG BA/^G/ | A2 :|
+
+X:188
+T:Para te Amar
+S:ensaio-088a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 78
+M:4/4
+L:1/8
+Q:1/4=80
+K:D
+A3 F BBAF | A4 G2 z2 | G3 G GGFG | A6 z2 | A3 A FFGA |
+B4 B2 z2 | B3 B BBAB | c6 B2 | A4 G4 | F4- F2 A,A, | A3 G B3 A | F6 z2 |]
+
+X:189
+T:Sô Mané Joaquim
+S:ensaio-089c
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 79
+M:2/4
+L:1/8
+Q:1/4=92
+K:Db
+A | AG/F/ EF | G3 B | BA/G/ FG | A3 d | dc/d/ ed | c3 B | B/BA/ EF | D3 :|
+
+X:190
+T:Senhora Dona da Casa
+S:ensaio-090a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 80
+M:2/4
+L:1/8
+Q:1/4=76
+K:C
+EE | cc cB | AA AG | AA AG | A2 z A | BB Bc | BB BA | GG GA | G2 |]
+
+X:191
+T:Toada do Chico Sôrro
+S:ensaio-090b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 80
+M:4/4
+L:1/8
+Q:1/4=144
+K:D
+ddd | dccc cdcB | BABB BBAA | AGcc ABAG | A4- AFGA |
+BBcc ccBB | BAAA BBAA | AGGG AAGG | FFFF GGFF |
+AGAA AAGG | F4- F d/d/ d/d/d/d/ |: dccc cdcB |
+BAAB BBBA | AGcc ABAG | AAFG ABBA | cccB AGFE | D2 D2 z4 |]
+
+X:192
+T:Toada do Lauro Louro
+S:ensaio-091
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 81
+M:4/4
+L:1/8
+Q:1/4=152
+K:D
+ddd | dccc cdcB | BABB BAAA |
+ABGA FGEF | D4- DDFF | AAEF GGAB | AFFG ABBA |
+ABGA FGEF | D4 |]
+
+X:193
+T:Toada do Oneron
+S:ensaio-092a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 82
+M:4/4
+L:1/8
+Q:1/4=88
+K:F
+D3/2F/F3/2A/ A3/2c/ | c3/2G/G3/2B/ B3/2c/c3/2d/ | c3/2A/A3/2F/
+F3/2A/A3/2c/ | c3/2B/B3/2A/ A3/2G/G3/2A/ | F2 F2 z4 |]
+
+X:194
+T:Prenda Minha
+S:ensaio-092b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 82
+M:6/8
+L:1/8
+Q:1/4=72
+K:B
+B/B/ B3/2B/ A/G/ | F3/2F/ E/D/ C3/2C/ D/D/ | F2- F/B/ F2- F/E/ | D3
+z2 D/E/ | F2- F/G/ G2- G/F/ | E3/2E/ E/D/ C3/2C/ C/D/ | E2- E/E/ F2- F/E/ | D3 z |]
+
+X:195
+T:Esperança (toada)
+S:ensaio-093
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 83
+M:2/4
+L:1/8
+Q:1/4=112
+K:G
+z/ E/ | E/EE/ E3/2E/ | E/EE/ E/EE/ | E/EE/ E/EE/ |
+E/EE/ E3/2E/ | E/EE/ E3/2E/ | E/EE/ A/AA/ | A/GE/ D/DF/ |
+F/EF/ D/D/D/D/ | F2 D/DF/ | ED D/D/D/D/ | F2 D/DF/ | ED D/D/ |]
+
+X:196
+T:Desafio do Riachão
+S:ensaio-094b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 84
+M:4/4
+L:1/8
+Q:1/4=69
+K:C
+cB A^G AB | A2 GE ^CC DE | G2 cB A^G AB | AA GE ^CG FF | E4 :|
+
+X:197
+T:Lundu com Ganzá
+S:ensaio-096
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 86
+M:2/4
+L:1/8
+Q:1/4=84
+K:C
+C/CC/ CC/C/ | C2 z2 | C/CE/ GG/G/ | GF AA | AA AA | A G2 z | C/CE/ GE/C/ |
+G, z z2 | D/DD/ DD/D/ | C z z2 | C/CE/ GE/C/ | G, z z2 | D/DD/ DD/D/ | C z z2 |]
+
+X:198
+T:A Palmilhar Longas Estradas
+S:ensaio-099
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 89
+M:2/4
+L:1/8
+Q:1/4=56
+K:G
+z/ B/B/A/ | G3/2E/ FE | CB, z/ B,/E/F/ | G3/2E/ GA |
+F2 z/ A/A/B/ | A3/2F/ ^DC | CB, z/ B,/E/F/ | A3/2A/ AB | G2 :|
+
+X:199
+T:Nas Horas Mortas da Noite
+S:ensaio-100a
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 90
+M:3/4
+L:1/8
+Q:1/4=116
+K:C
+E2 E2 E2 | G2 G3 A | G6 | F6 | D4- DE | FG B3 A | A6 | G6 |
+E3 E2 F | G2 c3 B | B6 | A6 | G2 A2 G2 | F2 E2 D2 | C6- | C6 |
+E2 E2 E2 | A2 A3 B | A4 ^G2 | B6 | E2 F2 E2 | D2 C3 B, | E6 | E6 |
+E2 E2 E2 | A2 A2 _A2 | G4 _G2 | F6 | E2 F2 E2 | D2 B,2 E2 | A,6- | A,6 |]
+
+X:200
+T:Faz Hoje um Ano
+S:ensaio-101b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 91
+M:4/4
+L:1/8
+Q:1/4=63
+K:Bb
+DGA | B2 B2 (3zGA Bc | B2 A2 z D^FG | A2 A2 (3dcB A3/2^F/ |
+G2 G2 z fed | E2 E2 (3zAc BA | d2 d2 z DGB | d2 A2 z/ A/B/c/ B^F | G2 G2 z |]
+
+X:201
+T:O Cego
+S:ensaio-103b
+N:Canto popular. Ensaio sobre a Música Brasileira, de Mário de Andrade, 1928, p. 93
+M:2/4
+L:1/8
+Q:1/4=69
+K:G
+ce | gg/f/- f3/2e/ | g z ce | gg/f/- f3/2e/ | c z c3/2d/ | dA/c/- ce |
+g z eg | ff/e/- ed | c z c3/2d/ | dA/c/- ce | g z eg | ff/e/- ed | c2 |]
+
+X:202
+T:Brejeiro
+C:Ernesto Nazareth (1863–1934)
+S:naz-brejeiro
+N:Tango brasileiro de 1893, da edição de Jos. W. Stern, Nova York, 1914
+M:2/4
+L:1/8
+Q:1/4=84
+K:Bb
+b/bb/ gg | a3/2a/ f/ff/ | g/gg/ dd | f2- f z |
+z b g/gg/ | a3/2a/ f/ff/ | g/gg/ dd | f2- f z |
+z d' a/aa/ | c'/ba/ g/^fg/ | z c' gg | b/ag/ f/=ef/ |
+z b a g | f/ed/ c/=Bc/ | z f z/cd/ | B b z c ||
+f/=ed/ cd | =e/dc/ B/AG/ | f/=ed/ cd | =e2 z c |
+f/=ed/ cd | =e/ed/ c/=BA/ | ^G/f=e/ d/c=B/ | A/_B=B/ c/d=e/ |
+f/=e'd'/ c'd' | =e'/d'c'/ b/ag/ | f/=ed/ cd | =e2 z c |
+a/b^g/ a/^d=e/ | g/f^c/ =e/dB/ | A/B=B/ c/d=e/ | f z f z ||
+b/bb/ gg | a3/2a/ f/ff/ | g/gg/ dd | f2- f z |
+z b g/gg/ | a3/2a/ f/ff/ | g/gg/ dd | f2- f z |
+z d' a/aa/ | c'/ba/ g/^fg/ | z c' gg | b/ag/ f/=ef/ |
+z b a g | f/ed/ c/=Bc/ | z f z/cd/ | B z b z |]

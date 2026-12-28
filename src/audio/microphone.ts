@@ -13,6 +13,12 @@ export class MicError extends Error {
   }
 }
 
+let deafUntil = 0
+/** O app vai fazer um som: nenhum microfone aberto escuta até ele acabar. */
+export function deafen(ms: number) {
+  deafUntil = Math.max(deafUntil, performance.now() + ms)
+}
+
 export class Microphone {
   noise = 0
   readonly sampleRate: number
@@ -116,7 +122,7 @@ export class Microphone {
       const now = performance.now()
       listener.wanted = wanted?.() ?? null
       const [node, samples] = listener.wanted ? [this.wide, this.wideBuffer] : [this.analyser, this.buffer]
-      if (now < this.mutedUntil) samples.fill(0)
+      if (now < Math.max(this.mutedUntil, deafUntil)) samples.fill(0)
       else node.getFloatTimeDomainData(samples)
       const reading = listener.push(samples, this.sampleRate, now)
       if (this.keepSounds && reading.heard.kind !== 'silence' && now - this.lastSnap > 300) {

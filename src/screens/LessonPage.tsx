@@ -3,9 +3,10 @@ import { getAudio } from '../audio/context.ts'
 import { playNotes, type Player } from '../audio/synth.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
+import { Notation } from '../components/Notation.tsx'
 import type { Lesson } from '../content/lessons.ts'
+import { demoAbc, demoOf } from '../music/demo.ts'
 import { voicesOf } from '../music/instrument.ts'
-import { playsOf } from '../music/plays.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import type { Outcome, Task } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
@@ -15,7 +16,7 @@ import { usePracticeClock, useStore } from '../store/store.tsx'
 function taskFor({ exercise: e }: Lesson): Task {
   switch (e.kind) {
     case 'drill': return { kind: 'drill', ref: e.drill }
-    case 'read': return { kind: 'read' }
+    case 'read': return { kind: 'read', ...(e.notes ? { notes: e.notes } : {}) }
     case 'breath': return { kind: 'breath', seconds: 60 }
     case 'tap': return { kind: 'tap', ref: e.song }
     case 'song': return { kind: 'song', ref: e.song, mode: 'learn' }
@@ -79,7 +80,8 @@ export function LessonFlow({ lesson, header, nextLabel, onNext }: FlowProps) {
 
 function CardView({ card }: { card: Lesson['cards'][number] }) {
   const { instrument: inst } = useStore()
-  const notes = useMemo(() => (card.demo ? playsOf(inst, card.demo) : []), [card, inst])
+  const notes = useMemo(() => (card.demo ? demoOf(inst, card.demo) : []), [card, inst])
+  const abc = useMemo(() => (card.staff ? demoAbc(inst, notes, card.staff) : null), [card, inst, notes])
   const [at, setAt] = useState<number | null>(null)
   const player = useRef<Player | null>(null)
 
@@ -92,12 +94,13 @@ function CardView({ card }: { card: Lesson['cards'][number] }) {
   const play = async () => {
     if (player.current) return stop()
     const context = await getAudio()
-    player.current = playNotes(context, notes.map((n, i) => ({ midi: n.midi, also: voicesOf(n).slice(1).map((v) => v.midi), from: i * 0.62, seconds: 0.6 })), (i) => {
+    player.current = playNotes(context, notes.map(({ play: p, from, seconds }) => ({ midi: p.midi, also: voicesOf(p).slice(1).map((v) => v.midi), from, seconds: seconds * 0.97 })), (i) => {
       setAt(i < 0 ? null : i)
       if (i < 0) player.current = null
     })
   }
-  const lit = at !== null ? voicesOf(notes[at]!) : []
+  const lit = at !== null ? voicesOf(notes[at]!.play) : []
+  const first = at === null ? notes[0]?.play : undefined
   return (
     <section className={`lesson-card ${notes.length ? 'demo' : ''}`}>
       <div className="lesson-text">
@@ -107,9 +110,16 @@ function CardView({ card }: { card: Lesson['cards'][number] }) {
           <button className="quiet" onClick={play}><Icon name={at !== null ? 'close' : 'sound'} />{at !== null ? 'Parar' : 'Ver e ouvir'}</button>
         )}
       </div>
-      <div className="harp-big">
-        <InstrumentView big inst={inst} lit={lit} target={at === null ? notes[0] : undefined} say="Mostrando a nota do exemplo." />
-      </div>
+      {abc ? (
+        <div className="lesson-staff">
+          <Notation abc={abc} at={at} label={`Pauta com ${notes.map((n) => n.play.label).join(', ')}`} width={notes.length > 8 ? 560 : notes.length > 3 ? 330 : 230} />
+          <InstrumentView inst={inst} lit={lit} target={first} say="Mostrando a nota do exemplo." />
+        </div>
+      ) : (
+        <div className="harp-big">
+          <InstrumentView big inst={inst} lit={lit} target={first} say="Mostrando a nota do exemplo." />
+        </div>
+      )}
     </section>
   )
 }

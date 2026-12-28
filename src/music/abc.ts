@@ -1,11 +1,9 @@
 import type { Arrangement } from './arrange.ts'
-import { findKey } from './harmonize.ts'
+import { majorOf, SIGNATURE } from './harmonize.ts'
 import type { InstrumentId } from './instrument.ts'
 import type { Song } from './song.ts'
 
 const MAJOR = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
-/** Sustenidos (positivos) ou bemóis (negativos) da armadura de cada tom maior. */
-const SIGNATURE = [0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5]
 const STEPS = [['C', 0], ['D', 2], ['E', 4], ['F', 5], ['G', 7], ['A', 9], ['B', 11]] as const
 const SHARP_ORDER = 'FCGDAEB'
 
@@ -13,8 +11,11 @@ const close = (a: number, b: number) => Math.abs(a - b) < 0.02
 
 /** Partitura em ABC para o desenho na tela. Nulo quando o ritmo não cabe em figuras simples. */
 export function toAbc(song: Song, a: Arrangement, inst: InstrumentId): string | null {
-  const { root, minor } = findKey({ ...song, notes: a.notes.map((n) => ({ midi: n.midi, start: n.start, beats: n.beats })) })
-  const tonic = (root + (minor ? 3 : 0)) % 12
+  return drawAbc(a, inst, majorOf(a.notes), Boolean(song.pulse))
+}
+
+/** O mesmo desenho com a armadura escolhida: nas lições de leitura, quem manda no tom é o texto. */
+export function drawAbc(a: Pick<Arrangement, 'notes' | 'beats' | 'beatsPerBar'>, inst: InstrumentId, tonic: number, compound = false): string | null {
   const count = SIGNATURE[tonic]!
   const altered = (letter: string) => {
     const at = SHARP_ORDER.indexOf(letter)
@@ -23,7 +24,7 @@ export function toAbc(song: Song, a: Arrangement, inst: InstrumentId): string | 
   // A flauta soprano soa uma oitava acima do que se escreve.
   const written = inst === 'flauta' ? -12 : 0
 
-  const head = `X:1\nL:1/16\nM:${song.pulse ? `${a.beatsPerBar * 2}/8` : `${a.beatsPerBar}/4`}\nK:${MAJOR[tonic]}\n`
+  const head = `X:1\nL:1/16\nM:${compound ? `${a.beatsPerBar * 2}/8` : `${a.beatsPerBar}/4`}\nK:${MAJOR[tonic]}\n`
   const bars: string[] = []
   let bar = ''
   let state = new Map<string, number>()
@@ -36,8 +37,10 @@ export function toAbc(song: Song, a: Arrangement, inst: InstrumentId): string | 
   const name = (midi: number): string => {
     const pc = ((midi % 12) + 12) % 12
     const natural = STEPS.find(([l, s]) => (s + altered(l) + 12) % 12 === pc)
-    const [letter, step] = natural ?? STEPS.find(([, s]) => (s + (count < 0 ? -1 : 1) + 12) % 12 === pc)!
-    const accidental = natural ? altered(letter) : count < 0 ? -1 : 1
+    // Fora da armadura, primeiro o bequadro: em Fá maior é Si natural, não Dó bemol.
+    const plain = natural ?? STEPS.find(([, s]) => s === pc)
+    const [letter, step] = plain ?? STEPS.find(([, s]) => (s + (count < 0 ? -1 : 1) + 12) % 12 === pc)!
+    const accidental = natural ? altered(letter) : plain ? 0 : count < 0 ? -1 : 1
     const octave = Math.floor((midi - accidental - step) / 12) - 1
     const key = letter + octave
     const now = state.get(key) ?? altered(letter)

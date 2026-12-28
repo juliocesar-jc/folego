@@ -1,6 +1,7 @@
 import { chordOf } from './chords.ts'
 import { parseTab } from './harmonica.ts'
 import { playOf, spotPlay, usesFlats, type Instrument, type Play } from './instrument.ts'
+import { noteName } from './notes.ts'
 import { pitch } from './song.ts'
 
 export interface DrillNote extends Play {
@@ -31,6 +32,9 @@ export function playsOf(inst: Instrument, text: string): DrillNote[] {
     const [name, finger] = body.split('@') as [string, string?]
     const spot = inst.id === 'gaita' ? parseTab(name) : null
     const play = inst.id === 'gaita' ? spot && spotPlay(inst.harp, spot) : playOf(inst, pitch(name))
-    return play ? [{ ...play, ...(finger ? { finger: Number(finger) } : {}), ...(hold ? { hold: Number(hold) } : {}) }] : []
+    // Quem escreveu o exercício escolheu o nome: "F#5" é Fá sustenido também na flauta, que costuma usar bemóis.
+    const sign = inst.id !== 'gaita' && /^[A-G]([#b])/.exec(name)?.[1]
+    const named = play && sign ? noteName(play.midi, sign === 'b') : null
+    return play ? [{ ...play, ...(named ? { label: named.name, sub: named.letter } : {}), ...(finger ? { finger: Number(finger) } : {}), ...(hold ? { hold: Number(hold) } : {}) }] : []
   })
 }

@@ -1,4 +1,5 @@
 import { getAudio } from '../audio/context.ts'
+import { room } from '../audio/room.ts'
 import { reedNote } from '../audio/synth.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 
@@ -12,5 +13,5 @@ const RIFF: Record<InstrumentId, [midi: number, at: number, long: number][]> = {
 /** Toca a frase curta do instrumento. */
 export async function sing(of: InstrumentId) {
   const audio = await getAudio()
-  for (const [midi, at, long] of RIFF[of]) reedNote(audio, midi, { when: audio.currentTime + 0.03 + at, seconds: long, gain: 0.13, to: audio.destination })
+  for (const [midi, at, long] of RIFF[of]) reedNote(audio, midi, { when: audio.currentTime + 0.03 + at, seconds: long, gain: 0.13, to: room(audio), of })
 }

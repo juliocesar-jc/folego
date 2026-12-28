@@ -16,6 +16,7 @@ test('acompanha as 26 notas, inclusive as repetidas, e guarda o resultado', asyn
   const [a] = await saved(page, 'attempts')
   expect(a).toMatchObject({ kind: 'song', ref: 'mary', mode: 'learn', partial: false })
   expect(a!.score).toBeGreaterThanOrEqual(90)
+  expect((a!.bars as { marks: number[] }).marks).toHaveLength(8)
   await page.getByRole('button', { name: /Concluir/ }).click()
   await expect(page.getByText(`Melhor nota: ${a!.score}`)).toBeVisible()
 })

@@ -15,7 +15,7 @@ import pecas  # noqa: E402  (também põe a pasta de cima no caminho)
 import comum as c  # noqa: E402
 from pecas import Nos, direcao, opcao  # noqa: E402
 
-IDS = ['som', 'dia5', 'musica1', 'semana1', 'estrela', 'musica5', 'ouvido', 'livre', 'dia20', 'semana4', 'trio', 'hora10', 'musica20', 'dia100']
+IDS = ['som', 'dia5', 'musica1', 'semana1', 'estrela', 'musica5', 'ouvido', 'livre', 'dia20', 'semana4', 'trio', 'hora10', 'musica20', 'dia100', 'recital', 'dueto', 'tema', 'licoes']
 N = 1200
 FILETE, BORDA = 6.5, 30.0  # meia largura do filete e largura da borda, em milésimos
 

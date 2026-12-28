@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Conductor } from '../audio/conductor.ts'
 import { getAudio } from '../audio/context.ts'
+import { cue } from '../audio/cues.ts'
 import { playNotes } from '../audio/synth.ts'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { TabStrip } from '../components/TabStrip.tsx'
@@ -332,6 +333,7 @@ export function EarStage({ header, onDone }: Base) {
   const choose = (up: boolean) => {
     if (answer !== null) return
     setAnswer(up)
+    void cue(up === pair.up ? 'certo' : 'quase')
     if (up === pair.up) setHits(hits + 1)
   }
   const say = answer === null ? 'A segunda nota foi mais aguda ou mais grave?'

@@ -2,9 +2,9 @@ import { useLayoutEffect, useMemo, useState } from 'react'
 import { isBlock } from '../coach/blocks.ts'
 import { dayKey, fromKey, weekDays, weekStart } from '../coach/days.ts'
 import {
-  CLOSING, dailyPlan, describeBlock, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Focus, type Plan,
+  CLOSING, dailyPlan, describeBlock, dueLesson, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Focus, type Plan,
 } from '../coach/plan.ts'
-import { DAY_SECONDS, nextLesson, songReport, trainedDays, weeks } from '../coach/progress.ts'
+import { DAY_SECONDS, songReport, trainedDays, weeks } from '../coach/progress.ts'
 import { distance, knownSkills } from '../coach/reach.ts'
 import { Showcase } from '../components/Showcase.tsx'
 import { Prop, type PropName } from '../components/Prop.tsx'
@@ -28,6 +28,7 @@ import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { planOf } from './Workout.tsx'
+import './tools.css'
 
 const MINUTES = [5, 10, 15, 20, 30, 45]
 const DAY = new Intl.DateTimeFormat('pt-BR', { weekday: 'narrow' })
@@ -92,7 +93,7 @@ export function Today({ onStart, onEdit }: Props) {
   const paused = settings.pauses.some((p) => p.from <= today && p.to >= today)
   const total = plan.blocks.slice(past).reduce((n, b) => n + b.seconds, CLOSING)
 
-  const lesson = nextLesson(coach.attempts, inst)
+  const { lesson, theme } = dueLesson(coach)
   const last = plan.blocks.findLast((b) => b.kind === 'song')
   // O nome da música convida mais do que "treino do dia". Os outros treinos já têm nome próprio.
   const daily = source.kind === 'daily' && last?.kind === 'song'
@@ -167,7 +168,7 @@ export function Today({ onStart, onEdit }: Props) {
           <section className="next-lesson">
             <div className="next-art" aria-hidden="true"><LessonArt lesson={due} inst={instrument} /></div>
             <div>
-              <p className="hint">Próxima na trilha</p>
+              <p className="hint">{theme ? `Próxima em ${theme.name}` : 'Próxima na trilha'}</p>
               <h2>{due.title}</h2>
               <p>{due.goal}</p>
               <button className="quiet" onClick={() => go(`licao/${due.id}`)}>Abrir a lição</button>
@@ -188,6 +189,7 @@ export function Today({ onStart, onEdit }: Props) {
           <p>{detail}</p>
           <div className="actions">
             <button className="primary" onClick={(e) => go(`musica/${goal.id}/ver`, e.currentTarget)}><Icon name="play" fill />Ver tocando</button>
+            {report.learned && <button className="quiet" onClick={(e) => go(`musica/${goal.id}/recital`, e.currentTarget)}>Fazer o recital</button>}
             <button className="quiet" onClick={(e) => go(`musica/${goal.id}`, e.currentTarget)}>Abrir a música</button>
           </div>
         </div>
@@ -225,6 +227,12 @@ export function Today({ onStart, onEdit }: Props) {
           </section>
         )}
       </div>}
+
+      <section className="tools">
+        <h2>Ferramentas</h2>
+        <button className="tool-door" onClick={(e) => go('afinador', e.currentTarget)}><Prop of="limpa" size="full" /><span><strong>Afinador</strong><span>Veja se a nota está no lugar e treine a nota longa</span></span></button>
+        <button className="tool-door" onClick={(e) => go('metronomo', e.currentTarget)}><Prop of="drill" size="full" /><span><strong>Metrônomo</strong><span>De 30 a 240, com acento e subdivisão</span></span></button>
+      </section>
 
       <section className="more">
         {mine.length > 0 && (

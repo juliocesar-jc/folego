@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { Heard } from '../src/audio/listener.ts'
-import { chordNotes } from '../src/audio/conductor.ts'
+import { chordNotes } from '../src/audio/band.ts'
 import { SONGS } from '../src/content/songs.ts'
 import { buildHarp } from '../src/music/harmonica.ts'
 import { follow, followScore, isDone, skipStep, startFollow, type Follow } from '../src/practice/follow.ts'

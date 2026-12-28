@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { cue } from '../audio/cues.ts'
+import { gateFor, rms } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
 import type { Instrument, InstrumentId } from '../music/instrument.ts'
 
@@ -27,6 +29,12 @@ const CUES: Record<InstrumentId, { name: string; matches: (midi: number, inst: I
 }
 const QUIET_MS = 500
 
+/** Enquanto o app faz um som o microfone fica surdo, e surdo parece silêncio. O som cru diz se a pessoa parou mesmo. */
+function reallyQuiet(mic: Microphone): boolean {
+  const raw = mic.snapshot()
+  return rms(raw.subarray(-Math.round(mic.sampleRate * QUIET_MS / 1000))) < gateFor(mic.noise)
+}
+
 /** Botões grandes que também respondem ao instrumento: tocar a nota indicada escolhe. */
 export function Choices({ options, mic, inst, auto }: Props) {
   const [left, setLeft] = useState(auto ?? null)
@@ -45,7 +53,11 @@ export function Choices({ options, mic, inst, auto }: Props) {
       const now = performance.now()
       if (r.heard.kind === 'silence') {
         quietSince ??= now
-        if (now - quietSince >= QUIET_MS) armed = true
+        if (!armed && now - quietSince >= QUIET_MS) {
+          armed = reallyQuiet(mic)
+          // Ainda soando: confere de novo daqui a pouco, não a cada quadro.
+          if (!armed) quietSince = now - QUIET_MS + 100
+        }
       } else {
         quietSince = null
         if (armed) setLeft(null)
@@ -55,6 +67,8 @@ export function Choices({ options, mic, inst, auto }: Props) {
       const at = latest.current.findIndex((_, i) => cues[i]?.matches(s.midi, inst))
       if (at < 0) return
       used = true
+      // Confirma no ouvido: quem está com o instrumento na boca não olha o botão.
+      void cue('certo')
       latest.current[at]!.act()
     })
   }, [mic, inst, cues])

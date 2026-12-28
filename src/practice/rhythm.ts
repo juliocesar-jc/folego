@@ -161,10 +161,13 @@ export function judgeTaps(offsets: (number | null)[], tolerance: number): Verdic
   return offsets.map((o) => (o === null ? 'missed' : Math.min(Math.abs(o), Math.abs(o - middle)) <= tolerance ? 'ok' : 'off'))
 }
 
+/** Quanto vale cada nota, de 0 a 1. */
+export const pointsOf = (v: Verdict, strict: boolean) => (v === 'ok' ? 1 : v === 'off' ? (strict ? 0.5 : 1) : 0)
+
 /** Nos níveis 0 e 1 o tempo aparece, mas não tira pontos. Do 4 em diante, a limpeza vale um quinto da nota. */
 export function rhythmScore(verdicts: Verdict[], strict: boolean, cleanliness = 1): number {
   if (verdicts.length === 0) return 0
-  const points = verdicts.reduce((n, v) => n + (v === 'ok' ? 1 : v === 'off' ? (strict ? 0.5 : 1) : 0), 0)
+  const points = verdicts.reduce((n, v) => n + pointsOf(v, strict), 0)
   return Math.round((100 * points * (0.8 + 0.2 * cleanliness)) / verdicts.length)
 }
 

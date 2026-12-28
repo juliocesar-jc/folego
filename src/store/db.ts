@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Kind } from '../../shared/sync.ts'
+import type { Mix } from '../audio/guide.ts'
 import type { Block } from '../coach/plan.ts'
 import type { Attempt, Pause, Practice } from '../coach/progress.ts'
 import type { HarpKey } from '../music/harmonica.ts'
@@ -13,6 +14,10 @@ export interface Recording {
   song: string
   score: number
   audio: Blob
+  /** Segundo em que a música começa, depois da contagem. As gravações antigas não têm. */
+  lead?: number
+  /** Tocada em um recital. */
+  recital?: true
 }
 
 /** Música da pessoa. Sem `song`, foi apagada: a marca avisa os outros aparelhos. */
@@ -63,12 +68,20 @@ export interface Settings {
   flute: FluteSystem
   keys: MelodicaKeys
   headphones: boolean
+  /** Sininhos do app: favorita, estrela, recorde. */
+  cues: boolean
+  /** Como a pessoa assina o cartaz do recital. Fica só no aparelho. */
+  stageName: string
+  /** Volume da melodia e da banda em "Ver tocando" e no tocador. */
+  mix: Mix
   /** Atraso extra do som neste aparelho, em segundos. */
   lag: number
   minutes: number
   /** Treinos por semana. */
   goal: number
   goalSong: string | null
+  /** Trilha por tema que o treino do dia segue, por instrumento. Vazio: a principal. */
+  themes: Partial<Record<InstrumentId, string>>
   goalSince: string | null
   /** Depois desta hora, o treino silencioso vem primeiro. */
   quietAfter: number
@@ -91,13 +104,13 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, lag: 0, minutes: 15, goal: 5,
-  goalSong: null, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
+  welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, cues: true, stageName: '', mix: { melody: 1, band: 0.85 }, lag: 0, minutes: 15, goal: 5,
+  goalSong: null, themes: {}, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
   flatHarp: false, staff: false, wishes: [], favorites: null, videos: {}, ai: false, weekNote: null,
 }
 
 /** Dependem do aparelho, então não acompanham a conta. */
-export const LOCAL_SETTINGS: (keyof Settings)[] = ['flatHarp', 'headphones', 'lag', 'reminder', 'welcomed']
+export const LOCAL_SETTINGS: (keyof Settings)[] = ['cues', 'flatHarp', 'headphones', 'lag', 'mix', 'reminder', 'stageName', 'welcomed']
 
 export interface SettingRow {
   key: string

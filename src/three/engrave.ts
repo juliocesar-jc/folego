@@ -7,14 +7,16 @@ const [WIDE, DEEP] = [10.2, 2.41]
 
 type Paint = (c: CanvasRenderingContext2D) => void
 
-function layer(base: string, ink: string, paint: Paint) {
+function layer(base: string, ink: string, paint: Paint, part = 1) {
   const canvas = document.createElement('canvas')
-  canvas.width = W
-  canvas.height = H
+  canvas.width = W * part
+  canvas.height = H * part
   const c = canvas.getContext('2d')!
   const texture = new CanvasTexture(canvas)
   texture.flipY = false
   texture.anisotropy = 8
+  // O desenho é sempre nas medidas inteiras.
+  c.scale(part, part)
   const draw = () => {
     c.fillStyle = base
     c.fillRect(0, 0, W, H)
@@ -64,7 +66,7 @@ function slopes(paint: Paint) {
 }
 
 /** Gravação da tampa em três mapas: cor, metal e relevo. O fundo das letras é esmalte escuro, rebaixado no aço. */
-export function engraving(letter: string) {
+export function engraving(letter: string, small = false) {
   const cm = W / WIDE
   const x = (hole: number) => W / 2 + holeX(hole) * cm
   const y = (depth: number) => H - depth * (H / DEEP)
@@ -81,10 +83,10 @@ export function engraving(letter: string) {
     c.fillRect(W / 2 - 3.05 * cm, y(1.38), 1.8 * cm, 0.045 * cm)
     c.fillRect(W / 2 + 1.25 * cm, y(1.38), 1.8 * cm, 0.045 * cm)
   }
-  const color = layer('#eef0f0', '#0d1412', paint)
+  const color = layer('#eef0f0', '#0d1412', paint, small ? 0.5 : 1)
   color.texture.colorSpace = SRGBColorSpace
-  // Verde é aspereza e azul é metal: aço polido no fundo, esmalte fosco nas letras.
-  const metal = layer('rgb(0, 46, 255)', 'rgb(0, 150, 0)', paint)
+  // Metade do tamanho basta: aqui não há contorno fino para ler. Verde é aspereza e azul é metal: aço polido no fundo, esmalte fosco nas letras.
+  const metal = layer('rgb(0, 46, 255)', 'rgb(0, 150, 0)', paint, 0.5)
   const relief = slopes(paint)
   metal.texture.colorSpace = relief.texture.colorSpace = NoColorSpace
   const all = [color, metal, relief]

@@ -349,6 +349,21 @@ function* commons(): Generator<Raw> {
   }
 }
 
+/** Brasileiras transcritas à mão de livros antigos, em brasileiras.abc. A chave é o livro e a página: o título pode mudar sem mudar o id. */
+function* brazil(): Generator<Raw> {
+  for (const block of readFileSync(new URL('./brasileiras.abc', import.meta.url), 'utf8').split(/^(?=X:)/m)) {
+    if (!/^X:/.test(block)) continue
+    const field = (f: string) => new RegExp(`^${f}:[ \\t]*(.*)$`, 'm').exec(block)?.[1]?.trim() ?? ''
+    const tune = readAbc(block)
+    // Sem andamento impresso, vale o de cantar com calma.
+    const pace = tune.pulse ? 104 : tune.beatsPerBar === 3 ? 96 : tune.beatsPerBar === 4 ? 88 : 80
+    yield {
+      key: `brasil/${field('S')}`, title: field('T'), author: field('C') || 'Tradicional', origin: field('N'), style: 'brasileira',
+      tune, part: tune.parts[0]!, rank: 3, bpm: field('Q') ? tune.bpm : pace, wanted: true,
+    }
+  }
+}
+
 /** As mais procuradas, escolhidas uma a uma em procuradas.tsv: parte, compassos e nome já conferidos. */
 function* wanted(): Generator<Raw> {
   const editions = existsSync(join(FROM, 'mutopia')) ? JSON.parse(readFileSync(join(FROM, 'mutopia/lista.json'), 'utf8')) as Record<string, Edition> : {}
@@ -421,7 +436,7 @@ interface Batch { found: Found[]; seen: number; why: Record<string, number> }
 function gather(slice: number, slices: number): Batch {
   const out: Found[] = []
   let seen = 0
-  for (const source of [wanted, hymns, lieder, books, scores, mutopia, commons]) for (const raw of source()) {
+  for (const source of [wanted, brazil, hymns, lieder, books, scores, mutopia, commons]) for (const raw of source()) {
     if (seen++ % slices !== slice) continue
     const id = `a${createHash('sha256').update(raw.key).digest('hex').slice(0, 8)}`
     const song = check(raw)
@@ -473,6 +488,8 @@ for (const s of SONGS) { prints.set(printOf(s), s.id); prints.set(outline(s), s.
 const byTitle = new Map<string, number>()
 /** O contorno igual às vezes é coincidência: entre as escolhidas à mão, só vale com o mesmo autor ou uma palavra em comum no nome. */
 const related = (a: Found, b?: Found) => !b || (a.raw.author === b.raw.author && a.raw.author !== 'Tradicional') || words(a.raw.title).split(' ').some((w) => w.length > 3 && ` ${words(b.raw.title)} `.includes(` ${w} `))
+/** Começo quase todo na mesma nota, como nos cocos: não identifica a música. */
+const droning = (print: string) => new Set(print.split(',')).size < 3
 /** Nome que o arquivo trazia, para quem procurar por ele. */
 const former = new Map<string, string>()
 const kept: Found[] = []
@@ -480,7 +497,7 @@ const at = new Map<string, Found>()
 let twins = 0
 for (const f of found) {
   const marks = [printOf(f.song), outline(f.song)]
-  const twin = marks.find((m) => prints.has(m) && (!f.raw.wanted || m === marks[0] || related(f, at.get(prints.get(m)!))))
+  const twin = marks.find((m) => prints.has(m) && (!f.raw.wanted || (m === marks[0] && !droning(m)) || related(f, at.get(prints.get(m)!))))
   if (twin && !f.old) {
     twins++
     const first = at.get(prints.get(twin)!)

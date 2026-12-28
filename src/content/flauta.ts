@@ -1,6 +1,6 @@
 import { MORE_FLUTE, MORE_FLUTE_DRILLS } from './mais/flauta.ts'
 import { byLevel } from './mais/make.ts'
-import type { Course, Drill, Skill } from './types.ts'
+import type { Course, Drill, Jam, Skill } from './types.ts'
 
 export const FLUTE_SKILLS = {
   'f-sopro': { name: 'Sopro da flauta', tip: 'Ar leve e constante, sem apitar', level: 1 },
@@ -36,6 +36,10 @@ export const FLUTE_DRILLS: Drill[] = [
   drill('f-vibrato', 'f-ornamentos', 'Vibrato de ar', 'Ondas pequenas vindas da barriga.', 'G5*3000 A5*3000 B5*3000 G5*3500'),
   ...MORE_FLUTE_DRILLS,
 ]
+
+export const FLUTE_JAMS: Record<string, Jam> = {
+  'f-roda': { chords: 'G C G D G C D G', bpm: 84, notes: 'G5 A5 B5 D6 E6', tip: 'Termine as frases no Sol. Deixe um compasso vazio de vez em quando.' },
+}
 
 const YAMAHA = { name: 'Yamaha, como tocar flauta doce', url: 'https://www.yamaha.com/en/musical_instrument_guide/recorder/play/index.html' }
 const CHART = { name: 'Yamaha, tabela germânica', url: 'https://www.yamaha.com/en/musical_instrument_guide/common/images/recorder/fingering_german.pdf' }

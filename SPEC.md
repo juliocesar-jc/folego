@@ -1,6 +1,6 @@
 # Fôlego: especificação
 
-> Status: **aprovada em 24/12/2026**. Etapa 0 testada com as 7 gaitas. Etapas 1 a 7 construídas, **em teste com você**. Faltam as configurações da seção 11.
+> Status: **aprovada em 24/12/2026**. Etapa 0 testada com as 7 gaitas. Etapas 1 a 8 construídas, **em teste com você**. Faltam as configurações da seção 11.
 
 Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve você tocar, monta o treino do dia, mostra a evolução e lembra você de treinar.
 
@@ -312,6 +312,7 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 | 6. Além da primeira versão | Acordes pelo microfone, foto de partitura, índice de músicas e amigos | Você traz uma música famosa e toca, e um amigo aparece na sua turma |
 | 7. Acervo e visual | 13 mil músicas, guia em 3D para todas, 159 lições, favoritas, cantar para trazer uma música e novo visual | Você abre qualquer música e vê o instrumento tocando |
 | 8. Galeria | Visual novo em todas as telas, vídeos do YouTube, capas de museu, roteiros, lista de favoritas e importação em lote | Você abre o app e tem vontade de tocar |
+| 9 a 12. Som, estudo, companhia e base | Som gravado, mapa da música, andamento que sobe, afinador, duetos, recital, trilhas por tema e testes automáticos | Você sabe, sem ler, qual compasso estudar, e reconhece o instrumento de olhos fechados |
 
 **Resultado da etapa 0 (24/12/2026):** 140 de 140 notas reconhecidas, 20 em cada gaita, sem nenhuma marcada como erro do app. Em 119 delas, a primeira nota ouvida já era a pedida; nas outras 21, o app ouviu antes um furo vizinho, dois furos juntos ou uma nota dobrada. Falta confirmar no celular, se o teste foi feito no computador.
 
@@ -372,6 +373,26 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 - **Troca de abas:** a tela nova aparece em até 0,04 s, sem quadro vazio (medido na versão final, neste computador).
 
 **Conferido com som sintético e serviços simulados. Falta conferir de verdade:** os três instrumentos reais nos modos novos, o atraso do som e a gaita 3D no seu celular, o lembrete no Android, o login do Google e as respostas da IA.
+
+**O que as etapas 9 a 12 entregam (28/12/2026):** o que o handoff listava como fraqueza ou próximo passo.
+
+- **Som (9):** gaita, flauta, escaleta, violão e percussão gravados de verdade, com licença livre, no lugar do som sintetizado. Todos soam na mesma sala. A banda muda de levada conforme o estilo da música, e o volume dela se ajusta em "Ver tocando". Cada acerto, estrela, recorde e medalha tem um som próprio, e dá para desligar em Ajustes.
+- **Estudar (10):**
+  - Mapa da música: cada compasso enche conforme a sua precisão. Dá para treinar só o mais difícil.
+  - Subida de andamento: seis degraus. Sobe com 85 ou mais e desce depois de duas passadas ruins.
+  - Antes e depois: duas gravações na mesma linha do tempo, trocando sem parar.
+  - Afinador, nota longa e metrônomo, abertos em Hoje.
+- **Tocar com alguém (11):** dueto, trio e cânone, com o app nas outras vozes e fone obrigatório. No recital, a luz apaga, a música vai inteira, e no fim há a gravação e um cartaz para guardar.
+- **Trilhas:** 283 lições (103 de gaita, 93 de flauta e 87 de escaleta). São 178 na trilha principal e o restante em 15 trilhas por tema, cinco por instrumento, inclusive leitura de partitura.
+- **Medalhas:** 18, com recital, dueto, trilha por tema e 25 lições.
+- **Mãos em 3D:** na flauta, cada furo aberto ou fechado aparece. Na escaleta, a tecla acende por inteiro com o nome da nota. Os modelos têm três níveis de qualidade, e a cena só desenha quando algo muda.
+- **Partitura e nomes das notas:** seguem o tom da música, como Fá♯ em Ré maior. Em alguns tons, a partitura não abria; agora um teste confere as doze notas nos doze tons.
+- **Base (12):** a cada envio, o GitHub confere tipos, código e telas, compara 12 telas com a foto aprovada e abre o app no motor do Safari.
+- **Canto, medido com 40 vozes reais:** o app concorda com as notas de músicos treinados em 65% a 70%. Dois músicos concordam entre si em 71%. O reconhecimento ficou como estava, porque nenhum ajuste melhorou isso.
+
+**Endereços novos:** `musica/<id>/subir`, `musica/<id>/recital`, `afinador`, `metronomo`, `tema/<id>` e `creditos`. **Campos novos, todos opcionais:** `bars` e `stage` em cada tentativa, `lead` e `recital` em cada gravação, e `themes` nos ajustes.
+
+**Falta conferir de verdade:** tudo isso com os seus instrumentos, o seu microfone e o seu celular.
 
 ## 9. Riscos
 

@@ -1,0 +1,96 @@
+/* Trilhas por tema: a fila de cartazes e a página de cada um. A cor vem da obra. */
+.themes { margin-block: 0.5rem 2.6rem; }
+.themes h2, .path > h2 { font-size: 2.1rem; }
+.themes > p, .path > h2 + p { color: var(--ink-2); font-size: 1.05rem; }
+/* Com dois botões na abertura, os dois têm a mesma altura. */
+/* O nome do tema e a contagem cabem em uma linha só. */
+.path .next-up h1 { white-space: nowrap; }
+.path .next-up .actions { align-items: stretch; margin-top: 0.4rem; }
+.path .next-up .actions .primary { margin-top: 0; }
+.path > h2 { margin-bottom: 0.9rem; }
+.themes .shelf { grid-auto-columns: clamp(15.5rem, 68vw, 17.6rem); gap: 1.1rem; }
+.poster { position: relative; display: grid; grid-template-rows: auto 1fr; width: 100%; height: 100%; border-radius: var(--r); overflow: clip; background: var(--ground); color: #fff; text-align: left; box-shadow: 0 18px 30px -22px #000; }
+.poster img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: scale 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.poster-text { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 0.45rem; padding: 1rem 1.1rem 0.9rem; background: var(--ground); }
+.poster strong { font: 600 expanded 1.4rem/1.06 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+.poster-text > span { font-size: 0.97rem; line-height: 1.38; font-weight: 460; }
+.poster-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 2.75rem; }
+.poster-text > .poster-foot { font-weight: 640; }
+.poster-foot b { padding: 0.32rem 0.7rem; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-weight: 660; }
+.poster .ring { --ink: #fff; width: 44px; height: 44px; }
+@media (hover: hover) { .poster:hover img { scale: 1.045; } }
+
+.page.theme-page { padding-top: 0; }
+.theme-hero > .round { background: var(--fill); }
+.theme-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; padding-block: 0.9rem 1.8rem; }
+.theme-hero > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; justify-items: start; align-content: center; }
+.theme-hero h1 { font-size: clamp(2.1rem, 1.2rem + 3.2vw, 4rem); line-height: 1; }
+.theme-hero > div > p { max-width: 40ch; font-size: 1.15rem; }
+.theme-hero > div > .theme-count { font-weight: 600; font-size: 1.02rem; }
+.theme-hero > div > .theme-follow { font-size: 0.98rem; color: var(--ink-2); }
+.theme-hero > div > .theme-follow:empty { display: none; }
+.theme-hero .actions { margin-top: 0.3rem; }
+.theme-hero .primary { --cta: #fff; --cta-hover: #fff; --cta-ink: var(--deep); min-height: 58px; max-width: 100%; font-size: 1.2rem; line-height: 1.15; white-space: normal; text-align: left; text-wrap: balance; }
+.theme-hero .quiet { min-height: 58px; }
+.theme-hero figure { display: grid; justify-items: start; gap: 1rem; margin: 0; }
+.theme-hero figcaption { width: 0; min-width: 100%; font-size: 0.9rem; color: var(--ink-2); }
+/* Quadro na parede: moldura fina, passe-partout e a sombra da luz de cima. */
+.framed { display: block; width: min(70vw, 19rem); padding: 7.5%; border: 9px solid #17110d; background: #f3ede1; box-shadow: inset 0 3px 9px -2px #00000073, 0 1px 0 #ffffff24, 0 34px 44px -22px #000c, 0 12px 16px -10px #0009; }
+.framed img { width: 100%; height: auto; box-shadow: 0 0 0 1px #0000002e, 0 0 0 4px #fffaf0; }
+.theme-steps { display: flex; gap: 6px; width: min(100%, 26rem); margin-top: 0.2rem; }
+.theme-steps i { flex: 1; height: 7px; border-radius: 4px; background: var(--fill-2); }
+.theme-steps :is(.done, .mastered) { background: #fff; }
+.theme-steps .open { background: var(--accent); }
+
+.theme-path { margin-top: 1.6rem; }
+.theme-path h2, .theme-end h2 { font-size: 1.75rem; margin-bottom: 0.8rem; }
+.theme-stop { display: grid; grid-template-columns: 2.2rem 4rem minmax(0, 1fr); align-items: center; gap: 0.2rem 1rem; width: 100%; padding: 0.7rem 0; border-top: 1px solid var(--line); text-align: left; }
+.theme-path li:last-child .theme-stop { border-bottom: 1px solid var(--line); }
+.theme-number { font: 600 expanded 1.488rem/1.08 var(--display); }
+.theme-stop > :is(.theme-number, .theme-art) { grid-row: 1 / 3; }
+.theme-art { display: grid; place-items: center; width: 4rem; }
+.theme-art :is(.cover, .plate, .prop) { width: 4rem; height: auto; }
+.theme-what { display: grid; gap: 0.1rem; }
+.theme-what strong { font: 620 1.14rem/1.2 var(--display); }
+.theme-what > span { color: var(--ink-2); font-size: 0.97rem; line-height: 1.35; }
+.theme-state { display: flex; align-items: center; gap: 0.35rem; font-size: 0.94rem; font-weight: 560; color: var(--ink-2); grid-column: 3; }
+.theme-stop.open .theme-state { color: var(--accent); font-weight: 700; }
+.theme-stop:is(.done, .mastered) .theme-state { color: var(--ink); }
+@media (hover: hover) { .theme-stop:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } }
+
+.theme-end { display: grid; gap: 2rem; margin-block: 3rem 2rem; }
+.theme-end > div { min-width: 0; }
+.theme-end .rail { margin-right: 4px; }
+.theme-end > div > ul { display: grid; gap: 0.75rem; }
+.theme-end > div:first-child li { font: 560 1.2rem/1.3 var(--body); }
+
+@media (orientation: landscape), (min-width: 900px) {
+  .theme-hero { grid-template-columns: minmax(0, 1fr) auto; column-gap: 4rem; min-height: min(33rem, 66dvh); padding-top: 4.4rem; }
+  .theme-hero > .round { position: absolute; z-index: 2; top: 1.1rem; left: 0; }
+  .theme-hero figure { order: 3; align-self: center; }
+  .framed { width: min(25rem, 56dvh, 32vw); }
+  .theme-stop { grid-template-columns: 2.6rem 4rem minmax(0, 1fr) auto; }
+  .theme-stop > :is(.theme-number, .theme-art) { grid-row: auto; }
+  .theme-state { grid-column: 4; }
+  .theme-end { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 4rem; }
+}
+/* No computador os cinco cartazes cabem lado a lado: dá para escolher sem rolar. */
+@media (min-width: 1100px) and (min-height: 521px) {
+  .themes .shelf { grid-auto-columns: calc((100% - 4.4rem) / 5); }
+  .themes .rail-move { display: none; }
+  .poster strong { font-size: 1.24rem; }
+  .poster-text { padding: 0.95rem 1rem 0.8rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .theme-hero { min-height: 0; padding-top: 4.6rem; column-gap: 2rem; }
+  .theme-hero h1 { font-size: 2.1rem; }
+  .framed { width: min(17rem, 62dvh); border-width: 6px; }
+  .theme-hero .primary, .theme-hero .quiet { min-height: 48px; font-size: 1.05rem; }
+  .path .next-up h2 { font-size: 2.2rem; }
+  .path .next-up .actions { flex-wrap: nowrap; }
+  .path .next-up .actions .primary { min-height: 48px; }
+  .path .next-up .actions > * { white-space: nowrap; }
+  .themes .shelf { grid-auto-columns: 25rem; }
+  .poster { grid-template-columns: 9.5rem minmax(0, 1fr); grid-template-rows: auto; }
+  .poster img { height: 100%; aspect-ratio: auto; }
+}

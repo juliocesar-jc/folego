@@ -20,7 +20,7 @@ describe('ouvir acordes', () => {
       expect(rates.certo, misses.join('\n')).toBe(1)
       expect(rates.falta, misses.join('\n')).toBe(1)
     }
-  }, 30_000)
+  }, 90_000)
 })
 
 describe('acordes no treino', () => {

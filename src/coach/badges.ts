@@ -1,5 +1,7 @@
 import type { InstrumentId } from '../music/instrument.ts'
-import { playedOn, starsFor, trainedDays, type Attempt, type Practice, type Week } from './progress.ts'
+import { themesOf } from '../content/lessons.ts'
+import { INSTRUMENT_IDS } from '../music/instrument.ts'
+import { lessonStates, playedOn, starsFor, themeStates, trainedDays, type Attempt, type Practice, type Week } from './progress.ts'
 
 export interface Badge {
   id: string
@@ -38,6 +40,10 @@ export function badges({ attempts, practice, weeks }: History): Badge[] {
   const shining = [...best.values()].filter((s) => starsFor(s) === 3).length
   const played = new Set<InstrumentId>(attempts.map(playedOn)).size
   const times = (kind: Attempt['kind']) => attempts.filter((a) => a.kind === kind).length
+  const staged = (stage: Attempt['stage']) => attempts.filter((a) => a.stage === stage && a.score >= 60).length
+  const finished = (s: string) => s === 'done' || s === 'mastered'
+  const lessons = INSTRUMENT_IDS.reduce((n, id) => n + [...lessonStates(attempts, id).values()].filter(finished).length, 0)
+  const themes = INSTRUMENT_IDS.flatMap(themesOf).filter((t) => [...themeStates(attempts, t).values()].every(finished)).length
   const make = (id: string, name: string, text: string, have: number, need: number): Badge => ({ id, name, text, have: Math.min(have, need), need })
   return [
     make('som', 'Primeiro som', 'Fazer um exercício', attempts.length, 1),
@@ -46,8 +52,12 @@ export function badges({ attempts, practice, weeks }: History): Badge[] {
     make('semana1', 'Semana cheia', 'Cumprir a meta de uma semana', bestStreak(weeks), 1),
     make('estrela', 'Três estrelas', 'Tirar 95 ou mais em uma música', shining, 1),
     make('musica5', 'Repertório', 'Aprender 5 músicas', learned, 5),
+    make('recital', 'Noite de estreia', 'Fazer um recital', staged('recital'), 1),
+    make('dueto', 'Boa companhia', 'Tocar 5 vezes em dueto ou trio', staged('grupo'), 5),
     make('ouvido', 'Bom ouvido', 'Fazer 10 treinos de escuta', times('ear'), 10),
     make('livre', 'Sem partitura', 'Improvisar 5 vezes', times('jam'), 5),
+    make('licoes', 'Degrau por degrau', 'Completar 25 lições', lessons, 25),
+    make('tema', 'Quadro na parede', 'Terminar uma trilha por tema', themes, 1),
     make('dia20', 'Já é hábito', 'Treinar em 20 dias', days, 20),
     make('semana4', 'Um mês firme', 'Cumprir 4 semanas seguidas', bestStreak(weeks), 4),
     make('trio', 'Trio completo', 'Tocar os três instrumentos', played, 3),

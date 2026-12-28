@@ -25,6 +25,13 @@ A parede cobre quase tudo; o destaque aparece no botão principal, no que está 
 | Objeto | Cada tipo de bloco, treino e forma de trazer música tem um objeto em 3D. O mesmo em todas as telas. |
 | Semana | Os sete dias são furos de gaita, furos de flauta ou teclas de escaleta, que acendem com o treino. |
 | Anel | A melhor nota de 0 a 100. O mesmo nos modos da música e nas técnicas. |
+| Mapa da música | Cada compasso é uma coluna que enche com a precisão, na cor do Anel. As notas passam por cima, em branco. Nunca laranja nem azul. |
+| Escada | A subida de andamento: seis degraus, só o de agora aceso. |
+| Antes e depois | Duas ondas na mesma linha do tempo. A que toca fica clara. |
+| Ferramenta | Afinador e metrônomo são palco: o ponteiro ou o pêndulo ocupa a tela, e a nota se lê a dois metros. |
+| Cartaz do tema | A obra emoldurada na parede, com o caminho das lições abaixo. |
+| Pauta | Desenhada em claro sobre a parede, sem papel branco. |
+| Recital | O único momento em que o app apaga a luz: um foco, o instrumento e nada que aponte erro. |
 | Painel | Um tom acima da parede, canto `--r-panel`, sem borda nem sombra. O título diz como está agora. |
 | Medalha | Esmalte e metal quando ganha. Quando falta, dá para ver qual é e quanto falta. |
 | Palco | O tom mais fundo da parede, nas telas de tocar: lido de longe, sem brilho. |
@@ -49,6 +56,14 @@ As cores são variáveis no topo de `src/styles.css`. Nenhuma tela escreve cor d
 | Placar, papel picado, medalha | Só em conquista: 85 ou mais, recorde, treino feito, medalha nova. |
 
 Com "reduzir movimento" ligado no aparelho, nada disso acontece e nada se perde.
+
+## Som
+
+- O instrumento soa como instrumento: gravação real, com licença livre. Nada de som de videogame.
+- Aviso é curto e raro: acerto, estrela, recorde, medalha e favorita. Trocar de instrumento toca uma frase curta dele.
+- Erro não tem som de erro. O pior aviso é uma nota neutra.
+- Nenhum aviso toca enquanto a pessoa toca, porque o microfone ouviria.
+- Tudo passa pela mesma sala, com o mesmo eco discreto.
 
 ## O que não entra
 

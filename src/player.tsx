@@ -32,7 +32,7 @@ const HEARD = ['', 'trilha', 'musicas', 'progresso', 'amigos', 'ajustes', 'music
 
 /** Ouve qualquer música da lista sem sair dela. */
 export function PlayerProvider({ children }: { children: ReactNode }) {
-  const { instrument: inst } = useStore()
+  const { instrument: inst, settings: { mix } } = useStore()
   const [page = '', , mode] = useRoute()
   const [song, setSong] = useState<Song | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -73,10 +73,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const from = song?.id === id && guide.current ? guide.current.position : 0
     guide.current?.pause()
     guide.current = new Guide(context, { ...arrangement, ...(next.pulse ? { pulse: next.pulse } : {}) })
+    guide.current.mix(mix)
     guide.current.play(from >= end - 0.1 ? 0 : from, end, next.bpm, true)
     setSong(next)
     setPlaying(true)
-  }, [inst, song])
+  }, [inst, song, mix])
 
   const toggle = useCallback((id: string) => {
     if (playing && song?.id === id) return stop()

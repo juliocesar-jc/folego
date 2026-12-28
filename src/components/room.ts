@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { flushSync } from 'react-dom'
+import { greet } from '../audio/greeting.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import { primeShowcase } from './Showcase.tsx'
 
@@ -25,6 +26,7 @@ const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 
 /** Trocar de instrumento é entrar em outra sala: ela se abre a partir do ponto tocado. */
 export async function enterRoom(id: InstrumentId, from: Element, set: () => void) {
+  if (root().dataset.inst !== id) void greet(id)
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || root().dataset.inst === id) return set()
   const { left, top, width, height } = from.getBoundingClientRect()
   // Com a foto já aberta, a sala nova não aparece vazia. Se ela demorar, a troca não espera.

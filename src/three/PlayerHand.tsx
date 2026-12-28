@@ -1,10 +1,12 @@
-import { useFrame, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { Group, Quaternion, Vector3 } from 'three'
-import { dress, FINGERS, HandRig } from './hand.ts'
-import { useHand } from './load.ts'
-import { calm, Spring, turnTo } from './motion.ts'
+import { Color, Group, Quaternion, Vector3 } from 'three'
+import { useTick } from './beat.tsx'
+import { ballAt, dress, FINGERS, HandRig } from './hand.ts'
+import { lighten, useHand } from './load.ts'
+import { calm, damp, Spring, turnTo } from './motion.ts'
 import { place, settle, toHand, type Hold, type Wish } from './pose.ts'
+import { useQuality } from './quality.ts'
 
 /** O que a mão deve fazer agora, no espaço do instrumento. Quem desenha o instrumento altera; a mão persegue. */
 export interface Plan {
@@ -17,12 +19,18 @@ export interface Plan {
   tips: Vector3[]
   /** Pressa de cada dedo: para apertar é rápido, para se ajeitar é calmo. */
   haste: number[]
+  /** Dedos presos ao instrumento: ficam no lugar enquanto a mão anda. Os outros viajam com ela, sem se abrir. */
+  grip: boolean[]
   /** Pressa do deslocamento da mão. */
   pace: number
+  /** Quanto de luz cada dedo recebe da tecla ou do furo que toca, e a cor dela. */
+  light: number[]
+  tint: Color
 }
 
 export const newPlan = (tips: readonly (readonly [number, number, number])[]): Plan => ({
-  shift: new Vector3(), turn: new Quaternion(), pivot: new Vector3(), tips: tips.map((p) => new Vector3(...p)), haste: Array<number>(FINGERS).fill(20), pace: 12,
+  shift: new Vector3(), turn: new Quaternion(), pivot: new Vector3(), tips: tips.map((p) => new Vector3(...p)), haste: Array<number>(FINGERS).fill(20), grip: Array<boolean>(FINGERS).fill(false), pace: 12,
+  light: Array<number>(FINGERS).fill(0), tint: new Color(),
 })
 
 interface Props {
@@ -42,34 +50,57 @@ interface Props {
   plan: RefObject<Plan>
 }
 
+const spot = new Vector3()
+const turned = new Quaternion()
+
 export function PlayerHand({ right = false, flat = false, scale, hold, wishes, freedom = 1, elbow, roll, plan }: Props) {
-  const source = useHand()
+  const file = useHand()
+  const quality = useQuality()
   const group = useRef<Group>(null)
   const { invalidate } = useThree()
-  const rig = useMemo(() => new HandRig(dress(source), right, flat), [source, right, flat])
+  const { rig, lamp } = useMemo(() => {
+    const rig = new HandRig(file, right, flat)
+    const lamp = dress(rig.root, quality)
+    lighten(rig.root, quality.light)
+    return { rig, lamp }
+  }, [file, quality, right, flat])
   // Procurar a pose custa uns milissegundos: só quando o instrumento muda.
   const base = useMemo(() => settle(rig, place(hold, scale, right), scale, right, wishes, freedom), [rig, hold, scale, right, wishes, freedom])
+  const normals = useMemo(() => Array.from({ length: FINGERS }, (_, f) => wishes.find((w) => w.finger === f)?.normal), [wishes])
   const state = useMemo(() => ({
-    shift: new Spring(), turn: new Quaternion(), tips: Array.from({ length: FINGERS }, () => new Spring()), at: { position: new Vector3(), quaternion: new Quaternion() }, seen: new Vector3(), elbow: new Vector3(), time: 0, still: calm(),
+    shift: new Spring(), turn: new Quaternion(), tips: Array.from({ length: FINGERS }, () => new Spring()), at: { position: new Vector3(), quaternion: new Quaternion() }, seen: new Vector3(), touch: new Vector3(), elbow: new Vector3(), still: calm(),
   }), [base]) // eslint-disable-line
   useEffect(() => invalidate(), [base, invalidate])
-  useFrame((_, dt) => {
+  useTick((dt, { time, live }, { camera }) => {
     const p = plan.current
     const s = state
     if (!group.current) return
-    let left = s.shift.to(p.shift, p.pace, dt)
+    // Quanto mais longe, mais depressa: um salto de oitava leva quase o mesmo tempo de um passo.
+    let left = s.shift.to(p.shift, p.pace * (1 + Math.min(1, s.shift.at.distanceTo(p.shift) / 3)), dt)
     turnTo(s.turn, p.turn, p.pace * 0.7, dt)
     left += s.turn.angleTo(p.turn)
-    s.time += dt
     s.at.position.copy(base.position).sub(p.pivot).applyQuaternion(s.turn).add(p.pivot).add(s.shift.at)
     s.at.quaternion.copy(s.turn).multiply(base.quaternion)
-    // Respiração: a mão parada nunca fica congelada.
-    if (!s.still) s.at.position.y += Math.sin(s.time * 1.7 + (right ? 1 : 0)) * 0.035 * scale
+    // Respiração: enquanto se toca, a mão nunca fica congelada.
+    if (!s.still) s.at.position.y += Math.sin(time * 1.7 + (right ? 1 : 0)) * 0.035 * scale * live
+    const world = group.current.parent!.matrixWorld
     for (let f = 0; f < FINGERS; f++) {
-      left += s.tips[f]!.to(p.tips[f]!, p.haste[f]!, dt)
-      rig.reach(f, toHand(s.tips[f]!.at, s.at, scale, right, s.seen), roll?.[f])
+      // A mola guarda a ponta em relação à mão; somar o caminho da mão devolve o ponto no instrumento.
+      const tip = s.tips[f]!
+      left += tip.to(spot.subVectors(p.tips[f]!, p.grip[f] ? s.shift.at : p.shift), p.haste[f]!, dt)
+      const at = s.touch.addVectors(tip.at, s.shift.at)
+      const normal = normals[f]
+      if (normal) ballAt(f, at, normal, scale, s.seen)
+      else s.seen.copy(at)
+      rig.reach(f, toHand(s.seen, s.at, scale, right, s.seen), roll?.[f], true, !!normal)
+      const l = lamp.at[f]!
+      const power = damp(l.w, p.light[f]!, 18, dt)
+      left += Math.abs(power - p.light[f]!) * 0.1
+      if (power > 0.004) spot.copy(at).applyMatrix4(world).applyMatrix4(camera.matrixWorldInverse)
+      l.set(spot.x, spot.y, spot.z, power)
     }
-    s.elbow.copy(elbow).applyQuaternion(s.at.quaternion.clone().invert())
+    if (p.light.some(Boolean)) lamp.tint.copy(p.tint)
+    s.elbow.copy(elbow).applyQuaternion(turned.copy(s.at.quaternion).invert())
     if (right) s.elbow.x *= -1
     rig.forearm(s.elbow)
     group.current.position.copy(s.at.position)

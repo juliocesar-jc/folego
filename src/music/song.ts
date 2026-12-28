@@ -90,12 +90,12 @@ export function parseSong({ melody, harmony, ...info }: SongSource): Song {
 export const barsOf = (song: Pick<Song, 'beats' | 'beatsPerBar'>) => Math.ceil(song.beats / song.beatsPerBar - 0.01)
 
 /** Recorte de compassos, com o tempo recomeçando do zero. */
-export function sliceBars<T extends Pick<Song, 'notes' | 'chords' | 'beats' | 'beatsPerBar'>>(song: T, fromBar: number, toBar: number): T {
+export function sliceBars<T extends Pick<Song, 'notes' | 'chords' | 'beats' | 'beatsPerBar'> & { voices?: { notes: { start: number }[] }[] }>(song: T, fromBar: number, toBar: number): T {
   const from = fromBar * song.beatsPerBar
   const to = Math.min(song.beats, toBar * song.beatsPerBar)
   const cut = <N extends { start: number }>(items: N[]) =>
     items.filter((n) => n.start >= from && n.start < to).map((n) => ({ ...n, start: n.start - from }))
-  return { ...song, notes: cut(song.notes), chords: cut(song.chords), beats: to - from }
+  return { ...song, notes: cut(song.notes), chords: cut(song.chords), beats: to - from, ...(song.voices ? { voices: song.voices.map((v) => ({ ...v, notes: cut(v.notes) })) } : {}) }
 }
 
 const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']

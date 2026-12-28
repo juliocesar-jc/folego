@@ -1,16 +1,18 @@
 import { drillById, jamName, type SkillId } from '../content/lessons.ts'
 import { songById } from '../content/songs.ts'
-import type { Attempt, SongMode } from '../coach/progress.ts'
+import type { Attempt, BarMarks, SongMode } from '../coach/progress.ts'
 import type { Block } from '../coach/plan.ts'
 import { tab } from '../music/harmonica.ts'
+import type { Together } from '../music/duet.ts'
 import type { InstrumentId, Play } from '../music/instrument.ts'
 
 /** O que a pessoa vai fazer agora, sem depender de treino, lição ou música avulsa. */
 export type Task =
   | { kind: 'drill'; ref: string }
-  | { kind: 'song'; ref: string; mode: SongMode; bars?: [number, number]; record?: boolean; speed?: number }
+  | { kind: 'song'; ref: string; mode: SongMode; bars?: [number, number]; record?: boolean; speed?: number; together?: Together }
   | { kind: 'breath'; seconds: number }
-  | { kind: 'read' }
+  /** Com `notes`, a pergunta vem escrita na pauta. */
+  | { kind: 'read'; notes?: string }
   | { kind: 'tap'; ref: string }
   | { kind: 'ear' }
   | { kind: 'jam'; ref: string; seconds: number }
@@ -20,7 +22,25 @@ export interface Outcome {
   misses: string[]
   /** Trecho com mais erros, em compassos. */
   hard?: [number, number]
+  /** Acerto por compasso do que foi tocado, contando do começo do trecho. */
+  bars?: BarMarks
   recording?: Blob
+  /** Segundo da gravação em que a música começa. */
+  lead?: number
+}
+
+/** O trecho que veio no endereço, "de=6&ate=8", se existir nesta música. */
+export function partFrom(options: string, total: number): [number, number] | undefined {
+  const q = new URLSearchParams(options)
+  const [from, to] = [Number(q.get('de')), Number(q.get('ate'))]
+  return Number.isInteger(from) && Number.isInteger(to) && from >= 0 && to > from && to <= total ? [from, to] : undefined
+}
+
+/** Com quem a pessoa vai tocar, do endereço: "grupo=trio&voz=2". */
+export function togetherFrom(options: string): Together | undefined {
+  const q = new URLSearchParams(options)
+  const group = q.get('grupo')
+  return group === 'dueto' || group === 'trio' ? { trio: group === 'trio', part: q.get('voz') === '2' ? 'second' : 'melody' } : undefined
 }
 
 export const needsMic = (t: Task) => t.kind === 'drill' || t.kind === 'song'
@@ -46,10 +66,10 @@ export const MODE_NAME: Record<SongMode, string> = { learn: 'Aprender', slow: 'R
 export function taskTitle(t: Task): string {
   switch (t.kind) {
     case 'drill': return drillById(t.ref).title
-    case 'song': return `${songById(t.ref).title}, ${MODE_NAME[t.mode].toLowerCase()}`
+    case 'song': return `${songById(t.ref).title}, ${t.together?.part === 'second' ? 'segunda voz, ' : ''}${MODE_NAME[t.mode].toLowerCase()}`
     case 'tap': return `Ritmo: ${songById(t.ref).title}`
     case 'breath': return 'Respiração'
-    case 'read': return 'Ler e encontrar a nota'
+    case 'read': return t.notes ? 'Ler a nota na pauta' : 'Ler e encontrar a nota'
     case 'ear': return 'Ouvido'
     case 'jam': return jamName(t.ref)
   }
@@ -62,8 +82,10 @@ export function attemptOf(t: Task, o: Outcome, ease: number, instrument: Instrum
     case 'drill': return { ...base, kind: 'drill', ref: t.ref, skill: drillById(t.ref).skill as SkillId, partial }
     case 'song': {
       // Mais devagar que o original não vale recorde.
-      const reduced = t.bars !== undefined || (t.mode === 'play' && t.speed !== undefined && t.speed < 1) || (t.mode === 'slow' && t.speed !== undefined && t.speed < 0.6)
-      return { ...base, kind: 'song', ref: t.ref, mode: t.mode, partial: partial || reduced, ...(t.mode === 'learn' ? {} : { skill: 'ritmo' as const }) }
+      const reduced = t.bars !== undefined || t.together?.part === 'second' || (t.mode === 'play' && t.speed !== undefined && t.speed < 1) || (t.mode === 'slow' && t.speed !== undefined && t.speed < 0.6)
+      // A segunda voz do dueto é outra melodia: não pinta o mapa desta.
+      const bars = t.together?.part !== 'second' && o.bars && { ...o.bars, from: o.bars.from + (t.bars?.[0] ?? 0) }
+      return { ...base, ...(bars ? { bars } : {}), ...(t.together ? { stage: 'grupo' as const } : {}), kind: 'song', ref: t.ref, mode: t.mode, partial: partial || reduced, ...(t.mode === 'learn' ? {} : { skill: 'ritmo' as const }) }
     }
     case 'tap': return { ...base, kind: 'tap', ref: t.ref, skill: 'ritmo', partial }
     case 'jam': return { ...base, kind: 'jam', ref: t.ref }

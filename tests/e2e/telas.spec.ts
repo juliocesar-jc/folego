@@ -51,9 +51,9 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
   })
 }
 
-const TABS = ['', 'trilha', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'microfone', 'adicionar', 'adicionar/foto', 'adicionar/lote', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947', 'montar']
+const TABS = ['', 'trilha', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'microfone', 'adicionar', 'adicionar/foto', 'adicionar/lote', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947', 'montar', 'tema/blues']
 /** Telas de treino: cabem sem rolar, porque as mãos estão na gaita. */
-const STAGES = ['licao/um-furo', 'licao/dois-aspirado', 'licao/acordes-trem', 'musica/saints/learn', 'musica/susanna/slow', 'treino']
+const STAGES = ['afinador', 'metronomo', 'musica/saints/subir', 'licao/um-furo', 'licao/dois-aspirado', 'licao/acordes-trem', 'musica/saints/learn', 'musica/susanna/slow', 'treino']
 
 async function check(page: Page, name: string, path: string, stage: boolean, prefix = 'gaita') {
   await page.goto(`/#/${path}`)
@@ -74,8 +74,8 @@ async function check(page: Page, name: string, path: string, stage: boolean, pre
 
 /** Uma tela de cada tipo nos outros dois instrumentos. */
 const OTHERS = {
-  flauta: ['trilha', 'musicas', 'progresso', 'licao/f-si', 'musica/ode/learn', 'musica/ode/slow'],
-  escaleta: ['trilha', 'licao/e-cinco-notas', 'licao/e-criar', 'licao/e-tres-notas', 'musica/saints/learn', 'musica/saints/slow'],
+  flauta: ['trilha', 'tema/pauta', 'musicas', 'progresso', 'licao/f-si', 'licao/tf-pauta', 'musica/ode/learn', 'musica/ode/slow'],
+  escaleta: ['trilha', 'tema/reggae', 'licao/e-cinco-notas', 'licao/te-pauta', 'licao/e-criar', 'licao/e-tres-notas', 'musica/saints/learn', 'musica/saints/slow'],
 }
 for (const [name, [width, height]] of Object.entries(SIZES)) {
   for (const [instrument, paths] of Object.entries(OTHERS)) {

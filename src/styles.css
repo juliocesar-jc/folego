@@ -148,7 +148,7 @@ textarea { padding: 0.8rem 1rem; line-height: 1.5; resize: vertical; }
 /* Seções: um fio em cima, nada em volta */
 .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; align-content: start; justify-items: start; padding: 1.4rem 0 0.5rem; border-top: 1px solid var(--line); min-width: 0; }
 .card > * { max-width: 100%; }
-.card > :is(.harps, .chart, .calendar, .days, .song-list, .skills, .sheet-music, .recordings, .facts, details) { width: 100%; }
+.card > :is(.harps, .chart, .calendar, .days, .song-list, .skills, .sheet-music, .facts, details) { width: 100%; }
 .card.tint { padding: 1.5rem; border: 0; border-radius: var(--r-panel); background: var(--surface); }
 .problem { padding: 0.85rem 1.1rem; border-radius: var(--r); background: #ffb79a; color: #3a0f02; }
 .stars { display: inline-flex; gap: 1px; color: #ffffff4d; }
@@ -456,9 +456,6 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 620
 .sheet-note.note b { color: var(--note); }
 .key { font: 600 expanded 0.912rem var(--display); }
 .key.draw { margin-left: 0.7rem; }
-.recordings { display: grid; gap: 0.6rem; }
-.recordings li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-.recordings audio { flex: 1; min-width: 200px; height: 44px; }
 .needs ul { display: grid; gap: 0.5rem; width: 100%; }
 .needs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .staff { width: 100%; overflow-x: auto; }
@@ -696,3 +693,13 @@ table { border-collapse: collapse; }
 
 
 .placard + .card { margin-top: 1.5rem; padding-top: 0; border-top: 0; }
+
+/* Créditos: como a última página de um programa de concerto. */
+.credits { max-width: 62rem; margin-inline: auto; padding: 1.2rem 1.1rem 5rem; display: grid; gap: 2.6rem; }
+.credits section { display: grid; gap: 0.6rem; }
+.credits h2 { font: 600 expanded 1.7rem/1.15 var(--display); letter-spacing: -0.03em; }
+.credits li { display: grid; gap: 0.15rem 1.6rem; padding: 0.85rem 0; border-top: 1px solid var(--line); }
+.credits li span { color: var(--ink-2); }
+.credits li a { font-weight: 600; color: var(--ink); text-underline-offset: 0.2em; }
+.credits li small { font-size: 0.94rem; color: var(--ink-2); }
+@media (min-width: 760px) { .credits li { grid-template-columns: 15rem 1fr 17rem; align-items: baseline; } }

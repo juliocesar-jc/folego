@@ -4,13 +4,15 @@ import type { Block, Plan } from './coach/plan.ts'
 import { Icon } from './components/Icon.tsx'
 import { useRoom } from './components/room.ts'
 import { Shell } from './components/Shell.tsx'
-import { lessonById } from './content/lessons.ts'
+import { lessonById, themeById } from './content/lessons.ts'
 import { findSong } from './content/songs.ts'
 import { loadPacked } from './library/acervo.ts'
 import { artOf } from './library/artwork.ts'
 import { isPacked } from './library/pack.ts'
 import type { Song } from './music/song.ts'
 import { MicProvider } from './practice/mic.tsx'
+import { ClimbPractice } from './practice/Climb.tsx'
+import { Recital } from './recital/Recital.tsx'
 import { WatchStage } from './practice/WatchStage.tsx'
 import { pushState, sync } from './push.ts'
 import { PlayerProvider } from './player.tsx'
@@ -24,7 +26,9 @@ import { JOURNEYS } from './content/journeys.ts'
 import { JourneyPage } from './screens/JourneyPage.tsx'
 import { KnownSong } from './screens/KnownSong.tsx'
 import { LessonPage } from './screens/LessonPage.tsx'
+import { Credits } from './screens/Credits.tsx'
 import { Privacy, Terms } from './screens/Legal.tsx'
+import { Metronome } from './screens/Metronome.tsx'
 import { MicTest } from './screens/MicTest.tsx'
 import { Path } from './screens/Path.tsx'
 import { Progress } from './screens/Progress.tsx'
@@ -32,7 +36,9 @@ import { Session } from './screens/Session.tsx'
 import { SettingsScreen } from './screens/Settings.tsx'
 import { SongPage, SongPractice } from './screens/SongPage.tsx'
 import { Songs } from './screens/Songs.tsx'
+import { ThemePage } from './screens/ThemePage.tsx'
 import { Today } from './screens/Today.tsx'
+import { Tuner } from './screens/Tuner.tsx'
 import { Welcome } from './screens/Welcome.tsx'
 import { WorkoutEditor } from './screens/Workout.tsx'
 import { AccountProvider } from './store/account.tsx'
@@ -87,6 +93,8 @@ function OneSong({ id }: { id: string }) {
     return (
       <InRoom song={song}>
         {mode === 'ver' ? <WatchStage key={song.id} song={song} />
+          : mode === 'recital' ? <Recital key={song.id} song={song} />
+          : mode === 'subir' ? <ClimbPractice key={`${id}/${options}`} song={song} options={options} />
           : isMode(mode) ? <SongPractice key={`${id}/${mode}/${options}`} song={song} mode={mode} options={options} />
             : <SongPage key={song.id} song={song} />}
       </InRoom>
@@ -120,6 +128,7 @@ function useFull({ plan, workout, start, edit }: Work) {
   const { settings } = useStore()
 
   if (page === 'privacidade') return <Privacy />
+  if (page === 'creditos') return <Credits />
   if (page === 'termos') return <Terms />
   // Quem volta do login ou chega por convite precisa ver a conta antes da primeira lição.
   if (!settings.welcomed && page !== 'microfone' && page !== 'ajustes' && page !== 'amigos') return <Welcome />
@@ -127,6 +136,10 @@ function useFull({ plan, workout, start, edit }: Work) {
   if (page === 'licao') {
     const lesson = lessonById(id ?? '')
     if (lesson) return <LessonPage key={lesson.id} lesson={lesson} />
+  }
+  if (page === 'tema') {
+    const theme = themeById(id ?? '')
+    if (theme) return <ThemePage key={theme.id} theme={theme} />
   }
   if (page === 'musica' && id && (findSong(id) || isPacked(id))) return <OneSong key={id} id={id} />
   if (page === 'treino') return <Session key={plan?.key ?? 'aberto'} plan={plan?.plan ?? null} />
@@ -141,6 +154,8 @@ function useFull({ plan, workout, start, edit }: Work) {
     if (journey) return <JourneyPage key={journey.id} journey={journey} />
   }
   if (page === 'microfone') return <MicTest step={id} />
+  if (page === 'afinador') return <Tuner />
+  if (page === 'metronomo') return <Metronome />
 
   if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} />
   if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />

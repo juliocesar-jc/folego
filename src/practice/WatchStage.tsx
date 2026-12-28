@@ -3,9 +3,11 @@ import { getAudio } from '../audio/context.ts'
 import { Guide } from '../audio/guide.ts'
 import { ask } from '../coach/feedback.ts'
 import { fitOf } from '../coach/reach.ts'
+import { ALONE, Ensemble, type Company } from '../components/Ensemble.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { TabStrip } from '../components/TabStrip.tsx'
+import { companions, roundOf, secondFor } from '../music/duet.ts'
 import { voicesOf } from '../music/instrument.ts'
 import { barsOf, type Song } from '../music/song.ts'
 import { back, go } from '../router.ts'
@@ -19,9 +21,15 @@ const NOTHING: never[] = []
 /** Quanto antes da próxima nota, em tempos, as mãos começam a se ajeitar. */
 const LEAD = 0.75
 
+interface Change {
+  speed?: number
+  company?: Company
+  loop?: number | null
+}
+
 /** O app toca a música inteira no instrumento 3D, com as mãos no lugar: ver antes de fazer. */
 export function WatchStage({ song }: { song: Song }) {
-  const { instrument: inst } = useStore()
+  const { instrument: inst, settings: { mix }, set } = useStore()
   useWakeLock()
   const { arrangement } = useMemo(() => fitOf(song, inst), [song, inst])
   const { notes, beatsPerBar } = arrangement
@@ -29,7 +37,7 @@ export function WatchStage({ song }: { song: Song }) {
   const end = total * beatsPerBar
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(0.6)
-  const [band, setBand] = useState(false)
+  const [company, setCompany] = useState<Company>(ALONE)
   const [loop, setLoop] = useState<number | null>(null)
   const [index, setIndex] = useState(0)
   const [on, setOn] = useState(false)
@@ -61,13 +69,19 @@ export function WatchStage({ song }: { song: Song }) {
     setOn(sounding && at >= n.start - 0.02 && at < n.start + n.beats - Math.min(0.12, n.beats * 0.2))
   }, [notes, beatsPerBar, total, end, steady])
 
-  const start = useCallback(async (from: number, next: { speed?: number; band?: boolean; loop?: number | null } = {}) => {
+  const start = useCallback(async (from: number, next: Change = {}) => {
     const context = await getAudio()
-    guide.current ??= new Guide(context, { ...arrangement, ...(song.pulse ? { pulse: song.pulse } : {}) })
+    const who = next.company ?? company
+    if (next.company || !guide.current) {
+      guide.current?.pause()
+      const voices = companions(inst.id, 'melody', { ...arrangement, melody: arrangement.notes, second: secondFor(song, arrangement) }, who)
+      guide.current = new Guide(context, { ...arrangement, voices, ...(song.pulse ? { pulse: song.pulse } : {}) })
+    }
+    guide.current.mix(mix)
     const [a, b] = span(next.loop === undefined ? loop : next.loop)
-    guide.current.play(from >= b - 0.05 || from < a ? a : from, b, song.bpm * (next.speed ?? speed), next.band ?? band)
+    guide.current.play(from >= b - 0.05 || from < a ? a : from, b, song.bpm * (next.speed ?? speed), who.band)
     setPlaying(true)
-  }, [arrangement, song, span, loop, speed, band])
+  }, [arrangement, song, span, loop, speed, company, mix, inst])
 
   const pause = useCallback(() => {
     guide.current?.pause()
@@ -104,9 +118,13 @@ export function WatchStage({ song }: { song: Song }) {
     show(at, false)
     if (playing) void start(at)
   }
-  const change = (next: { speed?: number; band?: boolean; loop?: number | null }) => {
+  const change = (next: Change) => {
     if (next.speed !== undefined) setSpeed(next.speed)
-    if (next.band !== undefined) setBand(next.band)
+    if (next.company) {
+      setCompany(next.company)
+      // Parado, a próxima vez que tocar já monta o grupo novo.
+      if (!playing) guide.current = null
+    }
     if (next.loop !== undefined) setLoop(next.loop)
     if (next.loop != null && !playing) show(span(next.loop)[0], false)
     if (playing) void start(place(), next)
@@ -160,7 +178,10 @@ export function WatchStage({ song }: { song: Song }) {
           </div>
           <div className="transport-extra">
             <button className="chip-button" aria-pressed={loop !== null} onClick={() => change({ loop: loop === null ? Math.floor(bar / PART) : null })}><Icon name="repeat" /><span>Repetir trecho</span></button>
-            <button className="chip-button" aria-pressed={band} onClick={() => change({ band: !band })}><Icon name="jam" /><span>Acompanhamento</span></button>
+            <Ensemble
+              inst={inst.id} value={company} mix={mix} chords={arrangement.chords.length > 0} round={roundOf(song.id) !== null}
+              onChange={(next) => change({ company: next })} onMix={(next) => { set({ mix: next }); guide.current?.mix(next) }}
+            />
           </div>
         </div>
       </footer>

@@ -1,6 +1,8 @@
-import { DoubleSide, MeshBasicMaterial, Group, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, Vector3, type Object3D } from 'three'
+import { Color, DoubleSide, MeshBasicMaterial, Group, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, Vector3, Vector4, type Object3D } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { shrink } from './load.ts'
 import { clamp } from './motion.ts'
+import type { Quality } from './quality.ts'
 
 /**
  * A mão foi modelada em centímetros, com os dedos em -z, o dorso em +y e o polegar em +x: é a esquerda.
@@ -11,6 +13,14 @@ const LONG = ['index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'] as
 export const FINGERS = 5
 /** Onde fica a polpa: distância depois da última junta e abaixo do osso. */
 const PAD = [[1.5, 0.74], [1.32, 0.6], [1.5, 0.62], [1.38, 0.6], [1.22, 0.52]] as const
+/**
+ * A ponta de cada dedo como uma bola, medida na malha: centro depois da última junta e acima do osso, e raio.
+ * É ela que encosta na tecla ou no tubo, em qualquer inclinação, sem afundar.
+ */
+const BALL = [[1.29, 0.14, 1.08], [1.2, 0.34, 1.02], [1.35, 0.38, 1.08], [1.32, 0.3, 0.98], [1.2, 0.34, 0.92]] as const
+/** Centro da bola quando o dedo toca `target`, em uma superfície que olha para `normal`. */
+export const ballAt = (finger: number, target: Vector3, normal: Vector3, scale: number, out: Vector3) =>
+  out.copy(target).addScaledVector(normal, BALL[finger]![2] * scale)
 /** Fração da dobra do meio que a última junta acompanha. */
 const FOLLOW = [0.75, 0.55, 0.55, 0.55, 0.55] as const
 
@@ -41,8 +51,9 @@ export interface Bend {
   miss: number
 }
 
+const across = new Vector3()
 const basis = (at: Vector3, along: Vector3, up: Vector3, out: Matrix4) =>
-  out.makeBasis(new Vector3().crossVectors(along, up), up, along).setPosition(at)
+  out.makeBasis(across.crossVectors(along, up), up, along).setPosition(at)
 
 const [t, e1, e2, hinge, p2, p3, dir, up] = Array.from({ length: 8 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3]
 const m = new Matrix4()
@@ -112,11 +123,11 @@ export class HandRig {
     })
   }
 
-  /** Dobra um dedo até a polpa encostar no alvo, dado no espaço da mão. */
-  reach(finger: number, target: Vector3, roll = 0, write = true): Bend {
+  /** Dobra um dedo até a polpa, ou a bola da ponta, chegar ao alvo, dado no espaço da mão. */
+  reach(finger: number, target: Vector3, roll = 0, write = true, ball = false): Bend {
     const c = this.chains[finger]!
     const [a, b, last] = c.joints as [Joint, Joint, Joint]
-    const [pu, ph] = PAD[finger]!
+    const [pu, ph] = ball ? [BALL[finger]![0], -BALL[finger]![1]] : PAD[finger]!
     const follow = this.flat && finger ? 0.08 : FOLLOW[finger]!
     const [l1, l2] = c.long
     t.subVectors(target, a.at)
@@ -167,23 +178,27 @@ export class HandRig {
     dir.copy(toElbow).normalize()
     const q = this.sleeve.quaternion.setFromUnitVectors(BACK, dir)
     const angle = 2 * Math.acos(clamp(Math.abs(q.w)))
-    if (angle > limit) q.copy(new Quaternion().slerp(q, limit / angle))
+    if (angle > limit) q.copy(half.identity().slerp(q, limit / angle))
     // A pele perto da manga acompanha só uma parte, para a dobra ficar redonda.
-    m.makeRotationFromQuaternion(new Quaternion().slerp(q, 0.8))
+    m.makeRotationFromQuaternion(half.identity().slerp(q, 0.8))
     m.setPosition(this.wrist.at)
-    this.wrist.bone.matrix.copy(m).multiply(new Matrix4().makeTranslation(-this.wrist.at.x, -this.wrist.at.y, -this.wrist.at.z)).multiply(this.rest)
+    this.wrist.bone.matrix.copy(m).multiply(back.makeTranslation(-this.wrist.at.x, -this.wrist.at.y, -this.wrist.at.z)).multiply(this.rest)
   }
 }
 
 const BACK = new Vector3(0, 0, 1)
+const half = new Quaternion()
+const back = new Matrix4()
 const VEIL = new MeshBasicMaterial({ colorWrite: false, transparent: true, side: DoubleSide })
 VEIL.onBeforeCompile = (shader) => {
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vArm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArm = position.z;')
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vArm;').replace('#include <opaque_fragment>', 'if ( vArm > 0.72 ) discard;\n#include <opaque_fragment>')
 }
 
-/** Pele com luz espalhada por baixo: a passagem da luz para a sombra fica quente, em vez de cinza. */
-export function dress(source: Object3D) {
+/** Veste uma mão já montada; o arquivo lido fica intacto. Pele com luz espalhada por baixo: a passagem da luz para a sombra fica quente, em vez de cinza. */
+export function dress(hand: Object3D, { texture, rich }: Pick<Quality, 'texture' | 'rich'>) {
+  /** Luz que escapa da tecla ou do furo e pega o lado de baixo de cada dedo: ponto visto da câmera e força. */
+  const lamp = { at: Array.from({ length: FINGERS }, () => new Vector4()), tint: new Color() }
   const skin = new MeshPhysicalMaterial({ color: '#e6e2e4', roughness: 1.08, sheen: 0.14, sheenColor: '#ffb49a', sheenRoughness: 0.5, specularIntensity: 0.4 })
   const nail = new MeshPhysicalMaterial({ color: '#b07864', roughness: 0.42, clearcoat: 0.22, clearcoatRoughness: 0.28, specularIntensity: 0.6 })
   // Meia-lua clara na raiz, borda livre um tom acima e o contorno puxando para a pele: sem isso a unha parece colada.
@@ -209,18 +224,31 @@ export function dress(source: Object3D) {
   }
   const shirt = new MeshPhysicalMaterial({ color: '#ece8dd', roughness: 0.82, sheen: 0.4, sheenColor: '#ffffff', specularIntensity: 0.25 })
   const all: Record<string, MeshStandardMaterial> = { pele: skin, unha: nail, manga: cloth, punho: shirt }
-  source.traverse((o) => {
+  hand.traverse((o) => {
     if (!(o instanceof Mesh)) return
     const old = o.material as MeshStandardMaterial
     const next = all[old.name]
-    if (!next || next === old) return
+    if (!next) return
     if (old.name === 'pele') {
-      Object.assign(skin, { map: old.map, normalMap: old.normalMap, roughnessMap: old.roughnessMap, aoMap: old.aoMap })
+      const [map, normalMap, rough] = [old.map, old.normalMap, old.roughnessMap].map((t) => shrink(t, texture))
+      Object.assign(skin, { map, normalMap: rich ? normalMap : null, roughnessMap: rough, aoMap: rough })
     }
     next.name = old.name
     o.material = next
   })
+  if (!rich) for (const m of [skin, nail, cloth, shirt]) Object.assign(m, { sheen: 0, clearcoat: 0 })
   skin.onBeforeCompile = (shader) => {
+    shader.uniforms.lamp = { value: lamp.at }
+    shader.uniforms.lampTint = { value: lamp.tint }
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      uniform vec4 lamp[${FINGERS}];
+      uniform vec3 lampTint;`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      for ( int i = 0; i < ${FINGERS}; i ++ ) {
+        if ( lamp[ i ].w < 0.004 ) continue;
+        vec3 toLamp = lamp[ i ].xyz + vViewPosition;
+        // A luz vem de baixo e em volta do dedo: de cima, só os lados dele a recebem.
+        reflectedLight.directDiffuse += lampTint * diffuseColor.rgb * lamp[ i ].w * pow( 1.0 - saturate( normal.z ), 1.5 ) * exp( - dot( toLamp, toLamp ) * 5.0 );
+      }`)
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
       void directSkin( const in IncidentLight light, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial mat, inout ReflectedLight r ) {
         RE_Direct_Physical( light, p, n, v, cn, mat, r );
@@ -232,6 +260,6 @@ export function dress(source: Object3D) {
       #undef RE_Direct
       #define RE_Direct directSkin`)
   }
-  return source
+  return lamp
 }
 
