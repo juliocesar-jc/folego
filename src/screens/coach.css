@@ -5,6 +5,7 @@
 .ask-head { display: flex; align-items: center; gap: 0.9rem; }
 .ask-head h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); }
 .ask-head .hint, .ask-head h1 + .ask-new { margin-left: auto; }
+.ask-head .ask-new { display: inline-block; }
 
 .ask-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; align-self: center; }
 .ask-box .segmented { justify-self: start; }
