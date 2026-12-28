@@ -3,13 +3,16 @@ import type { InstrumentId } from '../music/instrument.ts'
 import type { Chord, Style } from '../music/song.ts'
 import { chime, hit, pluck, reedNote } from './synth.ts'
 
+/** Levadas que só a banda conhece, para tocar sem música escrita. */
+export type BandStyle = Style | 'baiao' | 'samba' | 'reggae' | 'lento' | 'balada'
+
 /** O que a banda precisa saber da música. */
 export interface Score {
   beats: number
   beatsPerBar: number
   pulse?: number
   chords: Chord[]
-  style?: Style
+  style?: BandStyle
   /** Outros instrumentos tocando junto: dueto e trio. */
   voices?: Voice[]
 }
@@ -77,7 +80,11 @@ const repeat = (cell: string, slice: number, meter: number) => {
   return cell.repeat(Math.ceil(count / cell.length)).slice(0, count)
 }
 
-const GROOVES: Record<Style, Groove> = {
+/** Levada escrita em dois tempos e repetida até encher o compasso. */
+const pairs = (meter: number, cell: (turn: number) => Move[]): Move[] =>
+  Array.from({ length: Math.ceil(meter / 2) }, (_, t) => cell(t).map((m) => ({ ...m, at: m.at + t * 2 })).filter((m) => m.at < meter - 0.01)).flat()
+
+const GROOVES: Record<BandStyle, Groove> = {
   folk: (bar, meter, compound) => {
     if (compound) return [...lilt(bar, meter), ...grid('chocalho', repeat('xoo', 0.5, meter), 0.5, 0.42)]
     if (meter === 3) return [...waltz(bar, meter), ...grid('chocalho', 'xoooxo', 0.5, 0.3)]
@@ -144,6 +151,54 @@ const GROOVES: Record<Style, Groove> = {
     ...grid('platinela', repeat(compound ? '..o..o' : '..o.', 0.5, meter), 0.5, 0.4),
   ],
   propria: (bar, meter, compound) => GROOVES.folk(bar, meter, compound),
+  // Zabumba no tempo e na última fatia dele, bacalhau respondendo por baixo, triângulo aberto no contratempo.
+  baiao: (_, meter) => pairs(meter, (t) => [
+    bass(0, 0, 0.7, 0.9), bass(0.75, 7, 0.7, 0.74), ...(t % 2 ? [bass(1.5, 0, 0.45, 0.6)] : []),
+    strum(0.5, 0.22, 0.52, true), strum(1, 0.18, 0.3), strum(1.5, 0.3, 0.56, true),
+    ...grid('zabumba', 'X..x....', 0.25, 0.5),
+    ...grid('bacalhau', '..o.x..o', 0.25, 0.3),
+    ...grid('triangulo-fechado', 'xo.oxo.o', 0.25, 0.2),
+    ...grid('triangulo', '..X...X.', 0.25, 0.22),
+  ]),
+  // O surdo pesa no segundo tempo; o violão corre um compasso reto e outro adiantado.
+  samba: (bar, meter) => pairs(meter, (t) => [
+    bass(0, 0, 0.85, 0.66), bass(1, 7, 0.85, 0.9),
+    ...((bar * Math.floor(meter / 2) + t) % 2 ? [strum(0.25, 0.3, 0.46, true), strum(0.75, 0.2, 0.5), strum(1.5, 0.35, 0.54, true)] : [strum(0, 0.3, 0.46), strum(0.75, 0.4, 0.56, true), strum(1.25, 0.2, 0.4)]),
+    ...grid('zabumba', 'o...X...', 0.25, 0.48),
+    ...grid('pandeiro', 'x..o..x.', 0.25, 0.28),
+    ...grid('platinela', 'xooxxoox', 0.25, 0.3),
+    ...grid('reco-curto', 'x.xx.x.x', 0.25, 0.14),
+  ]),
+  // O bumbo só chega no terceiro tempo, e o violão corta seco no contratempo.
+  reggae: (bar, meter, compound) => {
+    if (compound || meter !== 4) return GROOVES.folk(bar, meter, compound)
+    return [
+      ...(bar % 2 ? [bass(0, 0, 0.9, 0.95), bass(1, 4, 0.45, 0.66), bass(1.5, 7, 0.9, 0.84), bass(3, 0, 0.45, 0.7)] : [bass(0, 0, 1.3, 0.95), bass(1.5, 7, 0.45, 0.7), bass(2, 0, 1.2, 0.86), bass(3.5, 7, 0.45, 0.6)]),
+      ...[0.5, 1.5, 2.5, 3.5].map((at) => strum(at, 0.16, 0.66, true)),
+      ...grid('chimbau', 'xoxoxoxo', 0.5, 0.4, 0.14),
+      ...grid('cajon', '....X...', 0.5, 0.56),
+      ...grid('cajon-estalo', '....X...', 0.5, 0.42),
+      ...grid('conga', bar % 2 ? '......oo' : '.......o', 0.5, 0.3),
+    ]
+  },
+  // Blues lento: cada tempo se divide em três.
+  lento: (bar, meter, compound) => {
+    if (compound || meter !== 4) return GROOVES.blues(bar, meter, compound)
+    const third = 1 / 3
+    return [
+      bass(0, 0, 0.95, 0.9), bass(1, 4, 0.95, 0.7), bass(2, 7, 0.95, 0.84), bass(3, bar % 2 ? 4 : 9, 0.62, 0.7), bass(3 + 2 * third, 7, 0.3, 0.5),
+      strum(1, 0.5, 0.56), strum(1 + 2 * third, 0.3, 0.3, true), strum(3, 0.5, 0.58), strum(3 + 2 * third, 0.3, 0.32, true),
+      ...grid('chimbau', 'xooxooxooxoo', third, 0.5),
+      ...grid('cajon', 'X....oX.....', third, 0.44),
+      ...grid('cajon-estalo', '...X.....X..', third, 0.44),
+    ]
+  },
+  balada: (_, meter, compound) => [
+    ...picked(meter, compound),
+    ...grid('chimbau', repeat('xo', 0.5, meter), 0.5, 0.24),
+    ...grid('cajon', repeat('X...', 0.5, meter), 0.5, 0.3),
+    ...grid('cajon-estalo', repeat('..x.', 0.5, meter), 0.5, 0.26),
+  ],
 }
 
 /** Uma batida da banda, já com a nota decidida. */

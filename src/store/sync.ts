@@ -1,6 +1,6 @@
 import type { AccountInfo } from '../../shared/account.ts'
 import { ID_LIMIT, PUSH_LIMIT, RECORD_LIMIT, TRIP, type Change, type Kind, type SyncAnswer } from '../../shared/sync.ts'
-import { db, DEFAULTS, isSong, LOCAL_SETTINGS, TABLE_OF, type Settings } from './db.ts'
+import { db, DEFAULTS, isNote, isSong, LOCAL_SETTINGS, TABLE_OF, type Settings } from './db.ts'
 
 /** Com qual conta este aparelho está ligado e até onde já leu. */
 interface Link {
@@ -77,6 +77,7 @@ export function understood({ kind, id, data }: Change): boolean {
     case 'practice': return row.id === id && typeof row.seconds === 'number' && typeof row.day === 'string'
     case 'song': return row.id === id && (row.song === null || isSong(row.song))
     case 'workout': return row.id === id && typeof row.name === 'string' && Array.isArray(row.blocks)
+    case 'note': return row.id === id && isNote(row)
     case 'setting': {
       if (row.key !== id || !(id in DEFAULTS) || LOCAL_SETTINGS.includes(id as keyof Settings)) return false
       const usual = DEFAULTS[id as keyof Settings]

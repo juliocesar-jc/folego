@@ -53,7 +53,7 @@ for (const [name, [width, height]] of Object.entries(SIZES)) {
 
 const TABS = ['', 'trilha', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'microfone', 'adicionar', 'adicionar/foto', 'adicionar/lote', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947', 'montar', 'tema/blues']
 /** Telas de treino: cabem sem rolar, porque as mãos estão na gaita. */
-const STAGES = ['afinador', 'metronomo', 'musica/saints/subir', 'licao/um-furo', 'licao/dois-aspirado', 'licao/acordes-trem', 'musica/saints/learn', 'musica/susanna/slow', 'treino']
+const STAGES = ['afinador', 'metronomo', 'improvisar', 'laboratorio', 'musica/saints/subir', 'licao/um-furo', 'licao/dois-aspirado', 'licao/acordes-trem', 'musica/saints/learn', 'musica/susanna/slow', 'treino']
 
 async function check(page: Page, name: string, path: string, stage: boolean, prefix = 'gaita') {
   await page.goto(`/#/${path}`)
@@ -64,10 +64,12 @@ async function check(page: Page, name: string, path: string, stage: boolean, pre
   await page.screenshot({ path: `test-results/${name}-${prefix}-${path.replaceAll(/[/%]/g, '-') || 'hoje'}.png` })
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   expect(wide, path).toBeLessThanOrEqual(0)
-  if (!stage) return
+  // Em pé, a escolha do clima rola como página, com o botão de tocar em cima.
+  if (!stage || (path === 'improvisar' && await page.evaluate(() => innerHeight > innerWidth))) return
+  // Os climas de Improvisar correm de lado na tela baixa: deles, só a altura importa.
   const hidden = await page.evaluate(() => [...document.querySelectorAll('.play > *, .play button, .play h1')].filter((e) => {
     const b = e.getBoundingClientRect()
-    return b.width > 0 && !e.classList.contains('strip') && (b.top < -1 || b.bottom > innerHeight + 1 || b.left < -1 || b.right > innerWidth + 1)
+    return b.width > 0 && !e.classList.contains('strip') && (b.top < -1 || b.bottom > innerHeight + 1 || (!e.closest('.words') && (b.left < -1 || b.right > innerWidth + 1)))
   }).map((e) => `${e.className} ${e.textContent?.slice(0, 30)}`))
   expect(hidden, path).toEqual([])
 }

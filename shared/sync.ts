@@ -1,6 +1,6 @@
 /** Formato da sincronização, igual no app e no servidor. */
 
-export const KINDS = ['attempt', 'practice', 'song', 'workout', 'setting'] as const
+export const KINDS = ['attempt', 'practice', 'song', 'workout', 'setting', 'note'] as const
 export type Kind = (typeof KINDS)[number]
 
 export interface Change {

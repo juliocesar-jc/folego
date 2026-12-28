@@ -1,0 +1,20 @@
+.print-song { display: none; }
+@media print {
+  /* Página com nome: a folha de digitação usa outro formato, e as duas regras convivem no app. */
+  @page musica { size: A4; margin: 14mm 14mm 12mm; }
+  html:has(> body > .print-song), html:has(> body > .print-song) body { background: #fff !important; color: #111; color-scheme: light; }
+  body:has(> .print-song) > :not(.print-song) { display: none !important; }
+  .print-song { display: block; page: musica; color: #111; }
+  .print-song header { display: grid; grid-template-columns: 1fr auto; gap: 1mm 8mm; align-items: baseline; padding-bottom: 4mm; margin-bottom: 7mm; border-bottom: 0.6mm solid #111; }
+  .print-song h1 { grid-column: 1 / -1; font: 700 expanded 25pt/1.05 var(--display); color: #111; }
+  .print-song p { font-size: 10.5pt; color: #333; }
+  .print-staff, .print-staff > * { overflow: visible !important; }
+  /* Uma linha de música nunca se parte entre duas folhas. */
+  .print-staff svg { display: block; width: 100%; }
+  .print-staff .abcjs-lyric { font-family: var(--display); }
+  .print-song footer { display: flex; justify-content: space-between; gap: 8mm; margin-top: 6mm; break-inside: avoid; }
+  .print-song footer p { font-size: 8.5pt; }
+  .print-tab { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm 0; }
+  .print-tab li { display: flex; gap: 1mm; min-height: 12mm; padding: 2mm; border-left: 0.4mm solid #111; break-inside: avoid; }
+  .print-tab b { font: 700 13pt/1.2 var(--display); }
+}

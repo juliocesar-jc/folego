@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { isBlock } from '../coach/blocks.ts'
-import { dayKey, fromKey, weekDays, weekStart } from '../coach/days.ts'
+import { addDays, dayKey, daysBetween, fromKey, weekDays, weekStart } from '../coach/days.ts'
+import type { Note } from '../store/db.ts'
 import {
   CLOSING, dailyPlan, describeBlock, dueLesson, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Focus, type Plan,
 } from '../coach/plan.ts'
@@ -45,8 +46,26 @@ interface Props {
   onEdit: (from: { id?: string; name: string; blocks: Block[] }) => void
 }
 
+/** O recado que a pessoa deixou no treino anterior. Depois de duas semanas ele já não diz nada sobre hoje. */
+function lastNote(notes: Note[], today: string) {
+  const last = notes.filter((n) => n.text && n.id < today && n.id >= addDays(today, -14)).toSorted((a, b) => a.id.localeCompare(b.id)).at(-1)
+  if (!last) return null
+  const days = daysBetween(last.id, today)
+  return { text: last.text, when: days === 1 ? 'Ontem' : days < 7 ? DAY_LONG.format(fromKey(last.id)).replace(/^./, (c) => c.toUpperCase()) : `Há ${days} dias` }
+}
+
+/** O que se abre a qualquer hora, fora do treino montado. */
+const DOORS: { to: string; prop: PropName; name: string; text: string }[] = [
+  { to: 'improvisar', prop: 'improvisar', name: 'Improvisar', text: 'Uma banda toca e as notas que combinam acendem' },
+  { to: 'leitura', prop: 'read', name: 'À primeira vista', text: 'Uma melodia nova a cada vez, no seu nível' },
+  { to: 'laboratorio', prop: 'laboratorio', name: 'Laboratório do som', text: 'Vibrato, articulação e bend medidos ao vivo' },
+  { to: 'notas', prop: 'notas', name: 'Notas e escalas', text: 'Todas as notas do instrumento, com som e para imprimir' },
+  { to: 'afinador', prop: 'limpa', name: 'Afinador', text: 'Veja se a nota está no lugar e treine a nota longa' },
+  { to: 'metronomo', prop: 'drill', name: 'Metrônomo', text: 'De 30 a 240, com acento e subdivisão' },
+]
+
 export function Today({ onStart, onEdit }: Props) {
-  const { coach, settings, set, practice, today, instrument, workouts } = useStore()
+  const { notes, coach, settings, set, practice, today, instrument, workouts } = useStore()
   const inst = instrument.id
   const { info } = useAccount()
   const { social } = useSocial()
@@ -90,6 +109,7 @@ export function Today({ onStart, onEdit }: Props) {
         : report.learn !== null ? ['Agora, o ritmo', 'As notas estão saindo. O próximo passo é tocar com o metrônomo.']
           : ['Primeiro, as notas', 'No modo Aprender, a tablatura espera cada nota sua.']
   const team = social && teamWeek([{ week: weekStart(today), days: week.done, goal: settings.goal }, ...social.friends], weekStart(today))
+  const reminder = lastNote(notes, today)
   const paused = settings.pauses.some((p) => p.from <= today && p.to >= today)
   const total = plan.blocks.slice(past).reduce((n, b) => n + b.seconds, CLOSING)
 
@@ -117,6 +137,7 @@ export function Today({ onStart, onEdit }: Props) {
             <p>{left ? `Você parou no bloco ${past + 1} de ${plan.blocks.length}.` : doneToday ? `O treino de hoje já valeu${week.met ? ' e a meta da semana está cumprida' : ''}. O que vier agora é bônus.` : late && source.kind === 'silent' ? 'Já é tarde, então sugiro treinar sem barulho.' : greeting()}</p>
             <h1 className={title.length > 18 ? 'long' : ''}>{daily && <small>Hoje tem </small>}{title}</h1>
             <p className="why">{plan.why}</p>
+            {reminder && !left && !doneToday && <p className="last-note">{reminder.when}, você anotou: <q>{reminder.text}</q></p>}
           </header>
           <div className="opening-go">
             <button className="primary start" onClick={() => onStart(left ? null : plan)}><Icon name="play" fill />{left ? 'Continuar, faltam' : 'Começar,'} {Math.max(1, Math.round(total / 60))} min</button>
@@ -229,9 +250,10 @@ export function Today({ onStart, onEdit }: Props) {
       </div>}
 
       <section className="tools">
-        <h2>Ferramentas</h2>
-        <button className="tool-door" onClick={(e) => go('afinador', e.currentTarget)}><Prop of="limpa" size="full" /><span><strong>Afinador</strong><span>Veja se a nota está no lugar e treine a nota longa</span></span></button>
-        <button className="tool-door" onClick={(e) => go('metronomo', e.currentTarget)}><Prop of="drill" size="full" /><span><strong>Metrônomo</strong><span>De 30 a 240, com acento e subdivisão</span></span></button>
+        <h2>Tocar e explorar</h2>
+        {DOORS.map(({ to, prop, name, text }) => (
+          <button key={to} className="tool-door" onClick={(e) => go(to, e.currentTarget)}><Prop of={prop} size="full" /><span><strong>{name}</strong><span>{text}</span></span></button>
+        ))}
       </section>
 
       <section className="more">

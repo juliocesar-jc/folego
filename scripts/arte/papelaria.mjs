@@ -60,4 +60,23 @@ await draw('rotulo-disco', 900, 900, `<svg viewBox="0 0 900 900" width="900" hei
 <text x="450" y="300" text-anchor="middle" font-size="140" font-weight="900" fill="#fff3d1" style="font-stretch:80%">Fôlego</text><text x="450" y="690" text-anchor="middle" font-size="64" font-weight="700" fill="#fff3d1">33</text><path d="M130 450h170M600 450h170" stroke="#fff3d1" stroke-width="10"/></svg>`)
 
 await draw('pauta', 1500, 1300, `<div style="padding:110px 90px">${stave('G A c2|e d c2|\nA c d2|z4|\nz4|z4|]', 340)}</div>`)
+
+// Prancha dobrável: a escala da flauta germânica, furo por furo. Primeiro o polegar, depois os sete da frente.
+const HOLES = [['Dó', 'xxxxxxxx'], ['Ré', 'xxxxxxxo'], ['Mi', 'xxxxxxoo'], ['Fá', 'xxxxxooo'], ['Sol', 'xxxxoooo'], ['Lá', 'xxxooooo'], ['Si', 'xxoooooo'], ['Dó', 'xoxooooo']]
+await draw('digitacao', 2400, 1400, `<svg viewBox="0 0 2400 1400" width="2400" height="1400" style="font-family:A">
+${HOLES.map(([name, holes], i) => {
+  const x = 150 + i * 300
+  return `${[...holes].map((h, k) => `<circle cx="${x - (k ? 0 : 74)}" cy="${k ? 330 + k * 128 : 330 + 74}" r="${k ? 45 : 34}" fill="${h === 'x' ? '#0f4a4d' : 'none'}" stroke="${INK}" stroke-width="9"/>`).join('')}
+<text x="${x}" y="230" text-anchor="middle" font-size="150" font-weight="850" fill="${i === 4 ? '#c33d13' : INK}" style="font-stretch:78%">${name}</text>`
+}).join('')}</svg>`)
+
+// Mostrador do medidor: arco de escala, com a zona boa no meio.
+const at = (deg, r) => [600 + r * Math.sin(deg * Math.PI / 180), 900 - r * Math.cos(deg * Math.PI / 180)].map((v) => v.toFixed(1)).join(' ')
+const band = (a, b, r) => `M${at(a, r)}A${r} ${r} 0 0 1 ${at(b, r)}`
+await draw('mostrador', 1200, 800, `<svg viewBox="0 0 1200 800" width="1200" height="800" style="font-family:A">
+<path d="${band(-46, 46, 600)}" fill="none" stroke="${INK}" stroke-width="10"/><path d="${band(-9, 9, 570)}" fill="none" stroke="#0b7554" stroke-width="46"/>
+${Array.from({ length: 21 }, (_, i) => { const d = -45 + i * 4.5, big = i % 5 === 0; return `<path d="M${at(d, 600)}L${at(d, big ? 672 : 640)}" stroke="${INK}" stroke-width="${big ? 14 : 8}"/>` }).join('')}
+${[-50, -25, 0, 25, 50].map((n) => { const [x, y] = at(n * 0.9, 728).split(' '); return `<text x="${x}" y="${Number(y) + 22}" text-anchor="middle" font-size="78" font-weight="800" fill="${INK}" style="font-stretch:75%">${Math.abs(n)}</text>` }).join('')}
+</svg>`, '#f6e6bf')
+
 await b.close()

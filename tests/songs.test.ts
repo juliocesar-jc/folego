@@ -4,6 +4,7 @@ import { allLessonsOf, drillsOf, instrumentOfDrill, jamById, jamsOf, lessonsOf, 
 import { findSong, GOAL_SONGS, SONGS, songById } from '../src/content/songs.ts'
 import { drawAbc, toAbc } from '../src/music/abc.ts'
 import { demoOf } from '../src/music/demo.ts'
+import { majorOf, SIGNATURE } from '../src/music/harmonize.ts'
 import { HARP_KEYS } from '../src/music/harmonica.ts'
 import { buildInstrument, INSTRUMENT_IDS, range, type Instrument } from '../src/music/instrument.ts'
 import { playsOf } from '../src/music/plays.ts'
@@ -116,17 +117,41 @@ describe('trilhas', () => {
   })
 })
 
-test('o nome da nota segue o tom, igual ao da pauta', () => {
+test('o nome embaixo da nota é o mesmo que a pauta escreve', () => {
+  const ORDER = 'FCGDAEB'
+  let seen = 0
   for (const inst of [buildInstrument('flauta', gear), buildInstrument('escaleta', gear)]) for (const s of SONGS) {
     const { arrangement } = fitOf(s, inst)
-    const tonic = /K:(\S+)/.exec(toAbc(s, arrangement, inst.id) ?? '')?.[1]
-    if (!tonic || tonic === 'C') continue
-    const wrong = /^(F|.b)$/.test(tonic) ? '♯' : '♭'
-    expect(arrangement.notes.filter((n) => n.label.includes(wrong)), `${s.id} em ${tonic}, ${inst.id}`).toEqual([])
+    const abc = toAbc(s, arrangement, inst.id)
+    if (!abc) continue
+    const count = SIGNATURE[majorOf(arrangement.notes)]!
+    const key = (l: string) => (ORDER.indexOf(l) < count ? 1 : 6 - ORDER.indexOf(l) < -count ? -1 : 0)
+    const letters: string[] = []
+    for (const bar of abc.split('\n').slice(4).join(' ').split('|')) {
+      const kept = new Map<string, number>()
+      for (const [, sign, pitch] of bar.matchAll(/([_^=]?)([A-Ga-g][,']*)\d+/g)) {
+        const l = pitch![0]!.toUpperCase()
+        if (sign) kept.set(pitch!, sign === '^' ? 1 : sign === '_' ? -1 : 0)
+        letters.push(l + ['♭', '', '♯'][(kept.get(pitch!) ?? key(l)) + 1])
+      }
+    }
+    // A nota que atravessa a barra é escrita duas vezes: basta cada nome aparecer na ordem.
+    let at = 0
+    for (const n of arrangement.notes) {
+      const name = n.sub.replace(/\d/g, '')
+      while (at < letters.length && letters[at] !== name) at++
+      expect(at, `${s.id}, ${inst.id}: ${name}`).toBeLessThan(letters.length)
+      at++
+      seen++
+    }
   }
-  // O caso que apareceu: a flauta usa bemóis soltos, mas em Sol e Ré maior a nota é Fá sustenido.
-  const labels = SONGS.flatMap((s) => fitOf(s, buildInstrument('flauta', gear)).arrangement.notes.map((n) => n.label))
-  expect(labels).toContain('Fá♯')
+  expect(seen).toBeGreaterThan(5000)
+})
+
+test('a sensível do menor é sustenido, mesmo em tom de bemol', () => {
+  const line = (midi: number) => drawAbc({ notes: [{ midi, start: 0, beats: 1, label: '', sub: '', tone: 'note' }], beats: 1, beatsPerBar: 4 }, 'escaleta', midi === 66 ? 10 : 5)!.split('\n').at(-1)
+  expect(line(66)).toMatch(/^\^F4/)
+  expect(line(61)).toMatch(/^\^C4/)
 })
 
 test('a pauta escreve as doze notas em todos os tons', () => {

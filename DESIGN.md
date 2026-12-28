@@ -31,6 +31,11 @@ A parede cobre quase tudo; o destaque aparece no botão principal, no que está 
 | Ferramenta | Afinador e metrônomo são palco: o ponteiro ou o pêndulo ocupa a tela, e a nota se lê a dois metros. |
 | Cartaz do tema | A obra emoldurada na parede, com o caminho das lições abaixo. |
 | Pauta | Desenhada em claro sobre a parede, sem papel branco. |
+| Pandeiro | A roda de compassos em Improvisar: uma platinela por compasso, e só a de agora acende. É também o botão de tocar. |
+| Papel de medida | No laboratório, o som vira um traço que corre como em um registrador. A faixa verde é o alvo; verde só quando está nela. |
+| Prancha | Todas as notas do instrumento lado a lado, como em um atlas. Só a escolhida tem cor cheia. |
+| Folha impressa | Tinta escura no branco, uma página A4, sem cor de sala. Laranja e azul continuam valendo. |
+| Diário | Três palavras e uma linha. Sem nota, sem rosto e sem cobrança. |
 | Recital | O único momento em que o app apaga a luz: um foco, o instrumento e nada que aponte erro. |
 | Painel | Um tom acima da parede, canto `--r-panel`, sem borda nem sombra. O título diz como está agora. |
 | Medalha | Esmalte e metal quando ganha. Quando falta, dá para ver qual é e quanto falta. |

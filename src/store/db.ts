@@ -112,6 +112,22 @@ export const DEFAULTS: Settings = {
 /** Dependem do aparelho, então não acompanham a conta. */
 export const LOCAL_SETTINGS: (keyof Settings)[] = ['cues', 'flatHarp', 'headphones', 'lag', 'mix', 'reminder', 'stageName', 'welcomed']
 
+/** Uma anotação por dia: como foi e o que vale lembrar no próximo treino. */
+export interface Note {
+  /** O dia, como "2026-12-28". */
+  id: string
+  feel: Feel | null
+  text: string
+  updated: number
+}
+export type Feel = 'pesado' | 'no-ponto' | 'leve'
+export const FEELS: Record<Feel, string> = { pesado: 'Pesado', 'no-ponto': 'No ponto', leve: 'Leve' }
+export const NOTE_LIMIT = 280
+export const isNote = (n: unknown): n is Note => {
+  const note = n as Note
+  return /^\d{4}-\d{2}-\d{2}$/.test(note?.id) && typeof note.text === 'string' && note.text.length <= NOTE_LIMIT && (note.feel === null || Object.hasOwn(FEELS, note.feel))
+}
+
 export interface SettingRow {
   key: string
   value: unknown
@@ -126,6 +142,7 @@ export const db = new Dexie('folego') as Dexie & {
   settings: EntityTable<SettingRow, 'key'>
   songs: EntityTable<OwnSong, 'id'>
   workouts: EntityTable<Workout, 'id'>
+  notes: EntityTable<Note, 'id'>
   /** O que mudou aqui e ainda não foi para a conta. */
   pending: EntityTable<{ key: string; kind: Kind; id: string }, 'key'>
 }
@@ -138,8 +155,9 @@ db.version(1).stores({
   settings: 'key',
 })
 db.version(2).stores({ songs: 'id', workouts: 'id', pending: 'key' })
+db.version(3).stores({ notes: 'id' })
 
-export const TABLE_OF = { attempt: 'attempts', practice: 'practice', song: 'songs', workout: 'workouts', setting: 'settings' } as const
+export const TABLE_OF = { attempt: 'attempts', practice: 'practice', song: 'songs', workout: 'workouts', setting: 'settings', note: 'notes' } as const
 
 /** Grava e anota que a conta ainda não tem esta versão. */
 export async function put(kind: Kind, rows: object[]): Promise<void> {
@@ -153,12 +171,12 @@ export async function put(kind: Kind, rows: object[]): Promise<void> {
 }
 
 export async function loadAll() {
-  const [attempts, practice, saved, songs, workouts] = await Promise.all([
-    db.attempts.toArray(), db.practice.toArray(), db.settings.toArray(), db.songs.toArray(), db.workouts.toArray(),
+  const [attempts, practice, saved, songs, workouts, notes] = await Promise.all([
+    db.attempts.toArray(), db.practice.toArray(), db.settings.toArray(), db.songs.toArray(), db.workouts.toArray(), db.notes.toArray(),
   ])
   const settings = { ...DEFAULTS, ...Object.fromEntries(saved.map((s) => [s.key, s.value])) } as Settings
   return {
-    attempts, practice, settings,
+    attempts, practice, settings, notes,
     songs: songs.toSorted((a, b) => b.updated - a.updated).flatMap((s) => s.song ?? []),
     workouts: workouts.filter((w) => !w.deleted).toSorted((a, b) => b.updated - a.updated),
   }
@@ -183,6 +201,10 @@ export async function importData(file: File): Promise<number> {
   if (data.app !== 'folego' || !valid(data.attempts, 'score') || !valid(data.practice, 'seconds')) throw new Error('arquivo inválido')
   const songs = Array.isArray(data.songs) ? data.songs.filter(isSong) : []
   const workouts = Array.isArray(data.workouts) ? (data.workouts as Workout[]).filter((w) => typeof w?.id === 'string' && Array.isArray(w.blocks)) : []
+  // Uma anotação feita aqui depois do arquivo vale mais que a dele.
+  const mine = new Map((await db.notes.toArray()).map((n) => [n.id, n.updated]))
+  const notes = Array.isArray(data.notes) ? data.notes.filter(isNote).filter((n) => n.updated > (mine.get(n.id) ?? 0)) : []
+  await put('note', notes)
   await put('attempt', data.attempts)
   await put('practice', data.practice)
   await put('song', songs.map((song) => ({ id: song.id, song: { ...song, own: true }, updated: Date.now() })))

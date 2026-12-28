@@ -35,11 +35,13 @@ Para testar rápido: `escala=0.4 amostras=48 vista=perto`. Sem placa CUDA, use `
 
 | Arquivo | O que faz |
 |---|---|
-| `papelaria.mjs` | Impressos: partitura gravada pelo abcjs, tablatura, escala do metrônomo, capa e rótulo do disco |
+| `papelaria.mjs` | Impressos: partitura gravada pelo abcjs, tablatura, escala do metrônomo, mostrador do medidor, tabela de digitação, capa e rótulo do disco |
 | `medalhas.mjs` | Desenho chapado e contorno das 18 medalhas |
 | `blender/objetos/pecas.py` | Oficina: torno, recorte com chanfro, tubo, folha; madeira, latão, laca, couro, papel, vidro; estúdio e enquadramento |
 | `blender/objetos/treino.py`, `mais.py` | Um objeto por função |
 | `blender/objetos/banda.py` | Pandeiro |
+| `blender/objetos/roda.py`, `revelar-roda.mjs` | Pandeiro da tela Improvisar, em camadas: corpo e platinelas. Vai para `src/jam` |
+| `blender/objetos/estudo.py` | Amplificador, medidor e prancha de digitação |
 | `blender/objetos/palco.py`, `revelar-palco.mjs` | Metrônomo da tela Metrônomo, em três camadas: caixa, haste e peso. Vai para `src/assets/palco` |
 | `blender/objetos/fotos.py` | Fotografa os objetos |
 | `blender/objetos/medalhas.py` | Desenho vira cloisonné: filete em cada troca de cor, esmalte por dentro, latão maciço em magenta. `-off` é a peça em ardósia |
@@ -56,6 +58,7 @@ node revelar-objetos.mjs medalhas som som-off trio trio-off
 ```
 
 Cada peça tem duas fotos: ela, sem chão, e só a sombra que ela faz. A sombra entra como preto transparente, então a imagem serve a qualquer parede.
+O impresso e o objeto não podem ter o mesmo nome: os dois vão para a mesma pasta temporária, e um apaga o outro.
 Para criar um objeto: uma função que monta a peça sobre z = 0, com a frente em -Y, e o nome dela em `OBJETOS`. Luz, lente e enquadramento são da casa; `direcao=direcao(27, 21)` é o três quartos padrão.
 
 ## Vitrine

@@ -2,7 +2,7 @@
 
 Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com outra pessoa ou outra IA, sem perder o que já foi decidido.
 
-**Onde está:** as etapas 0 a 12 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
+**Onde está:** as etapas 0 a 13 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
 
 **Leia nesta ordem:** este arquivo, [DESIGN.md](DESIGN.md) (como tem de parecer), [SPEC.md](SPEC.md) (o que foi decidido e por quê) e [README.md](README.md) (como rodar, publicar e configurar).
 
@@ -26,9 +26,15 @@ Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com out
 | O 3D não foi medido em celular. Ele tem três níveis de qualidade e desce sozinho, mas só há contagem de triângulos e texturas | `src/three/`, `tests/quality3d.test.ts` |
 | Na escaleta, a mão ainda cobre a frente da tecla branca. Quem identifica é a parte de trás acesa, com o nome | `src/three/PlayerHand.tsx`, `src/three/pose.ts` |
 | Na flauta, de cima não se vê qual dos dois furinhos ficou livre no meio furo. O anel tracejado e a legenda dizem | `src/three/`, `src/components/InstrumentView.tsx` |
-| Nos exercícios de técnica, a nota mede altura e duração, não o ritmo | `src/practice/follow.ts` |
+| O atraso entre tocar e o app perceber (33 a 100 ms com som sintético) é descontado por um valor médio. Microfone de verdade pode pedir outro | `LATENCY` em `src/practice/rhythm.ts`, `tests/bench/entrada.ts` |
 | 68 lições citam páginas da Yamaha e da Thomann que não puderam ser abertas de novo para conferir | `src/content/mais/fontes.ts` |
-| Vibrato e articulação dependem do checklist: o app não confere | `src/content/temas/` |
+| O laboratório nunca ouviu um bend de verdade: só som sintético. O alvo é o Lá em 440, e gaita com outra afinação aparece alguns centésimos fora | `src/lab/`, `tests/lab.test.ts` |
+| Três notas longas de gravações reais, sem vibrato pedido, foram lidas como vibrato lento | `src/lab/vibrato.ts` |
+| Ninguém ouviu ainda as levadas de baião, samba, reggae, blues lento e balada. O volume foi medido e está na faixa das outras | `src/audio/band.ts`, `scripts/som/medir.mjs` |
+| Improvisar sem fone não foi testado com caixa de som de verdade: a banda pode entrar no microfone | `src/jam/` |
+| "Pergunta e resposta" parou uma vez na contagem, em teste, sem causa achada. Não voltou em mais de 60 repetições | `src/jam/loop.ts` |
+| Marcas do laboratório, nível de leitura e escolhas de Improvisar ficam só no navegador: não entram na cópia nem na conta | `src/lab/marks.ts`, `src/reading/level.ts`, `src/jam/choice.ts` |
+| Na leitura no tempo, as semicolcheias do nível 5 são o ponto mais arriscado com som real | `src/reading/` |
 | Cortes, batidas e deslizes na flauta doce vêm de fontes de tin whistle | `src/content/temas/flauta.ts` |
 | Transcrição do canto: 65% a 70% de acordo com músicos treinados em 40 vozes reais. Os próprios músicos concordam entre si em 71% | `src/audio/melody.ts`, `tests/bench/vozes.ts` |
 | Vídeos conferidos por título e canal, não assistidos | A página da música deixa trocar o vídeo |
@@ -47,7 +53,6 @@ As etapas 9 a 12, que estavam aqui, foram construídas e estão descritas na [SP
 
 ### Ideias para depois do uso
 
-- Medir o ritmo também nos exercícios de técnica.
 - Base para improvisar em mais estilos, com a banda que já existe.
 - Mais autores brasileiros em domínio público, sempre com fonte conferida.
 - Mais vídeos de flauta e escaleta.
@@ -83,6 +88,10 @@ O dono recusou várias versões por parecerem amadoras. O que foi aprovado: os m
 | Cada compasso com a sua precisão | `<SongMap>` | `src/components/SongMap.tsx` |
 | Duas gravações na mesma linha do tempo | `<BeforeAfter>` | `src/components/BeforeAfter.tsx` |
 | Pauta desenhada na parede | `<Notation>` | `src/components/Notation.tsx` |
+| Como foi o dia e um recado | `<DayNote day ask>` | `src/components/DayNote.tsx` |
+| Folha de papel | Peça direto no `body` e `@page` com nome, como em `<SongPrint>` | `src/components/SongPrint.tsx` |
+| Medir uma técnica dentro de outra tela | `<TechniqueCheck kind mic inst onDone>`; nas lições, uma linha em `src/content/lab.ts` | `src/lab/TechniqueCheck.tsx` |
+| Banda sem fim | `new JamBand(...)` | `src/jam/loop.ts` |
 | Som de aviso | `cue('certo')` | `src/audio/cues.ts` |
 | Dica | `<Tip>`, nunca o atributo `title` | `src/components/Tip.tsx` |
 | Ícone de ação | `<Icon>` | `src/components/Icon.tsx` |

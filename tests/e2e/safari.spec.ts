@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { skipWelcome } from './helpers.ts'
 
 /** O motor do Safari com a tela de um iPhone. Não substitui o aparelho, mas acusa o que nem abriria nele. */
-const SCREENS = ['', 'trilha', 'tema/blues', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'musica/saints/recital', 'afinador', 'metronomo', 'adicionar', 'creditos', 'licao/um-furo']
+const SCREENS = ['', 'trilha', 'tema/blues', 'musicas', 'progresso', 'ajustes', 'musica/saints', 'musica/saints/recital', 'afinador', 'metronomo', 'improvisar', 'laboratorio', 'notas', 'leitura', 'adicionar', 'creditos', 'licao/um-furo']
 
 test('todas as telas abrem no motor do Safari, sem erro e sem sair da largura', async ({ page }) => {
   test.setTimeout(120_000)

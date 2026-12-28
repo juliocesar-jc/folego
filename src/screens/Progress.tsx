@@ -1,16 +1,19 @@
 import { Blank } from '../components/Blank.tsx'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { KIND_NAME } from '../coach/blocks.ts'
+import { DayNote } from '../components/DayNote.tsx'
+import { Sheet } from '../components/Sheet.tsx'
 import { badges } from '../coach/badges.ts'
 import { addDays, fromKey, weekStart } from '../coach/days.ts'
-import { allSkills, frequentMisses, playedOn, playerLevel, PASS, songReport, trainedDays, weeks, weekStreak, type SkillReport } from '../coach/progress.ts'
+import { allSkills, frequentMisses, playedOn, playerLevel, PASS, songReport, trainedDays, weeks, weekStreak, type Attempt, type SkillReport } from '../coach/progress.ts'
 import { Medal } from '../components/Medal.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { LineChart, type Point } from '../components/LineChart.tsx'
 import { SongCard } from '../components/SongCard.tsx'
 import { CountUp } from '../components/Party.tsx'
 import { Medals } from '../components/Medals.tsx'
-import { SKILLS } from '../content/lessons.ts'
-import { everySong } from '../content/songs.ts'
+import { drillsOf, SKILLS } from '../content/lessons.ts'
+import { everySong, findSong } from '../content/songs.ts'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
 import { go } from '../router.ts'
 import { useAccount } from '../store/account.tsx'
@@ -25,7 +28,8 @@ const MONTH = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
 const SKILL_STATE: Record<SkillReport['state'], string> = { new: 'Ainda não treinou', training: 'Em treino', mastered: 'Dominada', review: 'Hora de revisar' }
 
 export function Progress() {
-  const { attempts: every, practice, settings, today, instrument: { id: inst } } = useStore()
+  const [day, setDay] = useState<string | null>(null)
+  const { attempts: every, practice, notes, settings, today, instrument: { id: inst } } = useStore()
   const { info } = useAccount()
   // Dias e minutos somam tudo; técnica e repertório são de cada instrumento.
   const attempts = useMemo(() => every.filter((a) => playedOn(a) === inst), [every, inst])
@@ -99,10 +103,13 @@ export function Progress() {
         <ol className="calendar">
           {days.map((d) => {
             const m = Math.round(minutes.get(d) ?? 0)
+            const noted = notes.some((n) => n.id === d && (n.text || n.feel))
+            const name = `${FULL.format(fromKey(d))}: ${m ? `${m} minutos` : 'sem treino'}${noted ? ', com anotação' : ''}`
+            const face = <>{(d === days[0] || d.endsWith('-01')) && <b>{MONTH.format(fromKey(d)).replace('.', '')}</b>}{fromKey(d).getDate()}</>
             const state = trained.has(d) ? 'done' : m > 0 ? 'some' : ''
             return (
               <li key={d} className={`${state} ${d === today ? 'today-mark' : ''} ${d > today ? 'future' : ''}`} style={{ '--size': `${Math.min(1, 0.52 + m / 40)}` } as React.CSSProperties}>
-                <span role="img" aria-label={`${FULL.format(fromKey(d))}: ${m ? `${m} minutos` : 'sem treino'}`}>{(d === days[0] || d.endsWith('-01')) && <b>{MONTH.format(fromKey(d)).replace('.', '')}</b>}{fromKey(d).getDate()}</span>
+                {m || noted || d === today ? <button aria-label={name} onClick={() => setDay(d)}><span className={noted ? 'noted' : ''}>{face}</span></button> : <span role="img" aria-label={name}>{face}</span>}
               </li>
             )
           })}
@@ -151,7 +158,25 @@ export function Progress() {
         </ul>
       </section>
       <Recordings />
+      {day && <DaySheet day={day} minutes={Math.round(minutes.get(day) ?? 0)} attempts={every.filter((a) => a.day === day)} onClose={() => setDay(null)} />}
     </div>
+  )
+}
+
+const attemptName = (a: Attempt) =>
+  (a.kind === 'song' ? findSong(a.ref)?.title : a.kind === 'drill' ? drillsOf(playedOn(a)).find((d) => d.id === a.ref)?.title : undefined) ?? KIND_NAME[a.kind]
+
+/** Um dia do calendário por dentro: o que foi tocado, a melhor nota de cada coisa e a anotação. */
+function DaySheet({ day, minutes, attempts, onClose }: { day: string; minutes: number; attempts: Attempt[]; onClose: () => void }) {
+  const best = new Map<string, number | null>()
+  for (const a of attempts) best.set(attemptName(a), a.kind === 'breath' || a.kind === 'jam' ? null : Math.max(best.get(attemptName(a)) ?? 0, a.score))
+  return (
+    <Sheet title={FULL.format(fromKey(day)).replace(/^./, (c) => c.toUpperCase())} onClose={onClose}>
+      <p>{minutes ? `${minutes} ${minutes === 1 ? 'minuto' : 'minutos'} de treino.` : 'Sem treino até agora.'}</p>
+      {best.size > 0 && <ul className="day-facts">{[...best].map(([name, score]) => <li key={name}><span>{name}</span>{score !== null && <b>{score}</b>}</li>)}</ul>}
+      <DayNote day={day} ask="Como foi?" open />
+      <button className="primary" onClick={onClose}>Fechar</button>
+    </Sheet>
   )
 }
 

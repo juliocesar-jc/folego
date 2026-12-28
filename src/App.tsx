@@ -22,6 +22,10 @@ import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
 import { askCollection } from './screens/collection.ts'
 import { Friends } from './screens/Friends.tsx'
+import { Improvise } from './screens/Improvise.tsx'
+import { NoteAtlas } from './screens/NoteAtlas.tsx'
+import { SightReading } from './screens/SightReading.tsx'
+import { SoundLab } from './screens/SoundLab.tsx'
 import { JOURNEYS } from './content/journeys.ts'
 import { JourneyPage } from './screens/JourneyPage.tsx'
 import { KnownSong } from './screens/KnownSong.tsx'
@@ -156,6 +160,10 @@ function useFull({ plan, workout, start, edit }: Work) {
   if (page === 'microfone') return <MicTest step={id} />
   if (page === 'afinador') return <Tuner />
   if (page === 'metronomo') return <Metronome />
+  if (page === 'improvisar') return <Improvise />
+  if (page === 'laboratorio') return <SoundLab tab={id} />
+  if (page === 'notas') return <NoteAtlas tab={id} />
+  if (page === 'leitura') return <SightReading />
 
   if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} />
   if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />

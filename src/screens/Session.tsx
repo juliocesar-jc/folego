@@ -17,6 +17,7 @@ import { useWakeLock } from '../practice/wakelock.ts'
 import { go } from '../router.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 import { LessonFlow } from './LessonPage.tsx'
+import { DayNote } from '../components/DayNote.tsx'
 import { clock } from './Today.tsx'
 
 /** O treino inteiro, bloco por bloco, sem precisar voltar ao menu. Sem plano, continua o que parou no meio. */
@@ -68,7 +69,7 @@ export function Session({ plan: chosen }: { plan: Plan | null }) {
   return (
     <>
       {task
-        ? <Exercise key={index} task={task} header={header} nextLabel={nextLabel} onNext={next} timeLeft={timeLeft} reps={'reps' in block ? block.reps : undefined} />
+        ? <Exercise key={index} task={task} header={header} nextLabel={nextLabel} onNext={next} onSkip={() => setIndex(index + 1)} timeLeft={timeLeft} reps={'reps' in block ? block.reps : undefined} />
         : <LessonFlow key={index} lesson={lessonById('ref' in block ? block.ref : '')!} header={header} nextLabel={nextLabel} onNext={next} />}
       {asking && (
         <Sheet title="Parar por aqui?" onClose={() => setAsking(false)}>
@@ -110,6 +111,7 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
         </p>
         <ol className="punches" aria-hidden="true">{Array.from({ length: Math.max(settings.goal, week.done) }, (_, i) => <li key={i} className={i < week.done ? 'on' : ''}>{i < week.done && <Icon name="check" />}</li>)}</ol>
         {learned && <p><strong>{learned.title} entrou no seu repertório.</strong> A próxima meta é {songById(goalOf(coach)).title}.</p>}
+        <DayNote day={today} ask="Como foi?" />
         <div className="actions">
           <button className="primary" onClick={() => go('')}>Concluir</button>
           {learned && <button className="quiet" onClick={() => go(`musica/${learned.id}/recital`)}>Fazer o recital</button>}

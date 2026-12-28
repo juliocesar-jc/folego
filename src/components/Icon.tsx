@@ -34,6 +34,7 @@ import { PauseIcon } from '@phosphor-icons/react/dist/csr/Pause'
 import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple'
 import { PlayIcon } from '@phosphor-icons/react/dist/csr/Play'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
+import { PrinterIcon } from '@phosphor-icons/react/dist/csr/Printer'
 import { RepeatIcon } from '@phosphor-icons/react/dist/csr/Repeat'
 import { RewindIcon } from '@phosphor-icons/react/dist/csr/Rewind'
 import { ShuffleIcon } from '@phosphor-icons/react/dist/csr/Shuffle'
@@ -52,7 +53,7 @@ import type { Block } from '../coach/plan.ts'
 
 const GLYPHS = {
   today: HouseIcon, path: PathIcon, songs: MusicNotesIcon, progress: ChartLineUpIcon, settings: SlidersHorizontalIcon,
-  back: ArrowLeftIcon, close: XIcon, swap: ArrowsClockwiseIcon, check: CheckIcon, sound: SpeakerHighIcon, star: StarIcon, plus: PlusIcon,
+  back: ArrowLeftIcon, close: XIcon, swap: ArrowsClockwiseIcon, check: CheckIcon, sound: SpeakerHighIcon, star: StarIcon, plus: PlusIcon, print: PrinterIcon,
   up: CaretUpIcon, down: CaretDownIcon, next: CaretRightIcon, chat: ChatCircleIcon, trash: TrashIcon, play: PlayIcon, search: MagnifyingGlassIcon,
   out: ArrowSquareOutIcon, wind: WindIcon, target: TargetIcon, lesson: BookOpenTextIcon, eye: EyeIcon, tap: HandTapIcon, ear: EarIcon,
   jam: GuitarIcon, quick: LightningIcon, moon: MoonStarsIcon, edit: PencilSimpleIcon, file: FileArrowUpIcon, paste: ClipboardTextIcon,

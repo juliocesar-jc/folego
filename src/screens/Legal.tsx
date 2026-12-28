@@ -26,7 +26,7 @@ export function Privacy() {
       <h2>O que a conta guarda</h2>
       <ul>
         <li>Nome e e-mail da conta Google, para saber quem é você. A foto e as chaves de acesso do Google não são guardadas.</li>
-        <li>Resultados dos treinos, tempo praticado, ajustes e treinos montados.</li>
+        <li>Resultados dos treinos, tempo praticado, anotações do diário, ajustes e treinos montados.</li>
         <li>Músicas que você adicionou. Só a sua conta tem acesso a elas dentro do app.</li>
         <li>Um registro da sessão, para você continuar conectado por até 60 dias sem uso.</li>
       </ul>

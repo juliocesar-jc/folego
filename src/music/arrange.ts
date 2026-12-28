@@ -1,7 +1,7 @@
 import type { Voice } from './duet.ts'
 import { fingersFor } from './fingers.ts'
 import { parseTab } from './harmonica.ts'
-import { majorOf, SIGNATURE } from './harmonize.ts'
+import { flatIn, majorOf } from './harmonize.ts'
 import { playOf, spotPlay, type Instrument, type Play } from './instrument.ts'
 import { noteName } from './notes.ts'
 import type { Chord, Song, Style } from './song.ts'
@@ -97,8 +97,8 @@ export function arrange(song: Song, inst: Instrument): Arrangement {
   }
   // O nome segue o tom, como na pauta: em Ré maior é Fá♯, não Sol♭.
   if (inst.id !== 'gaita' && notes.some((n) => /[♯♭]/.test(n.label))) {
-    const count = SIGNATURE[majorOf(notes)]!
-    if (count) for (const n of notes) ({ name: n.label, letter: n.sub } = noteName(n.midi, count < 0))
+    const tonic = majorOf(notes)
+    for (const n of notes) ({ name: n.label, letter: n.sub } = noteName(n.midi, flatIn(tonic, n.midi)))
   }
   if (inst.id === 'escaleta') fingersFor(notes).forEach((finger, i) => { notes[i]!.finger = finger })
   return {

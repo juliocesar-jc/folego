@@ -12,7 +12,9 @@ if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mais
     import mais
     TODOS.update(mais.OBJETOS)
 import banda
+import estudo
 TODOS.update(banda.OBJETOS)
+TODOS.update(estudo.OBJETOS)
 
 for nome in (pecas.opcao('so') or ','.join(TODOS)).split(','):
     pecas.c.limpar()

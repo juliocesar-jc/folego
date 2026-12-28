@@ -86,6 +86,16 @@ const result = await page.evaluate(async () => {
     let bin = ''; const u = new Uint8Array(pcm.buffer); for (let j = 0; j < u.length; j += 8192) bin += String.fromCharCode(...u.subarray(j, j + 8192))
     report.wavs[`${k}-${s.id}`] = btoa(bin)
   }
+  // Os climas de Improvisar: sem melodia, então a referência é uma nota longa do instrumento no mesmo volume.
+  const { CLIMAS } = await import('/src/jam/climas.ts')
+  const tone = await felt(await render(8, (c, to) => { for (let t = 0; t < 8; t++) synth.reedNote(c, 72, { when: t, seconds: 0.95, gain: 0.2, to }) }))
+  for (const m of CLIMAS) {
+    const beat = 60 / m.bpm, long = 4 * m.beatsPerBar * beat
+    const chords = m.bars.map((name, i) => ({ name, start: i * m.beatsPerBar, beats: m.beatsPerBar }))
+    const notes = band.arrangeBand({ beats: chords.length * m.beatsPerBar, beatsPerBar: m.beatsPerBar, pulse: m.pulse, chords, style: m.style }, 0)
+    const x = await render(long, (c, to) => { for (const n of notes) if (n.at * beat < long - 0.1) band.playBand(c, n, 0.02 + n.at * beat, beat, to) })
+    report.songs.push(`clima ${m.id.padEnd(28)} banda ${((await felt(x)) - tone).toFixed(1)} dB sobre a nota, pico ${level(x).peak.toFixed(2)}, ${(notes.filter((n) => n.at * beat < long).length / (4 * m.beatsPerBar)).toFixed(1)} batidas por tempo`)
+  }
   return report
 })
 for (const n of result.notes) console.log(`${n.id}: ${n.ok} de ${n.n} notas, desvio ${n.cents.map((c) => c.toFixed(0)).join(' a ')} centésimos, volume ${n.db.join(' a ')} dB`, n.wrong.length ? JSON.stringify(n.wrong) : '')

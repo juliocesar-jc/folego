@@ -3,6 +3,8 @@ import type { Heard } from '../audio/listener.ts'
 /** Tempo entre o som sair e o app entender a nota, em segundos. */
 export const LATENCY = 0.11
 const ON_TIME = 0.22
+/** Com metrônomo rápido, a folga fixa seria quase meia batida. O app acha a entrada da nota com uns 20 ms de variação. */
+export const tightFor = (beat: number) => Math.min(ON_TIME, Math.max(0.1, beat * 0.2))
 const EARLY = 0.2
 /** Desvio, em centésimos de semitom, que ainda soa afinado. */
 const IN_TUNE = 30
@@ -20,6 +22,10 @@ interface Track extends Timed {
   first: number | null
   held: number
   other: boolean
+  /** Soou no mesmo sopro da nota igual anterior, sem separar. */
+  joined: boolean
+  /** Começo do sopro em que a nota soou. */
+  breath: number | null
   /** Quadros certos e quadros desafinados ou com vizinho junto. */
   clean: number
   rough: number
@@ -32,18 +38,28 @@ class Pass {
   private last = 0
   /** Primeira nota ainda sem resultado. */
   private open = 0
+  /** O som de agora e desde quando ele dura. */
+  private run = { midi: -1, since: 0, seen: 0 }
   readonly lag: number
 
-  constructor(notes: Timed[], lag: number) {
+  private window: number
+
+  constructor(notes: Timed[], lag: number, window: number) {
     this.lag = lag
-    this.tracks = notes.map((n) => ({ ...n, first: null, held: 0, other: false, clean: 0, rough: 0, verdict: null }))
+    this.window = window
+    this.tracks = notes.map((n) => ({ ...n, first: null, held: 0, other: false, joined: false, breath: null, clean: 0, rough: 0, verdict: null }))
   }
 
-  push(now: number, heard: Heard): void {
+  push(now: number, heard: Heard, attack: boolean): void {
     const t = now - LATENCY - this.lag
     const step = Math.min(0.1, Math.max(0, t - this.last))
     this.last = t
     const midi = 'midi' in heard ? heard.midi : null
+    if (midi !== null) {
+      // Um quadro perdido no meio da nota não é uma entrada nova.
+      if (attack || midi !== this.run.midi || t - this.run.seen > 0.05) this.run = { midi, since: t, seen: t }
+      this.run.seen = t
+    }
     for (let i = this.open; i < this.tracks.length; i++) {
       const n = this.tracks[i]!
       if (t < n.from - EARLY) break
@@ -52,7 +68,10 @@ class Pass {
       const early = before?.midi === n.midi ? 0.04 : EARLY
       if (t >= n.from - early && t <= n.to + 0.12) {
         if (midi === n.midi) {
-          n.first ??= t
+          // A entrada é quando o som começou, mesmo antes da janela: cortar no limite faria todo adiantado parecer no tempo.
+          if (before?.midi === n.midi && before.breath !== null && this.run.since <= before.breath) n.joined = true
+          else n.first ??= this.run.since
+          n.breath ??= this.run.since
           n.held += step
           if (Math.abs((heard as { cents: number }).cents) <= IN_TUNE) n.clean += step
           else n.rough += step
@@ -69,8 +88,10 @@ class Pass {
 
   private judge(n: Track): Verdict {
     if (n.first !== null && n.held >= Math.min(0.12, (n.to - n.from) * 0.3)) {
-      return Math.abs(n.first - n.from) <= ON_TIME ? 'ok' : 'off'
+      return Math.abs(n.first - n.from) <= this.window ? 'ok' : 'off'
     }
+    // Duas notas iguais num sopro só soam como uma nota longa: a altura está certa, a entrada não existiu.
+    if (n.joined && n.held >= Math.min(0.12, (n.to - n.from) * 0.3)) return 'off'
     return n.other ? 'wrong' : 'missed'
   }
 
@@ -91,7 +112,17 @@ class Pass {
 
   /** Quanto as entradas combinam com o relógio: 1 por nota exatamente no tempo. */
   get fit(): number {
-    return this.tracks.reduce((sum, n) => (n.first === null || this.judge(n) === 'missed' ? sum : sum + Math.max(0, 1 - Math.abs(n.first - n.from) / ON_TIME)), 0)
+    return this.tracks.reduce((sum, n) => (n.first === null || this.judge(n) === 'missed' ? sum : sum + Math.max(0, 1 - Math.abs(n.first - n.from) / this.window)), 0)
+  }
+
+  get joined(): number {
+    return this.tracks.filter((n) => n.joined && n.first === null).length
+  }
+
+  /** Parte das notas que entrou junto deste atraso. O atraso do aparelho é sempre o mesmo; o de quem se perde, não. */
+  get steady(): number {
+    const entries = this.tracks.filter((n) => n.first !== null)
+    return entries.length ? entries.filter((n) => Math.abs(n.first! - n.from) <= SAME).length / entries.length : 0
   }
 
   get onTime(): number {
@@ -103,6 +134,8 @@ class Pass {
 const LAG: [number, number] = [-0.06, 0.4]
 /** Com menos notas certas que isto, não dá para separar aparelho de pessoa. */
 const ENOUGH = 8
+/** Quanto a mão de uma pessoa varia em volta do mesmo atraso, em segundos. */
+const SAME = 0.1
 
 /**
  * Avalia ao vivo com o atraso já conhecido do aparelho. No fim, procura o atraso
@@ -111,21 +144,30 @@ const ENOUGH = 8
  */
 export class RhythmGrader {
   private pass: Pass
-  private frames: [number, Heard][] = []
+  private frames: [number, Heard, boolean][] = []
   private notes: Timed[]
 
-  constructor(notes: Timed[], lag = 0) {
+  private window: number
+
+  constructor(notes: Timed[], lag = 0, window = ON_TIME) {
     this.notes = notes
-    this.pass = new Pass(notes, lag)
+    this.window = window
+    this.pass = new Pass(notes, lag, window)
   }
 
-  push(now: number, heard: Heard): void {
-    this.frames.push([now, heard])
-    this.pass.push(now, heard)
+  /** `attack`: o som cresceu de novo neste quadro, mesmo sem chegar ao silêncio. */
+  push(now: number, heard: Heard, attack = false): void {
+    this.frames.push([now, heard, attack])
+    this.pass.push(now, heard, attack)
   }
 
   get verdicts(): (Verdict | null)[] {
     return this.pass.verdicts
+  }
+
+  /** Quantas notas iguais saíram emendadas na anterior. */
+  get joined(): number {
+    return this.pass.joined
   }
 
   get cleanliness(): number {
@@ -140,12 +182,13 @@ export class RhythmGrader {
   finish(): Verdict[] {
     let best = this.pass
     for (let lag = LAG[0]; lag <= LAG[1]; lag += 0.02) {
-      const pass = new Pass(this.notes, lag)
-      for (const [now, heard] of this.frames) pass.push(now, heard)
+      const pass = new Pass(this.notes, lag, this.window)
+      for (const [now, heard, attack] of this.frames) pass.push(now, heard, attack)
       // Só troca se combinar melhor de verdade, para não ficar oscilando.
       if (pass.fit > best.fit * 1.03) best = pass
     }
     // Precisa valer para a maioria das notas: acertos soltos aparecem em qualquer atraso.
+    if (best !== this.pass && best.steady <= 0.5) return this.pass.finish()
     if (best.onTime >= Math.max(ENOUGH, this.notes.length * 0.6, this.pass.onTime)) this.pass = best
     return this.pass.finish()
   }

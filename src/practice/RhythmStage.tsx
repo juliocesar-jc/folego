@@ -32,12 +32,14 @@ interface Props {
   cue?: ReactNode
   /** Recital: a plateia não aponta erro. A conta é feita, mas só aparece no fim. */
   recital?: boolean
+  /** Folga para a entrada da nota, em segundos. Sem valor, a das músicas. */
+  window?: number
   /** Desenho ao lado do instrumento. */
   side?: ReactNode
 }
 
 /** A música corre no tempo. Cada nota ganha um sinal logo depois de passar. */
-export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone, cue, side, recital = false }: Props) {
+export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone, cue, side, window, recital = false }: Props) {
   const [heard, setHeard] = useState<Heard>({ kind: 'silence' })
   const [index, setIndex] = useState(0)
   const [verdicts, setVerdicts] = useState<(Verdict | null)[]>(() => song.notes.map(() => null))
@@ -55,7 +57,7 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
   useEffect(() => {
     const beat = 60 / bpm
     const timed = notes.map((n) => ({ midi: n.midi, from: n.start * beat, to: (n.start + n.beats) * beat }))
-    const grader = new RhythmGrader(timed, delay.current.lag)
+    const grader = new RhythmGrader(timed, delay.current.lag, window)
     const conductor = new Conductor(mic.context, { ...song, pulse }, bpm, backing, song.chordShift)
     const recorder = record && typeof MediaRecorder !== 'undefined' ? new MediaRecorder(mic.input) : null
     const chunks: Blob[] = []
@@ -77,7 +79,7 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
         shown = key
         setHeard(r.heard)
       }
-      grader.push(now, r.heard)
+      grader.push(now, r.heard, r.attack)
       const current = timed.findIndex((n) => now < n.to)
       setIndex(current < 0 ? timed.length : current)
       setCount(now < 0 ? Math.ceil(-now / (beat * pulse)) : null)
@@ -95,6 +97,8 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
       const outcome: Outcome = {
         score: rhythmScore(result, level >= 2, level >= 4 ? grader.cleanliness : 1),
         misses: result.flatMap((v, i) => (v === 'wrong' || v === 'missed' ? [missOf(notes[i]!)] : [])),
+        off: result.filter((v) => v === 'off').length,
+        joined: grader.joined,
         hard: hardestBars(notes.map((n) => n.start), result, song.beatsPerBar, barsOf(song)),
         bars: markBars(notes.map((n) => n.start), result.map((v) => pointsOf(v, level >= 2)), song.beatsPerBar, barsOf(song)),
       }
@@ -108,7 +112,7 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
       conductor.stop()
       if (recorder?.state === 'recording') recorder.stop()
     }
-  }, [mic, inst, song, notes, bpm, pulse, level, backing, record])
+  }, [mic, inst, song, notes, bpm, pulse, level, backing, record, window])
 
   const now = notes[index]
   return (

@@ -10,7 +10,7 @@ import { loadPacked } from '../library/acervo.ts'
 import { isPacked } from '../library/pack.ts'
 import { buildInstrument, type Instrument, type InstrumentId } from '../music/instrument.ts'
 import type { Song } from '../music/song.ts'
-import { DEFAULTS, loadAll, put, type Settings, type Workout } from './db.ts'
+import { DEFAULTS, loadAll, put, type Note, type Settings, type Workout } from './db.ts'
 
 interface Data {
   attempts: Attempt[]
@@ -19,6 +19,8 @@ interface Data {
   /** Músicas adicionadas pela pessoa. */
   songs: Song[]
   workouts: Workout[]
+  /** Diário: no máximo uma anotação por dia. */
+  notes: Note[]
 }
 
 interface Store extends Data {
@@ -32,6 +34,8 @@ interface Store extends Data {
   removeSong: (id: string) => void
   saveWorkout: (w: Omit<Workout, 'updated'>) => void
   removeWorkout: (id: string) => void
+  /** Em branco e sem dizer como foi, a anotação some das telas. */
+  saveNote: (day: string, change: Partial<Pick<Note, 'feel' | 'text'>>) => void
   reload: () => Promise<void>
 }
 
@@ -112,7 +116,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reload().catch(() => {
       // Navegação privada pode bloquear o banco: o app funciona, mas não guarda.
       setBroken(true)
-      setData({ attempts: [], practice: [], settings: DEFAULTS, songs: [], workouts: [] })
+      setData({ attempts: [], practice: [], settings: DEFAULTS, songs: [], workouts: [], notes: [] })
     })
   }, [reload])
 
@@ -158,6 +162,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     save(put('workout', [{ id, name: '', instrument: 'gaita', blocks: [], updated: Date.now(), deleted: true }]))
   }, [save])
 
+  const notes = data?.notes
+  const saveNote = useCallback<Store['saveNote']>((day, change) => {
+    const row = { feel: null, text: '', ...notes?.find((n) => n.id === day), ...change, id: day, updated: Date.now() }
+    setData((d) => d && { ...d, notes: [...d.notes.filter((n) => n.id !== day), row] })
+    save(put('note', [row]))
+  }, [notes, save])
+
   const { instrument: kind, harp, flute, keys } = data?.settings ?? DEFAULTS
   const instrument = useMemo(() => buildInstrument(kind, { harp, flute, keys }), [kind, harp, flute, keys])
   const songs = data?.songs
@@ -165,9 +176,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useMemo(() => setOwnSongs(songs ?? []), [songs])
 
   const value = useMemo<Store | null>(() => data && {
-    ...data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout,
+    ...data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout, saveNote,
     coach: { attempts: data.attempts, practice: data.practice, today, goalSong: data.settings.goalSong, theme: data.settings.themes[instrument.id] ?? null, instrument },
-  }, [data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout])
+  }, [data, today, instrument, addAttempt, addPractice, set, reload, saveSong, removeSong, saveWorkout, removeWorkout, saveNote])
 
   if (!value) return <main className="loading" aria-busy="true"><p className="logo">Fôlego</p></main>
   return (

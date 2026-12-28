@@ -87,6 +87,16 @@ export function harmonize(song: Pick<Song, 'notes' | 'beats' | 'beatsPerBar'>): 
 /** Sustenidos (positivos) ou bemóis (negativos) da armadura de cada tom maior. */
 export const SIGNATURE = [0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5]
 
+/**
+ * Bemol ou sustenido para uma nota de fora da armadura. A sétima levantada do menor é sempre sustenido:
+ * em Sol menor é Fá sustenido, e Sol bemol diria outra coisa a quem lê. Em Dó, só o Si desce.
+ */
+export function flatIn(tonic: number, midi: number): boolean {
+  const count = SIGNATURE[tonic]!
+  const step = (((midi - tonic) % 12) + 12) % 12
+  return count < 0 ? step !== 8 : count === 0 && step === 10
+}
+
 /** O tom maior que divide a armadura com a música, na altura em que ela é tocada. */
 export function majorOf(notes: SongNote[]): number {
   const { root, minor } = findKey({ notes })

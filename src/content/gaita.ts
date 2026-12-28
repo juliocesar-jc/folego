@@ -257,7 +257,7 @@ export const HARP: Course = {
     cards: [
       { title: 'Feche bem a concha', text: 'A mão esquerda segura. A direita cobre a parte de trás, com os calcanhares das mãos juntos, até o som ficar abafado.' },
       { title: 'Abra como uma porta', text: 'Mantenha os pulsos encostados e balance só os dedos da mão direita. Devagar vira "uá, uá". Mais rápido, um tremor.', demo: '4 5 6' },
-      { title: 'O app confere a nota', text: 'O microfone verifica se a nota continua firme. O balanço das mãos é você quem julga, de ouvido.' },
+      { title: 'O app mede as ondas', text: 'Segure o 4 e balance a mão. A fita mostra cada onda, a velocidade e se elas saem iguais.' },
     ],
     checklist: ['Fechado, o som fica abafado', 'Aberto, o som fica brilhante', 'O balanço é regular'],
     exercise: { kind: 'drill', drill: 'concha' }, source: THOMANN, video: 'gaita vibrato de mãos wah wah',

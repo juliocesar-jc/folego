@@ -14,7 +14,7 @@
 .closing h1 { font-size: clamp(2.108rem, 0.992rem + 4.34vw, 4.96rem); line-height: 1.02; max-width: 9ch; }
 .closing p { max-width: 38ch; font-size: 1.2rem; }
 .closing-side { display: grid; gap: 1rem; min-width: 0; }
-.closing .photo { width: 100%; max-height: 40vh; object-fit: contain; }
+.closing .prop { width: 100%; height: auto; max-height: min(72dvh, 640px); object-fit: contain; }
 .closing .summary { display: grid; gap: 0.5rem; }
 .closing .summary li { position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 52px; padding: 0 1rem; border-radius: var(--r); overflow: clip; background: var(--surface); font-weight: 620; animation: enter 420ms calc(var(--i) * 90ms + 200ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 .closing .summary li::before { content: ''; position: absolute; z-index: -1; inset: 0; transform-origin: left; scale: var(--part) 1; background: var(--wall-top); }
@@ -579,7 +579,7 @@
 @media (prefers-reduced-motion: reduce) { .watch .say span { animation: none; } .watch .cell { transition: none; } }
 
 .team { gap: 1.25rem; justify-items: stretch; }
-@media (max-height: 480px) and (min-width: 700px) { .closing { padding-block: 1rem; } .closing h1 { font-size: 3.4rem; } .closing-text { gap: 0.7rem; } .closing .photo { max-height: 30vh; } .closing .summary li { min-height: 40px; } }
+@media (max-height: 480px) and (min-width: 700px) { .closing { padding-block: 1rem; } .closing h1 { font-size: 3.4rem; } .closing-text { gap: 0.7rem; } .closing .prop { max-height: 84dvh; } .closing .summary li { min-height: 40px; } }
 /* As estrelas acendem uma a uma, junto com o sininho de cada. */
 .score .stars .on { animation: star-in 420ms cubic-bezier(0.2, 1.6, 0.4, 1) backwards; animation-delay: 350ms; }
 .score .stars .on:nth-child(2) { animation-delay: 540ms; }

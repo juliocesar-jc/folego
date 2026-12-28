@@ -396,6 +396,23 @@ Uma etapa só está aprovada depois do seu teste com os instrumentos.
 
 **Falta conferir de verdade:** tudo isso com os seus instrumentos, o seu microfone e o seu celular.
 
+### Etapa 13: o que os outros apps ensinam
+
+Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por páginas de loja e resenhas, sem testar os apps.
+
+- **Improvisar:** onze climas (três blues, baião, choro, samba, folk, celta, dub, balada e valsa), com a banda em volta sem fim. As notas do acorde acendem no instrumento. Dá para mudar o andamento, calar um músico, gravar e ver o resumo. Em "Pergunta e resposta", o app toca uma frase e a pessoa devolve de ouvido, em oito níveis, ou responde do seu jeito.
+- **Laboratório do som:** o bend vira um traço que desce até a faixa da nota, com 20 centésimos de folga e os segundos lá dentro. O vibrato tem velocidade, profundidade e regularidade medidas. Na articulação, oito notas sobre o clique são comparadas em força, tamanho e tempo. Vinte e quatro lições de técnica passam por ele antes do exercício.
+- **Notas e escalas:** todas as notas do instrumento em uma prancha, com som, pauta e como fazer. São onze escalas, acordes ou arpejos, "Achar pelo som" e uma folha A4 para a parede.
+- **À primeira vista:** uma melodia nova a cada vez, em cinco níveis, sem pressa ou no tempo. O nível muda sozinho, e só a primeira leitura conta. Há uma frase do dia.
+- **Partitura em tom menor:** a sétima levantada sai como sustenido (Fá♯ em Sol menor), igual ao nome embaixo da nota. Antes saía como bemol.
+- **Ritmo nos exercícios de técnica:** depois que as notas saem, o exercício volta com metrônomo, de 60 a 120 bpm. Com 85 ou mais, o próximo andamento é sugerido. O treino do dia faz isso sozinho nas revisões a partir do nível 2, e no treino montado dá para escolher.
+- **Correção na conta do ritmo:** entrar ora no tempo, ora quase meio segundo depois, podia valer 100. Agora só um atraso constante, que é do aparelho, é descontado. Um sopro comprido por cima de notas repetidas também não conta mais como todas elas: o app pede para separar com a língua. A regra vale para músicas e exercícios, então notas antigas podem estar um pouco altas.
+- **Diário:** no fim do treino, "Pesado, No ponto ou Leve" e uma frase. O recado aparece em Hoje no treino seguinte, e cada dia do calendário abre com o que foi tocado. Acompanha a conta e não vai para a IA.
+- **Folha para imprimir:** a música em A4, com o furo ou o nome da nota embaixo de cada nota da pauta. Quando o ritmo não cabe em figuras simples, sai só a tablatura.
+- **Treino sem microfone:** se ele não abre no meio do treino, dá para pular o bloco. Antes, só dava para sair.
+
+**Endereços novos:** `improvisar`, `laboratorio/<aba>`, `notas/<aba>` e `leitura`. **Dados novos:** `tempo` em cada tentativa, `tempo` em cada bloco de exercício e a tabela `notes`, uma linha por dia.
+
 ## 9. Riscos
 
 | Risco | Resposta |

@@ -1,0 +1,269 @@
+/* Notas e escalas: a prancha do instrumento. A peça no alto, a coleção de notas embaixo, e uma ficha ao lado. */
+.play.atlas { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(16rem, 26rem) minmax(0, 1fr) minmax(8rem, 15rem); grid-template-areas: 'bar bar bar' 'card object staff' 'plate plate plate'; gap: clamp(0.4rem, 1.6vh, 1.1rem) clamp(0.8rem, 2vw, 2rem); }
+.atlas > .bar { grid-area: bar; }
+.atlas > .bar .chip { font-size: 1.05rem; }
+.atlas-tabs { margin-left: 0.4rem; }
+.play.atlas .bar .find[aria-pressed='true'] { background: var(--ink); color: var(--deep); opacity: 1; }
+.atlas-card { grid-area: card; position: relative; z-index: 1; display: grid; align-content: center; justify-items: start; gap: clamp(0.5rem, 1.8vh, 1.1rem); min-width: 0; }
+.atlas-object { grid-area: object; min-width: 0; }
+.atlas-staff { grid-area: staff; align-self: center; display: grid; pointer-events: none; }
+.atlas-plate { grid-area: plate; position: relative; z-index: 1; min-width: 0; }
+.atlas .big { min-height: 52px; font: 600 1.05rem/1.2 var(--display); }
+.atlas-do { display: flex; align-items: center; gap: 0.6rem; }
+.atlas-do .round { width: 52px; height: 52px; font-size: 1.15rem; }
+.atlas-do .round:disabled { opacity: 0.3; }
+.atlas-do .flip .icon { rotate: 180deg; }
+
+/* A ficha da nota */
+.note-head { display: flex; align-items: center; gap: clamp(0.8rem, 2vw, 1.6rem); }
+.note-card { display: grid; justify-items: start; gap: 0.5rem; }
+.note-name { display: flex; align-items: baseline; gap: 0.28em; font-size: clamp(4.4rem, 17vh, 10rem); }
+.note-name strong { font: 600 expanded 1em/0.9 var(--display); letter-spacing: -0.05em; }
+.note-name sup { font-size: 0.5em; vertical-align: 0.62em; line-height: 0; }
+.note-name span { font: 520 0.26em/1 var(--display); color: var(--ink-2); }
+.note-name small { font-size: 0.72em; }
+.note-tab { padding: 0.02em 0.32em; border-radius: 0.2em; font: 600 expanded clamp(1.5rem, 5vh, 2.6rem)/1.25 var(--display); color: var(--on-tone); }
+.note-tab.blow { background: var(--blow); }
+.note-tab.draw { background: var(--draw); }
+.note-how { max-width: 19rem; font-size: clamp(1.02rem, 2.4vh, 1.25rem); line-height: 1.4; color: var(--ink-2); }
+.harp-row button { min-width: 40px; padding: 0 0.2rem; font: 600 expanded 1rem var(--display); }
+/* Um traço marca a gaita que a pessoa tem nos ajustes. */
+.harp-row .own { background-image: linear-gradient(currentColor 0 0); background-size: 40% 2px; background-position: 50% 82%; background-repeat: no-repeat; }
+
+/* A pauta */
+.staffline { display: block; width: 100%; max-height: 100%; overflow: visible; color: var(--ink); }
+.staffline .lines, .staffline .ledger { fill: none; stroke: currentColor; stroke-width: 0.9; }
+.staffline .lines { stroke-opacity: 0.55; }
+.staffline .clef { fill: currentColor; fill-opacity: 0.8; }
+.head { fill: currentColor; }
+.head .stem { fill: none; stroke: currentColor; stroke-width: 1.3; }
+.head.on { color: var(--accent); }
+.head .slip { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+
+/* Escolher escala ou acorde: o título é o próprio controle */
+.scale-card { display: grid; justify-items: start; gap: 0.7rem; width: 100%; }
+.scale-ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; max-width: 100%; }
+.atlas-card .scale-ask select { width: auto; max-width: 100%; min-height: 0; padding: 0.06em 1.15em 0.1em 0; border-radius: 6px; box-shadow: none; background-color: transparent; background-position: right 0.1em center; background-size: 0.62em; font: 600 expanded clamp(1.9rem, 6.6vh, 3.5rem)/1.12 var(--display); letter-spacing: -0.035em; field-sizing: content; }
+.scale-ask select + select { font-size: clamp(1.4rem, 4.4vh, 2.3rem); }
+.atlas-card option { background: var(--wall); font: 500 1rem var(--body); }
+.atlas-card .scale-harp { width: auto; max-width: 100%; }
+.scale-about { max-width: 24rem; font-size: 1.04rem; line-height: 1.4; color: var(--ink-2); }
+.places { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.places button { min-width: 40px; padding-inline: 0.5rem; white-space: nowrap; }
+
+/* Gaita: os furos em corte */
+.harp-plate { position: relative; display: grid; grid-template-columns: 4.6rem repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)) auto repeat(4, minmax(0, 1fr)); gap: 3px; height: min(43vh, 27rem); max-width: 1180px; margin-inline: auto; }
+.harp-plate::before { content: ''; grid-area: 4 / 2 / 5 / 12; border-radius: 5px; background: #0000006b; box-shadow: inset 0 0 0 1px var(--line); }
+.hole-tag { grid-row: 4; place-self: center; padding: 0.24rem 0; font: 600 expanded clamp(1rem, 2.8vh, 1.35rem)/1.1 var(--display); z-index: 1; }
+.harp-plate .way { grid-column: 1; align-self: center; font-weight: 560; }
+.harp-plate .way.blow { grid-row: 3; color: var(--blow); }
+.harp-plate .way.draw { grid-row: 5; color: var(--draw); }
+.cell-note { --tone: var(--blow); position: relative; display: flex; align-items: center; justify-content: center; gap: 0.4em; min-width: 0; border-radius: 5px; background: color-mix(in srgb, var(--tone) 34%, var(--deep)); transition: background 120ms, opacity 160ms; }
+.cell-note.draw { --tone: var(--draw); }
+.cell-note.far { background: color-mix(in srgb, var(--tone) 15%, var(--deep)); }
+.cell-note strong { font: 600 expanded clamp(0.86rem, 2.4vh, 1.2rem)/1 var(--display); letter-spacing: -0.02em; }
+.cell-note small { font: 560 0.86rem/1 var(--display); color: var(--ink-2); }
+.cell-note.dim { opacity: 0.26; }
+.cell-note.in { background: color-mix(in srgb, var(--tone) 58%, var(--deep)); }
+.cell-note[aria-pressed='true'] { opacity: 1; background: var(--tone); color: var(--on-tone); }
+.cell-note[aria-pressed='true'] small { color: inherit; }
+@media (hover: hover) { .cell-note:hover:not([aria-pressed='true']) { background: color-mix(in srgb, var(--tone) 48%, var(--deep)); opacity: 1; } }
+
+/* Flauta: uma peça para cada nota, em fila na gaveta */
+.atlas-plate:is(.flauta, .escaleta) { margin: 0 calc(-1 * max(var(--gutter), env(safe-area-inset-right))) calc(-1 * max(1.25rem, env(safe-area-inset-bottom))) calc(-1 * max(var(--gutter), env(safe-area-inset-left))); padding-bottom: max(1rem, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--deep) 84%, transparent); box-shadow: 0 -1px 0 var(--line); }
+.flute-plate { display: flex; justify-content: safe center; gap: clamp(1px, 0.25vw, 5px); padding: 0.6rem var(--gutter) 0; overflow-x: auto; scrollbar-width: none; }
+.specimen { flex: 1 0 44px; max-width: 58px; display: grid; justify-items: center; gap: 0.3rem; padding: 0.5rem 0 0.45rem; border-radius: 8px; transition: background 120ms, opacity 160ms; }
+.specimen .pipe { height: clamp(150px, 32vh, 300px); }
+.specimen strong { font: 600 expanded 1rem/1 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
+.specimen.altered strong { color: var(--ink-2); font-size: 0.86rem; line-height: 1rem; }
+.pipe { overflow: visible; }
+.pipe .wood { fill: #efe4cc; }
+.pipe .joint { fill: none; stroke: #6d3a22; stroke-width: 3; }
+.pipe .window { fill: #2a1409; }
+.pipe circle { fill: #fffaf0; stroke: #57331f; stroke-width: 1.4; }
+.pipe .v2 { fill: #2a1409; }
+.thumb-hole circle { fill: none; stroke: #efe4cc; stroke-width: 1.5; }
+.thumb-hole.v2 circle, .thumb-hole path { fill: #efe4cc; }
+.specimen.dim { opacity: 0.22; }
+.specimen.near { opacity: 0.6; }
+.specimen[aria-pressed='true'] { opacity: 1; background: var(--note); color: var(--on-tone); }
+.specimen[aria-pressed='true'] strong { color: inherit; }
+.specimen[aria-pressed='true'] .thumb-hole circle { stroke: #2a1409; }
+.specimen[aria-pressed='true'] :is(.thumb-hole.v2 circle, .thumb-hole path) { fill: #2a1409; }
+@media (hover: hover) { .specimen:hover:not([aria-pressed='true']) { background: var(--fill); opacity: 1; } }
+
+/* Escaleta: o teclado inteiro */
+.key-plate { padding: 0.9rem var(--gutter) 0; overflow-x: auto; scrollbar-width: none; }
+.key-bed { position: relative; max-width: 1360px; margin-inline: auto; min-width: calc(var(--whites) * 42px); height: clamp(130px, 27vh, 250px); border-radius: 4px 4px 12px 12px; background: #06070f; box-shadow: 0 -6px 0 #7c1c12; }
+.ivory { position: absolute; top: 0; display: grid; justify-items: center; align-content: end; gap: 0.35rem; border-radius: 0 0 8px 8px; }
+.ivory.white { height: 100%; padding-bottom: 0.7rem; border-inline: 1.5px solid #06070f; background: linear-gradient(#d8d2c4, #f7f3e9 12%, #fffdf7 92%, #cfc8b8); color: #171b33; }
+.ivory.black { z-index: 1; height: 60%; padding-bottom: 0.6rem; background: linear-gradient(#090b12, #2c3142 86%, #10131d); color: #fff; }
+.ivory strong { font: 600 expanded 1rem/1 var(--display); letter-spacing: -0.02em; }
+.ivory.black strong { font-size: 0.72rem; }
+.ivory sup { font-size: 0.9em; line-height: 0; vertical-align: 0.3em; }
+.ivory i { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: #171b33; color: #fff; font: 640 0.95rem/1 var(--display); }
+.ivory.black i { width: 1.5em; height: 1.5em; background: #fff; color: #171b33; }
+.ivory.white.dim { background: linear-gradient(#6d7088, #888ba3); }
+.ivory.black.dim { background: #171b33; color: #ffffff80; }
+.ivory.white.in { background: linear-gradient(#d5bf87, #fae6b4 12%); }
+.ivory.black.in { background: linear-gradient(#5c4310, #94701f); }
+.ivory[aria-pressed='true'][aria-pressed] { background: linear-gradient(#d39a24, #ffc53d 14%); color: var(--on-tone); }
+.ivory:focus-visible { z-index: 2; outline: 4px solid var(--accent); outline-offset: -4px; }
+
+/* Computador: a peça ocupa a parede inteira, atrás da ficha e da pauta */
+@media (min-width: 900px) and (min-height: 600px) {
+  .atlas-object { grid-column: 1 / -1; padding-left: 21rem; padding-right: 17rem; }
+  .atlas-staff { z-index: 1; }
+}
+
+@media (max-width: 1080px) { .atlas .bar .quiet span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .atlas .bar .quiet { width: 46px; padding: 0; font-size: 1.15rem; } }
+
+@media (min-width: 900px) and (min-height: 521px) {
+  .atlas[data-of='gaita'] .note-tab { font-size: clamp(1.5rem, 4vh, 2.1rem); }
+  .atlas[data-tab='acordes'] .atlas-card { max-width: 24.5rem; }
+  .places button { padding-inline: 0.42rem; }
+  .atlas[data-tab='acordes'][data-of='gaita'] .scale-ask select { font-size: 1.8rem; }
+  .atlas:not([data-tab='notas']) .atlas-object { padding-left: 25rem; }
+  .atlas[data-of='gaita'][data-tab='notas'] .atlas-object { padding-left: 24rem; }
+}
+
+/* Celular deitado: ficha e peça de um lado, coleção do outro ou embaixo */
+@media (orientation: landscape) and (max-height: 520px) {
+  /* A linha inteira na largura da tela: na metade, as notas sumiriam. */
+  .atlas-end .result-body { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .atlas-end .staffline { width: 100%; height: 8.6rem; }
+  .atlas-end .result-text { max-width: none; justify-items: center; text-align: center; }
+  .atlas-end .choices { justify-content: center; }
+  .atlas-end .choices .hint { display: none; }
+  .play.atlas { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) 7.6rem; gap: 0.3rem 0.9rem; padding-block: 0.6rem; }
+  .atlas:not([data-tab='notas']) { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) 11.5rem !important; }
+  .atlas > .bar .chip { position: absolute; opacity: 0; pointer-events: none; }
+  .atlas-tabs { margin-left: 0; }
+  .atlas-card { gap: 0.4rem; }
+  .atlas :is(.big, .primary) { min-height: 46px; padding-inline: 1.1rem; }
+  .atlas-do .round { width: 46px; height: 46px; }
+  .note-card { gap: 0.15rem; }
+  .note-how, .scale-about { font-size: 0.95rem; line-height: 1.3; }
+  .specimen { padding: 0.25rem 0 0.35rem; }
+  .specimen .pipe { height: 31vh; }
+  .key-bed { height: 35vh; }
+  .atlas-plate:is(.flauta, .escaleta) { margin-bottom: -0.6rem; padding-bottom: 0.4rem; }
+  .atlas[data-of='gaita'] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 6.6rem minmax(0, 1.95fr) !important; grid-template-areas: 'bar bar bar' 'card staff plate' 'object object plate' !important; }
+  .atlas[data-of='gaita']:not([data-tab='notas']) { grid-template-areas: 'bar bar bar' 'card card plate' 'object object plate' !important; }
+  .atlas[data-of='gaita']:not([data-tab='notas']) .atlas-staff { display: none; }
+  .atlas[data-of='gaita'] .harp-plate { height: 100%; }
+  .harp-row button { min-width: 36px; }
+  .harp-plate { grid-template-columns: 0 repeat(10, minmax(0, 1fr)); }
+  .harp-plate .way { display: none; }
+  .cell-note, .cell-note.far { display: grid; align-content: center; justify-items: center; gap: 0.1rem; }
+  .cell-note strong { font-size: 0.92rem; }
+  .cell-note small { font-size: 0.8rem; }
+}
+
+/* Em pé */
+@media (max-width: 899px) and (orientation: portrait) {
+  .play.atlas { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) 7.2rem; grid-template-areas: 'bar bar' 'card staff' 'object object' 'plate plate'; }
+  .atlas:is([data-tab='escalas'], [data-tab='acordes']) { grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1fr) !important; grid-template-areas: 'bar' 'card' 'staff' 'object' 'plate' !important; }
+  .atlas:not([data-tab='notas']) .staffline { height: 5.2rem; }
+  .atlas[data-of='gaita']:not([data-tab='notas']) .atlas-staff { display: none; }
+  .atlas .bar { flex-wrap: wrap; gap: 0.5rem; }
+  .atlas .bar > .round { order: -5; }
+  .atlas .bar > .chip { order: -4; }
+  .atlas .bar > .grow { order: -3; }
+  .atlas .bar > .quiet { order: -2; }
+  .atlas-tabs, .harp-row { flex: 1 0 100%; margin: 0; }
+  .atlas .bar .segmented button { flex: 1; min-height: 42px; }
+  .note-name { font-size: 19vw; }
+  .atlas-card .scale-ask select, .atlas-card .scale-ask select + select { font-size: clamp(1.4rem, 7.2vw, 2.4rem); }
+  .atlas-do .round { width: 48px; height: 48px; }
+  .atlas .big, .atlas .primary { min-height: 48px; }
+  .harp-plate { grid-template-columns: 0 repeat(10, minmax(0, 1fr)); height: 20.5rem; gap: 2px; }
+  .harp-plate .way { display: none; }
+  .cell-note { display: grid; align-content: center; justify-items: center; gap: 0.1rem; }
+  .cell-note strong { font-size: 0.8rem; }
+  .cell-note small { font-size: 0.74rem; }
+  .specimen { flex-basis: 48px; }
+}
+
+/* No papel: tinta escura, sem parede. A folha mede em milímetros. */
+.print-sheet { display: none; }
+/* Páginas com nome, e regras que só valem com a folha na tela: outras telas imprimem as delas. */
+@page atlas-deitada { size: A4 landscape; margin: 0; }
+@page atlas-em-pe { size: A4 portrait; margin: 0; }
+@media print {
+  :root:has(.print-sheet), body:has(.print-sheet) { background: #fff !important; }
+  body:has(.print-sheet) > *:not(#root), body:has(.print-sheet) > #root > *:not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; --ink: #1a1416; --blow: #c9461a; --draw: #1c66b0; color: var(--ink); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .page-a4 { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 11mm 13mm; break-inside: avoid; }
+  .page-a4.wide { page: atlas-deitada; width: 297mm; height: 209.5mm; }
+  .page-a4.tall { page: atlas-em-pe; width: 210mm; height: 296.5mm; }
+  .page-a4 header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 7mm; padding-bottom: 3mm; border-bottom: 0.4mm solid var(--ink); }
+  .page-a4 h1 { font: 640 expanded 24pt/1 var(--display); letter-spacing: -0.035em; }
+  .page-a4 header p { max-width: 118mm; font-size: 8.6pt; line-height: 1.35; }
+  .page-a4 header b { font: 640 expanded 11pt/1 var(--display); letter-spacing: -0.03em; }
+  .print-sheet .head.on, .print-sheet .staffline { color: var(--ink); }
+  .print-sheet .staffline .lines { stroke-width: 0.6; stroke-opacity: 1; }
+  .print-sheet .head .stem { stroke-width: 1; }
+
+  .paper-harp { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(3, 7.7mm) 6.6mm repeat(4, 7.7mm); gap: 0.7mm; margin-top: 4mm; }
+  .paper-harp > b { grid-row: 4; display: grid; place-items: center; background: var(--ink); color: #fff; font: 640 expanded 12pt/1 var(--display); }
+  .paper-harp > div { --tone: var(--blow); display: flex; align-items: center; justify-content: center; gap: 1.6mm; border-radius: 1mm; background: color-mix(in srgb, var(--tone) 26%, #fff); }
+  .paper-harp > .draw { --tone: var(--draw); }
+  .paper-harp > .far { background: #fff; box-shadow: inset 0 0 0 0.3mm color-mix(in srgb, var(--tone) 55%, #fff); }
+  .paper-harp strong { font: 640 expanded 11pt/1 var(--display); letter-spacing: -0.02em; }
+  .paper-harp small { font: 600 8.5pt/1 var(--display); color: var(--tone); }
+  .harp-sheet .staffline { margin: 1mm 0; }
+  .under text { font: 600 8.6px var(--display); fill: var(--ink); }
+  .under .blow { fill: var(--blow); }
+  .under .draw { fill: var(--draw); }
+  .paper-row { display: grid; grid-template-columns: 1.55fr 1fr; gap: 9mm; margin-top: auto; }
+  .page-a4 table { border-collapse: collapse; width: 100%; font-size: 7.4pt; line-height: 1.22; }
+  .page-a4 caption, .page-a4 h2 { padding: 0 0 1mm; text-align: left; font: 640 expanded 10pt/1.1 var(--display); letter-spacing: -0.02em; }
+  .page-a4 thead th { font: 640 7.4pt var(--display); }
+  .page-a4 :is(td, th) { padding: 0.1mm 0.8mm; text-align: center; }
+  .page-a4 tbody th { text-align: left; font: 640 8.6pt var(--display); border-top: 0.2mm solid #0003; }
+  .page-a4 tbody td:nth-child(2) { width: 13mm; }
+  .page-a4 tbody .blow td { border-top: 0.2mm solid #0003; color: var(--blow); }
+  .page-a4 tbody .draw td { color: var(--draw); }
+  .page-a4 tbody .this > * { background: #0000000d; font-weight: 700; }
+  .paper-notes h2 + dl + h2 { margin-top: 3.4mm; }
+  .paper-notes dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6mm 4mm; font-size: 8.2pt; line-height: 1.25; }
+  .paper-notes dt { font-weight: 640; }
+  .paper-notes dd { white-space: pre-wrap; }
+  .paper-notes dd.blow { color: var(--blow); }
+  .paper-notes dd.draw { color: var(--draw); }
+
+  .paper-flutes { margin-top: 4mm; }
+  .paper-flutes + .paper-flutes { margin-top: 7mm; }
+  .paper-flutes ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-left: var(--clef); }
+  .paper-flutes li { display: grid; justify-items: center; gap: 1mm; }
+  .paper-flutes .pipe { height: 82mm; }
+  .print-sheet .pipe .wood { fill: #fff; stroke: var(--ink); stroke-width: 0.9; }
+  .print-sheet .pipe .window { fill: none; stroke: var(--ink); stroke-width: 0.9; }
+  .print-sheet .pipe .joint { stroke: var(--ink); stroke-width: 1.2; }
+  .print-sheet .pipe circle { fill: #fff; stroke: var(--ink); stroke-width: 1; }
+  .print-sheet .pipe :is(.v2, .thumb-hole.v2 circle, .thumb-hole path) { fill: var(--ink); }
+  .paper-flutes strong { font: 640 expanded 11pt/1 var(--display); letter-spacing: -0.03em; }
+  .paper-flutes small { font: 560 8pt/1 var(--display); color: #0009; }
+  .paper-flutes .altered strong { font-size: 8.4pt; line-height: 11pt; }
+  .paper-foot { margin-top: auto; padding-top: 3mm; border-top: 0.2mm solid #0004; font-size: 8.6pt; line-height: 1.4; }
+
+  .paper-keys { margin-top: 5mm; }
+  .paper-bed { position: relative; height: 71mm; margin-left: var(--clef); }
+  .paper-bed > div { position: absolute; top: 0; display: grid; align-content: end; justify-items: center; gap: 0.8mm; border: 0.35mm solid var(--ink); border-top-width: 0.6mm; padding-bottom: 2mm; }
+  .paper-bed .white { height: 100%; border-radius: 0 0 1.5mm 1.5mm; }
+  .paper-bed .black { height: 61%; background: var(--ink); color: #fff; border-radius: 0 0 1mm 1mm; }
+  .paper-bed strong { font: 640 expanded 11.5pt/1 var(--display); letter-spacing: -0.03em; }
+  .paper-bed small { font: 560 8.5pt/1 var(--display); }
+  .paper-bed .black :is(strong, small) { font: 600 5.6pt/1.05 var(--display); letter-spacing: 0; }
+  .paper-bed i { display: grid; place-items: center; width: 6.4mm; height: 6.4mm; margin-bottom: 1mm; border-radius: 50%; background: #f0b93a; font: 700 10pt/1 var(--display); }
+  .paper-chords { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5.4mm 3.4mm; margin-top: auto; }
+  .paper-chords figure { margin: 0; display: grid; justify-items: center; gap: 1mm; }
+  .paper-chords svg { width: 100%; }
+  .paper-chords rect { fill: #fff; stroke: var(--ink); stroke-width: 0.7; }
+  .paper-chords .b rect { fill: var(--ink); }
+  .paper-chords .on rect { fill: #f0b93a; }
+  .paper-chords text { font: 700 8.4px var(--display); fill: var(--ink); }
+  .paper-chords .b text { font-size: 7px; }
+  .paper-chords figcaption { font: 640 expanded 10.5pt/1 var(--display); }
+}

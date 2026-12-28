@@ -1,0 +1,212 @@
+/* Improvisar: um pandeiro sob a luz. Cada platinela é um compasso da volta, e o acorde se lê na pele. */
+.jam-room { --skin-ink: #2a1206; gap: clamp(0.4rem, 1.6vh, 1rem); }
+.jam-room::before { left: 26%; bottom: 50%; transform: translate(-50%, 50%) scale(calc(0.8 + var(--level) * 0.3)); width: 96vmax; height: 96vmax; }
+.jam-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3.4vw, 4rem); }
+.jam-room .chip { font-size: 1.05rem; }
+.jam-room .bar .quiet { padding-inline: 1.05rem; }
+.jam-room .bar .quiet:is([aria-pressed='true'], [aria-expanded='true']):is(:hover, :not(:hover)) { background: var(--ink); color: var(--deep); }
+.chip-more { color: var(--ink-2); font-weight: 500; margin-left: 0.5em; }
+.choose-say .labels { color: var(--ink); font: 600 1em/1 var(--display); white-space: nowrap; word-spacing: 0.35em; }
+
+.drum { --hit: 0; --turn: 0; --seg: calc(360deg / var(--n)); position: relative; container-type: inline-size; aspect-ratio: 1; height: min(100%, 50vw, 860px); user-select: none; }
+.drum img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drum-metal { position: absolute; inset: 0; filter: drop-shadow(0 2.4cqw 2.6cqw #0009); }
+.drum-ring { filter: brightness(0.34) saturate(0.8); }
+.drum-ring.ready { filter: brightness(1); }
+.drum-ring.lit {
+  filter: brightness(1.12);
+  mask: conic-gradient(from calc(var(--i) * var(--seg) - var(--seg) / 2), #000 var(--seg), transparent 0);
+  rotate: calc((var(--hit) * 1.1deg)); scale: calc(1 + var(--hit) * 0.018);
+}
+.drum-skin { position: absolute; inset: 0; border-radius: 50%; color: var(--skin-ink); text-align: center; scale: calc(1 + var(--hit) * 0.007); }
+.drum-skin > svg { position: absolute; inset: 0; rotate: -90deg; }
+.drum-path { fill: none; stroke: var(--skin-ink); stroke-width: 1.1; stroke-dasharray: var(--turn) 1; opacity: 0.8; }
+.drum:not([data-live='true']) .drum-path { opacity: 0; }
+.drum ol li {
+  position: absolute; left: 50%; top: 50%; display: grid; place-items: center; min-width: 9.5cqw; height: 8cqw; padding: 0 1.4cqw; border-radius: 99px;
+  font: 600 expanded 4.7cqw/1 var(--display); letter-spacing: -0.03em; white-space: nowrap;
+  translate: calc(-50% + sin(var(--i) * var(--seg)) * 32.6cqw) calc(-50% - cos(var(--i) * var(--seg)) * 32.6cqw);
+}
+.drum ol .now { background: var(--skin-ink); color: #fbeed3; scale: 1.16; }
+.drum-word { position: absolute; inset: 27% 20%; display: grid; place-content: center; justify-items: center; gap: 1.4cqw; }
+.drum-word strong { display: flex; align-items: center; gap: 0.18em; font: 640 expanded 11.6cqw/0.95 var(--display); letter-spacing: -0.045em; white-space: nowrap; }
+.drum-word.huge strong { font-size: 28cqw; }
+.drum-word.large strong { font-size: 20cqw; }
+.drum-word.medium strong { font-size: 14.6cqw; }
+.drum-word small { font: 580 4.9cqw/1.15 var(--body); white-space: nowrap; }
+.drum-word .icon { width: 0.8em; height: 0.8em; }
+button.drum-skin { cursor: pointer; }
+button.drum-skin:focus-visible { outline: 4px solid var(--focus); outline-offset: -8cqw; }
+.drum:has(button.drum-skin) { transition: scale 160ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.drum:has(button.drum-skin:active) { scale: 0.985; }
+@media (hover: hover) { .drum:has(button.drum-skin:hover) { scale: 1.012; } }
+.drum[data-tone='mine'] .drum-word strong { animation: pop 200ms; }
+
+/* Escolher */
+.choose-side { display: grid; align-content: safe center; gap: clamp(0.5rem, 2vh, 1.6rem); max-height: 100%; min-width: 0; padding: 4px; overflow-y: auto; scrollbar-width: none; }
+.words { display: flex; flex-wrap: wrap; gap: 0 clamp(0.9rem, 1.9vw, 2rem); }
+.words button { min-height: 44px; font: 600 expanded clamp(1.32rem, 2.6vw, 2.7rem)/1.12 var(--display); letter-spacing: -0.035em; color: var(--ink-2); opacity: 0.72; transition: color 120ms, opacity 120ms; }
+.words button[aria-pressed='true'] { color: var(--accent); opacity: 1; }
+@media (hover: hover) { .words button:not([aria-pressed='true']):hover { color: var(--ink); opacity: 1; } }
+.words.big button { font-size: clamp(1.8rem, 4vw, 4rem); }
+.choose-say { max-width: 40rem; font-size: clamp(1rem, 1.35vw, 1.25rem); line-height: 1.42; color: var(--ink-2); }
+.choose-say strong { color: var(--ink); font-weight: 600; }
+.choose-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.6rem; }
+.choose-row .segmented small { font-size: 0.8em; opacity: 0.75; margin-left: 0.25em; }
+.choose-row .segmented button { grid-auto-flow: column; padding-inline: 0.95rem; }
+.tempo { display: flex; align-items: center; gap: 0.5rem; }
+.tempo p { min-width: 5.6rem; text-align: center; white-space: nowrap; color: var(--ink-2); }
+.tempo strong { color: var(--ink); font: 600 expanded 1.45rem/1 var(--display); letter-spacing: -0.03em; }
+.tempo-minus { width: 0.95em; height: 2.5px; border-radius: 2px; background: currentColor; }
+.tempo .round:disabled { opacity: 0.4; }
+.steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; gap: 5px; max-width: 34rem; height: clamp(64px, 14vh, 128px); }
+.steps button { display: grid; grid-template-rows: 1fr auto; align-items: end; gap: 0.2rem; height: 100%; font: 600 expanded 1rem/1.2 var(--display); color: var(--ink-2); }
+.steps i { display: block; height: calc(22% + var(--i) * 11%); border-radius: 7px; background: var(--fill-2); transition: background 120ms; }
+.steps button[aria-pressed='true'] { color: var(--accent); }
+.steps button[aria-pressed='true'] i { background: var(--accent); }
+@media (hover: hover) { .steps button:not([aria-pressed='true']):hover i { background: var(--wash); } }
+.steps-name { font: 600 1.15rem/1.2 var(--display); }
+
+/* Tocando */
+.jam-side { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(0.4rem, 2vh, 1.4rem); height: 100%; min-width: 0; }
+.free .jam-side canvas { width: calc(100% + var(--gutter)); height: 100%; min-height: 0; margin-right: calc(-1 * var(--gutter)); }
+.free .jam-side canvas, .jam-tip { grid-area: 1 / 1; }
+.jam-tip { z-index: 2; place-self: center start; max-width: 26rem; padding: 0.7rem 1.1rem; border-radius: var(--r); background: var(--ink); color: var(--deep); font-weight: 600; }
+.rec-dot { width: 11px; height: 11px; border-radius: 50%; background: #ff5b45; }
+.band-panel { position: absolute; z-index: 6; right: max(var(--gutter), env(safe-area-inset-right)); top: 4.6rem; display: grid; gap: 0.8rem; padding: 1rem 1.2rem; border-radius: var(--r-panel); background: var(--wall-up); box-shadow: 0 1.4rem 3rem -0.6rem #000a; animation: pop 160ms; }
+.band-who { display: flex; gap: 0.5rem; }
+.band-who button { position: relative; min-height: 52px; padding: 0 1.1rem; border-radius: var(--r); background: var(--deep); font: 600 1.1rem/1 var(--display); color: var(--ink-2); }
+.band-who button[aria-pressed='true'] { background: var(--wash); color: var(--ink); }
+.band-who button[aria-pressed='false'] { text-decoration: line-through; text-decoration-thickness: 2px; }
+.band-panel .tempo { justify-content: space-between; }
+
+/* As notas no instrumento */
+.marks { position: relative; width: 100%; max-height: 52vh; margin-inline: auto; }
+.marks svg:not(.harmonica, .keyboard, .reed svg) { overflow: visible; }
+.harp-marks > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.harp-marks { width: min(100%, calc(52vh * var(--wide))); }
+.marks-body { position: absolute; left: 0; right: 0; top: var(--shift); }
+.marks .air, .key-marks .key-name { display: none; }
+.key-marks > svg:last-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile { --tone: var(--note); }
+.tile.blow { --tone: var(--blow); }
+.tile.draw { --tone: var(--draw); }
+.tile rect { fill: none; stroke: var(--tone); stroke-width: 3; stroke-opacity: 0.5; }
+.tile text { fill: var(--tone); text-anchor: middle; font-family: var(--display); font-weight: 640; font-stretch: expanded; letter-spacing: -0.03em; }
+.tile.chord rect { fill: var(--tone); stroke: none; }
+.tile.chord text { fill: var(--on-tone); }
+.tile.on rect { fill: #fff; stroke: #fff; stroke-width: 7; stroke-opacity: 1; }
+.tile.on text { fill: var(--on-tone); }
+.key-marks .tile rect { stroke: none; fill: var(--tone); }
+.key-marks .tile.on rect { fill: #fff; stroke: var(--on-tone); stroke-width: 2; }
+.key-marks circle.tile { fill: #b9801f; }
+.reeds { display: flex; justify-content: center; align-items: end; gap: clamp(2px, 0.6vw, 10px); height: clamp(9rem, 44vh, 24rem); }
+.reed { flex: 1 1 0; min-width: 0; max-width: 5rem; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 0.35rem; height: 86%; transition: height 160ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.reed strong { padding: 0.18em 0.42em; border-radius: 0.4em; font: 640 expanded clamp(0.86rem, 1.5vw, 1.4rem)/1.1 var(--display); letter-spacing: -0.03em; color: var(--note); }
+.reed svg { display: block; width: 100%; height: 100%; min-height: 0; opacity: 0.5; }
+.reed-body { fill: #e9dcc0; }
+.reed-mouth { fill: #4a2413; }
+.reed-hole { fill: none; stroke: #6b4a28; stroke-width: 1.6; }
+.reed-finger { fill: #2a1409; }
+.reed.chord { height: 100%; }
+.reed.chord svg { opacity: 1; }
+.reed.chord strong { background: var(--note); color: var(--on-tone); }
+.reed.on svg { opacity: 1; }
+.reed.on strong { background: #fff; color: var(--on-tone); }
+.reed.on .reed-body { fill: #fff; }
+
+/* Pergunta e resposta: a mesma régua dos dois lados. */
+.echo .jam-side { grid-template-rows: minmax(0, 1fr) auto auto; gap: clamp(0.3rem, 1.2vh, 1rem); }
+.talk { --p: 0; --tall: clamp(24px, 7.4vh, 54px); position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-height: 0; }
+.talk section { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.3rem; min-width: 0; min-height: 0; padding: 0.5rem 0.6rem 0.6rem; border-radius: var(--r); background: #0000002e; transition: background 200ms; }
+.talk[data-phase='ouça'] section:first-child, .talk[data-phase='toque'] section:nth-child(2) { background: var(--wall-up); }
+.talk h2 { font: 600 0.98rem/1.2 var(--display); letter-spacing: 0; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.talk ol { position: relative; min-height: 0; }
+.say-note { position: absolute; top: calc(max(0px, 100% - var(--tall)) * var(--y) / 100); height: var(--tall); padding-right: 3px; opacity: 0; transition: opacity 80ms, top 260ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.say-note.come, .say-note.ghost { opacity: 1; }
+.say-note::before { content: ''; position: absolute; inset: 0 3px 0 0; border-radius: 9px; background: var(--fill-2); }
+.say-note.open::before { background: var(--ink); }
+.say-note span { position: relative; display: grid; place-items: center; height: 100%; color: var(--deep); font: 640 expanded 1rem/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; }
+.say-note.yours.ok::before { background: var(--ok); }
+.say-note.yours:is(.wrong, .extra)::before { background: var(--wash); }
+.say-note.yours:is(.wrong, .extra) span { color: var(--ink); }
+.say-note.yours.off::before { background: color-mix(in srgb, var(--ok) 55%, var(--ink)); }
+.say-note.ghost::before { background: none; border: 2px dashed var(--ink-2); }
+.say-note.ghost.ok { opacity: 0; }
+.talk[data-long='true'] { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 1fr; }
+.echo-help { display: flex; gap: 0.6rem; }
+.talk-head { position: absolute; z-index: 1; inset-block: 0; left: calc(var(--p) * 100%); width: 3px; margin-left: -1px; border-radius: 3px; background: var(--accent); }
+.talk-say { display: flex; align-items: center; gap: 0.2rem 1.4rem; min-height: 44px; font: 560 clamp(1.02rem, 2.4vh, 1.4rem)/1.3 var(--body); }
+.talk-say .link { flex: none; font-size: 1rem; }
+
+/* Nota curta encolhe o nome em vez de cortar. */
+.say-note { container-type: size; }
+.talk .say-note span { font-size: min(var(--name, 1.7rem), 46cqw, 74cqh); }
+/* Nota curta demais para o próprio nome: ele desce para baixo dela, em tamanho que se lê. */
+@container (max-width: 25px) { .talk .say-note span { position: absolute; top: calc(100% + 2px); left: calc(50% - 1.5px); height: auto; translate: -50% 0; font-size: 0.76rem; color: var(--ink); } }
+
+/* Fim */
+.ending-side { display: grid; align-content: safe center; justify-items: start; gap: clamp(0.6rem, 2.2vh, 1.5rem); max-height: 100%; min-width: 0; padding: 4px; overflow-y: auto; scrollbar-width: none; }
+.ending-side h1 { font-size: clamp(1.7rem, 3.6vw, 3.6rem); }
+.ending-phrase { display: grid; justify-items: start; gap: 0.6rem; }
+.ending-phrase ol { display: flex; flex-wrap: wrap; gap: 5px; }
+.ending-phrase li { display: grid; place-items: center; min-width: 2.1em; padding: 0.34em 0.3em; border-radius: 9px; background: var(--note); color: var(--on-tone); font: 640 expanded clamp(1.05rem, 1.7vw, 1.6rem)/1 var(--display); letter-spacing: -0.03em; }
+.ending-phrase li.blow { background: var(--blow); }
+.ending-phrase li.draw { background: var(--draw); }
+.ending-phrase li.now { background: #fff; }
+.ending-facts { display: grid; gap: 0.35rem; font-size: clamp(1.02rem, 1.4vw, 1.3rem); color: var(--ink-2); }
+.ending-facts strong { color: var(--ink); }
+.ending-tape { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; }
+
+@media (orientation: portrait) {
+  .jam-room::before { left: 50%; bottom: 66%; }
+  .jam-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 0.9rem; }
+  .drum { height: auto; width: min(100%, 41vh); }
+  .jam-side, .choose-side, .ending-side { width: 100%; height: 100%; }
+  .choose-side, .ending-side { align-content: start; height: auto; max-height: none; overflow: visible; }
+  /* Escolher e ver o resumo rolam como página. Tocando, tudo cabe sem rolar. */
+  :is(.choosing, .ending) { height: auto; min-height: 100dvh; overflow: visible; }
+  :is(.choosing, .ending) .jam-stage { flex: none; grid-template-rows: auto auto; }
+  .choosing .drum { width: min(100%, 38vh); }
+  .ending .drum { width: min(84%, 32vh); }
+  .echo .drum { width: min(88%, 30vh); }
+  .echo .reeds { height: 19vh; }
+  .talk section { gap: 0.1rem; padding-block: 0.35rem 0.45rem; }
+  .talk { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 1fr; --tall: clamp(22px, 3.7vh, 44px); }
+  .words button { font-size: clamp(1.45rem, 6.2vw, 2.6rem); }
+  .free .jam-side canvas { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); }
+  .reeds { height: clamp(9rem, 24vh, 24rem); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .jam-room { padding-block: 0.6rem 0.7rem; }
+  .jam-stage { gap: 1.3rem; }
+  .drum { height: min(100%, 41vw); }
+  .choose-side { gap: 0.3rem; }
+  .choose-side .keep { min-height: 44px; }
+  .choose-say { font-size: 0.95rem; line-height: 1.32; }
+  .words button { font-size: 1.28rem; }
+  .jam-side { gap: 0.4rem; }
+  .words button { min-height: 40px; }
+  /* Onze climas em três linhas empurrariam o resto para fora: aqui eles correm de lado. */
+  .words:not(.big) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--gutter)); padding-right: 3rem; mask-image: linear-gradient(to left, #0000, #000 3rem); }
+  .words:not(.big) button { flex: none; }
+  .band-panel { top: 3.8rem; }
+  .talk { --tall: 38px; }
+  .talk[data-long='true'] { --tall: 27px; }
+  .talk[data-long='true'] section { padding: 0.25rem 0.5rem; }
+  .talk section { padding: 0.5rem; grid-template-rows: minmax(0, 1fr); }
+  .talk h2 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .talk-say { min-height: 40px; }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  .chip-more { display: none; }
+  .jam-room .bar .quiet { padding-inline: 0.85rem; font-size: 0.96rem; }
+  .choosing .bar > .segmented { flex: 1 0 100%; order: 5; }
+  .choosing .bar > .segmented button { flex: 1; padding-inline: 0.4rem; white-space: nowrap; }
+  .free-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .free .bar .quiet .icon { display: none; }
+  .echo-help { flex: 1 0 100%; order: 5; }
+  .echo-help .quiet { flex: 1; }
+  .talk h2 { font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .say-note, .reed { transition: none; } .band-panel, .drum[data-tone='mine'] .drum-word strong { animation: none; } .drum { transition: none !important; } }

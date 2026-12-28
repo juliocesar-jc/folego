@@ -91,7 +91,7 @@ npm run test:e2e
 - `npx playwright test --project=safari`: abre as telas no motor do Safari. Exige `npx playwright install --with-deps webkit`.
 - `npm run test:e2e`: o app no navegador, com som sintético no lugar do microfone e Google e Anthropic simulados. Exige `npx playwright install --with-deps chromium webkit`.
 
-`node tests/bench/sopro.ts` mede a flauta e a escaleta, `node tests/bench/run.ts` mede a gaita e `node tests/bench/acordes.ts` mede os acordes, em salas com ruído, microfone sem graves e furo vizinho vazando.
+`node tests/bench/sopro.ts` mede a flauta e a escaleta, `node tests/bench/run.ts` mede a gaita e `node tests/bench/acordes.ts` mede os acordes, em salas com ruído, microfone sem graves e furo vizinho vazando. `node tests/bench/entrada.ts` mede em quanto tempo o app percebe que uma nota começou, e `node tests/bench/repetida.ts`, se ele separa notas iguais seguidas.
 
 O GitHub roda tudo isso, menos as medições de `tests/bench`, a cada envio: veja `.github/workflows/testes.yml`.
 
@@ -108,6 +108,9 @@ Para continuar o projeto, comece pelo [HANDOFF.md](HANDOFF.md): o que falta, as 
 | `src/practice` | Exercícios: seguir a tablatura, ritmo e treino silencioso |
 | `src/audio` | Microfone, reconhecimento das notas, som dos instrumentos, banda e avisos |
 | `src/recital` | Recital e cartaz |
+| `src/jam` | Improvisar: banda sem fim, pergunta e resposta |
+| `src/lab` | Laboratório do som: bend, vibrato e articulação |
+| `src/atlas`, `src/reading` | Notas e escalas; leitura à primeira vista |
 | `src/music` | Notas, afinação das gaitas e estrutura das músicas |
 | `src/import`, `src/library` | Leitura de arquivos, editor, transcrição e índice de músicas |
 | `src/omr` | Leitura de partitura por foto, no próprio aparelho |

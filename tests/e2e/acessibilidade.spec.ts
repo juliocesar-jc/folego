@@ -4,7 +4,7 @@ import { micFrom, skipWelcome } from './helpers.ts'
 
 test.use({ launchOptions: micFrom('escala.wav'), viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } })
 
-const COMMON = ['', 'trilha', 'musicas', 'progresso', 'musica/saints', 'musica/saints/learn', 'musica/saints/slow', 'musica/saints/subir', 'musica/saints/recital', 'afinador', 'metronomo', 'adicionar', 'adicionar/foto', 'adicionar/lote', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947']
+const COMMON = ['', 'trilha', 'musicas', 'progresso', 'musica/saints', 'musica/saints/learn', 'musica/saints/slow', 'musica/saints/subir', 'musica/saints/recital', 'afinador', 'metronomo', 'improvisar', 'laboratorio', 'notas', 'leitura', 'adicionar', 'adicionar/foto', 'adicionar/lote', 'conhecida/Asa%20Branca/Luiz%20Gonzaga/1947']
 const SCREENS = {
   gaita: [...COMMON, 'ajustes', 'microfone', 'montar', 'privacidade', 'termos', 'creditos', 'licao/um-furo', 'tema/blues', 'treino'],
   flauta: [...COMMON, 'licao/f-si', 'licao/tf-pauta', 'tema/pauta'],

@@ -4,8 +4,9 @@ import {
 import { allSongs, everySong, songById } from '../content/songs.ts'
 import type { Instrument, InstrumentId } from '../music/instrument.ts'
 import {
-  allSkills, daysAway, nextGoal, nextInTheme, nextLesson, nextMode, songReport, trainedDays, type Attempt, type Practice, type SongMode,
+  allSkills, daysAway, nextGoal, nextInTheme, nextLesson, nextMode, playerLevel, songReport, trainedDays, type Attempt, type Practice, type SongMode,
 } from './progress.ts'
+import { dueTempo } from '../practice/tempo.ts'
 import { distance, fitOf, knownSkills } from './reach.ts'
 
 /** Só nos treinos montados pela pessoa. */
@@ -16,7 +17,8 @@ interface Custom {
 export type Block =
   | { kind: 'breath'; seconds: number }
   | { kind: 'lesson'; ref: string; seconds: number }
-  | ({ kind: 'drill'; ref: string; seconds: number; review?: boolean } & Custom)
+  /** Com `tempo`, corre com o metrônomo, em batidas por minuto. */
+  | ({ kind: 'drill'; ref: string; seconds: number; review?: boolean; tempo?: number } & Custom)
   /** `speed` é a fração do andamento original; sem ela, vale a do modo. */
   | ({ kind: 'song'; ref: string; mode: SongMode; seconds: number; speed?: number } & Custom)
   | { kind: 'read'; seconds: number }
@@ -77,7 +79,12 @@ export function reviewSkills({ attempts, today, instrument: { id } }: Context): 
 
 const songBlock = (id: string, ctx: Context) => (seconds: number): Block =>
   ({ kind: 'song', ref: id, mode: nextMode(id, ctx.attempts, ctx.instrument.id), seconds })
-const drillBlock = (id: string, review = false) => (seconds: number): Block => ({ kind: 'drill', ref: id, seconds, review })
+const drillBlock = (id: string) => (seconds: number): Block => ({ kind: 'drill', ref: id, seconds })
+/** Do nível 2 em diante, revisar o que já sai bem é tocar no tempo. */
+const reviewBlock = (id: string, { attempts, instrument }: Context) => (seconds: number): Block => {
+  const tempo = playerLevel(attempts, instrument.id) >= 2 ? dueTempo(id, attempts, instrument) : null
+  return { kind: 'drill', ref: id, seconds, review: true, ...(tempo ? { tempo } : {}) }
+}
 const breath = (seconds: number): Block => ({ kind: 'breath', seconds })
 
 /** Músicas da mais acessível para a mais exigente no instrumento em uso. */
@@ -137,7 +144,7 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
       title: 'Retomada leve', silent: false,
       why: `Faz ${away} dias desde o último treino. Hoje é curto e só com o que você já conhece.`,
       blocks: timed(Math.min(minutes, 8), [
-        [2, breath], [3, drillBlock(drillsFor(review[0]!, ctx.attempts, inst)[0]!, true)], [3, songBlock(known, ctx)],
+        [2, breath], [3, (seconds) => ({ kind: 'drill', ref: drillsFor(review[0]!, ctx.attempts, inst)[0]!, seconds, review: true })], [3, songBlock(known, ctx)],
       ]),
     }
   }
@@ -147,7 +154,7 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
   // A revisão varia do que a lição do dia já vai treinar.
   const fresh = lesson?.exercise.kind === 'drill' ? drillById(lesson.exercise.drill).skill : null
   const picks = review.filter((s) => s !== fresh).slice(0, minutes >= 20 ? 2 : 1)
-  for (const skill of picks) items.push([3 / picks.length, drillBlock(drillsFor(skill, ctx.attempts, inst)[0]!, true)])
+  for (const skill of picks) items.push([3 / picks.length, reviewBlock(drillsFor(skill, ctx.attempts, inst)[0]!, ctx)])
   const weakest = review.find((s) => !picks.includes(s)) ?? WEAK[inst]
   items.push(
     lesson
@@ -237,7 +244,11 @@ export function swapBlock(block: Block, ctx: Context): Block {
   switch (block.kind) {
     case 'song':
     case 'tap': return { ...block, ref: next(byReach(ctx), block.ref) }
-    case 'drill': return { ...block, ref: next(drillsOf(inst), block.ref) }
+    case 'drill': {
+      // O andamento era daquele exercício: o outro começa no passo da pessoa.
+      const { tempo: _, ...rest } = block
+      return { ...rest, ref: next(drillsOf(inst), block.ref) }
+    }
     case 'lesson': {
       // Troca dentro do tema de onde a lição veio. As da trilha principal só ficam nele se a pessoa o segue.
       const has = (t: Theme) => t.lessons.includes(block.ref)
@@ -258,7 +269,7 @@ export function describeBlock(b: Block): { label: string; title: string } {
   switch (b.kind) {
     case 'breath': return { label: 'Aquecimento', title: 'Respiração' }
     case 'lesson': return { label: 'Técnica', title: lessonById(b.ref)?.title ?? 'Lição' }
-    case 'drill': return { label: b.review ? 'Revisão' : 'Técnica', title: drillById(b.ref).title }
+    case 'drill': return { label: b.review ? 'Revisão' : 'Técnica', title: `${drillById(b.ref).title}${b.tempo ? `, a ${b.tempo} bpm` : ''}` }
     case 'song': return { label: `Música, ${MODE[b.mode]}`, title: songById(b.ref).title }
     case 'read': return { label: 'Leitura', title: 'Ler e encontrar a nota' }
     case 'tap': return { label: 'Ritmo', title: `Bater ${songById(b.ref).title}` }

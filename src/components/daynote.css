@@ -1,0 +1,25 @@
+.day-note { display: grid; gap: 0.7rem; justify-items: start; width: min(100%, 30rem); }
+.feel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; font-weight: 550; }
+.feel button { white-space: nowrap; }
+.day-note .field { width: 100%; }
+
+/* O recado do último treino, antes de começar o de hoje. */
+.last-note { max-width: 40ch; }
+.last-note q { font-weight: 620; quotes: '“' '”'; }
+
+/* Dia com anotação: um ponto embaixo do número. */
+.calendar button { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; color: inherit; background: none; font: inherit; border-radius: 50%; }
+.calendar .noted::after { content: ''; position: absolute; bottom: 0.45rem; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.day-facts { display: grid; gap: 0.15rem; max-height: 34dvh; overflow: auto; }
+.day-facts li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; }
+.day-facts b { font: 600 expanded 1.1rem/1.2 var(--display); }
+
+/* Celular deitado: cabe tudo, do título ao botão. As bolinhas repetem o que a frase já diz. */
+@media (max-height: 480px) and (min-width: 700px) {
+  .closing-text:has(.day-note) .punches { display: none; }
+  .closing-text:has(.day-note) p { font-size: 1.05rem; }
+  .closing:has(.day-note) h1 { font-size: 2.6rem; }
+  .day-note { gap: 0.4rem; }
+  .day-note .field { gap: 0.15rem; }
+}

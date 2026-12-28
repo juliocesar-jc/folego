@@ -29,6 +29,8 @@ const SHOTS: [name: string, path: string, instrument: string, size: { width: num
   ['programa-celular', 'musica/ode/recital', 'flauta', PHONE],
   ['progresso-celular', 'progresso', 'gaita', PHONE],
   ['ajustes-computador', 'ajustes', 'gaita', DESK],
+  ['improvisar-computador', 'improvisar', 'gaita', DESK],
+  ['notas-celular', 'notas', 'flauta', PHONE],
 ]
 
 for (const [name, path, instrument, size] of SHOTS) {

@@ -114,6 +114,33 @@ describe('ritmo', () => {
     const v = run((t) => (t >= 2 && t < 2.4 ? note(77) : SILENCE))
     expect(v.slice(2)).toEqual(['ok', 'missed'])
   })
+  test('notas iguais num sopro só contam como uma; separadas de leve, contam todas', () => {
+    const same = Array.from({ length: 8 }, (_, i) => ({ midi: 72, from: i * 0.5, to: i * 0.5 + 0.5 }))
+    const blow = (tongue: boolean) => {
+      const g = new RhythmGrader(same)
+      let last = 0
+      for (let t = -1; t < 5; t += 1 / 60) {
+        const beat = Math.floor(t / 0.5)
+        g.push(t + LATENCY, t >= 0 && t < 3.9 ? note(72) : SILENCE, tongue && t >= 0 && beat !== last)
+        last = beat
+      }
+      return [g.finish(), g.joined] as const
+    }
+    expect(blow(true)).toEqual([Array(8).fill('ok'), 0])
+    expect(blow(false)).toEqual([['ok', ...Array(7).fill('off')], 7])
+  })
+  test('quem alterna cedo e tarde não ganha um atraso de presente', () => {
+    const tune = Array.from({ length: 16 }, (_, i) => ({ midi: [72, 76, 79][i % 3]!, from: i, to: i + 1 }))
+    for (const swing of [0.3, 0.45]) {
+      const g = new RhythmGrader(tune)
+      for (let t = -1; t < 18; t += 1 / 60) {
+        const n = tune.findLast((x, i) => t >= x.from + (i % 2 ? swing : 0))
+        g.push(t + LATENCY, n && t < 16 ? note(n.midi) : SILENCE)
+      }
+      expect(rhythmScore(g.finish(), true)).toBeLessThan(85)
+      expect(g.lag).toBe(0)
+    }
+  })
   test('nos níveis avançados, som sujo tira até um quinto', () => {
     expect(rhythmScore(['ok', 'ok'], true, 1)).toBe(100)
     expect(rhythmScore(['ok', 'ok'], true, 0.5)).toBe(90)

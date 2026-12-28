@@ -4,10 +4,13 @@ import { playNotes, type Player } from '../audio/synth.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { Notation } from '../components/Notation.tsx'
+import { labOf } from '../content/lab.ts'
 import type { Lesson } from '../content/lessons.ts'
+import { TechniqueCheck } from '../lab/TechniqueCheck.tsx'
 import { demoAbc, demoOf } from '../music/demo.ts'
 import { voicesOf } from '../music/instrument.ts'
 import { Exercise } from '../practice/Exercise.tsx'
+import { MicGate } from '../practice/mic.tsx'
 import type { Outcome, Task } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
 import { back } from '../router.ts'
@@ -35,8 +38,24 @@ interface FlowProps {
 export function LessonFlow({ lesson, header, nextLabel, onNext }: FlowProps) {
   const [step, setStep] = useState(0)
   const [checked, setChecked] = useState<number[]>([])
+  const { instrument: inst } = useStore()
+  const lab = labOf(lesson.id)
+  const [measured, setMeasured] = useState(!lab)
   const steps = lesson.cards.length + (lesson.checklist.length ? 1 : 0)
   const task = useMemo(() => taskFor(lesson), [lesson])
+  const exercise = () => setMeasured(true)
+  if (step >= steps && lab && !measured) return (
+    <MicGate instead={{ label: 'Seguir para o exercício', go: exercise }}>{(mic) => (
+      <main className="play sound-lab">
+        <header className="bar">
+          {header}
+          <span className="grow" />
+          <button className="quiet" onClick={exercise}>Pular</button>
+        </header>
+        <TechniqueCheck {...lab} mic={mic} inst={inst} onDone={exercise} />
+      </main>
+    )}</MicGate>
+  )
   if (step >= steps) return <Exercise task={task} lesson={lesson.id} header={header} nextLabel={nextLabel} onNext={onNext} />
 
   const card = lesson.cards[step]
@@ -45,7 +64,7 @@ export function LessonFlow({ lesson, header, nextLabel, onNext }: FlowProps) {
       <header className="bar">
         {header}
         <span className="grow" />
-        <button className="quiet" onClick={() => setStep(steps)}>Já sei isso</button>
+        <button className="quiet" onClick={() => { exercise(); setStep(steps) }}>Já sei isso</button>
       </header>
       {card ? <CardView key={step} card={card} /> : (
         <section className="lesson-card">

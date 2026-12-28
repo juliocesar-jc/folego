@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
+import { canPace, TEMPOS } from '../practice/tempo.ts'
 import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
 import { SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf, themeLessons, themesOf, type Lesson } from '../content/lessons.ts'
 import { BlockArt, Timeline } from '../components/BlockArt.tsx'
@@ -51,7 +52,7 @@ export function WorkoutEditor({ from, onStart }: Props) {
 
   const target = (b: Block, i: number) => {
     const pick = (value: string, label: string, options: React.ReactNode) => (
-      <label className="field"><span>{label}</span><select value={value} onChange={(e) => patch(i, { ref: e.target.value })}>{options}</select></label>
+      <label className="field"><span>{label}</span><select value={value} onChange={(e) => patch(i, { ref: e.target.value, ...(b.kind === 'drill' ? { tempo: undefined } : {}) })}>{options}</select></label>
     )
     switch (b.kind) {
       case 'drill': return pick(b.ref, 'Exercício', skillsOf(inst).map((s) => {
@@ -109,6 +110,14 @@ export function WorkoutEditor({ from, onStart }: Props) {
                       }}>
                         <option value="learn">Aprender, sem tempo</option>
                         {SPEEDS.map((s) => <option key={s} value={String(s)}>{s === 1 ? 'Andamento normal' : `No ritmo, a ${s * 100}%`}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  {b.kind === 'drill' && canPace(b.ref, instrument) && (
+                    <label className="field"><span>Como tocar</span>
+                      <select value={b.tempo ?? 0} onChange={(e) => patch(i, { tempo: Number(e.target.value) || undefined })}>
+                        <option value={0}>No meu passo</option>
+                        {TEMPOS.map((t) => <option key={t} value={t}>{`Com metrônomo, a ${t} bpm`}</option>)}
                       </select>
                     </label>
                   )}

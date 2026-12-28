@@ -13,6 +13,7 @@ import { Study } from '../components/Study.tsx'
 import { SongCover } from '../components/SongCover.tsx'
 import { Video } from '../components/Video.tsx'
 import { artOf, type Artwork } from '../library/artwork.ts'
+import { SongPrint } from '../components/SongPrint.tsx'
 import { Staff } from '../components/Staff.tsx'
 import { TabSheet } from '../components/TabSheet.tsx'
 import { lessonsOf, SKILLS, drillById } from '../content/lessons.ts'
@@ -144,6 +145,7 @@ export function SongPage({ song }: { song: Song }) {
         )}
       </section>
       <TabSheet arrangement={arrangement} inst={inst.id} />
+      <SongPrint song={song} arrangement={arrangement} inst={inst} />
       <Staff song={song} arrangement={arrangement} inst={inst.id} open={settings.staff} onToggle={(staff) => set({ staff })} />
       <Recordings song={song.id} />
       <ArtCredit of={art} />

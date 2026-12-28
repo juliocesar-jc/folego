@@ -34,6 +34,7 @@ const between = (n: unknown, low: number, high: number) => typeof n === 'number'
 export function isBlock(b: unknown, inst: InstrumentId): b is Block {
   const x = b as Record<string, unknown> | null
   if (!x || typeof x !== 'object' || !between(x.seconds, 15, 3600)) return false
+  if (x.tempo !== undefined && !(Number.isInteger(x.tempo) && between(x.tempo, 40, 160))) return false
   if (x.reps !== undefined && !(Number.isInteger(x.reps) && between(x.reps, 1, 10))) return false
   if (x.speed !== undefined && !between(x.speed, 0.3, 1.2)) return false
   const ref = String(x.ref ?? '')

@@ -23,6 +23,8 @@ import { MicGate } from './mic.tsx'
 import { RhythmStage } from './RhythmStage.tsx'
 import { BreathStage, EarStage, ReadStage, TapStage } from './SilentStages.tsx'
 import { StaffStage } from './StaffStage.tsx'
+import { tightFor } from './rhythm.ts'
+import { bestTempo, inTempo, nextTempo } from './tempo.ts'
 import { attemptOf, MODE_NAME, needsMic, taskTitle, ungraded, type Outcome, type Task } from './task.ts'
 
 const SLOW = 0.6
@@ -35,6 +37,8 @@ export interface ExerciseProps {
   /** Texto do botão de seguir. */
   nextLabel: string
   onNext: (last: Outcome) => void
+  /** Num treino, quem está sem microfone segue para o bloco seguinte em vez de ficar parado na porta. */
+  onSkip?: () => void
   /** Ainda sobra tempo neste bloco: repetir é a sugestão. */
   timeLeft?: () => number
   /** Repetições pedidas em um treino montado pela pessoa. */
@@ -43,7 +47,7 @@ export interface ExerciseProps {
 
 /** Uma tarefa do começo ao fim: tocar, ver o resultado e escolher o que vem depois. */
 export function Exercise(props: ExerciseProps) {
-  return needsMic(props.task) ? <MicGate>{(mic) => <Run {...props} mic={mic} />}</MicGate> : <Run {...props} mic={null} />
+  return needsMic(props.task) ? <MicGate {...(props.onSkip ? { instead: { label: 'Pular este bloco', go: props.onSkip } } : {})}>{(mic) => <Run {...props} mic={mic} />}</MicGate> : <Run {...props} mic={null} />
 }
 
 function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, mic }: ExerciseProps & { mic: Microphone | null }) {
@@ -63,16 +67,19 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
     return { part: bars ? sliceBars(arrangement, ...bars) : arrangement, bpm, pulse, level }
   }, [task, inst])
 
+  /** O exercício no tempo, quando dá para conferir. */
+  const paced = useMemo(() => (task.kind === 'drill' ? inTempo(playsOf(inst, drillById(task.ref).notes)) : null), [task, inst])
+
   const finish = useCallback((o: Outcome) => {
     const best = task.kind === 'song' ? songReport(task.ref, attempts, inst.id).record : null
     // Zero em tudo quer dizer que ninguém tocou: não vira histórico.
-    if (o.score > 0) addAttempt(attemptOf(task, o, ease, inst.id, lesson))
+    if (o.score > 0) addAttempt(attemptOf(task.kind === 'drill' && !paced ? { kind: 'drill', ref: task.ref } : task, o, ease, inst.id, lesson))
     if (o.recording && task.kind === 'song') {
       void db.recordings.add({ id: crypto.randomUUID(), at: Date.now(), song: task.ref, score: o.score, audio: o.recording, ...(o.lead ? { lead: o.lead } : {}) })
     }
     setLow((n) => (o.score < STUCK_BELOW ? n + 1 : 0))
     setResult({ ...o, best })
-  }, [task, ease, lesson, attempts, addAttempt, inst])
+  }, [task, paced, ease, lesson, attempts, addAttempt, inst])
 
   if (result) {
     // O palco conta os compassos do começo do trecho; a música, do começo dela.
@@ -92,15 +99,17 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
     /** Só o trecho difícil, sem facilitar mais nada: é estudo, não desistência. */
     const only: Choice | null = task.kind === 'song' && !task.bars && hard && result.score < PASS && !reps
       ? { label: `Só ${hard[1] - hard[0] === 1 ? 'o' : 'os'} ${barsName(hard)}`, act: () => change({ ...task, bars: hard, record: false }) } : null
+    const good = result.score >= PASS
     const change = (t: Task) => {
       setTask(t)
       setEase(0)
       setLow(0)
       again()
     }
+    const paceUp: Choice | null = task.kind === 'drill' && paced && good && !ease && !reps && result.score > 0 && nextTempo(bestTempo(task.ref, attempts, inst.id)) !== task.tempo
+      ? { label: task.tempo ? `Subir para ${nextTempo(task.tempo)} bpm` : `Com metrônomo, a ${nextTempo(bestTempo(task.ref, attempts, inst.id))}`, act: () => change({ ...task, tempo: task.tempo ? nextTempo(task.tempo) : nextTempo(bestTempo(task.ref, attempts, inst.id)) }) } : null
     const next: Choice = { label: nextLabel, act: () => onNext(result) }
     const repeat: Choice = { label: 'Repetir', act: again }
-    const good = result.score >= PASS
     const enough = reps ? round + 1 < reps : (timeLeft?.() ?? 0) > 40
     let options: Choice[]
     if (ungraded(task)) options = [next]
@@ -112,7 +121,8 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
       const mode = task.mode === 'learn' ? 'slow' : 'play'
       const up: Choice = { label: `Ir para ${MODE_NAME[mode].toLowerCase()}`, act: () => change({ ...task, mode }) }
       options = timeLeft && !enough ? [next, up, repeat] : only ? [only, up, next] : [up, next, repeat]
-    } else if (ease > 0 && good) options = [{ label: 'Voltar ao normal', act: () => change(first) }, next]
+    } else if (ease > 0 && good) options = [{ label: 'Voltar ao normal', act: () => change(task.kind === 'drill' ? task : first) }, next]
+    else if (paceUp) options = timeLeft && enough && playerLevel(attempts, inst.id) >= 2 ? [paceUp, next, repeat] : [next, paceUp, repeat]
     else options = good || (timeLeft && !enough) ? [next, repeat] : only ? [only, repeat, next] : [repeat, next]
     return <Result key={round} task={task} result={result} stuck={low >= 2} header={header} options={options} mic={mic} song={task.kind === 'song' && result.bars ? { part: song!.part, marks: result.bars.marks } : null}
       auto={mic && result.score > 0 ? 15 : undefined} partial={ease > 0 || (task.kind === 'song' && task.bars !== undefined)} />
@@ -127,6 +137,12 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
     case 'tap': return <TapStage key={round} {...shared} song={song!.part} pulse={song!.pulse} bpm={Math.round(song!.bpm * SLOW)} />
     case 'drill': {
       const drill = drillById(task.ref)
+      if (task.tempo && paced) return (
+        <RhythmStage key={round} {...shared} mic={mic!} inst={inst} song={paced} bpm={Math.round(task.tempo * (ease ? 0.8 : 1))}
+          // Quem pediu o metrônomo quer saber do tempo, em qualquer nível.
+          window={tightFor(60 / (task.tempo * (ease ? 0.8 : 1)))}
+          level={Math.max(2, playerLevel(attempts, inst.id)) as Level} backing="metronome" lag={settings.lag} onLag={(lag) => set({ lag })} record={false} />
+      )
       return <Drill key={round} {...shared} mic={mic!} inst={inst} drill={drill} ease={ease} />
     }
     case 'song':
@@ -188,6 +204,8 @@ function Result({ task, result, stuck, partial, header, options, mic, auto, song
     : task.kind === 'jam' ? 'Uma frase que você gostou vale ouro. Repita amanhã.'
     : stuck ? 'Acontece com todo mundo. Como você quer seguir?'
       : misses.length ? `${misses.length === 1 ? 'A nota que mais pediu atenção foi' : 'As notas que mais pediram atenção foram'} ${misses.join(', ')}.`
+        : result.off && (result.joined ?? 0) * 2 > result.off ? 'As notas saíram certas, mas as repetidas emendaram. Separe com a língua: “tu, tu”.'
+        : result.off ? `As notas saíram certas. ${result.off === 1 ? 'Uma entrou' : `${result.off} entraram`} fora do tempo.`
         : result.score >= PASS ? 'Tudo no lugar.' : 'Mais uma vez, com calma, já melhora.'
   const stars = full ? starsFor(result.score) : 0
   const topped = record && result.best !== null

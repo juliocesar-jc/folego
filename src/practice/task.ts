@@ -8,7 +8,8 @@ import type { InstrumentId, Play } from '../music/instrument.ts'
 
 /** O que a pessoa vai fazer agora, sem depender de treino, lição ou música avulsa. */
 export type Task =
-  | { kind: 'drill'; ref: string }
+  /** Com `tempo`, o mesmo exercício corre com o metrônomo. */
+  | { kind: 'drill'; ref: string; tempo?: number }
   | { kind: 'song'; ref: string; mode: SongMode; bars?: [number, number]; record?: boolean; speed?: number; together?: Together }
   | { kind: 'breath'; seconds: number }
   /** Com `notes`, a pergunta vem escrita na pauta. */
@@ -24,6 +25,10 @@ export interface Outcome {
   hard?: [number, number]
   /** Acerto por compasso do que foi tocado, contando do começo do trecho. */
   bars?: BarMarks
+  /** Notas certas que entraram antes ou depois da hora. */
+  off?: number
+  /** Destas, as iguais que saíram num sopro só. */
+  joined?: number
   recording?: Blob
   /** Segundo da gravação em que a música começa. */
   lead?: number
@@ -52,7 +57,7 @@ export function taskOf(block: Block): Task | null {
   switch (block.kind) {
     case 'lesson': return null
     case 'breath': return { kind: 'breath', seconds: Math.min(block.seconds, 90) }
-    case 'drill': return { kind: 'drill', ref: block.ref }
+    case 'drill': return { kind: 'drill', ref: block.ref, ...(block.tempo ? { tempo: block.tempo } : {}) }
     case 'song': return { kind: 'song', ref: block.ref, mode: block.mode, ...(block.speed ? { speed: block.speed } : {}) }
     case 'tap': return { kind: 'tap', ref: block.ref }
     case 'read': return { kind: 'read' }
@@ -65,7 +70,7 @@ export const MODE_NAME: Record<SongMode, string> = { learn: 'Aprender', slow: 'R
 
 export function taskTitle(t: Task): string {
   switch (t.kind) {
-    case 'drill': return drillById(t.ref).title
+    case 'drill': return `${drillById(t.ref).title}${t.tempo ? `, a ${t.tempo} bpm` : ''}`
     case 'song': return `${songById(t.ref).title}, ${t.together?.part === 'second' ? 'segunda voz, ' : ''}${MODE_NAME[t.mode].toLowerCase()}`
     case 'tap': return `Ritmo: ${songById(t.ref).title}`
     case 'breath': return 'Respiração'
@@ -79,7 +84,8 @@ export function attemptOf(t: Task, o: Outcome, ease: number, instrument: Instrum
   const base = { score: o.score, misses: o.misses, instrument, ...(lesson ? { lesson } : {}) }
   const partial = ease > 0
   switch (t.kind) {
-    case 'drill': return { ...base, kind: 'drill', ref: t.ref, skill: drillById(t.ref).skill as SkillId, partial }
+    // No tempo, o que está em prova é o ritmo: errar ali não tira o domínio da técnica.
+    case 'drill': return { ...base, kind: 'drill', ref: t.ref, skill: t.tempo ? 'ritmo' : drillById(t.ref).skill as SkillId, ...(t.tempo ? { tempo: t.tempo } : {}), partial }
     case 'song': {
       // Mais devagar que o original não vale recorde.
       const reduced = t.bars !== undefined || t.together?.part === 'second' || (t.mode === 'play' && t.speed !== undefined && t.speed < 1) || (t.mode === 'slow' && t.speed !== undefined && t.speed < 0.6)

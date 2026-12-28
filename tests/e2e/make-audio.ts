@@ -1,4 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { drillById } from '../../src/content/lessons.ts'
+import { buildInstrument } from '../../src/music/instrument.ts'
+import { playsOf } from '../../src/music/plays.ts'
+import { inTempo } from '../../src/practice/tempo.ts'
 import { songById } from '../../src/content/songs.ts'
 import { CLEAN, sing } from '../voz.ts'
 import { reed, TIMBRES, type Timbre, type Tone } from '../synth.ts'
@@ -104,6 +108,15 @@ export default function setup() {
   // No modo com ritmo a música precisa entrar junto com o fim da contagem.
   writeFileSync(`${DIR}ritmo.wav`, tune('mary', 55, RHYTHM_LEAD))
   writeFileSync(`${DIR}subida.wav`, climb('mary', 1, [55, 64, 74, 83, 92]))
+  // O exercício "limpa-sopro" no metrônomo, a 72: uma nota por batida, com as pausas que o app põe.
+  const beat = 60 / 72
+  const drill = inTempo(playsOf(buildInstrument('gaita', { harp: 'C', flute: 'german', melodica: 32 } as never), drillById('limpa-sopro').notes))!
+  const paced = drill.notes.flatMap((n, i) => {
+    const before = drill.notes[i - 1]
+    const gap = before ? (n.start - before.start - before.beats) * beat : 0
+    return [...(gap ? [hush(gap, i + 50)] : []), reed([{ midi: n.midi }], n.beats * beat - 0.09, RATE, voice, i + 2), hush(0.09, i + 200)]
+  })
+  writeFileSync(`${DIR}compasso.wav`, pack([hush(RHYTHM_LEAD - 4 * (60 / 55 - beat), 1), ...paced, hush(20, 5)]))
   // Um Lá bem baixo e firme, para o afinador e a nota longa.
   writeFileSync(`${DIR}afinador.wav`, pack([hush(5, 1), reed([{ midi: 81, cents: -20 }], 9, RATE, voice, 3), hush(20, 5)]))
   // No andamento normal a contagem é mais curta.

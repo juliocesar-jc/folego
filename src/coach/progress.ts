@@ -1,4 +1,4 @@
-import { lessonsOf, skillsOf, themeLessons, type Lesson, type SkillId, type Theme } from '../content/lessons.ts'
+import { drillsOf, lessonsOf, skillsOf, themeLessons, type Lesson, type SkillId, type Theme } from '../content/lessons.ts'
 import { GOAL_SONGS } from '../content/songs.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import type { Level } from '../music/song.ts'
@@ -32,6 +32,8 @@ export interface Attempt {
   misses?: string[]
   /** Tocada num recital ou acompanhada de outro instrumento. */
   stage?: 'recital' | 'grupo'
+  /** Exercício tocado com o metrônomo, em batidas por minuto. */
+  tempo?: number
   /** Só músicas, e só nos registros feitos depois que o mapa existe. */
   bars?: BarMarks
 }
@@ -61,7 +63,8 @@ export interface SkillReport {
 }
 
 export function skillReport(id: SkillId, attempts: Attempt[], today: string): SkillReport {
-  const own = attempts.filter((a) => a.skill === id && !a.partial).toSorted((a, b) => a.at - b.at)
+  // Acertar no tempo prova também a técnica do exercício. Errar ali é questão de ritmo e não a derruba.
+  const own = attempts.filter((a) => (a.skill === id || (a.tempo && a.score >= PASS && drillsOf(playedOn(a)).find((d) => d.id === a.ref)?.skill === id)) && !a.partial).toSorted((a, b) => a.at - b.at)
   if (own.length === 0) return { id, state: 'new', recent: null, due: null }
 
   // Um resultado por dia: o melhor. Repetir no mesmo dia não acelera a revisão.
