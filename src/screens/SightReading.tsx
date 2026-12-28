@@ -10,13 +10,14 @@ import type { Instrument } from '../music/instrument.ts'
 import { Choices, type Choice } from '../practice/Choices.tsx'
 import { MicGate } from '../practice/mic.tsx'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { climb, GOOD, readReading, writeReading, type Look, type Pace, type Reading } from '../reading/level.ts'
+import { climb, GOOD, parseReading, type Look, type Pace, type Reading } from '../reading/level.ts'
 import type { Mark } from '../reading/marks.ts'
 import { BPM, compose, daily, READING_LEVELS, type Phrase, type ReadingLevel } from '../reading/phrase.ts'
 import { InTime, Untimed, type Read } from '../reading/PlayPhrase.tsx'
 import { readAloud, wallAbc } from '../reading/score.ts'
 import { TabWall } from '../reading/TabWall.tsx'
 import { back } from '../router.ts'
+import { joinReading } from '../store/merge.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 import '../reading/reading.css'
 
@@ -45,8 +46,11 @@ export function SightReading() {
 function Room({ mic }: { mic: Microphone }) {
   useWakeLock()
   const { instrument: inst, settings, set, today } = useStore()
-  const [saved, setSaved] = useState(readReading)
-  useEffect(() => writeReading(saved), [saved])
+  const [saved, setSaved] = useState(() => parseReading(settings.reading))
+  const kept = useRef(saved)
+  useEffect(() => {
+    if (kept.current !== saved) set({ reading: joinReading(settings.reading, (kept.current = saved)) })
+  }, [saved, settings.reading, set])
   const standing = saved.levels[inst.id] ?? { level: 1 as ReadingLevel, run: 0 }
   const day = saved.day.date === today ? saved.day.of : {}
 

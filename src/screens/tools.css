@@ -182,3 +182,5 @@
   .metro-set > div:first-child button { min-width: 25px; padding: 0; }
   .figure { width: 32px; height: 24px; }
 }
+/* Com número ímpar de portas, a primeira ocupa a linha inteira e nenhuma sobra sozinha no fim. */
+.tools h2 + .tool-door:nth-last-child(odd) { grid-column: 1 / -1; display: flex; align-items: center; justify-content: start; padding: 0.6rem clamp(0.9rem, 2.4vw, 2rem) 0.6rem 0.4rem; }

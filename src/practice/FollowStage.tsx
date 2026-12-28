@@ -59,7 +59,7 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
         setHeard(r.heard)
       }
       setState((s) => follow(s, { now, heard: r.heard, steady: r.steady, attack: r.attack }))
-    }, () => wanted[latest.current.index] ?? null)
+    }, { wanted: () => wanted[latest.current.index] ?? null })
   }, [mic, inst, wanted])
 
   const done = isDone(state)

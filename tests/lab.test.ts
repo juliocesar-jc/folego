@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { findAttacks, measureAttacks, sayAttacks, verdictOf, type Articulation } from '../src/lab/attacks.ts'
 import { LAB_LESSONS, labOf } from '../src/content/lab.ts'
 import { lessonById } from '../src/content/lessons.ts'
 import { BAND, bendAt, BENDS, farName, goalOf, holdOf, measureBend, PATH, rangeOf, sayBend } from '../src/lab/bend.ts'
-import { readMarks } from '../src/lab/marks.ts'
+import { parseMarks } from '../src/lab/marks.ts'
 import { EVEN, measureWaves, sayWaves, sourceOf } from '../src/lab/vibrato.ts'
 import { Breath, VoiceLine, type Point, type Puff } from '../src/lab/voice.ts'
 import { bendsOf, buildHarp, tab } from '../src/music/harmonica.ts'
@@ -127,7 +127,7 @@ describe('bend', () => {
 describe('vibrato', () => {
   it('velocidade com erro menor que 0,3 Hz e profundidade a menos de 3 centésimos, do grave ao agudo', () => {
     for (const midi of [55, 74, 96]) for (const hz of [2, 3.5, 5, 6.5, 8]) {
-      const w = measureWaves(hear(shaped(RATE, { seconds: 3.4, midi: (t) => midi + 0.2 * wave(hz)(t), gain: within(0.1, 3.3), ...ROOM })).points)
+      const w = measureWaves(hear(shaped(RATE, { seconds: 3.4, midi: (t) => midi + 0.2 * wave(hz)(t), gain: within(0.1, 3.3), ...ROOM })).points, 'flauta')
       expect(w, `${midi} a ${hz}`).not.toBeNull()
       expect(Math.abs(w!.rate - hz), `${midi} a ${hz}`).toBeLessThan(0.3)
       expect(Math.abs(w!.cents - 20), `${midi} a ${hz}`).toBeLessThan(3)
@@ -138,16 +138,23 @@ describe('vibrato', () => {
 
   it('vibrato de mão aparece no volume, com a queda certa', () => {
     for (const hz of [3, 5, 7]) {
-      const w = measureWaves(hear(shaped(RATE, { seconds: 3.4, midi: () => 72, gain: within(0.1, 3.3, (t) => decibels(2.5 * wave(hz)(t))), ...ROOM })).points)
+      const w = measureWaves(hear(shaped(RATE, { seconds: 3.4, midi: () => 72, gain: within(0.1, 3.3, (t) => decibels(2.5 * wave(hz)(t))), ...ROOM })).points, 'gaita')
       expect(w?.by).toBe('volume')
       expect(Math.abs(w!.rate - hz)).toBeLessThan(0.3)
       expect(Math.abs(w!.dip - (1 - decibels(-5)))).toBeLessThan(0.06)
     }
   })
 
+  it('na flauta, volume que balança sem mexer na altura é a sala, não o sopro', () => {
+    const sway = (cents: number) => hear(shaped(RATE, { seconds: 3.4, midi: (t) => 80 + (cents / 100) * wave(2.8)(t), gain: within(0.1, 3.3, (t) => decibels(1.7 * wave(2.8)(t))), ...ROOM })).points
+    expect(measureWaves(sway(0), 'flauta')).toBeNull()
+    expect(measureWaves(sway(0), 'escaleta')?.by).toBe('volume')
+    expect(measureWaves(sway(12), 'flauta')?.rate).toBeCloseTo(2.8, 0)
+  })
+
   it('nota lisa, nota caindo devagar e tremor miúdo não são vibrato', () => {
     for (const f of [() => 0, (t: number) => -0.1 * t, (t: number) => 0.03 * Math.sin(23 * t)])
-      expect(measureWaves(hear(shaped(RATE, { seconds: 3.4, midi: (t) => 72 + f(t), gain: within(0.1, 3.3), ...ROOM })).points)).toBeNull()
+      expect(measureWaves(hear(shaped(RATE, { seconds: 3.4, midi: (t) => 72 + f(t), gain: within(0.1, 3.3), ...ROOM })).points, 'gaita')).toBeNull()
   })
 
   it('ondas desiguais são ouvidas, mas não passam por iguais', () => {
@@ -159,7 +166,7 @@ describe('vibrato', () => {
       const w = waves.findLast((o) => o.at <= t)!
       return 72 + w.size * Math.sin((2 * Math.PI * (t - w.at)) / w.long)
     }
-    const w = measureWaves(hear(shaped(RATE, { seconds: 4, midi, gain: within(0.1, 3.8), noise: 0.05 })).points)
+    const w = measureWaves(hear(shaped(RATE, { seconds: 4, midi, gain: within(0.1, 3.8), noise: 0.05 })).points, 'gaita')
     expect(w).not.toBeNull()
     expect(w!.even).toBeLessThan(EVEN)
     expect(sayWaves(w, 'flauta', 3.7).what).toContain('desiguais')
@@ -237,15 +244,9 @@ describe('articulação', () => {
 })
 
 describe('melhores marcas', () => {
-  beforeEach(() => vi.unstubAllGlobals())
-  const saved = (text: string | null) => vi.stubGlobal('localStorage', { getItem: () => text })
   it('gravação estragada, vazia ou antiga não derruba a tela', () => {
-    for (const text of [null, '{', '7', '{"bends":3}']) {
-      saved(text)
-      expect(readMarks()).toEqual({ bends: {}, waves: {}, attacks: {}, guide: {}, bpm: {} })
-    }
-    saved(`{"bends":{"-4'":{"held":1.2,"off":3}}}`)
-    expect(readMarks().bends["-4'"]?.held).toBe(1.2)
+    for (const saved of [null, undefined, 7, 'x', { bends: 3 }, { bends: { '-4': null }, bpm: { gaita: '90' } }]) expect(parseMarks(saved)).toEqual({ bends: {}, waves: {}, attacks: {}, guide: {}, bpm: {} })
+    expect(parseMarks({ bends: { "-4'": { held: 1.2, off: 3 } } }).bends["-4'"]?.held).toBe(1.2)
   })
 })
 

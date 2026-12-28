@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { micFrom, saved, skipWelcome } from './helpers.ts'
+import { micFrom, saved, setting, skipWelcome } from './helpers.ts'
 
 test.use({ launchOptions: micFrom('escala.wav') })
 
@@ -64,17 +64,26 @@ test('troca um bloco, faz a lição e avisa quando ela está à frente', async (
 })
 
 test('cópia dos dados vai e volta', async ({ page }) => {
-  await skipWelcome(page, {}, [{ id: 'x', at: 1, day: '2026-12-20', kind: 'song', ref: 'ode', mode: 'play', score: 91 }])
+  await skipWelcome(page, { goal: 3, favorites: [{ title: 'Asa Branca', artist: 'Luiz Gonzaga', at: 1 }], jam: { best: { gaita: 4 } } }, [{ id: 'x', at: 1, day: '2026-12-20', kind: 'song', ref: 'ode', mode: 'play', score: 91 }])
+  // As marcas de versões antigas ficavam soltas no navegador: entram no banco ao abrir.
+  await page.evaluate(() => localStorage.setItem('folego:laboratorio', JSON.stringify({ bends: { "-4'": { held: 2.5, off: 3 } } })))
+  await page.reload()
+  await expect.poll(() => setting(page, 'lab').then((l) => l.bends?.["-4'"]?.held)).toBe(2.5)
+  expect(await page.evaluate(() => localStorage.getItem('folego:laboratorio'))).toBeNull()
   await page.goto('/#/ajustes')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Baixar cópia' }).click()
   const path = await (await download).path()
-  await page.evaluate(() => new Promise((ok) => { indexedDB.open('folego').onsuccess = (e) => { const t = (e.target as IDBOpenDBRequest).result.transaction('attempts', 'readwrite'); t.objectStore('attempts').clear(); t.oncomplete = ok } }))
+  await page.evaluate(() => new Promise((ok) => { indexedDB.open('folego').onsuccess = (e) => { const t = (e.target as IDBOpenDBRequest).result.transaction(['attempts', 'settings'], 'readwrite'); t.objectStore('attempts').clear(); for (const k of ['goal', 'favorites', 'jam', 'lab']) t.objectStore('settings').delete(k); t.oncomplete = ok } }))
   await page.reload()
   await page.locator('input[type=file]').setInputFiles({ name: 'ruim.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await expect(page.getByText('não é uma cópia do Fôlego')).toBeVisible()
   await page.locator('input[type=file]').setInputFiles(path)
-  await expect(page.getByText('1 registros lidos')).toBeVisible()
+  await expect(page.getByText('Cópia lida: 1 registro e as suas preferências.')).toBeVisible()
+  expect((await setting(page, 'lab')).bends["-4'"].held).toBe(2.5)
+  expect((await setting(page, 'jam')).best.gaita).toBe(4)
+  expect(await setting(page, 'goal')).toBe(3)
+  expect(await setting(page, 'favorites')).toMatchObject([{ title: 'Asa Branca' }])
   await page.goto('/#/musica/ode')
   await expect(page.getByText('Melhor nota: 91')).toBeVisible()
 })
@@ -89,4 +98,36 @@ test('abre sem internet depois da primeira visita', async ({ page, context }) =>
   await expect(page.getByRole('heading', { name: /^(Hoje tem|Treino silencioso)/ })).toBeVisible()
   await page.goto('/#/licao/ler')
   await expect(page.getByRole('heading', { name: 'O número é o furo' })).toBeVisible()
+})
+
+test('pergunte ao coach responde pelas lições, sem IA e sem rede de fora', async ({ page }) => {
+  const outside: string[] = []
+  page.on('request', (r) => { if (!/^(http:\/\/(localhost|127\.0\.0\.1)|data:|blob:)/.test(r.url())) outside.push(r.url()) })
+  await skipWelcome(page)
+  await page.getByRole('button', { name: /^Pergunte ao coach/ }).click()
+  await expect(page.getByText('Quer ligar o coach com IA?')).toHaveCount(0)
+  await page.getByRole('textbox').fill('Como faço bend?')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Como faço bend?' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Medir o bend/ })).toBeVisible()
+  await page.getByRole('textbox').fill('qual a capital da França?')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.told').last()).toContainText('Não achei isso nas lições')
+  await page.getByRole('button', { name: /^O primeiro bend/ }).click()
+  await expect(page.getByRole('heading', { name: 'A nota desce pela língua' })).toBeVisible()
+  // Voltar da lição encontra a conversa como estava.
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Como faço bend?' })).toBeVisible()
+  await page.getByRole('button', { name: /^Limpar/ }).click()
+  await page.getByRole('button', { name: 'Por que minha nota sai abafada?' }).click()
+  await expect(page.getByRole('heading', { name: 'Por que minha nota sai abafada?' })).toBeFocused()
+  await expect(page.getByRole('status').filter({ hasText: 'Na lição Um furo por vez' })).toHaveCount(1)
+  await page.getByRole('textbox').fill('obrigado!')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.told').last()).toContainText('Não achei isso nas lições')
+  await page.getByRole('textbox').fill('fico com tontura e falta de ar')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.told').last()).toContainText('procure um profissional de saúde')
+  await expect(page.locator('.told').last().getByRole('button')).toHaveCount(0)
+  expect(outside).toEqual([])
 })

@@ -49,3 +49,7 @@ export const saved = (page: Page, table: string) =>
     db.close()
     return rows
   }, table)
+
+/** O valor de uma preferência guardada. Vazio quando ainda não existe. */
+export const setting = async (page: Page, key: string) =>
+  ((await saved(page, 'settings')).find((s) => s.key === key)?.value ?? {}) as Record<string, any>

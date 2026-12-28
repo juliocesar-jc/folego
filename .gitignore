@@ -8,3 +8,4 @@ tests/.audio
 .env*
 scripts/catalogo/.cache
 __pycache__/
+.dev.vars*

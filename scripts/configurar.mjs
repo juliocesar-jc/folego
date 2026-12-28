@@ -2,7 +2,31 @@
 // não passa por arquivo nem aparece na tela. Uso: npm run configurar -- conta, ia ou videos
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
+import { Writable } from 'node:stream'
+
+// Sem publicar nada: a chave da IA fica só neste computador, em um arquivo que o Git ignora e só você lê.
+if (process.argv[2] === 'ia-local') {
+  const file = new URL('../.dev.vars', import.meta.url)
+  // O terminal repete cada tecla pela saída; depois da pergunta, a saída se cala.
+  let hidden = false
+  const output = new Writable({ write(chunk, _, done) { if (!hidden) process.stdout.write(chunk); done() } })
+  const ask = createInterface({ input: process.stdin, output, terminal: true })
+  const asked = ask.question('Cole a chave da API da Anthropic e aperte Enter. Ela não aparece na tela: ')
+  hidden = true
+  const key = (await asked).trim()
+  ask.close()
+  if (!/^sk-ant-[\w-]{20,}$/.test(key)) {
+    console.error('\nIsso não parece uma chave da Anthropic: ela começa com sk-ant-. Nada foi guardado.')
+    process.exit(1)
+  }
+  const others = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l && !l.startsWith('ANTHROPIC_API_KEY')) : []
+  writeFileSync(file, [...others, `ANTHROPIC_API_KEY=${key}`, ''].join('\n'), { mode: 0o600 })
+  chmodSync(file, 0o600)
+  console.log('\nPronto. Abra o app com npm run dev e entre em Pergunte ao coach.')
+  process.exit(0)
+}
 
 const GROUPS = {
   conta: [
@@ -15,7 +39,7 @@ const GROUPS = {
 }
 const group = GROUPS[process.argv[2]]
 if (!group) {
-  console.log('Diga o que configurar:\n  npm run configurar -- conta\n  npm run configurar -- ia\n  npm run configurar -- videos')
+  console.log('Diga o que configurar:\n  npm run configurar -- conta\n  npm run configurar -- ia\n  npm run configurar -- ia-local\n  npm run configurar -- videos')
   process.exit(1)
 }
 

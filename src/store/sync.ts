@@ -1,6 +1,7 @@
 import type { AccountInfo } from '../../shared/account.ts'
 import { ID_LIMIT, PUSH_LIMIT, RECORD_LIMIT, TRIP, type Change, type Kind, type SyncAnswer } from '../../shared/sync.ts'
-import { db, DEFAULTS, isNote, isSong, LOCAL_SETTINGS, TABLE_OF, type Settings } from './db.ts'
+import { db, fits, isNote, isSong, LOCAL_SETTINGS, TABLE_OF, type Settings } from './db.ts'
+import { JOINED, same } from './merge.ts'
 
 /** Com qual conta este aparelho está ligado e até onde já leu. */
 interface Link {
@@ -78,28 +79,43 @@ export function understood({ kind, id, data }: Change): boolean {
     case 'song': return row.id === id && (row.song === null || isSong(row.song))
     case 'workout': return row.id === id && typeof row.name === 'string' && Array.isArray(row.blocks)
     case 'note': return row.id === id && isNote(row)
-    case 'setting': {
-      if (row.key !== id || !(id in DEFAULTS) || LOCAL_SETTINGS.includes(id as keyof Settings)) return false
-      const usual = DEFAULTS[id as keyof Settings]
-      return usual === null || (typeof usual === typeof row.value && Array.isArray(usual) === Array.isArray(row.value))
-    }
+    case 'setting': return row.key === id && fits(id, row.value) && !LOCAL_SETTINGS.includes(id)
     default: return false
   }
 }
 
-async function apply(changes: Change[]): Promise<number> {
+/** Duas versões de uma marca pessoal: junta. `back` é quando a conta ainda não tem o resultado e ele precisa voltar para lá. */
+export function joined(id: string, mine: Row, theirs: Row): { row: Row; back: boolean } {
+  const [a, b] = [updatedOf('setting', mine), updatedOf('setting', theirs)]
+  const value = a > b ? JOINED[id]!(theirs.value, mine.value) : JOINED[id]!(mine.value, theirs.value)
+  const back = !same(value, theirs.value)
+  return { row: back ? { key: id, value, updated: Math.max(a, b) + 1 } : theirs, back }
+}
+
+async function apply(changes: Change[]): Promise<{ changed: number; back: boolean }> {
   let changed = 0
-  await db.transaction('rw', Object.values(TABLE_OF).map((t) => db.table(t)), async () => {
+  let back = false
+  await db.transaction('rw', [db.pending, ...Object.values(TABLE_OF).map((t) => db.table(t))], async () => {
     for (const c of changes) {
       if (!understood(c)) continue
       const table = db.table(TABLE_OF[c.kind])
       const mine = (await table.get(c.id)) as Row | undefined
+      if (mine && c.kind === 'setting' && JOINED[c.id]) {
+        const join = joined(c.id, mine, c.data as Row)
+        if (join.back) {
+          back = true
+          await db.pending.put({ key: `setting:${c.id}`, kind: 'setting', id: c.id })
+        }
+        if (!same(join.row.value, mine.value)) changed++
+        await table.put(join.row)
+        continue
+      }
       if (mine && (c.kind === 'attempt' || c.kind === 'practice' || updatedOf(c.kind, mine) >= c.updated)) continue
       await table.put(c.data)
       changed++
     }
   })
-  return changed
+  return { changed, back }
 }
 
 export type SyncResult = { state: 'done'; changed: number; tooBig: number } | { state: 'other' | 'signed-out' | 'offline' | 'full' }
@@ -114,8 +130,10 @@ export async function syncNow(user: string, join = false): Promise<SyncResult> {
   }
   let changed = 0
   const skip = new Set<string>()
+  // Lê a conta antes de enviar: assim as marcas dos dois lados se juntam aqui, em vez de a mais nova apagar a outra lá.
+  let caught = false
   for (;;) {
-    const batch = await nextBatch(skip)
+    const batch = caught ? await nextBatch(skip) : []
     let r: Response
     try {
       r = await fetch('/api/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ since: link.cursor, changes: batch }) })
@@ -127,9 +145,11 @@ export async function syncNow(user: string, join = false): Promise<SyncResult> {
     if (!r.ok) return { state: 'offline' }
     const answer = (await r.json()) as SyncAnswer
     await confirmSent(batch)
-    changed += await apply(answer.changes)
+    const applied = await apply(answer.changes)
+    changed += applied.changed
     // Só avança depois de gravar: se o app fechar no meio, relê em vez de perder.
     saveLink((link = { user, cursor: answer.cursor }))
-    if (!batch.length && !answer.more) return { state: 'done', changed, tooBig: skip.size }
+    if (caught && !batch.length && !answer.more && !applied.back) return { state: 'done', changed, tooBig: skip.size }
+    if (!answer.more) caught = true
   }
 }

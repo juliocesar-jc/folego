@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { playable } from '../../src/jam/field.ts'
 import { buildInstrument, type InstrumentId } from '../../src/music/instrument.ts'
-import { saved, skipWelcome } from './helpers.ts'
+import { saved, setting, skipWelcome } from './helpers.ts'
 
 /** O microfone recebe o que o músico de mentira toca, na hora em que a tela pede. */
 function musician(shift: number) {
@@ -107,7 +107,7 @@ test('livre: a banda dá a volta, as notas do acorde mudam e o resumo conta o qu
 test('livre sem fone: toca baixinho e não faz conta nenhuma', async ({ page }) => {
   await open(page, { headphones: false })
   await page.getByRole('button', { name: /^Tocar/ }).click()
-  await expect(page.getByText('Sem fone, a banda toca baixinho')).toBeVisible()
+  await expect(page.getByText('Sem fone, uso o primeiro segundo para separar a banda de você.')).toBeVisible()
   await page.locator('.drum li.now').waitFor()
   await loop(page, [67, 70, 72, 74])
   await page.waitForTimeout(3000)
@@ -126,7 +126,7 @@ test('pergunta e resposta: devolver certo sobe de nível, mesmo com aparelho atr
   await expect(page.locator('.drum-word strong')).toHaveText('Isso!')
   await expect(page.locator('.say-note.yours.ok').first()).toBeVisible()
   await expect(page.getByRole('heading', { name: /Nível 2/ })).toBeVisible({ timeout: 60_000 })
-  await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('folego:improvisar')!) as { best: { gaita: number } }).best.gaita)).toBe(2)
+  await expect.poll(() => setting(page, 'jam').then((c) => c.best?.gaita)).toBe(2)
 })
 
 test('pergunta e resposta sem fone: nota errada mostra o que mudar e a frase volta', async ({ page }) => {

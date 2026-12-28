@@ -45,11 +45,11 @@ export const MORE_HARP = lessons('gaita', [
   [0, 'g-cuidar', 'Cuidar da gaita', 'Deixar o instrumento pronto para durar', [
     ['Boca limpa antes', 'Enxágue a boca antes de tocar. Resto de comida e açúcar grudam nas palhetas e travam o som.'],
     ['Bata depois', 'Ao terminar, vire os furos para baixo e bata a gaita de leve na palma da mão para sair a umidade. Não lave em água corrente.'],
-  ], 'read', THOMANN, 'como limpar e cuidar da gaita diatônica', ['A gaita secou antes de voltar para o estojo']],
+  ], 'read', SOURCE.harpCare, 'como limpar e cuidar da gaita diatônica', ['A gaita secou antes de voltar para o estojo']],
   [0, 'g-pulso', 'Achar o pulso', 'Sentir a batida antes de tocar', [
     ['O pé marca', 'Toda música tem uma batida regular. Bata o pé com ela, sem acelerar nas partes fáceis.'],
     ['Bata a melodia', 'Agora bata na tela uma vez por nota. As longas ocupam mais de uma batida do pé.'],
-  ], 'tap:mary', THOMANN, 'como sentir o pulso da música iniciante'],
+  ], 'tap:mary', SOURCE.beat, 'como sentir o pulso da música iniciante'],
   [1, 'g-tres-primeiras', 'Três notas vizinhas', 'Tocar Dó, Ré e Mi sem pensar', [
     ['Dó, Ré, Mi', 'Sopre o 4, puxe o 4, sopre o 5. São só três notas, e muitas cantigas vivem nelas.', '4 -4 5'],
     ['A boca chega antes', 'Ande para o próximo furo no fim da nota, não depois que ela acabou.', '5 -4 4'],
@@ -85,11 +85,11 @@ export const MORE_HARP = lessons('gaita', [
   [2, 'g-ligar', 'Ligar as notas', 'Fazer a melodia cantar', [
     ['Um ataque só', 'No ligado, a língua toca apenas a primeira nota. As outras nascem do mesmo ar.', '4 5 6 5 4'],
     ['Quando usar', 'Melodias lentas pedem ligado. Compare a mesma frase com e sem ataque em cada nota.'],
-  ], 'drill:g-ligado', THOMANN, 'gaita legato exercício'],
+  ], 'drill:g-ligado', SOURCE.harpTongue, 'gaita legato exercício'],
   [2, 'g-destacar', 'Notas curtas', 'Dar balanço a uma frase', [
     ['A língua fecha a nota', 'Diga "tut" sem voz. O segundo T corta o ar e deixa um espaço antes da próxima.', '4 5 6'],
     ['Curta não é forte', 'Use o mesmo ar de sempre. O que muda é a duração.'],
-  ], 'drill:g-curtas', THOMANN, 'gaita staccato articulação língua'],
+  ], 'drill:g-curtas', SOURCE.harpTongue, 'gaita staccato articulação língua'],
   [2, 'g-ode', 'Ode à Alegria', 'Tocar uma melodia por graus vizinhos', [
     ['Anda de um em um', 'Quase toda nota é vizinha da anterior. É a escala em forma de música.', '5 5 -5 6 6 -5 5 -4'],
     ['O ponto', 'No fim da frase, a primeira nota dura um tempo e meio, e a seguinte só meio.', '5 -4 -4'],
@@ -113,7 +113,7 @@ export const MORE_HARP = lessons('gaita', [
   [2, 'g-tres-por-quatro', 'O compasso de três', 'Sentir a valsa', [
     ['Um, dois, três', 'A batida forte vem de três em três. Bata o pé no um e a mão no dois e no três.'],
     ['Amazing Grace começa antes', 'A primeira nota entra no três, e a palavra importante cai no um.'],
-  ], 'tap:amazing', THOMANN, 'compasso ternário valsa como contar'],
+  ], 'tap:amazing', SOURCE.waltz, 'compasso ternário valsa como contar'],
   [2, 'g-amazing', 'Amazing Grace', 'Cantar com notas longas', [
     ['Do 6 para cima', 'A melodia sobe do 6 soprado até o 9. Pouco ar, boca solta.', '6 7 8 7 8 -8'],
     ['Deixe soar', 'As notas longas são o coração desta música. Abra a mão no meio delas.'],

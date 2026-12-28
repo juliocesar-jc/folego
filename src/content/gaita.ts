@@ -1,3 +1,4 @@
+import { SOURCE } from './mais/fontes.ts'
 import { MORE_HARP, MORE_HARP_DRILLS } from './mais/gaita.ts'
 import { byLevel } from './mais/make.ts'
 import type { Course, Drill, Jam, Skill } from './types.ts'
@@ -213,7 +214,7 @@ export const HARP: Course = {
       { title: 'O ar não para', text: 'O sopro continua o mesmo por trás da língua. Se você soltar o ar a cada nota, o som fica picado e cansa.' },
     ],
     checklist: ['A língua toca de leve atrás dos dentes', 'O ar é contínuo'],
-    exercise: { kind: 'drill', drill: 'repetidas' }, source: THOMANN, video: 'gaita articulação língua tu du',
+    exercise: { kind: 'drill', drill: 'repetidas' }, source: SOURCE.harpTongue, video: 'gaita articulação língua tu du',
   },
   {
     id: 'saltar', instrument: 'gaita', level: 2, title: 'Saltar furos', goal: 'Pular do 4 para o 6 sem escorregar no 5',

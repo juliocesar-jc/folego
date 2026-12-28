@@ -2,7 +2,6 @@ import { SOURCE } from './fontes.ts'
 import { drills, lessons } from './make.ts'
 
 const WORLD = { name: 'Melodica World, primeiros passos', url: 'https://melodicaworld.com/?p=7506' }
-const YAMAHA = { name: 'Yamaha, como tocar pianica', url: 'https://www.yamaha.com/en/musical_instrument_guide/pianica/play/index.html' }
 const wiki = (name: string, page: string) => ({ name: `Wikipédia em inglês, ${name}`, url: `https://en.wikipedia.org/wiki/${page}` })
 const INVERSION = wiki('inversão de acordes', 'Inversion_(music)')
 const SEVENTH = wiki('acorde de sétima', 'Dominant_seventh_chord')
@@ -41,11 +40,11 @@ export const MORE_KEYS = lessons('escaleta', [
   [0, 'e-cuidar', 'Cuidar da escaleta', 'Evitar umidade e tecla presa', [
     ['Bocal lavável', 'O bocal e o tubo saem: lave com água e deixe secar. O corpo da escaleta nunca vai à água.'],
     ['Esvazie sempre', 'Aperte o botão de saída, sopre sem tocar tecla nenhuma e limpe as gotas com um pano.'],
-  ], 'read', YAMAHA, 'como limpar escaleta pianica', ['A água saiu antes de guardar']],
+  ], 'read', SOURCE.pianica, 'como limpar escaleta pianica', ['A água saiu antes de guardar']],
   [0, 'e-pulso', 'Achar o pulso', 'Sentir a batida antes de tocar', [
     ['O pé marca', 'Bata o pé em um passo tranquilo e mantenha até o fim.'],
     ['Bata a melodia', 'Agora bata na tela uma vez para cada nota de Mary Had a Little Lamb.'],
-  ], 'tap:mary', YAMAHA, 'como sentir o pulso da música iniciante'],
+  ], 'tap:mary', SOURCE.beat, 'como sentir o pulso da música iniciante'],
   [1, 'e-do-re-mi', 'Dó, Ré, Mi', 'Tocar três notas sem olhar', [
     ['A mão redonda', 'Imagine uma bola pequena embaixo da palma. Só as pontas dos dedos tocam as teclas.', 'C4@1 D4@2 E4@3'],
     ['Ar primeiro ou tecla primeiro?', 'Tecla embaixo, depois o ar. Com o tempo, os dois ficam juntos.'],
@@ -53,7 +52,7 @@ export const MORE_KEYS = lessons('escaleta', [
   [1, 'e-mary', 'A primeira música inteira', 'Ir do começo ao fim sem parar', [
     ['Cabe em uma mão', 'Deixe um dedo sobre cada tecla e quase não será preciso mudar de lugar.'],
     ['Errou, siga', 'Chegar ao fim ensina mais do que recomeçar. Conserte na segunda vez.'],
-  ], 'song:mary', YAMAHA, 'mary had a little lamb escaleta'],
+  ], 'song:mary', null, 'mary had a little lamb escaleta'],
   [1, 'e-dedos-fracos', 'Anelar e mínimo', 'Dar força aos dedos esquecidos', [
     ['Eles andam juntos', 'O anelar divide movimento com os vizinhos, então demora mais a obedecer. É normal.', 'F4@4 G4@5'],
     ['Pare se doer', 'Cansaço leve tudo bem. Dor é sinal para descansar a mão.'],
@@ -65,7 +64,7 @@ export const MORE_KEYS = lessons('escaleta', [
   [1, 'e-saints', 'When the Saints', 'Entrar depois da batida um', [
     ['Conte e entre', 'A frase começa no dois. Conte "um" em silêncio e toque.'],
     ['Quatro notas que sobem', 'Dó, Mi, Fá e a nota longa, Sol. Ela aparece três vezes.', 'C4@1 E4@3 F4@4 G4@5'],
-  ], 'song:saints', YAMAHA, 'when the saints escaleta iniciante'],
+  ], 'song:saints', SOURCE.pickup, 'when the saints escaleta iniciante'],
   [1, 'e-destacar', 'Notas curtas', 'Dar balanço a uma frase', [
     ['A língua corta', 'Pense "tat". A tecla pode ficar embaixo: quem encurta a nota é o ar.', 'C4@1 E4@3 G4@5'],
     ['Compare', 'Toque a mesma frase longa e curta. A música muda de humor.'],
@@ -81,7 +80,7 @@ export const MORE_KEYS = lessons('escaleta', [
   [2, 'e-ode', 'Ode à Alegria', 'Usar o dedilhado sugerido', [
     ['O número é o dedo', 'O app sugere um dedo para cada nota: 1 é o polegar, 5 é o mínimo. Siga na primeira vez.'],
     ['Anda de um em um', 'Quase toda nota é vizinha da anterior, então a mão quase não sai do lugar.'],
-  ], 'song:ode', YAMAHA, 'ode à alegria escaleta'],
+  ], 'song:ode', null, 'ode à alegria escaleta'],
   [2, 'e-tercas-li', 'A escala em terças', 'Treinar saltos pequenos', [
     ['Uma sim, uma não', 'Os dedos que não tocam ficam perto das teclas, prontos.', 'C4@1 E4@3 D4@2 F4@4'],
     ['Diga os nomes', 'Fale a nota antes de tocar. Isso ensina o teclado mais rápido.'],
@@ -89,15 +88,15 @@ export const MORE_KEYS = lessons('escaleta', [
   [3, 'e-ciranda', 'Ciranda, Cirandinha', 'Tocar uma cantiga de roda', [
     ['Cante antes', 'Você já sabe esta de cor. Cante uma vez e procure as mesmas notas.'],
     ['Salto grande', 'Há um salto quase de oitava no meio. Olhe para a tecla antes de sair da nota anterior.'],
-  ], 'song:ciranda', YAMAHA, 'ciranda cirandinha escaleta'],
+  ], 'song:ciranda', null, 'ciranda cirandinha escaleta'],
   [2, 'e-valsa', 'O compasso de três', 'Sentir a valsa', [
     ['Um, dois, três', 'A batida forte vem de três em três. Balance o corpo no um.'],
     ['Entrada antes do um', 'Em Amazing Grace, a primeira nota vem no três e empurra para a próxima.'],
-  ], 'tap:amazing', YAMAHA, 'compasso ternário valsa como contar'],
+  ], 'tap:amazing', SOURCE.waltz, 'compasso ternário valsa como contar'],
   [2, 'e-susanna', 'Oh! Susanna', 'Manter um andamento alegre', [
     ['Duas notas de impulso', 'A música começa antes da batida forte, com duas notas curtas.'],
     ['Leve no ar', 'Rápido não quer dizer forte. Economize ar para a frase inteira.'],
-  ], 'song:susanna', YAMAHA, 'oh susanna escaleta'],
+  ], 'song:susanna', SOURCE.pickup, 'oh susanna escaleta'],
   [3, 'e-re-li', 'A escala de Ré', 'Usar duas teclas pretas', [
     ['Fá e Dó sustenidos', 'O médio toca o Fá sustenido e o anelar, o Dó sustenido.', 'D4@1 E4@2 F#4@3 G4@1'],
     ['Mão mais para dentro', 'Aproxime a mão das pretas, para os dedos não precisarem esticar.'],
@@ -141,7 +140,7 @@ export const MORE_KEYS = lessons('escaleta', [
   [4, 'e-amazing', 'Amazing Grace', 'Cantar com notas longas', [
     ['Guarde ar para o fim', 'As frases são longas. Respire onde você respiraria cantando.'],
     ['Volume com intenção', 'Cresça até o ponto mais alto da frase e volte.'],
-  ], 'song:amazing', YAMAHA, 'amazing grace escaleta'],
+  ], 'song:amazing', SOURCE.melodicaTen, 'amazing grace escaleta'],
   [4, 'e-lingua-dupla', 'Língua dupla', 'Tocar notas repetidas rápidas', [
     ['Ta-ka', 'O "ta" usa a ponta da língua e o "ka", o fundo. Alternando, dobra a velocidade.', 'C4@1 C4@1 C4@1 C4@1'],
     ['Iguale os dois', 'O "ka" nasce mais fraco. Treine só ele por alguns segundos.'],

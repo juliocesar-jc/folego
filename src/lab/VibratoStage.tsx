@@ -4,7 +4,7 @@ import type { Microphone } from '../audio/microphone.ts'
 import { INSTRUMENTS, range, type Instrument } from '../music/instrument.ts'
 import { useStore } from '../store/store.tsx'
 import { drawWaves, type PenState } from './draw.ts'
-import { useMarks } from './marks.ts'
+import { useMarks } from './useMarks.ts'
 import { Paper } from './paper.ts'
 import { Stepper } from './Stepper.tsx'
 import { Breath, type Point } from './voice.ts'
@@ -53,7 +53,7 @@ export function VibratoStage({ mic, inst, onTry }: Props) {
     measured.current.good = false
     const seconds = points.at(-1)!.at - points[0]!.at
     if (seconds < 0.5) return
-    const waves = measureWaves(points)
+    const waves = measureWaves(points, inst.id)
     const old = marks.waves[inst.id]
     const fine = !!waves && waves.even >= EVEN && waves.seconds >= 1.5
     const record = fine && (!old || waves.even > old.even + 0.02)
@@ -85,7 +85,7 @@ export function VibratoStage({ mic, inst, onTry }: Props) {
     if (long !== playing) setPlaying(long)
     if (long && end - measured.current.at > EVERY) {
       measured.current.at = end
-      const w = now.length > 110 ? measureWaves(now.slice(-LOOK)) : null
+      const w = now.length > 110 ? measureWaves(now.slice(-LOOK), inst.id) : null
       measured.current.good = !!w && w.even >= EVEN
       setLive(w)
     }

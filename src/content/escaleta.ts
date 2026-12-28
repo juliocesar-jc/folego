@@ -42,7 +42,7 @@ export const KEYS_JAMS: Record<string, Jam> = {
 }
 
 const WORLD = { name: 'Melodica World, primeiros passos', url: 'https://melodicaworld.com/?p=7506' }
-const YAMAHA = { name: 'Yamaha, como tocar pianica', url: 'https://www.yamaha.com/en/musical_instrument_guide/pianica/play/index.html' }
+const HOLD = { name: 'Melodica World, como segurar a escaleta', url: 'https://melodicaworld.com/how-to-hold-a-melodica/' }
 
 export const KEYS: Course = {
   levels: [
@@ -62,7 +62,7 @@ export const KEYS: Course = {
         { title: 'Esvazie a água', text: 'A umidade se junta por dentro. Ao terminar, aperte o botão de saída e sopre para limpar.' },
       ],
       checklist: ['O punho direito está reto', 'Os ombros estão soltos', 'O bocal fica entre os lábios, sem morder'],
-      exercise: { kind: 'breath' }, source: YAMAHA, video: 'escaleta como segurar e soprar iniciante',
+      exercise: { kind: 'breath' }, source: HOLD, video: 'escaleta como segurar e soprar iniciante',
     },
     {
       id: 'e-achar', instrument: 'escaleta', level: 0, title: 'Achar as notas', goal: 'Reconhecer o Dó sem contar',
@@ -70,7 +70,7 @@ export const KEYS: Course = {
         { title: 'Grupos de duas e três', text: 'As teclas pretas vêm em grupos. O Dó é a branca logo à esquerda do grupo de duas.', demo: 'C4@1 C5@5' },
         { title: 'Siga as brancas', text: 'Para a direita: Dó, Ré, Mi, Fá, Sol, Lá, Si, e recomeça.', demo: 'C4 D4 E4 F4 G4 A4 B4 C5' },
       ],
-      checklist: [], exercise: { kind: 'read' }, source: YAMAHA, video: 'escaleta nome das teclas',
+      checklist: [], exercise: { kind: 'read' }, source: null, video: 'escaleta nome das teclas',
     },
     {
       id: 'e-cinco-notas', instrument: 'escaleta', level: 1, title: 'Cinco dedos, cinco notas', goal: 'Tocar de Dó a Sol sem olhar',

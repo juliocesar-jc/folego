@@ -1,7 +1,7 @@
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { chromium, expect, test as base, type Page } from '@playwright/test'
 import { shaped, tongued, type Shape } from '../lab-synth.ts'
-import { micFrom, saved, skipWelcome } from './helpers.ts'
+import { micFrom, saved, setting, skipWelcome } from './helpers.ts'
 import { DIR } from './make-audio.ts'
 
 /** Cada medida ouve um som diferente, e o som é uma opção do navegador: por isso um navegador por teste. */
@@ -61,7 +61,7 @@ wav('lab-ar.wav', {
 // Notas repetidas a 72 bpm, sem parar: a pessoa começa quando quiser.
 wav('lab-tu.wav', { seconds: LEAD + 40, noise: 0.01, midi: () => 81, gain: tongued(Array.from({ length: 48 }, (_, i) => LEAD - 1 + i * (60 / 72)), 0.55) })
 
-const marks = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('folego:laboratorio') ?? '{}'))
+const marks = (page: Page) => setting(page, 'lab')
 async function open(page: Page, instrument: string, tab: string) {
   await skipWelcome(page, { instrument })
   await page.goto(`/#/laboratorio/${tab}`)

@@ -166,8 +166,11 @@ function waveOf(list: number[], least: number): Wave | null {
   return { rate, size: deep, even }
 }
 
-/** Mede as ondas de uma nota. Nota lisa ou curta demais devolve null. */
-export function measureWaves(points: Point[]): Waves | null {
+/**
+ * Mede as ondas de uma nota. Nota lisa ou curta demais devolve null.
+ * Na flauta doce, quem sopra mais forte também sobe a altura. Se só o volume balança, é a sala, não o sopro.
+ */
+export function measureWaves(points: Point[], inst: InstrumentId): Waves | null {
   const first = points[0]?.at ?? 0
   const end = points.at(-1)?.at ?? 0
   const { midi, volume } = solid(points.filter((p) => p.at - first >= EDGE.start && end - p.at >= EDGE.end))
@@ -179,7 +182,7 @@ export function measureWaves(points: Point[]): Waves | null {
   const swing = loud?.size ?? 0
   // As duas medidas na mesma régua: quantas vezes acima do que se percebe.
   const [byPitch, byVolume] = [cents / LEAST.pitch, swing / LEAST.volume]
-  if (!pitch && !loud) return null
+  if (inst === 'flauta' ? !pitch : !pitch && !loud) return null
   const lead = byPitch >= byVolume ? pitch! : loud!
   return {
     rate: lead.rate,

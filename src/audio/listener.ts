@@ -2,6 +2,7 @@ import { guessOtherHarp, matchFrequency, type Direction, type Harp, type HarpKey
 import { matchNote, rangeHz, type Instrument } from '../music/instrument.ts'
 import { freqToMidi } from '../music/notes.ts'
 import { checkChord } from './chord.ts'
+import type { Leak } from './leak.ts'
 import { bestVoice, findPeaks, secondVoice, spectrumDb, type Peak, type Voice } from './spectrum.ts'
 
 export const WINDOW = 4096
@@ -75,6 +76,8 @@ export class Listener {
   private gate: number
   /** Com um acorde pedido, a pergunta muda de "que nota é?" para "as notas do acorde estão aí?". */
   wanted: Wanted | null = null
+  /** Com o som do app saindo pela caixa: apaga a banda antes de procurar a nota. */
+  leak: Leak | null = null
 
   constructor(inst: Instrument, noise: number) {
     this.inst = inst
@@ -85,11 +88,17 @@ export class Listener {
 
   /** Classifica uma janela isolada, sem memória. */
   classify(samples: Float32Array, sampleRate: number): { heard: Heard; volume: number; freq?: number } {
-    const volume = rms(samples.subarray(samples.length - VOLUME_WINDOW))
+    let volume = rms(samples.subarray(samples.length - VOLUME_WINDOW))
     if (volume < this.gate) return { heard: { kind: 'silence' }, volume }
 
     const binHz = sampleRate / samples.length
-    const peaks = findPeaks(spectrumDb(samples), sampleRate)
+    const db = spectrumDb(samples)
+    const peaks = findPeaks(this.leak?.clean(db, sampleRate) ?? db, sampleRate)
+    if (this.leak) {
+      if (!this.leak.mine) return { heard: { kind: 'silence' }, volume: 0 }
+      // Só a parte da pessoa conta como ataque: a batida da banda não corta a nota em duas.
+      volume *= Math.sqrt(this.leak.share)
+    }
     if (this.wanted) return { heard: this.chord(this.wanted, peaks, binHz), volume }
     const voice = bestVoice(peaks, binHz, this.range)
     if (!voice || voice.score < MIN_SCORE) {

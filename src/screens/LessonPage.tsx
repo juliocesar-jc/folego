@@ -90,7 +90,7 @@ export function LessonFlow({ lesson, header, nextLabel, onNext }: FlowProps) {
         <button className="primary" onClick={() => setStep(step + 1)}>{step + 1 < steps ? 'Próximo' : 'Praticar'}</button>
       </footer>
       <p className="lesson-more">
-        <a href={lesson.source.url} target="_blank" rel="noreferrer">Fonte: {lesson.source.name}</a>
+        {lesson.source && <a href={lesson.source.url} target="_blank" rel="noreferrer">Fonte: {lesson.source.name}</a>}
         <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(lesson.video)}`} target="_blank" rel="noreferrer">Buscar vídeos</a>
       </p>
     </main>

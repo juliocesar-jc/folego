@@ -10,7 +10,7 @@ import { loadPacked } from '../library/acervo.ts'
 import { isPacked } from '../library/pack.ts'
 import { buildInstrument, type Instrument, type InstrumentId } from '../music/instrument.ts'
 import type { Song } from '../music/song.ts'
-import { DEFAULTS, loadAll, put, type Note, type Settings, type Workout } from './db.ts'
+import { bringLoose, DEFAULTS, loadAll, put, putSettings, type Note, type Settings, type Workout } from './db.ts'
 
 interface Data {
   attempts: Attempt[]
@@ -113,7 +113,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [])
   useEffect(() => {
-    reload().catch(() => {
+    // Sem espaço para trazer o que estava solto, o resto ainda abre. Na próxima vez ele tenta de novo.
+    bringLoose().catch(() => {}).then(reload).catch(() => {
       // Navegação privada pode bloquear o banco: o app funciona, mas não guarda.
       setBroken(true)
       setData({ attempts: [], practice: [], settings: DEFAULTS, songs: [], workouts: [], notes: [] })
@@ -140,7 +141,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const set = useCallback<Store['set']>((change) => {
     setData((d) => d && { ...d, settings: { ...d.settings, ...change } })
-    save(put('setting', Object.entries(change).map(([key, value]) => ({ key, value, updated: Date.now() }))))
+    save(putSettings(change))
   }, [save])
 
   const saveSong = useCallback<Store['saveSong']>((song) => {

@@ -1,6 +1,7 @@
 import type { Instrument } from '../music/instrument.ts'
 import { getAudio } from './context.ts'
 import { CHORD_WINDOW } from './chord.ts'
+import { Leak } from './leak.ts'
 import { Listener, rms, WINDOW, type Reading, type Wanted } from './listener.ts'
 
 export type MicProblem = 'denied' | 'missing' | 'insecure' | 'busy'
@@ -114,9 +115,19 @@ export class Microphone {
     this.mutedUntil = performance.now() + ms
   }
 
-  /** `wanted` diz a cada quadro se há um acorde a conferir. */
-  listen(inst: Instrument, onReading: (r: Reading) => void, wanted?: () => Wanted | null): () => void {
+  /**
+   * `wanted` diz a cada quadro se há um acorde a conferir.
+   * `band` é o que o app toca enquanto a pessoa toca sem fone: sai da caixa, entra aqui e precisa ser descontado.
+   */
+  listen(inst: Instrument, onReading: (r: Reading) => void, { wanted, band }: { wanted?: () => Wanted | null; band?: AudioNode } = {}): () => void {
     const listener = new Listener(inst, this.noise)
+    const tap = band && this.context.createAnalyser()
+    const played = new Float32Array(WINDOW)
+    if (tap) {
+      tap.fftSize = WINDOW
+      band.connect(tap)
+      listener.leak = new Leak()
+    }
     let frame = 0
     const loop = () => {
       const now = performance.now()
@@ -124,6 +135,10 @@ export class Microphone {
       const [node, samples] = listener.wanted ? [this.wide, this.wideBuffer] : [this.analyser, this.buffer]
       if (now < Math.max(this.mutedUntil, deafUntil)) samples.fill(0)
       else node.getFloatTimeDomainData(samples)
+      if (tap) {
+        tap.getFloatTimeDomainData(played)
+        listener.leak!.play(played, now)
+      }
       const reading = listener.push(samples, this.sampleRate, now)
       if (this.keepSounds && reading.heard.kind !== 'silence' && now - this.lastSnap > 300) {
         this.lastSnap = now
@@ -137,6 +152,7 @@ export class Microphone {
     loop()
     return () => {
       cancelAnimationFrame(frame)
+      if (tap) band.disconnect(tap)
       document.removeEventListener('visibilitychange', wake)
     }
   }

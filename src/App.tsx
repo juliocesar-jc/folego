@@ -1,5 +1,5 @@
 import { loadPages } from './library/pages.ts'
-import { Activity, memo, startTransition, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { Activity, memo, startTransition, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react'
 import type { Block, Plan } from './coach/plan.ts'
 import { Icon } from './components/Icon.tsx'
 import { useRoom } from './components/room.ts'
@@ -17,7 +17,7 @@ import { WatchStage } from './practice/WatchStage.tsx'
 import { pushState, sync } from './push.ts'
 import { PlayerProvider } from './player.tsx'
 import { back, go, TABS, useRoute } from './router.ts'
-import { AiCoach } from './screens/AiCoach.tsx'
+import { AiCoach, type Talks } from './screens/AiCoach.tsx'
 import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
 import { askCollection } from './screens/collection.ts'
@@ -124,10 +124,12 @@ interface Work {
   workout: Draft | null
   start: (p: Plan | null) => void
   edit: (from: Draft) => void
+  talks: Talks
+  setTalks: Dispatch<SetStateAction<Talks>>
 }
 
 /** Telas cheias, sem o menu. Devolve null quando o endereço é de uma aba. */
-function useFull({ plan, workout, start, edit }: Work) {
+function useFull({ plan, workout, start, edit, talks, setTalks }: Work) {
   const [page = '', id, mode, options = '', extra] = useRoute()
   const { settings } = useStore()
 
@@ -165,7 +167,7 @@ function useFull({ plan, workout, start, edit }: Work) {
   if (page === 'notas') return <NoteAtlas tab={id} />
   if (page === 'leitura') return <SightReading />
 
-  if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} />
+  if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} talks={talks} setTalks={setTalks} />
   if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />
   return null
 }
@@ -179,6 +181,7 @@ function Screens() {
   const { today, instrument: { id: inst } } = useStore()
   const [plan, setPlan] = useState<Work['plan']>(null)
   const [workout, setWorkout] = useState<Draft | null>(null)
+  const [talks, setTalks] = useState<Talks>({})
   useReminderSync()
   useWarmUp()
   const start = (p: Plan | null) => {
@@ -189,7 +192,7 @@ function Screens() {
     setWorkout(from)
     go('montar')
   }
-  const full = useFull({ plan, workout, start, edit })
+  const full = useFull({ plan, workout, start, edit, talks, setTalks })
   // Só as abas reservam o espaço da barra de rolagem; a tela cheia vai de borda a borda.
   const filled = full !== null
   useLayoutEffect(() => { document.documentElement.toggleAttribute('data-full', filled) }, [filled])

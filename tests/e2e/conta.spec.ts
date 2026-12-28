@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { micFrom, saved, skipWelcome } from './helpers.ts'
+import { micFrom, saved, setting, skipWelcome } from './helpers.ts'
 import { acceptGoogle, startApp } from './server.ts'
 
 test.use({ launchOptions: micFrom('escala.wav') })
@@ -42,6 +42,20 @@ test('treino sem internet no celular aparece no computador', async ({ browser })
   await computer.screenshot({ path: 'test-results/conta-computador.png', fullPage: true })
   await computer.goto(`${app.home}/#/musica/ode`)
   await expect(computer.getByText('Melhor nota: 71')).toBeVisible()
+})
+
+test('recordes de dois aparelhos se juntam, mesmo com o novo entrando depois', async ({ browser }) => {
+  const open = async () => (await browser.newContext({ baseURL: app.home, viewport: { width: 390, height: 780 } })).newPage()
+  const [old, fresh] = [await open(), await open()]
+  await skipWelcome(old, { lab: { bends: { "-4'": { held: 5, off: 0 } } } }, [], app.home)
+  await enter(old)
+  await skipWelcome(fresh, { lab: { bends: { "-2'": { held: 1, off: 0 } } } }, [], app.home)
+  await enter(fresh)
+  await expect.poll(() => setting(fresh, 'lab').then((l) => Object.keys(l.bends).toSorted())).toEqual(["-2'", "-4'"])
+  await expect.poll(() => saved(fresh, 'pending')).toEqual([])
+  // O antigo nunca mais abre: a conta precisa guardar os dois sozinha.
+  const data = await app.env.DB.prepare("SELECT data FROM records WHERE kind = 'setting' AND id = 'lab'").first() as { data: string }
+  expect(Object.keys(JSON.parse(data.data).value.bends).toSorted()).toEqual(["-2'", "-4'"])
 })
 
 test('sair, apagar e entrar com outra conta sem misturar', async ({ page }) => {
@@ -89,11 +103,13 @@ test('coach com IA: liga, responde, monta treino e cria melodia', async ({ page 
   expect(app.state.asked).toHaveLength(0)
   await page.getByRole('button', { name: 'Ligar', exact: true }).click()
 
-  app.state.reply = 'Relaxe os lábios e puxe menos ar.\n\nTente quatro notas longas no −2.'
+  app.state.reply = JSON.stringify({ text: 'Relaxe os lábios e puxe menos ar.\n\nTente quatro notas longas no −2.', lesson: 'um-furo', screen: 'afinador' })
   await page.getByRole('button', { name: 'Por que minha nota sai abafada?' }).click()
-  await expect(page.getByText(/Relaxe os lábios/)).toBeVisible()
+  await expect(page.locator('.told').getByText(/Relaxe os lábios/)).toBeVisible()
   await expect(page.getByText('US$ 0,02 de US$ 10,00 neste mês')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Abrir o afinador/ })).toBeVisible()
   const sent = JSON.stringify(app.state.asked)
+  expect(sent).toContain('<licoes>')
   expect(sent).toContain('Ode à Alegria')
   expect(sent).not.toMatch(/SEGREDO|exemplo\.test|Pessoa de Teste/)
 
@@ -102,7 +118,7 @@ test('coach com IA: liga, responde, monta treino e cria melodia', async ({ page 
   await page.getByRole('textbox').fill('quero relaxar')
   await page.getByRole('button', { name: 'Enviar' }).click()
   await expect(page.getByText('Noite calma')).toBeVisible()
-  await expect(page.locator('.talk ul li')).toHaveCount(2)
+  await expect(page.locator('.ask-blocks li')).toHaveCount(2)
   await page.screenshot({ path: 'test-results/ia-treino.png', fullPage: true })
 
   await page.getByRole('button', { name: 'Criar melodia' }).click()

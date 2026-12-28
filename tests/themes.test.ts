@@ -53,7 +53,7 @@ describe('trilhas por tema', () => {
   test('as lições só de tema apontam para o que existe', () => {
     for (const inst of INSTRUMENT_IDS) for (const l of allLessonsOf(inst)) {
       const e = l.exercise
-      expect(l.source.url, l.id).toMatch(/^https:/)
+      if (l.source) expect(l.source.url, l.id).toMatch(/^https:/)
       if (e.kind === 'drill') expect(drillById(e.drill).id, l.id).toBe(e.drill)
       if (e.kind === 'song' || e.kind === 'tap') expect(findSong(e.song), l.id).toBeDefined()
       if (e.kind === 'jam') expect(jamsOf(inst).map((j) => j.id), l.id).toContain(e.jam)

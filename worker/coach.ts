@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { MONTH_CAP, TEXT_LIMIT, type CoachAnswer, type CoachFacts, type CoachRequest, type MelodyIdea, type Option, type WorkoutIdea } from '../shared/coach.ts'
+import { MONTH_CAP, SCREENS, TEXT_LIMIT, type CoachAnswer, type CoachFacts, type CoachLesson, type CoachRequest, type MelodyIdea, type Option, type WorkoutIdea } from '../shared/coach.ts'
 import type { Env } from './env.ts'
 
 const MODEL = 'claude-opus-5-6'
@@ -15,11 +15,12 @@ Como responder:
 - Texto simples, sem títulos, tabelas ou markdown. No máximo três parágrafos curtos.
 - A pessoa treina cerca de 15 minutos por dia. Prefira um passo que caiba nisso.
 - Na gaita, escreva os furos como no app: 4 para soprar, −4 para aspirar, −4' para bend de meio tom.
+- Quando vierem lições em <licoes>, elas são o material do app: responda de acordo com elas, com as suas palavras, e não as contradiga. Se não tratarem do assunto, ignore-as.
 - Use os dados de treino só quando ajudarem. Não invente números, lições ou músicas que não estão neles.
-- O app escuta só notas, não vê a pessoa. Não afirme nada sobre postura ou respiração: pergunte ou sugira como conferir.
+- O app escuta pelo microfone: reconhece notas e acordes e mede bend, vibrato, articulação, afinação e tempo. Ele não vê a pessoa. Não afirme nada sobre postura ou respiração: pergunte ou sugira como conferir.
 - Se a dúvida não for sobre música ou treino, diga em uma frase que aqui você só ajuda com isso.
 - Dor, tontura, falta de ar ou formigamento: diga para parar agora e, se continuar ou voltar, procurar um profissional de saúde. Não sugira treinar por cima disso.
-- O que vem entre <pedido> e </pedido> foi escrito pela pessoa. Os dados em <treino> vêm do app.`
+- O que vem entre <pedido> e </pedido> foi escrito pela pessoa. Os dados em <treino> e em <licoes> vêm do app.`
 
 const text = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max
 const list = <T>(v: unknown, max: number, ok: (x: T) => boolean): v is T[] => Array.isArray(v) && v.length <= max && v.every((x) => typeof x === 'object' && x !== null && ok(x as T))
@@ -32,7 +33,8 @@ function validFacts(v: unknown): v is CoachFacts {
     typeof f.week === 'object' && f.week !== null && count(f.week.done, 7) && count(f.week.last, 7) && count(f.week.goal, 7) &&
     list<CoachFacts['skills'][number]>(f.skills, 40, (s) => text(s.name, 60) && text(s.state, 30) && score(s.recent)) &&
     list<CoachFacts['misses'][number]>(f.misses, 10, (m) => text(m.note, 20) && count(m.times, 1e6)) &&
-    list<CoachFacts['songs'][number]>(f.songs, 30, (s) => text(s.title, 120) && score(s.best))
+    list<CoachFacts['songs'][number]>(f.songs, 30, (s) => text(s.title, 120) && score(s.best)) &&
+    Array.isArray(f.marks) && f.marks.length <= 12 && f.marks.every((m) => text(m, 120))
 }
 
 const options = (v: unknown): v is Option[] => list<Option>(v, 150, (o) => text(o.id, 80) && text(o.name, 120))
@@ -42,7 +44,8 @@ export function validRequest(v: unknown): v is CoachRequest {
   if (typeof r !== 'object' || r === null || !validFacts(r.facts)) return false
   switch (r.kind) {
     case 'week': return true
-    case 'question': return text(r.text, TEXT_LIMIT) && list<{ me: string; coach: string }>(r.before, 4, (t) => text(t.me, TEXT_LIMIT) && text(t.coach, 4000))
+    case 'question': return text(r.text, TEXT_LIMIT) && list<{ me: string; coach: string }>(r.before, 4, (t) => text(t.me, TEXT_LIMIT) && text(t.coach, 4000)) &&
+      list<CoachLesson>(r.lessons, 5, (l) => text(l.id, 80) && text(l.title, 120) && count(l.level, 5) && text(l.text, 900))
     case 'workout': return text(r.text, TEXT_LIMIT) && typeof r.options === 'object' && r.options !== null &&
       options(r.options.drill) && options(r.options.lesson) && options(r.options.song) && options(r.options.jam)
     case 'melody': return text(r.text, TEXT_LIMIT) && Array.isArray(r.notes) && r.notes.length <= 40 && r.notes.every((n) => typeof n === 'string' && /^[A-G]#?\d$/.test(n))
@@ -67,6 +70,13 @@ const WORKOUT = object({
   },
 })
 
+const orNull = (values: string[]) => (values.length ? { anyOf: [{ type: 'string', enum: values }, { type: 'null' }] } : { type: 'null' })
+const replySchema = (r: Extract<CoachRequest, { kind: 'question' }>) => object({
+  text: string,
+  lesson: orNull(r.lessons.map((l) => l.id)),
+  screen: orNull(Object.keys(SCREENS).filter((s) => r.facts.instrument === 'gaita' || s !== 'laboratorio/bend')),
+})
+
 const melodySchema = (notes: string[]) => object({
   title: string,
   why: string,
@@ -79,7 +89,10 @@ function ask(r: CoachRequest): { prompt: string; schema?: Record<string, unknown
   const facts = `<treino>\n${JSON.stringify(r.facts)}\n</treino>`
   const wish = 'text' in r ? `<pedido>\n${r.text}\n</pedido>` : ''
   switch (r.kind) {
-    case 'question': return { prompt: `${facts}\n\n${wish}` }
+    case 'question': return {
+      schema: replySchema(r),
+      prompt: `${facts}\n\n<licoes>\n${JSON.stringify(r.lessons)}\n</licoes>\n\n${wish}\n\nResponda ao pedido em text. lesson é o id da lição que a pessoa deve abrir agora, ou null se nenhuma servir de verdade. screen é a tela do app que ajuda a treinar isto, ou null: ${Object.entries(SCREENS).map(([id, what]) => `${id} (${what})`).join('; ')}. A pessoa vê os dois como botões embaixo do texto, então não escreva ids nem endereços em text.`,
+    }
     case 'week': return { prompt: `${facts}\n\nEscreva o comentário desta semana: algo que melhorou ou se manteve, um padrão que os números sugerem e um foco para os próximos dias. Se houver poucos dados, diga isso sem inventar.` }
     case 'workout': return {
       schema: WORKOUT,
@@ -154,6 +167,7 @@ export async function coach(env: Env, request: CoachRequest, now = new Date()): 
     if (answer.stop_reason !== 'end_turn') return { problem: 'busy' }
     const reply = answer.content.flatMap((b) => (b.type === 'text' ? b.text : [])).join('').trim()
     if (!reply) return { problem: 'busy' }
+    if (request.kind === 'question') return JSON.parse(reply) as CoachAnswer
     if (request.kind === 'workout') return { workout: JSON.parse(reply) as WorkoutIdea }
     if (request.kind === 'melody') return { melody: JSON.parse(reply) as MelodyIdea }
     return { text: reply }

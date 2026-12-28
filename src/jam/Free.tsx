@@ -95,15 +95,11 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
       let shownBar = -2
       let shownCount: number | null = 0
       let shownHeard = ''
-      /** O que o microfone ouve com a pessoa parada: sem fone, é a banda na caixa de som. */
-      let ambient = 0
       if (mic) {
         stopListening = mic.listen(inst, (r) => {
-          const { phones, lag } = start.current
+          const { lag } = start.current
           stage.current?.style.setProperty('--level', r.level.toFixed(2))
-          ambient += (r.level < ambient ? 0.05 : 0.0006) * (r.level - ambient)
-          const mine = phones || r.level > ambient + 0.14
-          const now: Heard = mine ? r.heard : { kind: 'silence' }
+          const now = r.heard
           const at = jam.position - (LATENCY + lag) / jam.beat
           // As notas são guardadas em semínimas; o caderno mede silêncio em segundos.
           if (at > -0.5) own.push(at * jam.beat, midiOf(now), r.attack)
@@ -112,7 +108,7 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
             shownHeard = key
             setHeard(now)
           }
-        })
+        }, phones ? {} : { band: jam.out })
       }
       const tick = () => {
         frame = requestAnimationFrame(tick)
@@ -213,7 +209,7 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
           small={count !== null ? 'prepare-se' : names[(at + 1) % names.length] === names[at] ? 'continua' : `depois ${names[(at + 1) % names.length]}`} />
         <div className="jam-side">
           <canvas ref={canvas} role="img" aria-label="As notas que você toca, passando sobre as notas de cada acorde" />
-          {mic && !phones && count !== null && <p className="jam-tip" role="status">Sem fone, a banda toca baixinho e eu só mostro o que ouvir.</p>}
+          {mic && !phones && count !== null && <p className="jam-tip" role="status">Sem fone, uso o primeiro segundo para separar a banda de você.</p>}
           <Marks inst={inst} plays={plays} role={role} lit={lit} home={home.midi} say={`Notas do acorde ${names[at]} acesas.`} />
         </div>
       </div>

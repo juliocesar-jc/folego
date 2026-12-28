@@ -40,7 +40,7 @@ export function Privacy() {
       <h2>Lembretes</h2>
       <p>Se você ligar os lembretes, o servidor guarda um endereço de aviso do aparelho, o horário, o fuso, os dias treinados nas duas últimas semanas, as pausas e a técnica em foco. O aviso passa pelo serviço de notificações do seu navegador, com o conteúdo cifrado. Ao desligar, tudo isso é apagado.</p>
       <h2>Coach com IA</h2>
-      <p>Fica desligado até você ligar. Cada pedido envia à Anthropic, empresa que oferece a IA, o que você escreveu, seu nível, as técnicas, os erros frequentes, os dias treinados e as músicas do catálogo que você toca. Áudio, nome, e-mail e músicas adicionadas não vão. A Anthropic guarda os pedidos por 30 dias.</p>
+      <p>Fica desligado até você ligar. Cada pedido envia à Anthropic, empresa que oferece a IA, o que você escreveu, seu nível, as técnicas, as medidas do Laboratório, da leitura e de Improvisar, os erros frequentes, os dias treinados, a meta da semana, os minutos por dia e as músicas do catálogo que você toca, junto com trechos das lições do app. Áudio, nome, e-mail, diário e músicas adicionadas não vão. A Anthropic guarda os pedidos por 30 dias.</p>
       <h2>Quem processa os dados</h2>
       <p>A Cloudflare hospeda o app e o banco de dados. O Google confirma a sua identidade no login. A Anthropic responde aos pedidos do coach com IA. Essas empresas podem processar dados fora do Brasil.</p>
       <h2>Seus direitos</h2>

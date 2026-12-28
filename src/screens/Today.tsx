@@ -26,7 +26,6 @@ import { MODE_NAME } from '../practice/task.ts'
 import { go } from '../router.ts'
 import { teamWeek } from '../social/milestones.ts'
 import { useSocial } from '../social/social.tsx'
-import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { planOf } from './Workout.tsx'
 import './tools.css'
@@ -56,6 +55,7 @@ function lastNote(notes: Note[], today: string) {
 
 /** O que se abre a qualquer hora, fora do treino montado. */
 const DOORS: { to: string; prop: PropName; name: string; text: string }[] = [
+  { to: 'coach', prop: 'lesson', name: 'Pergunte ao coach', text: 'Tire uma dúvida e vá direto à lição que resolve' },
   { to: 'improvisar', prop: 'improvisar', name: 'Improvisar', text: 'Uma banda toca e as notas que combinam acendem' },
   { to: 'leitura', prop: 'read', name: 'À primeira vista', text: 'Uma melodia nova a cada vez, no seu nível' },
   { to: 'laboratorio', prop: 'laboratorio', name: 'Laboratório do som', text: 'Vibrato, articulação e bend medidos ao vivo' },
@@ -67,7 +67,6 @@ const DOORS: { to: string; prop: PropName; name: string; text: string }[] = [
 export function Today({ onStart, onEdit }: Props) {
   const { notes, coach, settings, set, practice, today, instrument, workouts } = useStore()
   const inst = instrument.id
-  const { info } = useAccount()
   const { social } = useSocial()
   const late = new Date().getHours() >= settings.quietAfter
   const [source, setSource] = useState<Source>({ kind: late ? 'silent' : 'daily' })
@@ -223,20 +222,13 @@ export function Today({ onStart, onEdit }: Props) {
         </section>
       )}
 
-      {(social?.profile && team || info?.ready && info.ai || !settings.reminder.on && trained.size > 0) && <div className="notices">
+      {(social?.profile && team || !settings.reminder.on && trained.size > 0) && <div className="notices">
         {social?.profile && team && (
           <section className="card tint friends-card">
             <h2>{social.friends.length ? 'A semana da turma' : 'Treinar com amigos'}</h2>
             <p>{social.friends.length ? `${team.done} de ${team.goal} treinos, somando todo mundo.` : 'Mande o seu link para alguém que também toca.'}</p>
             {social.asks.length > 0 && <p><strong>{social.asks.length === 1 ? `${social.asks[0]!.nick} pediu a sua amizade.` : `${social.asks.length} pedidos de amizade.`}</strong></p>}
             <button className="quiet" onClick={() => go('amigos')}><Icon name="friends" />Ver amigos</button>
-          </section>
-        )}
-        {info?.ready && info.ai && (
-          <section className="card tint">
-            <h2>Coach com IA</h2>
-            <p>{settings.ai ? 'Tire uma dúvida, peça um treino ou uma melodia nova.' : 'Tira dúvidas e cria treinos e melodias. Está desligado.'}</p>
-            <button className="quiet" onClick={() => go('coach')}>{settings.ai ? 'Conversar' : 'Conhecer'}</button>
           </section>
         )}
         {!settings.reminder.on && trained.size > 0 && (

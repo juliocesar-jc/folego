@@ -41,11 +41,11 @@ export const MORE_FLUTE = lessons('flauta', [
   [0, 'f-montar', 'Montar e guardar', 'Cuidar da flauta desde o primeiro dia', [
     ['Gire, não force', 'Encaixe as partes girando de leve. Alinhe a janela do bico com os furos da frente e vire o último furo um pouco para o dedo mínimo.'],
     ['Seque por dentro', 'Depois de tocar, passe a haste com um pano macio. Aqueça o bico na mão antes de começar: isso evita água no canal.'],
-  ], 'read', YAMAHA, 'como montar e limpar flauta doce', ['O último furo está alinhado com o dedo mínimo']],
+  ], 'read', SOURCE.recorderCare, 'como montar e limpar flauta doce', ['O último furo está alinhado com o dedo mínimo']],
   [0, 'f-pulso', 'Achar o pulso', 'Sentir a batida antes de tocar', [
     ['O pé marca', 'Bata o pé em um passo tranquilo e não mude quando a música ficar fácil.'],
     ['Bata a melodia', 'Agora bata na tela uma vez para cada nota de Mary Had a Little Lamb.'],
-  ], 'tap:mary', YAMAHA, 'como sentir o pulso da música iniciante'],
+  ], 'tap:mary', SOURCE.beat, 'como sentir o pulso da música iniciante'],
   [1, 'f-ar-leve', 'O sopro certo', 'Achar a força que não apita', [
     ['Mais leve do que parece', 'A flauta doce pede menos ar que quase todo instrumento. Sopre como quem embaça um vidro.', 'B5'],
     ['Escute o fim', 'O som deve acabar igual ao que começou. Se cai no final, o ar acabou antes da nota.'],
@@ -101,7 +101,7 @@ export const MORE_FLUTE = lessons('flauta', [
   [2, 'f-valsa', 'O compasso de três', 'Sentir a valsa', [
     ['Um, dois, três', 'A batida forte vem de três em três. Balance o corpo no um.'],
     ['Entrada antes do um', 'Em Amazing Grace, a primeira nota vem no três e empurra para a próxima.'],
-  ], 'tap:amazing', YAMAHA, 'compasso ternário valsa como contar'],
+  ], 'tap:amazing', SOURCE.waltz, 'compasso ternário valsa como contar'],
   [3, 'f-re', 'De Ré a Lá', 'Usar o Fá sustenido grave', [
     ['Três dedos pulam', 'No Fá sustenido germânico, o furo 4 abre e os três de baixo fecham.', 'E5 F#5 G5'],
     ['Muita dança mora aqui', 'Melodias celtas e danças antigas gostam deste tom.', 'D5 E5 F#5 G5 A5'],

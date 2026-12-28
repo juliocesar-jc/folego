@@ -258,18 +258,19 @@ A tela abre com um resumo das quatro visões, e cada uma leva aos detalhes:
 
 ## 6. Coach com IA
 
-Desligado até você ativar. Quatro funções:
+"Pergunte ao coach" sempre responde: sem IA, mostra o trecho da lição que trata da dúvida, com botões para a lição e para a ferramenta certa. A IA fica desligada até você ativar e acrescenta quatro funções:
 
 | Função | Limite |
 |---|---|
-| Tirar dúvidas | Responde com base nas lições do app e no resumo do seu progresso |
+| Tirar dúvidas | Recebe até quatro lições sobre o assunto e o resumo do seu progresso. A resposta traz botões só para lições e telas que existem |
 | Comentar o progresso | Um texto por semana |
 | Sugerir treinos | Usa só exercícios que já existem no app |
 | Criar exercícios | Melodias curtas; o app confere extensão e técnica antes de mostrar |
 
-- **Custo:** cerca de US$ 3,20 por 100 perguntas, estimado com 4 mil tokens de entrada e 800 de saída cada, pelos [preços atuais](https://platform.claude.com/docs/en/about-claude/pricing) do Opus 5.6. Comentários, treinos e exercícios somam a isso. A compra mínima de créditos é de US$ 5.
+- **Custo:** cerca de US$ 3,20 por 100 perguntas, estimado com 4 mil tokens de entrada, já com as lições, e 800 de saída cada, pelos [preços atuais](https://platform.claude.com/docs/en/about-claude/pricing) do Opus 5.6. Comentários, treinos e exercícios somam a isso. A compra mínima de créditos é de US$ 5.
 - **Limite de US$ 10 por mês:** contado pelo app e também travado em um [espaço próprio](https://platform.claude.com/docs/en/manage-claude/workspaces) no painel da Anthropic. Ao atingir, só a IA pausa.
-- **O que é enviado:** sua pergunta, nível, técnicas em treino, erros frequentes e músicas do catálogo. Nunca vão áudio, nome, e-mail ou músicas importadas. O Opus 5.6 exige que a Anthropic retenha os dados enviados por 30 dias.
+- **O que é enviado:** sua pergunta, trechos das lições, nível, técnicas em treino, dias treinados, meta da semana, minutos por dia, medidas do Laboratório, da leitura e de Improvisar, erros frequentes e músicas do catálogo. Nunca vão áudio, nome, e-mail, diário ou músicas importadas. O Opus 5.6 exige que a Anthropic retenha os dados enviados por 30 dias.
+- **Sem publicar:** com uma chave guardada por `npm run configurar -- ia-local`, a IA funciona em `npm run dev`, só neste computador e com o mesmo limite.
 - **Saúde:** dor, tontura ou falta de ar não viram conselho técnico; o coach orienta parar e procurar um profissional.
 
 ## 7. Arquitetura
@@ -412,6 +413,16 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 - **Treino sem microfone:** se ele não abre no meio do treino, dá para pular o bloco. Antes, só dava para sair.
 
 **Endereços novos:** `improvisar`, `laboratorio/<aba>`, `notas/<aba>` e `leitura`. **Dados novos:** `tempo` em cada tentativa, `tempo` em cada bloco de exercício e a tabela `notes`, uma linha por dia.
+
+### Etapa 14: fraquezas e coach
+
+- **Pergunte ao coach:** funciona para todos, sem IA e sem internet. Procura a dúvida nas lições do instrumento e mostra o trecho, a lição e a ferramenta que ajuda. Com a IA ligada, a resposta parte das mesmas lições, e os botões só levam a lições e telas que existem. A conversa continua lá quando a pessoa volta da lição, e queixa de dor, tontura ou falta de ar recebe só o conselho de parar.
+- **IA só no computador:** `npm run configurar -- ia-local` guarda a chave aqui, e o coach com IA funciona em `npm run dev`, sem conta nem publicação, com o mesmo limite de gasto.
+- **Cópia e conta completas:** marcas do Laboratório, nível de leitura e escolhas de Improvisar entram na cópia e na sincronização. Entre dois aparelhos, fica a melhor marca de cada um. A conta é lida antes de receber qualquer coisa, para um aparelho novo não apagar o recorde do antigo. Restaurar uma cópia não troca as preferências que já existem aqui nem as da conta, e valor estranho no arquivo é ignorado.
+- **Improvisar sem fone:** o app sabe o que a banda tocou e desconta isso do microfone. Em simulação com 132 notas nos 11 climas, e a banda a um quarto do volume da pessoa, todas foram ouvidas, e o tempo com nota falsa caiu de 29 para 0,2 segundo. Com a banda tão alta quanto a pessoa, ele perde cerca de uma nota em cada sete.
+- **Vibrato na flauta:** só conta quando a altura também ondula. Onda só de volume costuma ser a sala.
+- **Relógio do som:** se ele para com a tela aberta, o app o religa sozinho.
+- **Fontes das lições:** as páginas da Yamaha e da Thomann foram reabertas, e a tabela germânica foi conferida outra vez, nota por nota. A página da pianica saiu do ar, e as lições de escaleta citam outras. Quatro lições de escaleta que são só conselho de estudo ficaram sem fonte.
 
 ## 9. Riscos
 

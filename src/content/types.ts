@@ -55,7 +55,8 @@ export interface Lesson {
   /** Conferência do que o microfone não enxerga. */
   checklist: string[]
   exercise: LessonExercise
-  source: { name: string; url: string }
+  /** null: conselho de estudo do próprio app, sem uma página que o sustente. */
+  source: { name: string; url: string } | null
   video: string
 }
 

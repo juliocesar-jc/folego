@@ -2,9 +2,40 @@ import { soundsReady } from './bank.ts'
 
 let context: AudioContext | null = null
 
+/** De quanto em quanto tempo confere, e por quanto tempo o relógio pode ficar parado, em milissegundos. */
+const CHECK = 400
+const STUCK = 1100
+
+/**
+ * O relógio do áudio manda na contagem, na banda e na nota. Uma ligação, um fone que troca ou a placa de som ocupada
+ * podem pará-lo, às vezes com o navegador ainda dizendo que está tudo rodando. Sem isto, a tela esperaria para sempre.
+ */
+export function keepAlive(context: AudioContext, visible = () => document.visibilityState === 'visible'): () => void {
+  let last = -1
+  let since = performance.now()
+  let waking = false
+  const id = setInterval(() => {
+    const now = performance.now()
+    const moved = context.currentTime !== last
+    last = context.currentTime
+    if (moved || waking || !visible() || context.state === 'closed') return void (since = now)
+    if (context.state === 'running' && now - since < STUCK) return
+    since = now
+    waking = true
+    // Parado com cara de rodando: só desligar e ligar abre a saída de novo.
+    const off = context.state === 'running' ? context.suspend() : Promise.resolve()
+    // Sem um toque na tela, alguns navegadores deixam o pedido em aberto: não fica esperando por ele.
+    void Promise.race([off.then(() => context.resume()), new Promise((ok) => setTimeout(ok, 2000))]).catch(() => undefined).finally(() => { waking = false })
+  }, CHECK)
+  return () => clearInterval(id)
+}
+
 /** Um só contexto de áudio para o app inteiro. Chame a partir de um toque na tela. */
 export async function getAudio(): Promise<AudioContext> {
-  context ??= new AudioContext({ latencyHint: 'interactive' })
+  if (!context) {
+    context = new AudioContext({ latencyHint: 'interactive' })
+    keepAlive(context)
+  }
   if (context.state !== 'running') await context.resume()
   await soundsReady()
   return context

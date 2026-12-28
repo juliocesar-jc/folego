@@ -1,6 +1,6 @@
 import type { Lesson } from '../types.ts'
 
-type Source = Lesson['source']
+type Source = NonNullable<Lesson['source']>
 const wiki = (name: string, page: string): Source => ({ name: `Wikipédia em inglês, ${name}`, url: `https://en.wikipedia.org/wiki/${page}` })
 const dummies = (name: string, page: string): Source => ({ name: `Dummies, ${name}`, url: `https://www.dummies.com/article/${page}` })
 const book = (name: string, page: string): Source => ({ name: `Wikibooks, ${name}`, url: `https://en.wikibooks.org/wiki/Harmonica/${page}` })
@@ -9,6 +9,8 @@ const book = (name: string, page: string): Source => ({ name: `Wikibooks, ${name
 export const SOURCE = {
   // Ritmo, forma e harmonia
   waltz: wiki('valsa', 'Waltz_(music)'),
+  beat: wiki('a batida', 'Beat_(music)'),
+  pickup: wiki('notas antes da batida um', 'Anacrusis'),
   syncopation: wiki('síncope', 'Syncopation'),
   swing: wiki('o balanço longo e curto', 'Swing_(jazz_performance_style)'),
   twelve: wiki('blues de 12 compassos', 'Twelve-bar_blues'),
@@ -47,7 +49,12 @@ export const SOURCE = {
   inegales: wiki('notas desiguais', 'Notes_inégales'),
   jig: wiki('jiga', 'Jig'),
   reel: wiki('reel', 'Reel_(dance)'),
+  // Cuidados
+  harpCare: { name: 'Hohner, perguntas sobre gaita', url: 'https://hohner.de/en/service/harmonica/faqs' },
+  recorderCare: { name: 'Yamaha, cuidados com a flauta doce', url: 'https://www.yamaha.com/en/musical_instrument_guide/recorder/maintenance/index.html' },
+  pianica: { name: 'Yamaha, pianica P-37E2', url: 'https://usa.yamaha.com/products/musical_instruments/winds/pianica/p-37e/features.html' },
   // Gaita
+  harpTongue: dummies('separar as notas com a língua', 'how-to-articulate-notes-on-the-harmonica-with-your-tongue-146623'),
   positions: book('posições', 'Positions'),
   company: book('acompanhar a si mesmo', 'Self_accompaniment'),
   techniques: wiki('técnicas de gaita', 'Harmonica_techniques'),

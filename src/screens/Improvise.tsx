@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../components/Icon.tsx'
-import { readChoice, keepChoice, type Choice } from '../jam/choice.ts'
+import { parseChoice, type Choice } from '../jam/choice.ts'
 import { CLIMAS, climaById, keyAdvice, keysFor, nameOf } from '../jam/climas.ts'
 import { Drum } from '../jam/Drum.tsx'
 import { Echo, type EchoResult } from '../jam/Echo.tsx'
@@ -10,6 +10,7 @@ import { groundOf, LEVELS, levelName } from '../jam/phrases.ts'
 import { Tempo } from '../jam/Tempo.tsx'
 import { MicGate } from '../practice/mic.tsx'
 import { back } from '../router.ts'
+import { joinChoice } from '../store/merge.ts'
 import { useStore } from '../store/store.tsx'
 import '../jam/jam.css'
 
@@ -21,9 +22,12 @@ const BENT = 70
 /** Tocar sem música escrita: com a banda, ou em conversa com o app. */
 export function Improvise() {
   const { instrument: inst, settings, attempts, set, addAttempt } = useStore()
-  const [choice, setChoice] = useState(readChoice)
+  const [choice, setChoice] = useState(() => parseChoice(settings.jam))
   const [stage, setStage] = useState<Stage>({ at: 'escolha' })
-  useEffect(() => keepChoice(choice), [choice])
+  const kept = useRef(choice)
+  useEffect(() => {
+    if (kept.current !== choice) set({ jam: joinChoice(settings.jam, (kept.current = choice)) })
+  }, [choice, settings.jam, set])
   const change = (c: Partial<Choice>) => setChoice((old) => ({ ...old, ...c }))
 
   // Na tela baixa os climas correm de lado: o escolhido precisa aparecer.

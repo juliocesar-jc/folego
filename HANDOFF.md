@@ -2,7 +2,7 @@
 
 Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com outra pessoa ou outra IA, sem perder o que já foi decidido.
 
-**Onde está:** as etapas 0 a 13 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
+**Onde está:** as etapas 0 a 14 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
 
 **Leia nesta ordem:** este arquivo, [DESIGN.md](DESIGN.md) (como tem de parecer), [SPEC.md](SPEC.md) (o que foi decidido e por quê) e [README.md](README.md) (como rodar, publicar e configurar).
 
@@ -15,7 +15,7 @@ Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com out
 | Publicar na Cloudflare | Celular, lembretes e tudo o que vem abaixo |
 | Testar no celular: 3D, atraso do som, lembrete, foto de partitura | Saber se o app funciona fora do computador |
 | Credenciais do Google | Sincronizar aparelhos e usar Amigos |
-| Chave da Anthropic, se quiser | Coach com IA |
+| Chave da Anthropic, se quiser. Dá para usar antes de publicar, com `npm run configurar -- ia-local` | Coach com IA |
 | Revisão jurídica, contato em `src/screens/Legal.tsx`, marca e licença do código | Convidar outras pessoas |
 
 ## 2. Fraquezas conhecidas
@@ -27,13 +27,12 @@ Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com out
 | Na escaleta, a mão ainda cobre a frente da tecla branca. Quem identifica é a parte de trás acesa, com o nome | `src/three/PlayerHand.tsx`, `src/three/pose.ts` |
 | Na flauta, de cima não se vê qual dos dois furinhos ficou livre no meio furo. O anel tracejado e a legenda dizem | `src/three/`, `src/components/InstrumentView.tsx` |
 | O atraso entre tocar e o app perceber (33 a 100 ms com som sintético) é descontado por um valor médio. Microfone de verdade pode pedir outro | `LATENCY` em `src/practice/rhythm.ts`, `tests/bench/entrada.ts` |
-| 68 lições citam páginas da Yamaha e da Thomann que não puderam ser abertas de novo para conferir | `src/content/mais/fontes.ts` |
 | O laboratório nunca ouviu um bend de verdade: só som sintético. O alvo é o Lá em 440, e gaita com outra afinação aparece alguns centésimos fora | `src/lab/`, `tests/lab.test.ts` |
-| Três notas longas de gravações reais, sem vibrato pedido, foram lidas como vibrato lento | `src/lab/vibrato.ts` |
+| Na flauta, onda só de volume não conta como vibrato, porque duas notas longas reais eram confundidas com ele. Um vibrato muito raso pode passar em branco | `src/lab/vibrato.ts` |
 | Ninguém ouviu ainda as levadas de baião, samba, reggae, blues lento e balada. O volume foi medido e está na faixa das outras | `src/audio/band.ts`, `scripts/som/medir.mjs` |
-| Improvisar sem fone não foi testado com caixa de som de verdade: a banda pode entrar no microfone | `src/jam/` |
-| "Pergunta e resposta" parou uma vez na contagem, em teste, sem causa achada. Não voltou em mais de 60 repetições | `src/jam/loop.ts` |
-| Marcas do laboratório, nível de leitura e escolhas de Improvisar ficam só no navegador: não entram na cópia nem na conta | `src/lab/marks.ts`, `src/reading/level.ts`, `src/jam/choice.ts` |
+| Improvisar sem fone: o app desconta a banda do que o microfone ouve. Medido só em simulação. Os dois primeiros segundos servem para aprender o volume da sala, e uma nota longa igual à que a banda repete ainda pode sumir, sobretudo com a banda alta | `src/audio/leak.ts`, `tests/leak.test.ts` |
+| "Pergunta e resposta" parou uma vez na contagem, em teste, sem causa achada. Agora, se o relógio do som para com a tela aberta, o app o religa sozinho | `keepAlive` em `src/audio/context.ts` |
+| O coach com IA nunca falou com a Anthropic de verdade: só com respostas simuladas. Sem IA, a busca nas lições é por palavras e pode errar o assunto | `worker/coach.ts`, `src/coach/library.ts` |
 | Na leitura no tempo, as semicolcheias do nível 5 são o ponto mais arriscado com som real | `src/reading/` |
 | Cortes, batidas e deslizes na flauta doce vêm de fontes de tin whistle | `src/content/temas/flauta.ts` |
 | Transcrição do canto: 65% a 70% de acordo com músicos treinados em 40 vozes reais. Os próprios músicos concordam entre si em 71% | `src/audio/melody.ts`, `tests/bench/vozes.ts` |
@@ -45,7 +44,7 @@ Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com out
 
 ## 3. Próximos passos
 
-As etapas 9 a 12, que estavam aqui, foram construídas e estão descritas na [SPEC.md](SPEC.md). O próximo passo não é mais função: é uso.
+As etapas 9 a 14 foram construídas e estão descritas na [SPEC.md](SPEC.md). O próximo passo não é mais função: é uso.
 
 1. **Uma semana com a gaita.** Anote onde o app disse que você errou e você discorda. Esse é o material mais valioso para o próximo ajuste.
 2. **Publicar e abrir no celular.** Mede de uma vez o 3D, o atraso do som, o lembrete e o iPhone.

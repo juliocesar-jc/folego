@@ -1,4 +1,8 @@
 import type { CoachAnswer, CoachFacts, CoachRequest, MelodyIdea, WorkoutIdea } from '../../shared/coach.ts'
+import { findLessons, followsUp, toCoach } from './library.ts'
+import { parseMarks } from '../lab/marks.ts'
+import { parseReading } from '../reading/level.ts'
+import { parseChoice } from '../jam/choice.ts'
 import { drillsOf, jamsOf, lessonsOf, SKILLS, skillsOf, type SkillId } from '../content/lessons.ts'
 import { SONGS } from '../content/songs.ts'
 import type { Tune } from '../import/tune.ts'
@@ -15,7 +19,7 @@ import { knownSkills, needsOf } from './reach.ts'
 const STATE = { new: 'ainda não treinou', training: 'em treino', mastered: 'dominada', review: 'hora de revisar' }
 
 /** O resumo que acompanha cada pedido. Só músicas do catálogo: as adicionadas pela pessoa não saem daqui. */
-export function factsOf({ attempts: every, practice, today, instrument: inst }: Context, { goal, minutes }: Pick<Settings, 'goal' | 'minutes'>): CoachFacts {
+export function factsOf({ attempts: every, practice, today, instrument: inst }: Context, { goal, minutes, lab, reading, jam }: Pick<Settings, 'goal' | 'minutes' | 'lab' | 'reading' | 'jam'>): CoachFacts {
   const attempts = every.filter((a) => playedOn(a) === inst.id)
   const trained = trainedDays(practice)
   const monday = weekStart(today)
@@ -28,7 +32,24 @@ export function factsOf({ attempts: every, practice, today, instrument: inst }: 
     skills: allSkills(attempts, today, inst.id).filter((s) => s.state !== 'new').slice(0, 40).map((s) => ({ name: SKILLS[s.id].name, state: STATE[s.state], recent: s.recent })),
     misses: frequentMisses(attempts, 6).map((m) => ({ note: m.tab.slice(0, 20), times: m.count })),
     songs: SONGS.filter((s) => played.has(s.id)).slice(0, 30).map((s) => ({ title: s.title, best: best(s.id) })),
+    marks: marksOf(inst.id, { lab, reading, jam }),
   }
+}
+
+/** O que os treinos medidos já mostraram, em frases curtas. */
+function marksOf(inst: Instrument['id'], { lab, reading, jam }: Pick<Settings, 'lab' | 'reading' | 'jam'>): string[] {
+  const { bends, waves, attacks } = parseMarks(lab)
+  const wave = waves[inst]
+  const attack = attacks[inst]
+  const read = parseReading(reading).levels[inst]
+  const answer = parseChoice(jam).best[inst]
+  return [
+    ...(inst === 'gaita' ? Object.entries(bends).slice(0, 8).map(([tab, b]) => `Bend ${tab.slice(0, 8)}: segurou ${b.held.toFixed(1)} s, a ${Math.round(Math.abs(b.off))} centésimos da nota`) : []),
+    ...(wave ? [`Vibrato: ${wave.rate.toFixed(1)} ondas por segundo, regularidade ${Math.round(wave.even * 100)}%`] : []),
+    ...(attack ? [`Articulação igual e no tempo até ${attack} batidas por minuto`] : []),
+    ...(read ? [`Leitura à primeira vista: nível ${read.level}`] : []),
+    ...(answer ? [`Pergunta e resposta: chegou ao nível ${answer}`] : []),
+  ]
 }
 
 const named = <T extends { id: string }>(list: T[], name: (x: T) => string) => list.map((x) => ({ id: x.id, name: name(x).slice(0, 120) }))
@@ -84,6 +105,12 @@ export function tuneOf(idea: MelodyIdea, allowed: string[]): Tune | null {
     title: String(idea.title ?? '').slice(0, 60) || 'Melodia do coach', author: 'Coach com IA', beatsPerBar,
     bpm: Math.min(120, Math.max(40, Math.round(Number(bpm)) || 80)), parts: [{ name: 'Melodia', notes }], chords: [],
   }
+}
+
+/** As lições que tratam do assunto. Uma pergunta curta de continuação leva junto a anterior. */
+export const lessonsFor = (inst: Instrument['id'], asked: string, last = '') => {
+  const found = findLessons(inst, asked, 4)
+  return (found.length || !last || !followsUp(asked) ? found : findLessons(inst, `${last} ${asked}`, 4)).map(toCoach)
 }
 
 export async function askCoach(request: CoachRequest): Promise<CoachAnswer> {

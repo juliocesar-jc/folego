@@ -3,10 +3,14 @@ import type { Kind } from '../../shared/sync.ts'
 import type { Mix } from '../audio/guide.ts'
 import type { Block } from '../coach/plan.ts'
 import type { Attempt, Pause, Practice } from '../coach/progress.ts'
-import type { HarpKey } from '../music/harmonica.ts'
+import type { Choice } from '../jam/choice.ts'
+import type { Marks } from '../lab/marks.ts'
+import { HARP_KEYS, type HarpKey } from '../music/harmonica.ts'
 import type { InstrumentId, MelodicaKeys } from '../music/instrument.ts'
 import type { FluteSystem } from '../music/recorder.ts'
 import type { Song } from '../music/song.ts'
+import type { Reading } from '../reading/level.ts'
+import { isFavorite, isVideo, JOINED, object, RESTORED, same } from './merge.ts'
 
 export interface Recording {
   id: string
@@ -101,16 +105,45 @@ export interface Settings {
   ai: boolean
   /** Comentário da IA sobre a semana que começou neste dia. */
   weekNote: { week: string; text: string } | null
+  /** Marcas do laboratório, nível de leitura e escolhas de Improvisar. Quem confere o formato é cada tela. */
+  lab: Partial<Marks> | null
+  reading: Partial<Reading> | null
+  jam: Partial<Choice> | null
 }
 
 export const DEFAULTS: Settings = {
   welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, cues: true, stageName: '', mix: { melody: 1, band: 0.85 }, lag: 0, minutes: 15, goal: 5,
   goalSong: null, themes: {}, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
   flatHarp: false, staff: false, wishes: [], favorites: null, videos: {}, ai: false, weekNote: null,
+  lab: null, reading: null, jam: null,
 }
 
 /** Dependem do aparelho, então não acompanham a conta. */
 export const LOCAL_SETTINGS: (keyof Settings)[] = ['cues', 'flatHarp', 'headphones', 'lag', 'mix', 'reminder', 'stageName', 'welcomed']
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const oneOf = (...list: unknown[]) => (v: unknown) => list.includes(v)
+const between = (low: number, high: number) => (v: unknown) => typeof v === 'number' && v >= low && v <= high
+const every = (ok: (v: unknown) => boolean) => (v: unknown) => Object.values(v as object).every(ok)
+const orNull = (ok: (v: unknown) => boolean) => (v: unknown) => v === null || ok(v)
+const text = (v: unknown) => typeof v === 'string'
+const named = (v: unknown) => object(v) && text(v.title) && text(v.artist)
+/** Um valor estranho aqui derrubaria a tela em toda abertura, e ainda iria para os outros aparelhos. */
+const CONTENT: Partial<Record<keyof Settings, (v: unknown) => boolean>> = {
+  instrument: oneOf('gaita', 'flauta', 'escaleta'), harp: oneOf(...HARP_KEYS), flute: oneOf('german', 'baroque'), keys: oneOf(32, 37),
+  minutes: between(1, 180), goal: between(1, 7), quietAfter: between(0, 24), goalSong: orNull(text), goalSince: orNull(text), themes: every(text),
+  pauses: every((p) => object(p) && DAY.test(String(p.from)) && DAY.test(String(p.to))),
+  wishes: every(named), favorites: orNull((v) => Array.isArray(v) && v.every(isFavorite)), videos: every(isVideo),
+  weekNote: orNull((v) => object(v) && text(v.week) && text(v.text)), lab: orNull(object), reading: orNull(object), jam: orNull(object),
+}
+
+/** O valor tem o formato que esta versão do app espera. */
+export function fits(key: string, value: unknown): key is keyof Settings {
+  if (!Object.hasOwn(DEFAULTS, key)) return false
+  const usual = DEFAULTS[key as keyof Settings]
+  const shaped = usual === null || (typeof usual === typeof value && value !== null && Array.isArray(usual) === Array.isArray(value))
+  return shaped && (CONTENT[key as keyof Settings]?.(value) ?? true)
+}
 
 /** Uma anotação por dia: como foi e o que vale lembrar no próximo treino. */
 export interface Note {
@@ -170,6 +203,31 @@ export async function put(kind: Kind, rows: object[]): Promise<void> {
   })
 }
 
+/** Guarda preferências. As que se juntam partem do que está no banco: outra aba pode ter gravado um recorde. */
+export const putSettings = (change: Partial<Settings>): Promise<void> =>
+  db.transaction('rw', db.settings, db.pending, async () => {
+    const rows: SettingRow[] = []
+    for (const [key, value] of Object.entries(change)) {
+      const join = value ? JOINED[key] : undefined
+      rows.push({ key, value: join ? join((await db.settings.get(key))?.value, value) : value, updated: Date.now() })
+    }
+    await put('setting', rows)
+  })
+
+/** Antes, estas três ficavam soltas no navegador. Entram no banco uma vez, e daí na cópia e na conta. */
+const LOOSE = { lab: 'folego:laboratorio', reading: 'folego:leitura', jam: 'folego:improvisar' } as const
+export async function bringLoose(): Promise<void> {
+  for (const [key, name] of Object.entries(LOOSE)) {
+    let old: unknown = null
+    try { old = JSON.parse(localStorage.getItem(name) ?? 'null') } catch { /* Estragada: não há o que trazer. */ }
+    if (old) {
+      const mine = await db.settings.get(key)
+      await put('setting', [{ key, value: JOINED[key]!(old, mine?.value), updated: Date.now() }])
+    }
+    try { localStorage.removeItem(name) } catch { /* Navegador sem espaço próprio. */ }
+  }
+}
+
 export async function loadAll() {
   const [attempts, practice, saved, songs, workouts, notes] = await Promise.all([
     db.attempts.toArray(), db.practice.toArray(), db.settings.toArray(), db.songs.toArray(), db.workouts.toArray(), db.notes.toArray(),
@@ -209,7 +267,24 @@ export async function importData(file: File): Promise<number> {
   await put('practice', data.practice)
   await put('song', songs.map((song) => ({ id: song.id, song: { ...song, own: true }, updated: Date.now() })))
   await put('workout', workouts)
+  await restoreSettings(data.settings)
   return data.attempts.length + data.practice.length + songs.length + workouts.length
+}
+
+/** O que já foi escolhido aqui fica. O arquivo completa o resto: favoritas, vídeos, recordes e o que ainda estava no padrão. */
+async function restoreSettings(saved: unknown) {
+  if (typeof saved !== 'object' || saved === null) return
+  const mine = new Map((await db.settings.toArray()).map((s) => [s.key, s.value]))
+  const rows: SettingRow[] = []
+  for (const [key, value] of Object.entries(saved)) {
+    if (!fits(key, value) || LOCAL_SETTINGS.includes(key)) continue
+    const join = RESTORED[key]
+    if (!join && mine.has(key)) continue
+    const next = join ? join(value, mine.get(key)) : value
+    // O que só existe no arquivo entra como o mais antigo: se a conta tiver outro valor, vale o dela.
+    if (!same(next, mine.get(key) ?? DEFAULTS[key])) rows.push({ key, value: next, updated: mine.has(key) ? Date.now() : 1 })
+  }
+  await put('setting', rows)
 }
 
 /** Limpa este aparelho por completo. */

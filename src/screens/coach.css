@@ -1,0 +1,76 @@
+/* Pergunte ao coach: a pergunta é a maior coisa da tela; a resposta aparece embaixo dela, como em um caderno. */
+.ask-page.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.2rem, 3vh, 2rem); align-content: start; justify-items: stretch; max-width: 1040px; }
+.ask-page.page:not(.going) { grid-template-rows: auto minmax(min-content, 1fr); min-height: calc(100dvh - var(--nav, 0px)); }
+.ask-page.page > * { width: auto; }
+.ask-head { display: flex; align-items: center; gap: 0.9rem; }
+.ask-head h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); }
+.ask-head .hint, .ask-head h1 + .ask-new { margin-left: auto; }
+
+.ask-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; align-self: center; }
+.ask-box .segmented { justify-self: start; }
+.ask-box form { display: flex; align-items: end; gap: 0.7rem; padding: 0.7rem; border-radius: calc(var(--r) + 0.7rem); background: var(--wall-up); }
+.ask-box form:focus-within { outline: 3px solid var(--accent); }
+.ask-page .ask-box textarea { flex: 1; min-width: 0; width: auto; min-height: 52px; padding: 0.8rem 0.7rem; background: none; box-shadow: none; border: 0; resize: none; font: 560 1.1rem/1.4 var(--body); }
+.ask-page .ask-box textarea:focus-visible { outline: none; }
+.ask-box textarea::placeholder { color: var(--ink-2); opacity: 1; }
+.ask-box .primary { flex: none; }
+
+/* Antes da primeira pergunta. */
+.ask-page:not(.going) .ask-box { position: relative; padding-top: clamp(0rem, 3vh, 2rem); }
+.ask-page:not(.going) .ask-box textarea { min-height: 7rem; padding-top: 0.5rem; font: 600 clamp(1.5rem, 4.2vw, 2.7rem)/1.15 var(--display); }
+.ask-prop { justify-self: center; width: clamp(9rem, 30vh, 17rem); margin-block: -1rem -2.4rem; pointer-events: none; }
+.ask-prop .prop { width: 100%; height: auto; }
+.ask-ideas { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.ask-ideas button { min-height: 48px; padding: 0.6rem 1.1rem; border-radius: 99px; background: var(--wall-up); font-weight: 560; text-align: left; }
+.ask-ideas button:hover { background: var(--accent); color: var(--accent-ink); }
+
+.ask-talk { display: grid; gap: 1.1rem; }
+.asked { scroll-margin-top: 1rem; }
+.asked:not(:first-child) { margin-top: 1.4rem; padding-top: 1.8rem; border-top: 1px solid var(--line); }
+.asked h2:focus { outline: none; }
+.asked h2 { max-width: 22ch; font-size: clamp(1.6rem, 4.4vw, 2.8rem); line-height: 1.08; text-wrap: balance; overflow-wrap: anywhere; }
+.told { display: grid; gap: 1.1rem; }
+.told > p { max-width: 62ch; font-size: 1.12rem; line-height: 1.6; white-space: pre-wrap; }
+.told blockquote { max-width: 56ch; margin: 0; }
+.told blockquote strong { display: block; margin-bottom: 0.4rem; color: var(--accent); font: 600 1.35rem/1.2 var(--display); }
+.told blockquote p { font-size: 1.2rem; line-height: 1.55; }
+.waiting p { animation: ask-wait 1.6s ease-in-out infinite alternate; }
+@keyframes ask-wait { to { opacity: 0.45; } }
+.ask-blocks { max-width: 34rem; }
+.ask-blocks li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
+
+.ask-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0.7rem; }
+.ask-doors button { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: 1rem; min-height: 6.2rem; padding: 0.6rem 1rem 0.6rem 0.6rem; border-radius: var(--r); background: var(--wall-up); text-align: left; transition: translate 0.18s var(--ease, ease-out); }
+.ask-doors button:hover { translate: 0 -3px; }
+.ask-doors strong { display: block; font: 600 1.08rem/1.2 var(--display); }
+.ask-doors small { display: block; margin-top: 0.25rem; color: var(--ink-2); font-size: 0.92rem; line-height: 1.35; }
+.ask-art { display: block; width: 5rem; }
+.ask-art :is(.prop, .cover, .plate) { width: 100%; height: auto; }
+
+/* Durante a conversa, o campo acompanha a leitura. */
+.going .ask-box { position: sticky; bottom: 0; z-index: 2; padding-block: 0.8rem calc(var(--nav, 0px) + 0.8rem); background: var(--wall); }
+
+.ask-terms { display: grid; gap: 0.9rem; justify-items: start; max-width: 62ch; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.ask-foot { max-width: 62ch; }
+.ask-off { justify-self: start; }
+
+@media (max-height: 480px) {
+  .going .ask-box { position: static; padding-block: 0; }
+  .ask-page:not(.going) .ask-box { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding-top: 0; }
+  .ask-box > * { grid-column: 1; }
+  .ask-prop { grid-column: 2; grid-row: 1 / 4; align-self: center; width: 9rem; margin: 0; }
+  .ask-page:not(.going) .ask-box textarea { min-height: 4rem; }
+}
+@media (min-width: 900px) and (min-height: 481px) {
+  .ask-page:not(.going) .ask-box { grid-template-columns: minmax(0, 1fr) clamp(15rem, 30vw, 25rem); column-gap: 2rem; padding-top: 0; }
+  .ask-page:not(.going) .ask-box > * { grid-column: 1; }
+  .ask-page:not(.going) .ask-prop { grid-column: 2; grid-row: 1 / 4; align-self: center; width: 100%; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .waiting p { animation: none; } .ask-doors button { transition: none; } }
+@media (max-width: 520px) {
+  .ask-head { flex-wrap: wrap; }
+  .ask-new span { display: none; }
+  .ask-head .hint { order: 1; width: 100%; margin: -0.6rem 0 0 0.2rem; }
+  .ask-box .segmented { justify-self: stretch; }
+  .ask-box .segmented button { flex: 1 1 auto; padding-inline: 0.5rem; font-size: 0.92rem; white-space: nowrap; }
+}

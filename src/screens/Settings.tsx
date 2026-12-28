@@ -86,7 +86,7 @@ export function SettingsScreen() {
   const [to, setTo] = useState(addDays(today, 7))
   const file = useRef<HTMLInputElement>(null)
   const { reminder } = settings
-  const { info } = useAccount()
+  const { info, ai } = useAccount()
   const signedIn = Boolean(info?.ready && info.person)
   const active = settings.pauses.filter((p) => p.to >= today)
 
@@ -114,7 +114,7 @@ export function SettingsScreen() {
     try {
       const n = await importData(f)
       await reload()
-      setData(`${n} registros lidos. Nada do que já estava aqui foi apagado.`)
+      setData(`Cópia lida: ${n} ${n === 1 ? 'registro' : 'registros'} e as suas preferências. Nada do que já estava aqui foi apagado.`)
     } catch {
       setData('Este arquivo não é uma cópia do Fôlego.')
     }
@@ -206,7 +206,7 @@ export function SettingsScreen() {
 
         <AccountCard />
 
-        {info?.ready && info.ai && (
+        {ai && (
           <Panel of="microfone" title="Coach com IA" now={settings.ai ? 'Ligado' : 'Desligado'}>
             <p>{settings.ai ? 'O gasto do mês aparece na conversa.' : 'Antes de ligar, você vê o que é enviado.'}</p>
             <button className="quiet" onClick={() => go('coach')}>Abrir</button>

@@ -34,17 +34,15 @@ export function climb({ level, run }: Standing, score: number): Standing {
   return { level, run }
 }
 
-const KEY = 'folego:leitura'
 export const FRESH: Reading = { pace: 'livre', look: 'tab', levels: {}, day: { date: '', of: {} } }
 
 const isLevel = (n: unknown): n is ReadingLevel => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 5
 const ids = ['gaita', 'flauta', 'escaleta'] as const
 
 /** Gravação estragada ou de outra versão: aproveita o que der. */
-export function parseReading(text: string | null): Reading {
-  let raw: Partial<Reading> | null = null
-  try { raw = JSON.parse(text ?? 'null') as Partial<Reading> | null } catch { /* Começa do padrão. */ }
-  if (!raw || typeof raw !== 'object') return FRESH
+export function parseReading(saved: unknown): Reading {
+  if (!saved || typeof saved !== 'object') return FRESH
+  const raw = saved as Partial<Reading>
   const levels: Reading['levels'] = {}
   const of: Reading['day']['of'] = {}
   for (const id of ids) {
@@ -59,11 +57,4 @@ export function parseReading(text: string | null): Reading {
     levels,
     day: { date: typeof raw.day?.date === 'string' ? raw.day.date : '', of },
   }
-}
-
-export const readReading = (): Reading => {
-  try { return parseReading(localStorage.getItem(KEY)) } catch { return FRESH }
-}
-export const writeReading = (r: Reading) => {
-  try { localStorage.setItem(KEY, JSON.stringify(r)) } catch { /* Sem espaço, só não lembra. */ }
 }

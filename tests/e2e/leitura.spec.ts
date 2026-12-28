@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { dayKey } from '../../src/coach/days.ts'
 import { buildInstrument } from '../../src/music/instrument.ts'
 import { BPM, daily, type Phrase } from '../../src/reading/phrase.ts'
-import { saved, skipWelcome } from './helpers.ts'
+import { saved, setting, skipWelcome } from './helpers.ts'
 
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] } })
 
@@ -139,7 +139,7 @@ test('a gaita lê por furos, pela pauta ou pelos dois, e lembra', async ({ page 
   await expect(page.getByRole('img', { name: /^Frase em/ })).not.toHaveAttribute('aria-label', before!)
   await page.getByRole('button', { name: 'Nível 1' }).click()
   await page.getByRole('button', { name: /^3/ }).click()
-  await expect(page.getByRole('button', { name: 'Nível 3' })).toBeVisible()
+  await expect.poll(() => setting(page, 'reading').then((r) => r.levels?.gaita?.level)).toBe(3)
   await page.reload()
   await micOn(page)
   await expect(page.getByRole('button', { name: 'Nível 3' })).toBeVisible({ timeout: 20_000 })

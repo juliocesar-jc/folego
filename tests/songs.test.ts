@@ -90,12 +90,14 @@ describe('trilhas', () => {
     }
   })
   test('as lições apontam para o que existe, em ordem de nível e com fonte', () => {
+    // Sem fonte, só as poucas que são conselho de estudo do app, e não técnica.
+    expect(INSTRUMENT_IDS.flatMap(lessonsOf).filter((l) => !l.source).map((l) => l.id).toSorted()).toEqual(['e-achar', 'e-ciranda', 'e-mary', 'e-ode'])
     for (const inst of INSTRUMENT_IDS) {
       const lessons = lessonsOf(inst)
       expect(new Set(lessons.map((l) => l.level)), inst).toEqual(new Set([0, 1, 2, 3, 4, 5]))
       lessons.forEach((l, i) => {
         expect(l.instrument).toBe(inst)
-        expect(l.source.url).toMatch(/^https:/)
+        if (l.source) expect(l.source.url).toMatch(/^https:/)
         if (i) expect(l.level, l.id).toBeGreaterThanOrEqual(lessons[i - 1]!.level)
         const e = l.exercise
         if (e.kind === 'drill') expect(drillsOf(inst).map((d) => d.id), l.id).toContain(e.drill)

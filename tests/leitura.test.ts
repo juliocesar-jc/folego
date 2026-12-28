@@ -133,10 +133,10 @@ describe('nível', () => {
     expect(climb({ level: 1, run: -1 }, 0).level).toBe(1)
   })
   it('aguenta gravação estragada', () => {
-    expect(parseReading('{')).toEqual(FRESH)
-    expect(parseReading('{"levels":{"flauta":{"level":9}},"look":"x","day":3}')).toEqual(FRESH)
+    expect(parseReading('x')).toEqual(FRESH)
+    expect(parseReading({ levels: { flauta: { level: 9 } }, look: 'x', day: 3 })).toEqual(FRESH)
     const good = { pace: 'tempo', look: 'ambos', levels: { gaita: { level: 4, run: 1 } }, day: { date: '2026-12-28', of: { gaita: { level: 3, score: 80 } } } }
-    expect(parseReading(JSON.stringify(good))).toEqual(good)
+    expect(parseReading(good)).toEqual(good)
   })
 })
 

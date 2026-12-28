@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Funcionam as lições, as músicas, os treinos e o progresso. Lembretes, conta, amigos e IA precisam do app publicado.
+Funcionam as lições, as músicas, os treinos e o progresso. Lembretes, conta e amigos precisam do app publicado. A IA pode funcionar antes, só neste computador (passo 3).
 
 ## 1. Publicar
 
@@ -56,6 +56,18 @@ npm run configurar -- ia
 4. No app, abra Ajustes, "Coach com IA" e ligue. O app também para em US$ 10 por mês.
 
 Só a sua conta usa a IA. O modelo é o Claude Opus 5.6, que exige retenção dos pedidos por 30 dias pela Anthropic.
+
+### Usar a IA só neste computador, sem publicar
+
+Com os passos 1 e 2 feitos, guarde a chave aqui. Ela não aparece na tela e fica em `.dev.vars`, que o Git ignora:
+
+```bash
+npm run configurar -- ia-local
+```
+
+Depois rode `npm run dev` e abra "Pergunte ao coach". Não precisa de conta Google nem de Cloudflare. O limite de US$ 10 por mês vale aqui também, em um contador separado do da versão publicada. Esse modo só existe no `npm run dev` e só responde a páginas abertas neste computador.
+
+Sem a IA, "Pergunte ao coach" continua respondendo com trechos das lições.
 
 ## 4. Procurar vídeos dentro do app (opcional, grátis)
 
