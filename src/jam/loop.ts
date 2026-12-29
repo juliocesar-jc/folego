@@ -1,4 +1,5 @@
 import { arrangeBand, playBand, type BandNote, type Score } from '../audio/band.ts'
+import { latencyOf } from '../audio/context.ts'
 import { fadeOut, room } from '../audio/room.ts'
 import { click } from '../audio/synth.ts'
 
@@ -54,6 +55,8 @@ export class JamBand {
   private next = 0
   private turn = 0
   private counting: number
+  /** A contagem sai por aqui: parar a banda cala também os cliques já marcados. */
+  private counts: GainNode
   /** Um andamento novo vale dali em diante: a posição de antes continua certa. */
   private anchors: { beat: number; time: number; long: number }[]
   /** Nota marcada até aqui, em semínimas. */
@@ -66,6 +69,8 @@ export class JamBand {
     this.out = context.createGain()
     this.out.gain.value = volume
     this.out.connect(room(context))
+    this.counts = context.createGain()
+    this.counts.connect(room(context))
     this.loop = loopOf(score, shift)
     const long = 60 / bpm
     this.counting = count ? -score.beatsPerBar : 0
@@ -86,7 +91,7 @@ export class JamBand {
 
   /** Onde a música está no ouvido da pessoa, em semínimas. Negativa na contagem. */
   get position(): number {
-    return this.beatAt(this.context.currentTime - (this.context.outputLatency || 0))
+    return this.beatAt(this.context.currentTime - latencyOf(this.context))
   }
 
   beatAt(time: number): number {
@@ -111,8 +116,10 @@ export class JamBand {
     const limit = now + (typeof document !== 'undefined' && document.visibilityState === 'hidden' ? AHEAD_HIDDEN : AHEAD)
     const step = this.score.pulse ?? 1
     for (; this.counting < -0.01 && this.timeOf(this.counting) < limit; this.counting += step) {
+      // Depois de um travamento, os cliques que já passaram ficam para trás em vez de soar todos juntos.
+      if (this.timeOf(this.counting) < now - 0.05) continue
       // A contagem precisa ser ouvida mesmo com a banda baixa.
-      click(this.context, Math.max(now, this.timeOf(this.counting)), Math.abs(this.counting + this.score.beatsPerBar) < 0.01)
+      click(this.context, Math.max(now, this.timeOf(this.counting)), Math.abs(this.counting + this.score.beatsPerBar) < 0.01, this.counts)
     }
     if (!this.loop.length) return
     const long = this.score.beats * TURNS
@@ -139,6 +146,7 @@ export class JamBand {
   stop() {
     clearInterval(this.timer)
     fadeOut(this.context, this.out, 0.12)
+    fadeOut(this.context, this.counts)
   }
 
   /** Fecha como banda de verdade: um último acorde, na próxima batida, que fica soando. */

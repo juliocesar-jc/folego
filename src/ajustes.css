@@ -65,3 +65,8 @@
   .harp-letter { font-size: 1.15rem; }
   .harp-name { font-size: 0.78rem; }
 }
+
+/* Idade e aceite dos termos, no cartão da conta. */
+.agree { display: grid; gap: 0.8rem; justify-items: start; }
+.agree .keep { display: flex; align-items: center; gap: 0.8rem; min-height: 48px; font-weight: 560; cursor: pointer; }
+.agree .keep input { flex: none; }

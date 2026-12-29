@@ -23,6 +23,9 @@
 .video-foot a:not(.quiet), .video-choose .hint a { text-underline-offset: 3px; }
 .video-foot p { color: var(--ink-2); font-size: 0.94rem; overflow-wrap: anywhere; }
 .video-foot p a { color: var(--ink); display: inline-flex; align-items: center; min-height: 44px; }
+.video-foot p .video-wrong { display: inline-flex; align-items: center; min-height: 44px; margin-left: 1.1rem; font: inherit; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.video-hid { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; min-width: 0; }
+.video-none .video-hid { grid-column: 1 / -1; }
 .video-choose { display: flex; flex-wrap: wrap; align-items: end; gap: 0.9rem 1rem; min-width: 0; }
 .video-choose > :not(.video-find, form) { flex: 1 0 100%; min-width: 0; }
 .video-choose form { display: flex; flex: 1 1 22rem; align-items: end; gap: 0.6rem; min-width: 0; }

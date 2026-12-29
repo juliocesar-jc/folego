@@ -1,6 +1,6 @@
 import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getAudio } from '../audio/context.ts'
+import { getAudio, kick } from '../audio/context.ts'
 import type { Heard } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
 import { Icon } from '../components/Icon.tsx'
@@ -17,8 +17,13 @@ import { JamBand, PLAYERS, type Player } from './loop.ts'
 import { Marks } from './Marks.tsx'
 import { summarize, type Summary } from './summary.ts'
 import { Tape } from './tape.ts'
+import { Stopped } from './Stopped.tsx'
 import { Tempo } from './Tempo.tsx'
 import { Trail, type Lane } from './trail.ts'
+import { useAway, watchCount } from './watch.ts'
+
+/** Ligar o som e trazer a banda tem prazo próprio; além disto, algo ficou pelo caminho. Em milissegundos. */
+const OPENING = 10_000
 
 /** Sem fone, a banda fica atrás de quem toca, para o microfone ouvir a pessoa. */
 const VOLUME = { phones: 1, speaker: 0.34 }
@@ -55,6 +60,15 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
   const [muted, setMuted] = useState<Player[]>([])
   const [open, setOpen] = useState(false)
   const [taping, setTaping] = useState(false)
+  const [take, setTake] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const tries = useRef(0)
+  const away = useAway()
+  /** Saiu da tela durante a contagem: ela recomeça na volta. */
+  const [held, setHeld] = useState(false)
+  useEffect(() => setHeld(away && (band.current?.position ?? -1) < 0), [away])
+  /** Pediu para gravar: a fita recomeça junto quando a contagem recomeça. */
+  const wanted = useRef(false)
   const band = useRef<JamBand | null>(null)
   const book = useRef(new Notebook())
   const tape = useRef<Tape | null>(null)
@@ -77,10 +91,16 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
     return [...new Set(plays.filter((p) => role(p.midi) === 'chord').map((p) => p.midi))]
   }), [clima, tonic, plays])
 
+  const startTape = useRef(() => {})
+  startTape.current = () => {
+    if (!tape.current && mic && band.current) tape.current = new Tape(mic.context, mic.input, phones ? band.current.out : null, lag)
+  }
   const start = useRef({ bpm, muted, phones, lag })
   start.current = { bpm, muted, phones, lag }
   useEffect(() => {
+    if (failed || held) return
     let live = true
+    let unwatch = () => {}
     let frame = 0
     let stopListening = () => {}
     const own = book.current = new Notebook()
@@ -88,11 +108,22 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
     const still = motionless()
     const { beatsPerBar } = clima
     const pulse = clima.pulse ?? 1
+    let audio: AudioContext | null = null
+    // Só a contagem é vigiada: no meio da música, recomeçar jogaria fora o que a pessoa já tocou.
+    const stuck = () => {
+      if (audio) kick(audio)
+      if (tries.current++) return setFailed(true)
+      setTake((n) => n + 1)
+    }
+    const opening = setTimeout(stuck, OPENING)
     void getAudio().then((context) => {
+      clearTimeout(opening)
       if (!live) return
+      audio = context
       const { bpm, muted, phones } = start.current
       const jam = new JamBand(context, { beats: clima.bars.length * beatsPerBar, beatsPerBar, pulse, chords: chordsOf(clima), style: clima.style }, tonic, bpm, { volume: phones ? VOLUME.phones : VOLUME.speaker, muted })
       band.current = jam
+      if (wanted.current) startTape.current()
       let shownBar = -2
       let shownCount: number | null = 0
       let shownHeard = ''
@@ -129,9 +160,30 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
         if (canvas.current) trail.draw(canvas.current, { at, beatsPerBar, lanes, notes: [...past.current.slice(-40), ...own.notes.slice(-40).map(inBeats)], sounding: own.sounding && inBeats(own.sounding), hits: jam.hits, now: context.currentTime, judge: start.current.phones, still }, home.midi)
       }
       tick()
+      // Acompanha quadro a quadro, como a tela: se os quadros param, o número também para.
+      let drawn = jam.position
+      const look = () => {
+        drawn = jam.position
+        if (drawn < 0) seen = requestAnimationFrame(look)
+        else {
+          tries.current = 0
+          unwatch()
+        }
+      }
+      let seen = requestAnimationFrame(look)
+      const stopWatch = watchCount({ at: () => drawn, counting: () => drawn < 0, longest: beatsPerBar * jam.beat * 1000 + 3000, onStuck: stuck })
+      unwatch = () => {
+        cancelAnimationFrame(seen)
+        stopWatch()
+      }
+    }).catch(() => {
+      clearTimeout(opening)
+      if (live) stuck()
     })
     return () => {
       live = false
+      clearTimeout(opening)
+      unwatch()
       cancelAnimationFrame(frame)
       stopListening()
       band.current?.stop()
@@ -139,7 +191,13 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
       void tape.current?.stop()
       tape.current = null
     }
-  }, [mic, inst, clima, tonic, names, targets, home])
+  }, [mic, inst, clima, tonic, names, targets, home, take, failed, held])
+
+  const retry = () => {
+    tries.current = 0
+    void getAudio().then(kick).catch(() => undefined)
+    setFailed(false)
+  }
 
   const turnPage = useCallback(() => {
     const long = band.current?.beat ?? 1
@@ -160,9 +218,9 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
     next.forEach((x) => set?.add(x))
   }
   const record = () => {
-    if (tape.current || !mic || !band.current) return
-    tape.current = new Tape(mic.context, mic.input, phones ? band.current.out : null, lag)
+    wanted.current = true
     setTaping(true)
+    startTape.current()
   }
   const end = async () => {
     const jam = band.current
@@ -193,7 +251,7 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
         <Back onClick={onLeave} />
         <h1 className="chip free-name">{clima.name} em {tuning.name}</h1>
         <span className="grow" />
-        {mic && Tape.possible && (taping ? <span className="rec">Gravando</span> : <button className="quiet" onClick={record}><i className="rec-dot" aria-hidden="true" />Gravar</button>)}
+        {mic && Tape.possible && !failed && (taping ? <span className="rec">Gravando</span> : <button className="quiet" onClick={record}><i className="rec-dot" aria-hidden="true" />Gravar</button>)}
         <button className="quiet" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="jam" />Banda</button>
         <button className="quiet" onClick={() => void end()}>Terminar</button>
       </header>
@@ -206,9 +264,10 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
         </div>
       )}
       <div className="jam-stage" onPointerDown={() => open && setOpen(false)}>
-        <Drum surface={drum} marks={names} at={count === null ? at : -1} big={count !== null ? String(count) : names[at]!}
-          small={count !== null ? 'prepare-se' : names[(at + 1) % names.length] === names[at] ? 'continua' : `depois ${names[(at + 1) % names.length]}`} />
+        <Drum surface={drum} marks={names} at={failed ? null : count === null ? at : -1} big={failed ? 'Parou' : count !== null ? String(count) : names[at]!}
+          small={failed ? null : count !== null ? 'prepare-se' : names[(at + 1) % names.length] === names[at] ? 'continua' : `depois ${names[(at + 1) % names.length]}`} />
         <div className="jam-side">
+          {failed && <Stopped onRetry={retry} />}
           <canvas ref={canvas} role="img" aria-label="As notas que você toca, passando sobre as notas de cada acorde" />
           {mic && !phones && count !== null && <p className="jam-tip" role="status">Sem fone, uso o primeiro segundo para separar a banda de você.</p>}
           <Marks inst={inst} plays={plays} role={role} lit={lit} home={home.midi} say={`Notas do acorde ${names[at]} acesas.`} />

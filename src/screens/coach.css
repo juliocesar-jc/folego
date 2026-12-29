@@ -8,7 +8,6 @@
 .ask-head .ask-new { display: inline-block; }
 
 .ask-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; align-self: center; }
-.ask-box .segmented { justify-self: start; }
 .ask-box form { display: flex; align-items: end; gap: 0.7rem; padding: 0.7rem; border-radius: calc(var(--r) + 0.7rem); background: var(--wall-up); }
 .ask-box form:focus-within { outline: 3px solid var(--accent); }
 .ask-page .ask-box textarea { flex: 1; min-width: 0; width: auto; min-height: 52px; padding: 0.8rem 0.7rem; background: none; box-shadow: none; border: 0; resize: none; font: 560 1.1rem/1.4 var(--body); }
@@ -37,8 +36,6 @@
 .told blockquote p { font-size: 1.2rem; line-height: 1.55; }
 .waiting p { animation: ask-wait 1.6s ease-in-out infinite alternate; }
 @keyframes ask-wait { to { opacity: 0.45; } }
-.ask-blocks { max-width: 34rem; }
-.ask-blocks li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
 
 .ask-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0.7rem; }
 .ask-doors button { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: 1rem; min-height: 6.2rem; padding: 0.6rem 1rem 0.6rem 0.6rem; border-radius: var(--r); background: var(--wall-up); text-align: left; transition: translate 0.18s var(--ease, ease-out); }
@@ -51,9 +48,13 @@
 /* Durante a conversa, o campo acompanha a leitura. */
 .going .ask-box { position: sticky; bottom: 0; z-index: 2; padding-block: 0.8rem calc(var(--nav, 0px) + 0.8rem); background: var(--wall); }
 
-.ask-terms { display: grid; gap: 0.9rem; justify-items: start; max-width: 62ch; padding-top: 1.6rem; border-top: 1px solid var(--line); }
-.ask-foot { max-width: 62ch; }
-.ask-off { justify-self: start; }
+.ask-ai { display: grid; gap: 0.7rem; justify-items: start; max-width: 62ch; }
+.ask-page .ask-ai { padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.ask-ai h2 { font-size: 1.3rem; }
+.ask-ai h2:focus { outline: none; }
+.ask-load { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; width: 100%; }
+.ask-load .load-bar { flex: 1 1 100%; }
+.ask-problem:empty { display: none; }
 
 @media (max-height: 480px) {
   .going .ask-box { position: static; padding-block: 0; }
@@ -71,9 +72,6 @@
 @media (max-width: 520px) {
   .ask-head { flex-wrap: wrap; }
   .ask-new span { display: none; }
-  .ask-head .hint { order: 1; width: 100%; margin: -0.6rem 0 0 0.2rem; }
-  .ask-box .segmented { justify-self: stretch; }
-  .ask-box .segmented button { flex: 1 1 auto; padding-inline: 0.5rem; font-size: 0.92rem; white-space: nowrap; }
 }
 /* Ao responder, a tela rola até a pergunta: ela para abaixo do voltar flutuante. */
 .asked { scroll-margin-top: 5rem; }

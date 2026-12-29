@@ -40,7 +40,7 @@ export const keepCode = (code: string) => sessionStorage.setItem(WAITING, code)
 export function SocialProvider({ children }: { children: ReactNode }) {
   const { info } = useAccount()
   const { attempts, practice, settings, today } = useStore()
-  const user = info?.ready ? info.person?.id : undefined
+  const user = info?.ready && info.person?.agreed ? info.person.id : undefined
   const [social, setSocial] = useState<Social | null>(null)
   const [failed, setFailed] = useState(false)
   const sent = useRef('')

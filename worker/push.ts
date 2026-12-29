@@ -82,7 +82,7 @@ push.post('/test', async (c) => {
   return c.json({ ok: status < 300 }, status < 300 ? 200 : 502)
 })
 
-async function send(env: Env, row: Pick<Row, 'id' | 'origin' | 'subscription'>, notice: Notice | MessageNotice): Promise<number> {
+async function send(env: Env, row: Pick<Row, 'id' | 'origin' | 'subscription'>, notice: Notice | MessageNotice | LetterNotice): Promise<number> {
   const status = await sendPush({
     jwk: env.VAPID_PRIVATE_JWK!,
     subscription: JSON.parse(row.subscription) as Subscription,
@@ -90,8 +90,8 @@ async function send(env: Env, row: Pick<Row, 'id' | 'origin' | 'subscription'>, 
     // Contato exigido pelo protocolo: o endereço do próprio app, sem dado pessoal.
     contact: row.origin.startsWith('https://') ? row.origin : 'https://localhost',
     // Lembrete velho não serve; mensagem ainda serve no dia seguinte. O assunto é por pessoa: um amigo não apaga o aviso do outro.
-    ttl: notice.kind === 'message' ? 24 * 3600 : 3 * 3600,
-    topic: notice.kind === 'message' ? notice.pid.replaceAll('-', '') : 'treino',
+    ttl: notice.kind === 'message' || notice.kind === 'letter' ? 24 * 3600 : 3 * 3600,
+    topic: notice.kind === 'message' ? notice.pid.replaceAll('-', '') : notice.kind === 'letter' ? 'recado' : 'treino',
   })
   // Aparelho desinstalado ou permissão retirada: o endereço não volta a valer.
   if (status === 404 || status === 410) await env.DB.prepare('DELETE FROM devices WHERE id = ?').bind(row.id).run()
@@ -100,6 +100,15 @@ async function send(env: Env, row: Pick<Row, 'id' | 'origin' | 'subscription'>, 
 
 /** Aviso de mensagem: diz quem mandou, nunca o que está escrito. */
 interface MessageNotice { kind: 'message'; title: string; body: string; pid: string }
+
+/** Só para quem cuida do app, sem dizer o assunto. */
+interface LetterNotice { kind: 'letter'; title: string; body: string }
+
+export async function notifyLetter(env: Env, owner: string, title: string): Promise<void> {
+  if (!env.VAPID_PRIVATE_JWK) return
+  const { results } = await env.DB.prepare('SELECT id, origin, subscription FROM devices WHERE user_id = ?').bind(owner).all<Row>()
+  for (const row of results) await send(env, row, { kind: 'letter', title, body: 'Abra o Fôlego para ler.' })
+}
 
 /** Um pouco mais que o intervalo com que a conversa aberta pergunta por novidades. */
 export const TELL_AFTER = 6500

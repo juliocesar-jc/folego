@@ -43,31 +43,15 @@ Se o primeiro login falhar, tente de novo. Se continuar, veja o erro com `npx wr
 
 Só o e-mail que você informar entra sem convite. O cartão "Conta" aparece em Ajustes, e a parte de amigos passa a funcionar.
 
-## 3. Ligar o coach com IA (opcional, pago)
+## 3. IA do coach
 
-1. No [Claude Console](https://platform.claude.com), crie um espaço de trabalho só para o Fôlego e defina nele um limite de gasto.
-2. Compre créditos e crie uma chave de API nesse espaço.
-3. Guarde a chave:
+Não há o que configurar nem o que pagar. A IA roda no aparelho de quem usa: em "Pergunte ao coach" ou em Ajustes, a pessoa toca em "Baixar a IA" e baixa cerca de 47 MB, uma vez só. Ela compara a pergunta com as lições e escolhe qual mostrar; a resposta é sempre o texto da lição. Nada do que se digita sai do aparelho, e funciona sem internet.
 
-```bash
-npm run configurar -- ia
-```
-
-4. No app, abra Ajustes, "Coach com IA" e ligue. O app também para em US$ 10 por mês.
-
-Só a sua conta usa a IA. O modelo é o Claude Opus 5.6, que exige retenção dos pedidos por 30 dias pela Anthropic.
-
-### Usar a IA só neste computador, sem publicar
-
-Com os passos 1 e 2 feitos, guarde a chave aqui. Ela não aparece na tela e fica em `.dev.vars`, que o Git ignora:
+Quem muda uma lição, uma frase de `src/coach/phrases.ts` ou uma linha de `src/coach/elsewhere.ts` precisa refazer os números das frases:
 
 ```bash
-npm run configurar -- ia-local
+node scripts/coach/vetores.mjs
 ```
-
-Depois rode `npm run dev` e abra "Pergunte ao coach". Não precisa de conta Google nem de Cloudflare. O limite de US$ 10 por mês vale aqui também, em um contador separado do da versão publicada. Esse modo só existe no `npm run dev` e só responde a páginas abertas neste computador.
-
-Sem a IA, "Pergunte ao coach" continua respondendo com trechos das lições.
 
 ## 4. Procurar vídeos dentro do app (opcional, grátis)
 
@@ -83,11 +67,21 @@ npm run configurar -- videos
 
 A cota grátis é de 100 buscas por dia, e o app para em 90. Sem a chave, o botão abre a busca no site do YouTube e você cola o link.
 
-## 5. Antes de convidar alguém
+## 5. Abrir para outras pessoas
 
-- Revise `src/screens/Legal.tsx` com quem entenda de direito e inclua um contato seu.
-- Decida se as músicas importadas pelos convidados devem ficar no servidor.
-- Crie o link em Ajustes, "Convidar alguém".
+Sem fazer nada, só entra quem recebe um convite seu, criado em Ajustes. Para deixar qualquer pessoa com 18 anos ou mais criar conta:
+
+1. No [Google Cloud, Público-alvo](https://console.cloud.google.com/auth/audience), publique o app ("Em produção"). Em modo de teste, só entram os e-mails da sua lista.
+2. Leia Privacidade e Termos no app. O texto foi conferido com a lei e com o código, mas não substitui um advogado.
+3. Rode o comando. Ele pede o nome que vai aparecer como responsável pelos dados, porque a lei exige:
+
+```bash
+npm run configurar -- abrir
+```
+
+Para voltar a exigir convite, rode `npm run configurar -- fechar`. Quem já tem conta continua.
+
+Cabem 300 contas, por causa do plano grátis da Cloudflare. Recados e denúncias chegam em Ajustes, no cartão "Conta", link "Recados": pedidos sobre dados têm prazo de 15 dias. Para ser avisado no celular, ligue os lembretes e, em Amigos, "Meu perfil", o aviso de mensagem. O registro do tratamento de dados está em [docs/dados-pessoais.md](docs/dados-pessoais.md).
 
 ## Testes
 
@@ -101,7 +95,7 @@ npm run test:e2e
 - `npm test`: músicas, importação, regras do coach, ritmo, reconhecimento com som sintético, lembretes, conta e limite de gasto da IA.
 - `npx playwright test visual`: compara 12 telas com a foto aprovada em `tests/e2e/fotos`. Se a mudança foi de propósito, olhe as telas e rode com `--update-snapshots`.
 - `npx playwright test --project=safari`: abre as telas no motor do Safari. Exige `npx playwright install --with-deps webkit`.
-- `npm run test:e2e`: o app no navegador, com som sintético no lugar do microfone e Google e Anthropic simulados. Exige `npx playwright install --with-deps chromium webkit`.
+- `npm run test:e2e`: o app no navegador, com som sintético no lugar do microfone e Google simulado. Exige `npx playwright install --with-deps chromium webkit`.
 
 `node tests/bench/sopro.ts` mede a flauta e a escaleta, `node tests/bench/run.ts` mede a gaita e `node tests/bench/acordes.ts` mede os acordes, em salas com ruído, microfone sem graves e furo vizinho vazando. `node tests/bench/entrada.ts` mede em quanto tempo o app percebe que uma nota começou, e `node tests/bench/repetida.ts`, se ele separa notas iguais seguidas.
 

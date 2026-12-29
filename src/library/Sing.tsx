@@ -11,6 +11,7 @@ import type { Song } from '../music/song.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
 import type { About, Draft } from './draft.ts'
 import { HeardStage } from './HeardStage.tsx'
+import type { Recording } from './recording.ts'
 import { LiveLine, type Point } from './VoiceLine.tsx'
 import './cantar.css'
 
@@ -48,6 +49,7 @@ export default function Sing({ mic, about, onWatch, onEdit, onCancel }: Props) {
   const grid = useRef<{ zero: number; beat: number } | null>(null)
   const points = useRef<Point[]>([])
   const cancel = useRef<() => void>(() => {})
+  const heard = useRef<Recording | undefined>(undefined)
   useEffect(() => () => {
     take.current?.stop()
     cancel.current()
@@ -64,6 +66,8 @@ export default function Sing({ mic, about, onWatch, onEdit, onCancel }: Props) {
     // A contagem não é música: o que soou antes do primeiro tempo sai da conta.
     if (beat) samples.fill(0, 0, Math.max(0, Math.floor((beat.zero - beat.beat * 0.4) * recorded.rate)))
     setState({ at: 'hearing', done: 0 })
+    // Uma cópia fica na memória para conferir as notas: a original vai embora para quem faz a conta.
+    heard.current = { samples: samples.slice(), rate: recorded.rate }
     const job = hearIt({ samples, rate: recorded.rate, ...(beat ? { click: beat } : {}) }, (done) => setState({ at: 'hearing', done }))
     cancel.current = job.cancel
     job.result.then((written) => setState({ at: 'heard', written }), () => setState({ at: 'failed' }))
@@ -183,7 +187,7 @@ export default function Sing({ mic, about, onWatch, onEdit, onCancel }: Props) {
           <span className="sing-progress"><i style={{ scale: `${Math.max(0.02, state.done)} 1` }} /></span>
         </div>
       )}
-      {state.at === 'heard' && <HeardStage written={state.written} origin="Cantada por você" about={about} fallback="Minha melodia" advice={ADVICE} again={again} onWatch={onWatch} onEdit={onEdit} />}
+      {state.at === 'heard' && <HeardStage written={state.written} origin="Cantada por você" about={about} fallback="Minha melodia" advice={ADVICE} again={again} audio={heard.current} onWatch={onWatch} onEdit={onEdit} />}
       {state.at === 'failed' && (
         <div className="sing-center">
           <h1>A gravação parou</h1>

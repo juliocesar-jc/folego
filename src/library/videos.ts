@@ -22,7 +22,7 @@ export interface Video {
 }
 
 /** Muda junto com o arquivo, para o aparelho baixar o novo. */
-export const VIDEOS = '/videos.tsv?v=4'
+export const VIDEOS = '/videos.tsv?v=6'
 
 const KINDS: Record<string, Video['kind']> = { o: 'original', r: 'recording', g: 'gaita', f: 'flauta', e: 'escaleta' }
 
@@ -109,14 +109,25 @@ export function useVideos(): boolean {
   return useSyncExternalStore(subscribe, () => index !== null)
 }
 
-/** Os vídeos de uma música: primeiro o original, depois o do instrumento. No máximo um de cada. */
-export function videosOf({ title, artist }: VideoSong, instrument: InstrumentId): Video[] {
-  if (!index) return []
-  const found = new Set(namesOf(title).flatMap((n) => index!.get(n) ?? []))
-  const mine = [...found].filter((v) => v.artist === '*' || (v.artist ? sameArtist(v.artist, artist) : FOLK.test(artist)))
-  const first = (...kinds: Video['kind'][]) => kinds.flatMap((k) => mine.find((v) => v.kind === k) ?? []).slice(0, 1)
+/**
+ * Os vídeos de uma música: primeiro o original, depois o do instrumento. No máximo um de cada.
+ * `hidden`: os que a pessoa marcou como errados; no lugar de cada um entra o próximo do mesmo tipo, se houver.
+ */
+export function videosOf(song: VideoSong, instrument: InstrumentId, hidden?: ReadonlySet<string>): Video[] {
+  const all = everyVideo(song).filter((v) => !hidden?.has(v.id))
+  const first = (...kinds: Video['kind'][]) => kinds.flatMap((k) => all.find((v) => v.kind === k) ?? []).slice(0, 1)
   return [...first('original', 'recording'), ...first(instrument)]
 }
+
+function everyVideo({ title, artist }: VideoSong): Video[] {
+  if (!index) return []
+  const found = new Set(namesOf(title).flatMap((n) => index!.get(n) ?? []))
+  return [...found].filter((v) => (v.artist === '*' || (v.artist ? sameArtist(v.artist, artist) : FOLK.test(artist))))
+}
+
+/** Os escondidos que apareceriam nesta tela. Os de outro instrumento ficam como estão. */
+export const hiddenHere = (song: VideoSong, instrument: InstrumentId, hidden: ReadonlySet<string>): string[] =>
+  everyVideo(song).filter((v) => hidden.has(v.id) && (v.kind === 'original' || v.kind === 'recording' || v.kind === instrument)).map((v) => v.id)
 
 /** Barato: uma consulta por nome. Serve para o selo nas listas. */
 export const hasVideo = (song: VideoSong, instrument: InstrumentId): boolean => videosOf(song, instrument).length > 0
@@ -154,8 +165,8 @@ export const embedUrl = (id: string, origin: string) =>
   `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&hl=pt-BR&enablejsapi=1&origin=${enc(origin)}`
 
 const WORD: Record<InstrumentId, string> = { gaita: 'gaita diatônica harmonica cover', flauta: 'flauta doce cover', escaleta: 'escaleta melodica cover' }
-export const searchUrl = ({ title, artist }: VideoSong, instrument: InstrumentId) =>
-  `https://www.youtube.com/results?search_query=${enc([title, FOLK.test(artist) ? '' : artist, WORD[instrument]].filter(Boolean).join(' '))}`
+export const searchUrl = ({ title, artist }: VideoSong, want: VideoWant) =>
+  `https://www.youtube.com/results?search_query=${enc([title, FOLK.test(artist) ? '' : artist, want === 'original' ? '' : WORD[want]].filter(Boolean).join(' '))}`
 
 /** Pergunta ao YouTube se o vídeo existe e pode tocar aqui. Só depois de a pessoa colar um link. */
 export async function describe(id: string): Promise<MyVideo | 'blocked' | 'gone'> {
@@ -167,8 +178,22 @@ export async function describe(id: string): Promise<MyVideo | 'blocked' | 'gone'
   return { id, title: title.slice(0, 200), channel: author_name.slice(0, 100), channelUrl: /^https:\/\/www\.youtube\.com\/[\w@%./-]+$/.test(author_url) ? author_url : '' }
 }
 
+/**
+ * Vídeo marcado como errado: guardado junto dos escolhidos, um registro por vídeo.
+ * Sem o instrumento na chave, porque um original errado é errado em qualquer um.
+ */
+export const hiddenKey = ({ title, artist }: VideoSong, id: string) => `errado|${squash(title.replace(NOTE, ''))}|${squash(artist)}|${id}`
+
+export function hiddenIds(saved: Record<string, MyVideo>, song: VideoSong): Set<string> {
+  const start = hiddenKey(song, '')
+  return new Set(Object.keys(saved).filter((k) => k.startsWith(start)).map((k) => k.slice(start.length)))
+}
+
 /** Onde fica guardado o vídeo que a pessoa escolheu para esta música, neste instrumento. */
 export const myVideoKey = ({ title, artist }: VideoSong, instrument: InstrumentId) => `${instrument}|${squash(title.replace(NOTE, ''))}|${squash(artist)}`
+
+/** O original que a pessoa escolheu vale em qualquer instrumento, e não ocupa o lugar do vídeo dela. */
+export const myOriginalKey = ({ title, artist }: VideoSong) => `original|${squash(title.replace(NOTE, ''))}|${squash(artist)}`
 
 let served: Promise<boolean> | null = null
 /** O servidor sabe procurar? Só quando o dono configurou a chave do YouTube. */

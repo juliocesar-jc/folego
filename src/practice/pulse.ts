@@ -101,7 +101,8 @@ export class Pulse {
       }
       this.latest = time
       const accent = accents[beat % accents.length] ?? 'normal'
-      if (accent !== 'mute') this.sound(time, part === 0 ? accent : 'soft')
+      // Depois de um travamento, o que já passou fica para trás em vez de soar tudo junto.
+      if (accent !== 'mute' && time > this.clock.currentTime - 0.05) this.sound(time, part === 0 ? accent : 'soft')
       this.next = { beat: part + 1 < parts ? beat : beat + 1, part: part + 1 < parts ? part + 1 : 0, time: time + 60 / bpm / parts }
     }
   }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { HOP } from '../audio/contour.ts'
+import { DOUBT } from '../audio/melody.ts'
 import type { Written } from '../audio/written.ts'
 
 /** Um ponto da linha: quando e que altura, em semitons. null é silêncio. */
@@ -102,11 +103,33 @@ export function HeardLine({ written, lit }: { written: Written; lit: number }) {
       const x = (at: number) => 4 + ((at - first) / (final - first)) * (width - 8)
       const y = (midi: number) => height - ((midi - low) / (high - low)) * height
       const thick = Math.min(24, (height / (high - low)) * 0.95)
+      /** Dúvidas coladas dividem uma interrogação, para dar para ver cada contorno. */
+      let asked = -Infinity
+      const tight = (i: number, step: number) => { const o = notes[i + step]; return !!o && o.sure < DOUBT && Math.abs((o.from + o.to - notes[i]!.from - notes[i]!.to) / 2) * (width - 8) / (final - first) < 22 }
       notes.forEach((n, i) => {
         pen.fillStyle = i === lit ? '#ffc629' : '#ffffff40'
         pen.beginPath()
         pen.roundRect(x(n.from), y(n.midi) - thick / 2, Math.max(3, x(n.to) - x(n.from) - 1.5), thick, 3)
         pen.fill()
+        if (n.sure >= DOUBT) return
+        // Dúvida tem forma, não só cor: contorno tracejado e uma interrogação.
+        pen.strokeStyle = '#fff'
+        pen.lineWidth = 1.5
+        pen.setLineDash([4, 3])
+        pen.beginPath()
+        // Nota curta vira um risco: o contorno tem largura mínima para aparecer.
+        const own = x(n.to) - x(n.from)
+        const wide = tight(i, -1) || tight(i, 1) ? Math.max(4, own - 1) : Math.max(14, own + 6)
+        pen.roundRect((x(n.from) + x(n.to) - wide) / 2, y(n.midi) - thick / 2 - 3, wide, thick + 6, 5)
+        pen.stroke()
+        pen.setLineDash([])
+        const middle = (x(n.from) + x(n.to)) / 2
+        if (middle - asked < 22) return
+        asked = middle
+        pen.fillStyle = '#fff'
+        pen.font = '700 14px sans-serif'
+        pen.textAlign = 'center'
+        pen.fillText('?', middle, Math.max(12, y(n.midi) - thick / 2 - 7))
       })
       pen.lineCap = pen.lineJoin = 'round'
       pen.strokeStyle = '#ffffffd0'

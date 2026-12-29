@@ -8,6 +8,7 @@ import { ImportError } from '../import/tune.ts'
 import type { Song } from '../music/song.ts'
 import type { About, Draft } from './draft.ts'
 import { HeardStage } from './HeardStage.tsx'
+import type { Recording } from './recording.ts'
 import './cantar.css'
 
 interface Props {
@@ -19,7 +20,7 @@ interface Props {
   onEdit: (draft: Draft) => void
 }
 
-type State = { at: 'hearing'; done: number } | { at: 'heard'; written: Written; cut: boolean } | { at: 'failed'; why: string }
+type State = { at: 'hearing'; done: number } | { at: 'heard'; written: Written; cut: boolean; audio: Recording } | { at: 'failed'; why: string }
 
 const ADVICE = {
   silence: 'Não achei nenhuma melodia clara neste áudio. Funciona bem com uma voz ou um instrumento sozinho.',
@@ -37,10 +38,11 @@ export default function FromAudio({ file, about, onSing, onOther, onWatch, onEdi
     const read = async () => {
       const { samples, rate, cut } = await decode(file)
       if (!on) return
+      const audio = { samples: samples.slice(), rate }
       const job = hearIt({ samples, rate }, (done) => on && setState({ at: 'hearing', done }))
       cancel = job.cancel
       const written = await job.result
-      if (on) setState({ at: 'heard', written, cut })
+      if (on) setState({ at: 'heard', written, cut, audio })
     }
     read().catch((e: unknown) => on && setState({ at: 'failed', why: e instanceof ImportError ? e.message : 'A leitura parou no meio deste áudio.' }))
     return () => {
@@ -66,7 +68,7 @@ export default function FromAudio({ file, about, onSing, onOther, onWatch, onEdi
         </div>
       )}
       {state.at === 'heard' && (
-        <HeardStage written={state.written} origin="Tirada de um áudio seu" about={about} fallback={file.name.replace(/\.[^.]+$/, '')} advice={ADVICE}
+        <HeardStage written={state.written} audio={state.audio} origin="Tirada de um áudio seu" about={about} fallback={file.name.replace(/\.[^.]+$/, '')} advice={ADVICE}
           {...(state.cut ? { note: 'Li só os quatro primeiros minutos.' } : {})} again={good ? other : <>{sing}{other}</>} onWatch={onWatch} onEdit={onEdit} />
       )}
       {state.at === 'failed' && (

@@ -48,17 +48,22 @@ function plainKeys(keys: Key[]): Map<number, Object3D> {
 }
 
 /** Nome da nota impresso na tecla, como o adesivo de quem está aprendendo. */
-function sign(name: string): CanvasTexture {
+function sign(name: string, outline = true): CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 128
   const c = canvas.getContext('2d')!
   const t = new CanvasTexture(canvas)
   const draw = () => {
     c.clearRect(0, 0, 128, 128)
-    c.fillStyle = '#fff'
+    // Letra clara com contorno escuro: lê-se na branca, na preta e por cima do dedo.
+    c.fillStyle = outline ? '#fffaf2' : '#fff'
+    c.strokeStyle = INK
+    c.lineWidth = 20
+    c.lineJoin = 'round'
     c.textAlign = 'center'
     c.font = '750 78px "Archivo Variable", sans-serif'
-    c.fillText(name, 64, 91, 122)
+    if (outline) c.strokeText(name, 64, 91, 106)
+    c.fillText(name, 64, 91, 106)
     t.needsUpdate = true
   }
   draw()
@@ -72,25 +77,16 @@ function sign(name: string): CanvasTexture {
 const HOT = { skin: new Color('#e23c08'), light: new Color('#ff5a14') }
 const WARM = { skin: new Color('#f2a024'), light: new Color('#ff9c1a') }
 const PLATE = new PlaneGeometry(1, 1)
-/** O nome fica logo atrás da ponta do dedo, à vista de quem olha de cima. */
-const NAME = { white: 0.24, black: -0.28 }
+/** Na branca, o nome fica na frente das pretas, onde a tecla é larga; o dedo por cima é translúcido. */
+const NAME = { white: 0.95, black: -0.28 }
 
 interface Lamp {
   glow: Mesh<PlaneGeometry, ShaderMaterial>
   name: Mesh<PlaneGeometry, MeshBasicMaterial>
 }
 
-/** Meio do trecho da branca que fica livre entre as pretas vizinhas, a partir do meio da tecla. */
-export function openOf(key: Key, keys: Key[]): number {
-  if (key.black) return 0
-  const [low, high] = [key.midi - 1, key.midi + 1].map((m) => keys.find((k) => k.midi === m && k.black))
-  const left = low ? low.x + low.width / 2 - key.x : -key.width / 2
-  const right = high ? high.x - high.width / 2 - key.x : key.width / 2
-  return (left + right) / 2
-}
-
 /** Luz que escapa pelas frestas da tecla acesa e cai nas vizinhas, e o nome dela. Só existe para as teclas já usadas. */
-function lampOf(key: Key, node: Object3D, root: Object3D, open: number): Lamp {
+function lampOf(key: Key, node: Object3D, root: Object3D): Lamp {
   const m = haloMaterial()
   const [back, end] = [hinge + 0.06, key.black ? blackFront : front]
   m.uniforms.box!.value.set(key.width / 2, (end - back) / 2)
@@ -102,12 +98,14 @@ function lampOf(key: Key, node: Object3D, root: Object3D, open: number): Lamp {
   glow.scale.set(key.width + 0.9, end - back + 0.9, 1)
   glow.renderOrder = 2
   glow.rotation.x = -Math.PI / 2
-  const print = new MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  // Sem teste de profundidade e depois da mão: o nome nunca fica atrás da preta vizinha nem do dedo.
+  const print = new MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false })
   const name = new Mesh(PLATE, print)
-  const side = key.black ? 0.26 : 0.35
+  // Grande o bastante para se ler no celular, mesmo sobrando um fio para fora da tecla.
+  const side = key.black ? 0.5 : 0.46
   name.scale.set(side, side, 1)
-  name.position.set(open, (key.black ? BLACK : WHITE) - node.position.y + 0.008, (key.black ? NAME.black : NAME.white) - hinge)
-  name.renderOrder = 3
+  name.position.set(0, (key.black ? BLACK : WHITE) - node.position.y + 0.008, (key.black ? NAME.black : NAME.white) - hinge)
+  name.renderOrder = 5
   name.rotation.x = -Math.PI / 2
   root.add(glow)
   node.add(name)
@@ -169,7 +167,7 @@ function Keyboard({ keys, lit, targets, player }: { keys: Key[]; lit: Play[]; ta
       p.heat = damp(p.heat, heat, on ? 34 : 22, dt)
       if (on || want) {
         p.hot = !!on
-        p.lamp ??= lampOf(p.key, p.node, root, openOf(p.key, keys))
+        p.lamp ??= lampOf(p.key, p.node, root)
         p.label = (on ?? want)!.label
         if (!signs.has(p.label)) signs.set(p.label, sign(p.label))
         p.lamp.name.material.map = signs.get(p.label)!
@@ -186,7 +184,6 @@ function Keyboard({ keys, lit, targets, player }: { keys: Key[]; lit: Play[]; ta
         p.lamp.glow.visible = p.lamp.name.visible = true
         u.tint!.value.copy(tint.light)
         u.power!.value = p.heat * (p.hot ? 1 : 0.6)
-        p.lamp.name.material.color.set(INK)
         p.lamp.name.material.opacity = p.heat
       }
       if (Math.abs(p.heat - heat) > 0.002 || Math.abs(p.down - (on ? press : 0)) > 0.0005) invalidate()
@@ -269,8 +266,16 @@ function Fingers({ keys, lit, shown, next }: { keys: Key[]; lit: Play[]; shown: 
     // A tecla desce girando: perto da frente, o dedo desce mais.
     return { p: v(key.x, top + (down ? -press * (z - hinge) - SOFT : 0.16), z), haste: down ? 40 : 24, light: down ? 1 : 0, grip: down }
   })
+  // A tecla pedida ou soando aparece através da mão, inteira: a ponta do dedo vira um contorno sobre ela.
+  const seen = pressed[0]
+  const open = seen && {
+    x: seen.key.x, half: seen.key.width / 2, back: hinge,
+    front: seen.key.black ? blackFront : front,
+    top: seen.key.black ? BLACK : WHITE,
+  }
   useTick(() => {
     const p = plan.current
+    p.window = open ?? null
     p.shift.set(zero + (place.current + lean) * step, 0, reach)
     p.pace = 13
     p.tint.copy(HOT.light).multiplyScalar(2.6)
@@ -281,7 +286,7 @@ function Fingers({ keys, lit, shown, next }: { keys: Key[]; lit: Play[]; shown: 
       p.grip[i] = a.grip
     })
   })
-  return <PlayerHand right scale={SCALE} hold={hold} wishes={wishes as never} freedom={0.6} elbow={RIGHT_ELBOW} plan={plan} />
+  return <PlayerHand right scale={SCALE} hold={hold} wishes={wishes as never} freedom={0.6} elbow={RIGHT_ELBOW} plan={plan} clear />
 }
 
 const W = MELODICA.width / 2
@@ -294,7 +299,7 @@ const view = (aspect: number): View => {
 
 export function MelodicaModel({ keys: count, lit, targets, next = [], player = false, asking, label, onSlow }: MelodicaProps) {
   const keys = useMemo(() => keysOf(count), [count])
-  const name = useMemo(() => sign('Dó'), [])
+  const name = useMemo(() => sign('Dó', false), [])
   useEffect(() => () => name.dispose(), [name])
   const left = useRef(newPlan(LEFT_TIPS))
   const shown = targets.length ? targets : lit

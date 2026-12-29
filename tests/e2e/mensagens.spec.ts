@@ -17,7 +17,7 @@ async function open(page: Page, count: number, over: { slow?: number; song?: str
     const path = new URL(route.request().url()).pathname.replace('/api/', '')
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>
     calls.push({ path, body })
-    if (path === 'account') return route.fulfill({ json: { ready: true, person: { id: 'eu', name: 'Eu', email: 'eu@exemplo.test', owner: false }, ai: null } })
+    if (path === 'account') return route.fulfill({ json: { ready: true, open: false, by: null, letters: 0, person: { id: 'eu', name: 'Eu', email: 'eu@exemplo.test', owner: false, agreed: true } } })
     if (state.offline && path !== 'account') return route.abort()
     if (path === 'social/say') {
       const { key, text, song } = body as { key: string; text: string; song: string | null }

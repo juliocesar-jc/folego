@@ -50,7 +50,7 @@ Um coach que ensina gaita, flauta doce e escaleta do zero ao avançado. Ele ouve
 | Flauta e escaleta | Entram nos treinos depois das cinco músicas na gaita |
 | Montar treinos | Modelos prontos, escolha de foco e edição bloco por bloco |
 | Adicionar músicas | Arquivo, tablatura colada, foto de partitura, microfone e editor |
-| IA | Claude Opus 5.6, limite de US$ 10 por mês, só com resumo do progresso |
+| IA | Pequena, grátis e dentro do navegador: escolhe a lição certa, não escreve respostas. Decidido em 29/12/2026, no lugar do Claude pago |
 | Amigos | Meta da semana em grupo, conquistas e aplausos e mensagens entre amigos; sem ranking |
 | Construção | Etapas 1b a 5 feitas em sequência, a seu pedido; você testa o conjunto |
 | Nome | Fôlego (disponibilidade como marca ainda não verificada) |
@@ -258,19 +258,18 @@ A tela abre com um resumo das quatro visões, e cada uma leva aos detalhes:
 
 ## 6. Coach com IA
 
-"Pergunte ao coach" sempre responde: sem IA, mostra o trecho da lição que trata da dúvida, com botões para a lição e para a ferramenta certa. A IA fica desligada até você ativar e acrescenta quatro funções:
+"Pergunte ao coach" sempre responde com o trecho da lição que trata da dúvida, com botões para a lição e para a ferramenta certa. Há dois jeitos de achar a lição, e eles se somam:
 
-| Função | Limite |
+| Jeito | Como funciona |
 |---|---|
-| Tirar dúvidas | Recebe até quatro lições sobre o assunto e o resumo do seu progresso. A resposta traz botões só para lições e telas que existem |
-| Comentar o progresso | Um texto por semana |
-| Sugerir treinos | Usa só exercícios que já existem no app |
-| Criar exercícios | Melodias curtas; o app confere extensão e técnica antes de mostrar |
+| Palavras | Vale para todos, sem baixar nada. Conhece sinônimos e o jeito como as pessoas perguntam |
+| IA no aparelho, opcional | Baixa cerca de 47 MB, uma vez. Entende a pergunta pelo sentido, mesmo sem palavra em comum com a lição |
 
-- **Custo:** cerca de US$ 3,20 por 100 perguntas, estimado com 4 mil tokens de entrada, já com as lições, e 800 de saída cada, pelos [preços atuais](https://platform.claude.com/docs/en/about-claude/pricing) do Opus 5.6. Comentários, treinos e exercícios somam a isso. A compra mínima de créditos é de US$ 5.
-- **Limite de US$ 10 por mês:** contado pelo app e também travado em um [espaço próprio](https://platform.claude.com/docs/en/manage-claude/workspaces) no painel da Anthropic. Ao atingir, só a IA pausa.
-- **O que é enviado:** sua pergunta, trechos das lições, nível, técnicas em treino, dias treinados, meta da semana, minutos por dia, medidas do Laboratório, da leitura e de Improvisar, erros frequentes e músicas do catálogo. Nunca vão áudio, nome, e-mail, diário ou músicas importadas. O Opus 5.6 exige que a Anthropic retenha os dados enviados por 30 dias.
-- **Sem publicar:** com uma chave guardada por `npm run configurar -- ia-local`, a IA funciona em `npm run dev`, só neste computador e com o mesmo limite.
+- **Por que não uma IA que conversa:** testei quatro modelos que rodam no navegador. Os de 450 MB a 1,1 GB inventaram técnica. O de 2,8 GB distorceu cerca de 4 de 11 respostas e não escolheu lições melhor que a busca por palavras. Ensinar errado é pior que não conversar.
+- **O que foi escolhido:** o Multilingual E5 Small, reduzido ao português. Ele não escreve nada, então não inventa: a resposta é sempre o texto da lição.
+- **Medida, em 102 perguntas que não serviram para ajustar:** a lição certa veio em primeiro em 39 antes desta mudança, 55 só com as palavras novas e 69 com a IA. Entre as três primeiras: 55, 72 e 84. Em 48 perguntas sem lição, respondeu mesmo assim a 10, 10 e 12. As perguntas foram escritas por outra IA, não por alunos.
+- **Privacidade:** o que se digita não sai do aparelho.
+- **O que saiu:** comentário semanal, treino e melodia escritos por IA. O resumo da semana, os treinos por foco e as frases de Improvisar continuam, feitos por regras.
 - **Saúde:** dor, tontura ou falta de ar não viram conselho técnico; o coach orienta parar e procurar um profissional.
 
 ## 7. Arquitetura
@@ -288,7 +287,7 @@ A tela abre com um resumo das quatro visões, e cada uma leva aos detalhes:
 | Banco | Cloudflare D1, com SQL direto | Até 5 GB no plano gratuito; são poucas consultas |
 | Login | Better Auth com Google | Sem senhas para guardar; também poupa o limite de 10 ms de CPU por requisição |
 | Envio de lembretes | Implementação própria do padrão Web Push | O pacote web-push tradicional não é adequado ao Workers |
-| IA | Claude Opus 5.6 pelo SDK oficial | Se o filtro de segurança recusar um pedido, a API pode tentar em outro modelo |
+| IA | Multilingual E5 Small em ONNX Runtime Web, em um worker | Grátis, sem servidor, funciona offline e não inventa texto |
 | Testes | Vitest e Playwright | Regras musicais e fluxos principais |
 
 - **Lembretes precisam de servidor:** o navegador ainda não tem uma forma lançada de agendar notificações locais. Uma tarefa agendada verifica quem ainda não treinou e envia.
@@ -417,7 +416,6 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 ### Etapa 14: fraquezas e coach
 
 - **Pergunte ao coach:** funciona para todos, sem IA e sem internet. Procura a dúvida nas lições do instrumento e mostra o trecho, a lição e a ferramenta que ajuda. Com a IA ligada, a resposta parte das mesmas lições, e os botões só levam a lições e telas que existem. A conversa continua lá quando a pessoa volta da lição, e queixa de dor, tontura ou falta de ar recebe só o conselho de parar.
-- **IA só no computador:** `npm run configurar -- ia-local` guarda a chave aqui, e o coach com IA funciona em `npm run dev`, sem conta nem publicação, com o mesmo limite de gasto.
 - **Cópia e conta completas:** marcas do Laboratório, nível de leitura e escolhas de Improvisar entram na cópia e na sincronização. Entre dois aparelhos, fica a melhor marca de cada um. A conta é lida antes de receber qualquer coisa, para um aparelho novo não apagar o recorde do antigo. Restaurar uma cópia não troca as preferências que já existem aqui nem as da conta, e valor estranho no arquivo é ignorado.
 - **Improvisar sem fone:** o app sabe o que a banda tocou e desconta isso do microfone. Em simulação com 132 notas nos 11 climas, e a banda a um quarto do volume da pessoa, todas foram ouvidas, e o tempo com nota falsa caiu de 29 para 0,2 segundo. Com a banda tão alta quanto a pessoa, ele perde cerca de uma nota em cada sete.
 - **Vibrato na flauta:** só conta quando a altura também ondula. Onda só de volume costuma ser a sala.
@@ -431,6 +429,20 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 - **Aviso:** opcional e por aparelho. Diz quem escreveu, nunca o texto, e não se repete enquanto a conversa não for aberta.
 - **Fora:** grupos, fotos, áudio e músicas importadas.
 - **Publicação:** o app está na Cloudflare, no plano gratuito. O login do Google está configurado desde 29/12/2026, em modo de teste: cada pessoa convidada precisa entrar na lista de usuários de teste.
+
+### Etapa 16: IA no aparelho e abertura
+
+- **IA do coach grátis e local:** descrita na seção 6.
+- **Conta para qualquer pessoa com 18 anos ou mais:** desligada até o dono rodar `npm run configurar -- abrir`. Até 300 contas. Sem conta, o app serve a todas as idades.
+- **Aceite:** nada sobe para a conta antes de a pessoa confirmar a idade e aceitar Privacidade e Termos. Texto novo pede aceite novo.
+- **Fale com quem cuida do app:** formulário aberto a qualquer pessoa, para dados pessoais, direitos autorais, proteção de menores, abuso e erros. O dono lê em Ajustes.
+- **Denúncias:** guardam o motivo e, quando são sobre a conversa, até 30 mensagens, mesmo que a pessoa apague a conta. Quem tem o perfil fechado vê o motivo, pode pedir revisão e não volta criando outra conta com o mesmo e-mail.
+- **Prazos cumpridos pelo servidor:** uma limpeza diária apaga mensagens de mais de um ano, conquistas de mais de 90 dias, recados, denúncias e contas sem aceite.
+- **Privacidade e Termos:** reescritos a partir da LGPD, da resolução para agentes de pequeno porte, do ECA Digital e do código. Não substituem um advogado.
+- **Travas do site:** só scripts do próprio app rodam, e só YouTube e MusicBrainz podem ser chamados de fora.
+- **Vídeos:** 31 recusados por título ou canal. "Vídeo errado?" esconde na hora e mostra outro ou pede um link.
+- **Contagem inicial:** recomeça sozinha quando trava, quando a tela é escondida e quando o aparelho informa um atraso absurdo.
+- **Cantar:** o app marca as notas em que tem dúvida e deixa ouvir a sua voz ao lado do instrumento, trocar, juntar e dividir.
 
 ## 9. Riscos
 
@@ -458,8 +470,7 @@ O passo a passo está no [README.md](README.md). Nada disso impede o uso no comp
 
 1. **Publicar:** feito em 28/12/2026. Cada versão nova pede `npm run publicar`.
 2. **Conta:** feita. Falta convidar uma segunda pessoa e trocar mensagens de verdade.
-3. **IA, se quiser:** conta e créditos na Anthropic, com limite de gasto também no painel deles.
-4. **Escaleta:** conferir se tem 32 ou 37 teclas e ajustar no app.
-5. **Testar com os instrumentos:** gaita nos modos com ritmo, acordes, flauta, escaleta, foto de uma partitura, gaita 3D e lembrete no celular.
-6. **Antes de convidar alguém:** revisar as páginas de privacidade e termos com quem entenda de direito, incluir nelas um contato seu e decidir sobre as músicas importadas. Os textos são um rascunho meu, não orientação jurídica.
-7. **Licença do código:** o repositório é público, mas não tem licença. Sem uma, outras pessoas podem ver o código, mas não têm permissão para reutilizar.
+3. **Escaleta:** conferir se tem 32 ou 37 teclas e ajustar no app.
+4. **Testar com os instrumentos:** gaita nos modos com ritmo, acordes, flauta, escaleta, foto de uma partitura, gaita 3D e lembrete no celular.
+5. **Abrir ao público:** publicar o app no Google Cloud e rodar `npm run configurar -- abrir`, que pede o nome do responsável pelos dados.
+6. **Licença do código:** o repositório é público, mas não tem licença. Sem uma, outras pessoas podem ver o código, mas não têm permissão para reutilizar.

@@ -7,6 +7,24 @@ export interface Sung {
   to: number
 }
 
+/** O que a pessoa deve conferir numa nota incerta. */
+export type Why = 'pitch' | 'split' | 'short' | 'weak'
+
+/** Uma nota escutada, com o quanto dá para confiar nela. */
+export interface Noted extends Sung {
+  /** De 0 a 1. Abaixo de `DOUBT`, a tela pede para conferir. */
+  sure: number
+  /** A segunda altura mais provável. */
+  other: number
+  why: Why
+}
+
+/**
+ * Com este corte, uma nota em cada cinco fica para conferir. Em vozes reais que não regularam o motor,
+ * uma nota marcada está errada quase o dobro das vezes de uma não marcada: ajuda, mas não vê todo erro.
+ */
+export const DOUBT = 0.85
+
 interface Rough {
   /** Altura medida, com fração. */
   pitch: number
@@ -21,7 +39,7 @@ interface Rough {
 export type Doubt = 'silence' | 'short' | 'mixed' | 'unsteady'
 
 export interface Heard {
-  notes: Sung[]
+  notes: Noted[]
   /** De 0 a 1. Abaixo de 0,5 é melhor não entregar. */
   trust: number
   doubt: Doubt | null
@@ -35,7 +53,7 @@ const median = (v: number[]) => v.toSorted((a, b) => a - b)[v.length >> 1] ?? 0
 
 const SHORTEST = 0.075
 /** Custo de mudar de nota, em unidades de um quadro fora do lugar. */
-const CHANGE = 9
+const CHANGE = 12
 
 /** Estados por semitom: a nota de quem desafina cai entre as teclas. */
 const FINE = 3
@@ -62,7 +80,7 @@ export function segment(frames: Frame[]): { state: number; from: number; to: num
       const move = cost[best]! + (s === REST ? 1.5 : best === REST ? 4 : CHANGE)
       const stay = cost[s]! <= move
       row[s] = stay ? s : best
-      const own = f.midi === null ? (s === REST ? 0 : 0.7) : s === REST ? 1.3 : Math.min(2.6, 1.6 * (f.midi - low - s / FINE) ** 2)
+      const own = f.midi === null ? (s === REST ? 0 : 0.7) : s === REST ? 1.3 : Math.min(2, 1.6 * (f.midi - low - s / FINE) ** 2)
       next[s] = (stay ? cost[s]! : move) + own
     }
     back.push(row)
@@ -150,7 +168,7 @@ function strikes(frames: Frame[], from: number, to: number, plucked: boolean): n
 function measure(frames: Frame[], from: number, to: number): Rough | null {
   const span = to - from
   // O começo desliza e o fim cai: a altura de verdade está no meio.
-  const inner = frames.slice(from + Math.floor(span * (span > 12 ? 0.25 : 0.2)), to - Math.floor(span * 0.15))
+  const inner = frames.slice(from + Math.floor(span * 0.15), to - Math.floor(span * 0.15))
   const pitches = inner.flatMap((f) => (f.midi === null ? [] : [f.midi]))
   if (!pitches.length) return null
   const pitch = median(pitches)
@@ -168,7 +186,7 @@ const ROAM = 2
  * Arredonda para semitons. Procura junto o tom e a referência de afinação, que pode escorregar devagar:
  * quem canta sozinho não parte do Lá 440 e costuma cair um pouco até o fim.
  */
-function snapPitches(notes: Rough[]): { midis: number[]; tuning: number; key: number } {
+function snapPitches(notes: Rough[]) {
   const size = Math.round((2 * ROAM) / GRID) + 1
   const weights = notes.map((n) => Math.min(0.6, n.to - n.from) * (0.3 + n.steady))
   const choose = (x: number, scale: boolean[]): [number, number] => {
@@ -212,7 +230,35 @@ function snapPitches(notes: Rough[]): { midis: number[]; tuning: number; key: nu
   }
   const scale = Array.from({ length: 12 }, (_, i) => MAJOR.includes((i - best.key + 12) % 12))
   const offsets = best.path.map((s) => s * GRID - ROAM)
-  return { midis: notes.map((n, i) => choose(n.pitch - offsets[i]!, scale)[0]), tuning: Math.round((offsets.reduce((a, b) => a + b, 0) / notes.length) * 100), key: best.key }
+  /** A altura na afinação da pessoa, a nota escolhida, a segunda e o quanto a escolhida ganhou. */
+  const picks = notes.map((n, i) => {
+    const x = n.pitch - offsets[i]!
+    const [midi, price] = choose(x, scale)
+    const other = x >= midi ? midi + 1 : midi - 1
+    const rival = Math.min(4, ((x - other) / 0.27) ** 2) + (scale[((other % 12) + 12) % 12] ? 0 : 1.3)
+    return { midi, other, lead: Math.max(-4, Math.min(4, rival - price)) }
+  })
+  return { picks, tuning: Math.round((offsets.reduce((a, b) => a + b, 0) / notes.length) * 100), key: best.key }
+}
+
+/**
+ * Confiança de cada nota: regressão logística sobre a metade ímpar do Vocadito, conferida na metade par.
+ * O alvo era a nota estar no lugar e na altura que os dois anotadores escreveram.
+ */
+function judge(frames: Frame[], notes: Rough[], picks: { midi: number; other: number; lead: number }[]): Noted[] {
+  return notes.map((n, i) => {
+    const [from, to] = [Math.round(n.from / HOP), Math.round(n.to / HOP)]
+    const { midi, other, lead } = picks[i]!
+    const sorted = frames.slice(from, to).flatMap((f) => (f.midi === null ? [] : [f.midi])).toSorted((a, b) => a - b)
+    const spread = Math.min(2, sorted.length ? sorted[(sorted.length * 3) >> 2]! - sorted[sorted.length >> 2]! : 0)
+    const leap = Math.min(12, Math.max(i ? Math.abs(midi - picks[i - 1]!.midi) : 0, i + 1 < picks.length ? Math.abs(picks[i + 1]!.midi - midi) : 0)) / 12
+    const touching = Number(i > 0 && n.from - notes[i - 1]!.to < 0.02) + Number(i + 1 < notes.length && notes[i + 1]!.from - n.to < 0.02)
+    // O vale de volume que mais se pareceu com uma sílaba nova, sem chegar a cortar.
+    const dip = Math.max(-10, ...dipsOf(frames, from, to).map((d) => d.signs.reduce((q, v, j) => q + v * SIGNS[j]!, BIAS))) / 5
+    const z = 0.72 + 0.2 * lead + n.steady + 0.83 * n.clarity + 0.43 * Math.log(n.to - n.from) - 1.06 * spread - 1.11 * leap - 0.88 * touching - 0.44 * dip
+    const why: Why = dip > -0.3 ? 'split' : n.to - n.from < 0.15 ? 'short' : lead < 1 || spread > 0.7 ? 'pitch' : 'weak'
+    return { midi, from: n.from, to: n.to, sure: 1 / (1 + Math.exp(-z)), other, why }
+  })
 }
 
 /** Contorno em notas. Também serve para o desenho ao vivo e para os testes. */
@@ -302,8 +348,8 @@ export function notesFrom(frames: Frame[]): Heard {
   })
   if (settled.length < 2) return nothing(crowd ? 'mixed' : settled.length ? 'short' : 'silence')
 
-  const { midis, tuning, key } = snapPitches(settled)
-  const notes = settled.map((n, i) => ({ midi: midis[i]!, from: n.from, to: n.to }))
+  const { picks, tuning, key } = snapPitches(settled)
+  const notes = judge(frames, settled, picks)
   // Confiança: som que se repete, altura parada, poucas migalhas e saltos cantáveis.
   const seconds = settled.reduce((n, x) => n + x.to - x.from, 0)
   const mean = (get: (n: Rough) => number) => settled.reduce((n, x) => n + get(x) * (x.to - x.from), 0) / seconds

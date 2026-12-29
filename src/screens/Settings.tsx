@@ -1,3 +1,5 @@
+import { useReader } from '../coach/understand.ts'
+import { Understanding } from './AskCoach.tsx'
 import { useRef, useState, type ReactNode } from 'react'
 import { hasAll, saveAll } from '../library/acervo.ts'
 import { addDays, fromKey } from '../coach/days.ts'
@@ -89,7 +91,8 @@ export function SettingsScreen() {
   const [marked, setMarked] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const { reminder } = settings
-  const { info, ai } = useAccount()
+  const { info } = useAccount()
+  const reader = useReader()
   const signedIn = Boolean(info?.ready && info.person)
   const active = settings.pauses.filter((p) => p.to >= today)
   const clash = active.some((p) => p.from <= to && from <= p.to)
@@ -211,12 +214,9 @@ export function SettingsScreen() {
           <p role="status">{kept}</p>
         </Panel>
 
-        {ai && (
-          <Panel of="microfone" title="Coach com IA" now={settings.ai ? 'Ligado' : 'Desligado'}>
-            <p>{settings.ai ? 'O gasto do mês aparece na conversa.' : 'Antes de ligar, você vê o que é enviado.'}</p>
-            <button className="quiet" onClick={() => go('coach')}>Abrir</button>
-          </Panel>
-        )}
+        <Panel of="microfone" title="IA do coach" now={reader.is === 'on' ? 'Ligada neste aparelho' : reader.is === 'downloading' ? 'Baixando' : 'Desligada'}>
+          <Understanding titled={false} />
+        </Panel>
 
         <Panel of="minhas" title="Seus dados" now={signedIn ? 'Neste aparelho e na sua conta' : 'Só neste aparelho'}>
           <p>{signedIn ? 'Uma cópia extra nunca é demais.' : 'Guarde uma cópia do progresso de vez em quando.'}</p>

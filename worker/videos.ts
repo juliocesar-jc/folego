@@ -68,6 +68,11 @@ export async function findVideos(env: Env, key: string, q: string, want: VideoWa
   }
 }
 
+export const dropOldSearches = (db: D1Database, now: Date) => [
+  db.prepare('DELETE FROM video_searches WHERE at <= ?').bind(now.getTime() - KEEP),
+  db.prepare('DELETE FROM video_quota WHERE day < ?').bind(quotaDay(now)),
+]
+
 export const videos = new Hono<{ Bindings: Env }>()
 
 const STATUS = { off: 503, limit: 429, busy: 502 } as const

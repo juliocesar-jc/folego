@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import type { AccountInfo } from '../shared/account.ts'
+import { TERMS_VERSION, type AccountInfo } from '../shared/account.ts'
+import type { Letter } from '../shared/contact.ts'
 import { MESSAGE_PAGE, MESSAGE_RATE, type Chat, type Social } from '../shared/social.ts'
 import type { Change, SyncAnswer } from '../shared/sync.ts'
 import type { Env } from '../worker/env.ts'
+import { ACCOUNTS_LIMIT } from '../worker/auth.ts'
 import worker from '../worker/index.ts'
 import { TELL_AFTER } from '../worker/push.ts'
 import { sync } from '../worker/sync.ts'
@@ -38,7 +40,14 @@ class Browser {
     }
     return r
   }
+  agree = (body: object = { version: TERMS_VERSION, adult: true }) => this.go('/api/agree', { body })
+  /** Entra e aceita os textos, como quase toda visita. */
   async login() {
+    const back = await this.enter()
+    if ((await this.info()).person) await this.agree()
+    return back
+  }
+  async enter() {
     const start = await this.go('/api/auth/sign-in/social', { body: { provider: 'google', callbackURL: '/#/ajustes', errorCallbackURL: '/?conta=erro' } })
     const { url } = (await start.json()) as { url: string }
     const state = new URL(url).searchParams.get('state')
@@ -101,12 +110,84 @@ test('estranhos não entram; convite vale para uma pessoa só', async () => {
   google('ana@exemplo.test')
   await ana.login()
   expect((await ana.info()).person).toMatchObject({ email: 'ana@exemplo.test', owner: false })
-  expect((await ana.info()).ai).toBeNull()
   expect((await ana.go('/api/invites', { body: {} })).status).toBe(403)
-  expect((await ana.go('/api/coach', { body: {} })).status).toBe(403)
   google('beto@exemplo.test')
   await beto.login()
   expect((await beto.info()).person).toBeNull()
+})
+
+test('nada sobe antes de confirmar a idade e aceitar os textos, mas dá para levar e apagar', async () => {
+  google('dona@exemplo.test')
+  const b = new Browser()
+  await b.enter()
+  expect((await b.info()).person).toMatchObject({ agreed: false })
+  for (const [path, body] of [['/api/sync', { since: 0, changes: [] }], ['/api/social/profile', { nick: 'Dona', share: true }], ['/api/invites', {}]] as const) expect((await b.go(path, { body })).status, path).toBe(409)
+  for (const wrong of [{ version: TERMS_VERSION }, { version: TERMS_VERSION, adult: false }, { version: '2020-01-01', adult: true }, {}]) expect((await b.agree(wrong)).status).toBe(400)
+  expect((await b.go('/api/mine')).status).toBe(200)
+  expect((await b.agree()).status).toBe(200)
+  expect((await b.info()).person).toMatchObject({ agreed: true })
+  expect(await (await b.go('/api/mine')).json()).toMatchObject({ agreed: { version: TERMS_VERSION } })
+  // Texto novo pede aceite novo.
+  await env.DB.prepare("UPDATE agreements SET version = '2020-01-01'").run()
+  expect((await b.info()).person).toMatchObject({ agreed: false })
+  expect((await b.go('/api/mine', { method: 'DELETE' })).status).toBe(200)
+  expect((await env.DB.prepare('SELECT * FROM agreements').all()).results).toEqual([])
+})
+
+test('aberto, qualquer pessoa entra até acabar as vagas; sem o nome do responsável, não abre', async () => {
+  env.SIGNUP = 'aberto'
+  google('ana@exemplo.test')
+  const early = new Browser()
+  await early.login()
+  expect(await early.info()).toMatchObject({ open: false, by: null, person: null })
+  env.CONTROLLER_NAME = 'Pessoa Responsável'
+  const ana = new Browser()
+  await ana.login()
+  expect(await ana.info()).toMatchObject({ open: true, by: 'Pessoa Responsável', person: { email: 'ana@exemplo.test', owner: false } })
+  for (let i = 1; i < ACCOUNTS_LIMIT; i++) {
+    await env.DB.prepare('INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES (?1, ?1, ?1, 1, 1, 1)').bind(`x${i}`).run()
+    // O último só abriu o login e não aceitou os Termos: não ocupa vaga.
+    if (i < ACCOUNTS_LIMIT - 1) await env.DB.prepare('INSERT INTO agreements (user_id, version, at) VALUES (?, ?, 1)').bind(`x${i}`, 'v').run()
+  }
+  google('carla@exemplo.test')
+  expect((await new Browser().login()).headers.get('location')).not.toContain('sem_vaga')
+  google('beto@exemplo.test')
+  const late = await new Browser().login()
+  expect(late.headers.get('location')).toContain('sem_vaga')
+  // Quem já tem conta continua entrando.
+  google('ana@exemplo.test')
+  const again = new Browser()
+  await again.login()
+  expect((await again.info()).person).not.toBeNull()
+})
+
+test('qualquer pessoa manda recado; só o dono lê, e abuso para no limite', async () => {
+  const someone = new Browser()
+  const letter = { kind: 'dados', text: '  Quero apagar os meus dados.\u0000  ', reply: 'ana@exemplo.test' }
+  expect((await someone.go('/api/contact', { body: letter })).status).toBe(200)
+  for (const wrong of [{ ...letter, kind: 'toString' }, { ...letter, text: 'oi' }, { ...letter, text: 'x'.repeat(2001) }, { ...letter, reply: 'ana@x\nbcc: y' }, null]) expect((await someone.go('/api/contact', { body: wrong })).status).toBe(400)
+  expect((await someone.go('/api/contact', { body: letter, origin: 'https://outro.exemplo' })).status).toBe(403)
+  expect((await someone.go('/api/letters')).status).toBe(401)
+  for (let i = 0; i < 4; i++) expect((await someone.go('/api/contact', { body: { kind: 'erro', text: `Erro número ${i} no app` } })).status).toBe(200)
+  expect((await someone.go('/api/contact', { body: letter })).status).toBe(429)
+  expect(JSON.stringify([(await env.DB.prepare('SELECT * FROM contacts').all()).results, (await env.DB.prepare('SELECT * FROM contact_quota').all()).results])).not.toContain('203.0.113')
+
+  google('dona@exemplo.test')
+  const owner = new Browser()
+  await owner.login()
+  expect((await owner.info()).letters).toBe(5)
+  const list = (await (await owner.go('/api/letters')).json()) as Letter[]
+  const mine = list.find((l) => l.kind === 'dados')!
+  expect(mine).toMatchObject({ text: 'Quero apagar os meus dados.', reply: 'ana@exemplo.test' })
+  await owner.go(`/api/letters/${mine.id}`, { method: 'DELETE' })
+  expect((await owner.info()).letters).toBe(4)
+  const { link } = (await (await owner.go('/api/invites', { body: {} })).json()) as { link: string }
+  const ana = new Browser()
+  await ana.go(link)
+  google('ana@exemplo.test')
+  await ana.login()
+  expect((await ana.go('/api/letters')).status).toBe(403)
+  expect((await ana.info()).letters).toBe(0)
 })
 
 test('e-mail não confirmado e convite vencido não entram', async () => {
@@ -301,8 +382,100 @@ test('denúncia bloqueia, chega só à dona e pode fechar o perfil', async () =>
   expect((await social(ana, '/judge', { id: reports[0]!.id, close: true })).status).toBe(403)
   expect((await social(owner, '/judge', { id: reports[0]!.id, close: true })).reports).toEqual([])
   expect(await social(beto)).toMatchObject({ profile: null, closed: true })
+  expect((await social(beto)).why).toBe('apelido ofensivo')
   expect((await social(beto, '/profile', { nick: 'Outro' }, 'PUT')).status).toBe(403)
   expect((await social(beto, '/post', post())).status).toBe(403)
+})
+
+test('a denúncia guarda a conversa, resiste à conta apagada e o fechado não volta limpo', async () => {
+  const { owner, ana, beto } = await trio()
+  await befriend(ana, beto)
+  const pidOf = async (b: Browser) => (await social(b)).friends[0]!.pid
+  await social(beto, '/say', { pid: await pidOf(beto), text: 'ofensa', key: crypto.randomUUID() })
+  await social(ana, '/leave', { pid: await pidOf(ana), how: 'report', reason: 'mensagem ofensiva' })
+  expect((await env.DB.prepare('SELECT * FROM social_messages').all()).results).toEqual([])
+  const email = (await beto.info()).person!.email
+  expect((await beto.go('/api/mine', { method: 'DELETE' })).status).toBe(200)
+  const [report] = (await social(owner)).reports
+  expect(report).toMatchObject({ nick: 'Beto', messages: [{ mine: 0, text: 'ofensa' }] })
+  expect(JSON.stringify((await env.DB.prepare('SELECT * FROM social_cases').all()).results)).not.toContain(email)
+  await social(owner, '/judge', { id: report!.id, close: true })
+
+  const { link } = (await (await owner.go('/api/invites', { body: {} })).json()) as { link: string }
+  google(email)
+  const back = new Browser()
+  await back.go(link)
+  await back.login()
+  expect((await social(back, '/profile', { nick: 'Novo' }, 'PUT')).status).toBe(403)
+  expect((await social(ana, '/reopen', { email })).status).toBe(403)
+  expect((await social(owner, '/reopen', { email })).status).toBe(200)
+  expect((await social(back, '/profile', { nick: 'Novo' }, 'PUT')).status).toBe(200)
+
+  // Denunciar de novo não apaga a prova, e fechar alcança a conta nova do mesmo e-mail.
+  await befriend(ana, back)
+  await social(back, '/say', { pid: await pidOf(back), text: 'de novo', key: crypto.randomUUID() })
+  const again = await pidOf(ana)
+  for (let i = 0; i < 2; i++) await social(ana, '/leave', { pid: again, how: 'report', reason: 'mensagem ofensiva' })
+  const cases = (await social(owner)).reports
+  expect(cases.map((r) => r.messages.length).toSorted()).toEqual([0, 1])
+  expect((await owner.info()).person).not.toBeNull()
+  await back.go('/api/mine', { method: 'DELETE' })
+  const { link: other } = (await (await owner.go('/api/invites', { body: {} })).json()) as { link: string }
+  const third = new Browser()
+  await third.go(other)
+  await third.login()
+  await social(third, '/profile', { nick: 'Terceiro' }, 'PUT')
+  await social(owner, '/judge', { id: cases.find((r) => r.messages.length)!.id, close: true })
+  expect(await social(third)).toMatchObject({ closed: true, why: 'mensagem ofensiva', profile: null })
+  // Fechado, ainda leva e apaga o que é seu.
+  expect(JSON.stringify(await (await third.go('/api/mine')).json())).toContain('Terceiro')
+  expect((await third.go('/api/social/profile', { method: 'DELETE', body: {} })).status).toBe(200)
+  expect((await social(third, '/profile', { nick: 'Quarto' }, 'PUT')).status).toBe(403)
+
+  // O dono apaga a conta de um menor, mas não a própria.
+  expect((await ana.go('/api/erase', { body: { email } })).status).toBe(403)
+  expect((await owner.go('/api/erase', { body: { email: 'dona@exemplo.test' } })).status).toBe(404)
+  expect((await owner.go('/api/erase', { body: { email } })).status).toBe(200)
+  expect((await third.info()).person).toBeNull()
+})
+
+test('a limpeza da madrugada cumpre os prazos prometidos e não toca em quem usa', async () => {
+  google('dona@exemplo.test')
+  const owner = new Browser()
+  await owner.enter()
+  env.SIGNUP = 'aberto'
+  env.CONTROLLER_NAME = 'Pessoa'
+  for (const [email, agrees] of [['usa@exemplo.test', true], ['parou@exemplo.test', false]] as const) {
+    google(email)
+    const b = new Browser()
+    await (agrees ? b.login() : b.enter())
+  }
+  await new Browser().go('/api/contact', { body: { kind: 'erro', text: 'Um erro qualquer' } })
+  const clean = (at: number) => worker.scheduled({ scheduledTime: at, cron: '', noRetry() {} }, env)
+  const soon = new Date(Date.now() + 86_400_000).setUTCHours(6, 0, 0, 0)
+  await clean(soon)
+  const emails = async () => (await env.DB.prepare('SELECT email FROM "user" ORDER BY email').all<{ email: string }>()).results.map((r) => r.email)
+  expect(await emails()).toHaveLength(3)
+  expect((await env.DB.prepare('SELECT * FROM contact_quota').all()).results).toEqual([])
+  await clean(soon + 8 * 86_400_000)
+  expect(await emails()).toEqual(['dona@exemplo.test', 'usa@exemplo.test'])
+  await clean(soon + 400 * 86_400_000)
+  expect((await env.DB.prepare('SELECT * FROM contacts').all()).results).toEqual([])
+  expect((await env.DB.prepare('SELECT * FROM "session"').all()).results).toEqual([])
+})
+
+test('usar o app renova os 60 dias da sessão', async () => {
+  google('dona@exemplo.test')
+  const b = new Browser()
+  await b.login()
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 40 * 86_400_000 })
+  try {
+    // Quem volta com o app aberto pode sincronizar antes de perguntar pela conta: vale também aí.
+    const r = await b.go('/api/social')
+    expect(r.headers.getSetCookie().join()).toMatch(/session_token=.*Max-Age=5184000/i)
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test('dados ruins, outra origem e quem não entrou são recusados', async () => {

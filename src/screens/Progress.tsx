@@ -19,7 +19,6 @@ import { go } from '../router.ts'
 import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
-import { WeekNote } from './AiCoach.tsx'
 import { Recordings } from './SongPage.tsx'
 
 const WEEKS = 5
@@ -95,7 +94,6 @@ export function Progress() {
       </dl>
       </header>
       {friends}
-      <WeekNote />
 
       <section className="cabinet bleed">
         <h2>Medalhas <small>{got.length} de {stamps.length}</small></h2>

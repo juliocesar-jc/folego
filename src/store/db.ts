@@ -102,9 +102,7 @@ export interface Settings {
   /** Vídeos que a pessoa colou, por instrumento e música. A chave vem de `myVideoKey`. */
   videos: Record<string, MyVideo>
   /** Coach com IA: desligado até a pessoa ativar. */
-  ai: boolean
   /** Comentário da IA sobre a semana que começou neste dia. */
-  weekNote: { week: string; text: string } | null
   /** Marcas do laboratório, nível de leitura e escolhas de Improvisar. Quem confere o formato é cada tela. */
   lab: Partial<Marks> | null
   reading: Partial<Reading> | null
@@ -114,7 +112,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, cues: true, stageName: '', mix: { melody: 1, band: 0.85 }, lag: 0, minutes: 15, goal: 5,
   goalSong: null, themes: {}, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
-  flatHarp: false, staff: false, wishes: [], favorites: null, videos: {}, ai: false, weekNote: null,
+  flatHarp: false, staff: false, wishes: [], favorites: null, videos: {},
   lab: null, reading: null, jam: null,
 }
 
@@ -134,7 +132,7 @@ const CONTENT: Partial<Record<keyof Settings, (v: unknown) => boolean>> = {
   minutes: between(1, 180), goal: between(1, 7), quietAfter: between(0, 24), goalSong: orNull(text), goalSince: orNull(text), themes: every(text),
   pauses: every((p) => object(p) && DAY.test(String(p.from)) && DAY.test(String(p.to))),
   wishes: every(named), favorites: orNull((v) => Array.isArray(v) && v.every(isFavorite)), videos: every(isVideo),
-  weekNote: orNull((v) => object(v) && text(v.week) && text(v.text)), lab: orNull(object), reading: orNull(object), jam: orNull(object),
+  lab: orNull(object), reading: orNull(object), jam: orNull(object),
 }
 
 /** O valor tem o formato que esta versão do app espera. */

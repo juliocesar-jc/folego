@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CODE, NICK, REASONS, type Friend, type Post, type Social } from '../../shared/social.ts'
+import { CASE_MESSAGES, CODE, NICK, REASONS, withMessages, type Friend, type Post, type Social } from '../../shared/social.ts'
 import { dayKey, daysBetween, weekStart } from '../coach/days.ts'
 import { trainedDays } from '../coach/progress.ts'
 import { Avatar } from '../components/Avatar.tsx'
@@ -23,6 +23,8 @@ const PROBLEMS: Record<string, string> = {
   'código inválido': 'Este link não vale mais. Peça um novo a quem enviou.',
   'é você': 'Este link é o seu. Mande para um amigo.',
   'apelido inválido': 'Use de 2 a 24 letras, números, espaços ou hífens.',
+  'perfil fechado': 'Um perfil seu foi fechado por descumprir os Termos de uso. Para pedir revisão, abra Ajustes, Conta, Falar com quem cuida do app.',
+  'conta não existe': 'Não achei um perfil fechado com esse e-mail.',
   limite: 'Um de vocês chegou ao limite de amigos ou de pedidos.',
 }
 const explain = (problem: string) => PROBLEMS[problem] ?? 'Não deu certo. Tente de novo.'
@@ -41,14 +43,14 @@ export function Friends({ code }: { code?: string }) {
   // Um link cortado ao copiar não pode passar em silêncio, como se fosse a tela comum.
   if (code && !invited) return <Blank title="Este link não abriu"><p>{PROBLEMS['código inválido']}</p><button className="primary" onClick={() => go('amigos')}>Ir para Amigos</button></Blank>
 
-  if (!info?.ready || !info.person) {
+  if (!info?.ready || !info.person?.agreed) {
     return (
       <div className="friends-join">
       <Blank title={invited ? 'Um amigo chamou você' : 'Treinar com amigos'}>
         <p>{info?.ready
-          ? 'Entre na sua conta para ver a semana dos amigos e as músicas que eles aprenderam. Tudo o que você treina continua funcionando sem conta.'
+          ? info.person ? 'Falta confirmar a sua idade e aceitar os Termos de uso em Ajustes.' : 'Entre na sua conta para ver a semana dos amigos e as músicas que eles aprenderam. Tudo o que você treina continua funcionando sem conta.'
           : 'Esta parte precisa da conta, que só funciona no endereço publicado do app e com internet.'}</p>
-        {info?.ready && <button className="primary" onClick={() => { if (invited) keepCode(invited); go('ajustes') }}>Entrar na conta</button>}
+        {info?.ready && <button className="primary" onClick={() => { if (invited) keepCode(invited); go('ajustes') }}>{info.person ? 'Ir para Ajustes' : 'Entrar na conta'}</button>}
       </Blank>
       <Shared />
       </div>
@@ -59,7 +61,7 @@ export function Friends({ code }: { code?: string }) {
       ? <Blank title="Amigos"><p role="alert">{PROBLEMS['sem conexão']}</p><button className="primary" onClick={() => void refresh()}>Tentar de novo</button></Blank>
       : <Blank title="Amigos"><p role="status">Abrindo.</p></Blank>
   }
-  if (social.closed) return <Blank title="Perfil fechado"><p>Quem cuida do app fechou o seu perfil depois de uma denúncia. O resto do Fôlego funciona normalmente.</p></Blank>
+  if (social.closed) return <Blank title="Perfil fechado"><p>Quem cuida do app analisou uma denúncia e fechou o seu perfil por descumprir os <a href="#/termos">Termos de uso</a>.{social.why && ` Motivo: ${social.why}.`} As lições, as músicas e os treinos continuam funcionando.</p><p>Se você acha que foi um engano, peça uma revisão. Informe o e-mail da sua conta.</p><button className="primary" onClick={() => go('contato/outro')}>Pedir revisão</button></Blank>
   if (!social.profile) return <Join invited={invited} />
   return <Group social={social} profile={social.profile} invited={invited} />
 }
@@ -189,23 +191,6 @@ function Group({ social, profile, invited }: { social: Social; profile: NonNulla
           : <ul className="feed">{social.feed.map((p) => <FeedRow key={p.id} post={p} today={today} onClap={(on) => void run('POST', '/clap', { id: p.id, on })} />)}</ul>}
       </section>
 
-      {social.reports.length > 0 && (
-        <section className="card">
-          <h2>Denúncias</h2>
-          <p className="hint">Só você, que cuida do app, vê esta parte.</p>
-          <ul className="people">
-            {social.reports.map((r) => (
-              <li key={r.id}><Avatar nick={r.nick} /><span><strong>{r.nick}</strong><br />{r.reason}, {when(r.at, today)}</span>
-                <div className="actions">
-                  <button className="quiet" disabled={busy} onClick={() => void run('POST', '/judge', { id: r.id, close: true }, `O perfil de ${r.nick} foi fechado.`)}>Fechar perfil</button>
-                  <button className="quiet" disabled={busy} onClick={() => void run('POST', '/judge', { id: r.id, close: false })}>Descartar</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {asking === 'link' && <LinkSheet code={profile.code} busy={busy} onNew={() => run('POST', '/code')} onClose={() => setAsking(null)} />}
       {asking === 'profile' && <ProfileSheet profile={profile} blocked={social.blocked} busy={busy} run={run} onClose={() => setAsking(null)} />}
       {asking !== null && typeof asking === 'object' && <FriendSheet friend={asking.friend} asked={social.asks.some((a) => a.pid === asking.friend.pid)} busy={busy} run={run} onClose={() => setAsking(null)} />}
@@ -235,6 +220,7 @@ function FeedRow({ post: p, today, onClap }: { post: Post; today: string; onClap
 }
 
 function LinkSheet({ code, busy, onNew, onClose }: { code: string; busy: boolean; onNew: () => Promise<boolean>; onClose: () => void }) {
+  const { info } = useAccount()
   const [said, setSaid] = useState('')
   const link = `${location.origin}/#/amigos/${code}`
   const copy = () => navigator.clipboard.writeText(link).then(() => setSaid('Link copiado.'), () => setSaid('Selecione o link e copie.'))
@@ -247,7 +233,7 @@ function LinkSheet({ code, busy, onNew, onClose }: { code: string; busy: boolean
         <button className={'share' in navigator ? 'quiet' : 'primary'} onClick={() => void copy()}>Copiar link</button>
         <button className="quiet" disabled={busy} onClick={() => void onNew().then((ok) => ok && setSaid('Link novo. O antigo não funciona mais.'))}>Trocar o link</button>
       </div>
-      <p role="status" className="hint">{said || 'A outra pessoa também precisa de uma conta no app, que é por convite.'}</p>
+      <p role="status" className="hint">{said || `A outra pessoa também precisa de uma conta no app${info?.ready && !info.open ? ', que é por convite' : ''}.`}</p>
       <button className="quiet" onClick={onClose}>Fechar</button>
     </Sheet>
   )
@@ -320,7 +306,7 @@ function FriendSheet({ friend, asked, busy, run, onClose }: { friend: { pid: str
       <label className="field"><span>Denunciar</span>
         <select value={reason} onChange={(e) => setReason(e.target.value)}><option value="">Escolha o motivo</option>{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
       </label>
-      <p className="hint">Quem cuida do app recebe o apelido e o motivo, não a conversa. A denúncia também bloqueia a pessoa.</p>
+      <p className="hint">{withMessages(reason) ? `Quem cuida do app recebe o apelido, o motivo e as últimas ${CASE_MESSAGES} mensagens entre vocês, para poder analisar.` : 'Quem cuida do app recebe o apelido e o motivo.'} A denúncia também bloqueia a pessoa e apaga a conversa para os dois.</p>
       <div className="actions">
         <button className="quiet" disabled={busy || !reason} onClick={() => leave('report', 'Denúncia enviada.')}>Enviar denúncia</button>
         <button className="quiet" onClick={onClose}>Fechar</button>

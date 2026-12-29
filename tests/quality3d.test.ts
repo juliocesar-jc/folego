@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { stepOf } from '../src/three/beat.tsx'
-import { keysOf } from '../src/three/melodica.ts'
-import { openOf } from '../src/three/MelodicaModel.tsx'
 import { forget, judge, qualityOf, startLevel } from '../src/three/quality.ts'
 
 const phone = (memory: number | undefined, touch = true) => {
@@ -67,16 +65,5 @@ describe('tempo da cena', () => {
     expect(stepOf(5)).toBeCloseTo(1 / 60)
     expect(stepOf(0.2)).toBeCloseTo(1 / 12)
     expect(stepOf(0.016)).toBeCloseTo(0.016)
-  })
-})
-
-describe('nome na tecla acesa', () => {
-  const keys = keysOf(32)
-  const at = (note: number) => keys.find((k) => k.midi % 12 === note && k.midi > 60)!
-  it('fica no meio do trecho livre entre as pretas', () => {
-    expect(openOf(at(0), keys)).toBeLessThan(0)
-    expect(openOf(at(4), keys)).toBeGreaterThan(0)
-    expect(Math.abs(openOf(at(2), keys))).toBeLessThan(0.1)
-    expect(openOf(at(1), keys)).toBe(0)
   })
 })

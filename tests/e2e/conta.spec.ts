@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { micFrom, saved, setting, skipWelcome } from './helpers.ts'
-import { acceptGoogle, startApp } from './server.ts'
+import { acceptGoogle, agree, startApp } from './server.ts'
 
 test.use({ launchOptions: micFrom('escala.wav') })
 test.describe.configure({ mode: 'serial' })
@@ -18,6 +18,10 @@ async function enter(page: Page) {
   await page.goto(`${app.home}/#/ajustes`)
   await page.getByRole('button', { name: 'Entrar com Google' }).click()
   await expect(page.getByText('dona@exemplo.test')).toBeVisible()
+  // No segundo aparelho, o aceite já vale.
+  const box = page.getByLabel('Tenho 18 anos ou mais')
+  await expect(box.or(page.getByText(/Tudo sincronizado/))).toBeVisible({ timeout: 10_000 })
+  if (await box.count()) await agree(page)
   await expect(page.getByText(/Tudo sincronizado/)).toBeVisible({ timeout: 10_000 })
 }
 
@@ -73,6 +77,7 @@ test('sair, apagar e entrar com outra conta sem misturar', async ({ page }) => {
   await page.goto(link)
   await expect(page.getByText(/Convite aceito/)).toBeVisible()
   await page.getByRole('button', { name: 'Entrar com Google' }).click()
+  await agree(page)
   await expect(page.getByText('já foi usado com outra conta')).toBeVisible({ timeout: 10_000 })
   await page.screenshot({ path: 'test-results/outra-conta.png' })
   const rows = async (email: string) => (await app.env.DB.prepare('SELECT r.id FROM records r JOIN "user" u ON u.id = r.user_id WHERE u.email = ? AND r.kind = ?').bind(email, 'attempt').all()).results.map((r: { id: string }) => r.id) as string[]
@@ -91,66 +96,53 @@ test('sair, apagar e entrar com outra conta sem misturar', async ({ page }) => {
   expect((await app.env.DB.prepare('SELECT * FROM "user"').all()).results).toHaveLength(1)
 })
 
-test('coach com IA: liga, responde, monta treino e cria melodia', async ({ page }) => {
-  await page.setViewportSize({ width: 800, height: 340 })
-  await skipWelcome(page, {}, [attempt('x'), { ...attempt('y'), kind: 'drill', ref: 'limpa-sopro', skill: 'soprar' }], app.home)
-  await page.evaluate(() => new Promise((ok) => { indexedDB.open('folego').onsuccess = (e) => { const t = (e.target as IDBOpenDBRequest).result.transaction('songs', 'readwrite'); t.objectStore('songs').put({ id: 'minha-1', updated: 1, song: { id: 'minha-1', title: 'SEGREDO IMPORTADO', author: '', origin: '', style: 'propria', bpm: 90, beatsPerBar: 4, beats: 4, chords: [], own: true, notes: [{ midi: 72, start: 0, beats: 4 }] } }); t.oncomplete = ok } }))
-  await page.reload()
-  await enter(page)
-  await page.goto(`${app.home}/#/coach`)
-  await expect(page.getByText('Quer ligar o coach com IA?')).toBeVisible()
-  await page.screenshot({ path: 'test-results/ia-ligar.png', fullPage: true })
-  expect(app.state.asked).toHaveLength(0)
-  await page.getByRole('button', { name: 'Ligar', exact: true }).click()
+test('aberto ao público: aceita os textos antes de subir, manda recado e o dono lê', async ({ page, browser }) => {
+  Object.assign(app.env, { SIGNUP: 'aberto', CONTROLLER_NAME: 'Pessoa Responsável' })
+  app.state.email = 'nova@exemplo.test'
+  await page.setViewportSize({ width: 390, height: 780 })
+  await skipWelcome(page, {}, [attempt('dela')], app.home)
+  await acceptGoogle(page, app.home)
+  await page.goto(`${app.home}/#/ajustes`)
+  await expect(page.getByText('precisam de um convite')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Entrar com Google' }).click()
+  await expect(page.getByText('Falta um passo')).toBeVisible()
+  await page.screenshot({ path: 'test-results/aceite.png' })
+  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled()
+  const count = async () => (await app.env.DB.prepare('SELECT id FROM records').all()).results.length
+  expect(await count()).toBe(0)
+  await agree(page)
+  await expect(page.getByText(/Tudo sincronizado/)).toBeVisible({ timeout: 10_000 })
+  expect(await count()).toBeGreaterThan(0)
 
-  app.state.reply = JSON.stringify({ text: 'Relaxe os lábios e puxe menos ar.\n\nTente quatro notas longas no −2.', lesson: 'um-furo', screen: 'afinador' })
-  await page.getByRole('button', { name: 'Por que minha nota sai abafada?' }).click()
-  await expect(page.locator('.told').getByText(/Relaxe os lábios/)).toBeVisible()
-  await expect(page.getByText('US$ 0,02 de US$ 10,00 neste mês')).toBeVisible()
-  await expect(page.getByRole('button', { name: /Abrir o afinador/ })).toBeVisible()
-  const sent = JSON.stringify(app.state.asked)
-  expect(sent).toContain('<licoes>')
-  expect(sent).toContain('Ode à Alegria')
-  expect(sent).not.toMatch(/SEGREDO|exemplo\.test|Pessoa de Teste/)
-
-  app.state.reply = JSON.stringify({ name: 'Noite calma', why: 'Começa pelo ar e termina com música.', blocks: [{ kind: 'breath', ref: null, mode: null, minutes: 2 }, { kind: 'drill', ref: 'nao-existe', mode: null, minutes: 5 }, { kind: 'song', ref: 'ode', mode: 'slow', minutes: 5 }] })
-  await page.getByRole('button', { name: 'Montar treino' }).click()
-  await page.getByRole('textbox').fill('quero relaxar')
+  await page.goto(`${app.home}/#/privacidade`)
+  await expect(page.getByText('Pessoa Responsável')).toBeVisible()
+  await page.goto(`${app.home}/#/contato/direitos`)
+  await expect(page.getByLabel('Assunto')).toHaveValue('direitos')
   await page.getByRole('button', { name: 'Enviar' }).click()
-  await expect(page.getByText('Noite calma')).toBeVisible()
-  await expect(page.locator('.ask-blocks li')).toHaveCount(2)
-  await page.screenshot({ path: 'test-results/ia-treino.png', fullPage: true })
-
-  await page.getByRole('button', { name: 'Criar melodia' }).click()
-  app.state.reply = JSON.stringify({ title: 'Quintal', why: 'Escute cada troca.', bpm: 80, beatsPerBar: 4, notes: ['C5', 'E5', 'G5', 'E5', 'C5', 'E5', 'C5'].map((note, i) => ({ note, beats: i === 6 ? 2 : 1 })) })
-  await page.getByRole('textbox').fill('calma')
+  await expect(page.getByRole('alert')).toContainText('Conte um pouco mais')
+  await page.getByLabel('Recado').fill('Esta obra é minha e não autorizei o uso dela.')
+  await page.getByLabel(/^E-mail para resposta/).fill('autora@exemplo.test')
+  await page.screenshot({ path: 'test-results/contato.png', fullPage: true })
   await page.getByRole('button', { name: 'Enviar' }).click()
-  await page.getByRole('button', { name: 'Ver “Quintal”' }).click()
-  await expect(page.getByText(/7 notas em 2 compassos/)).toBeVisible()
-  await page.getByRole('button', { name: 'Guardar música' }).click()
-  await expect(page.getByRole('heading', { name: 'Quintal' })).toBeVisible()
+  await expect(page.getByText('A resposta vai para autora@exemplo.test')).toBeVisible()
 
-  app.state.reply = 'Você manteve o ritmo.'
-  await page.goto(`${app.home}/#/progresso`)
-  await page.getByRole('button', { name: 'Pedir o comentário' }).click()
-  await expect(page.getByText('Você manteve o ritmo.')).toBeVisible()
-  // A tela mostra o texto enquanto ele é guardado: recarregar no mesmo milésimo cortaria a gravação.
-  await expect.poll(() => page.evaluate(() => new Promise((ok) => {
-    const q = indexedDB.open('folego')
-    q.onsuccess = () => {
-      const r = q.result.transaction('settings').objectStore('settings').get('weekNote')
-      r.onsuccess = () => { q.result.close(); ok(!!r.result) }
-    }
-  }))).toBe(true)
-  await page.reload()
-  await expect(page.getByText('Você manteve o ritmo.')).toBeVisible()
+  app.state.email = 'dona@exemplo.test'
+  const owner = await (await browser.newContext({ baseURL: app.home, viewport: { width: 1366, height: 768 } })).newPage()
+  await skipWelcome(owner, {}, [], app.home)
+  await enter(owner)
+  await owner.getByRole('link', { name: 'Recados: 1 esperando você' }).click()
+  await expect(owner.getByText('Esta obra é minha')).toBeVisible()
+  await owner.screenshot({ path: 'test-results/recados.png' })
+  await owner.getByRole('button', { name: 'Apagar', exact: true }).click()
+  await owner.getByRole('button', { name: 'Apagar de vez' }).click()
+  await expect(owner.getByText('Nenhum recado por aqui')).toBeVisible()
 })
 
 test('privacidade e termos abrem antes de qualquer configuração', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 780 })
-  for (const [path, title] of [['privacidade', 'Privacidade'], ['termos', 'Termos de uso']] as const) {
+  for (const [path, title] of [['privacidade', 'Privacidade'], ['termos', 'Termos de uso'], ['contato', 'Fale com quem cuida do app']] as const) {
     await page.goto(`${app.home}/#/${path}`)
-    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
     await page.screenshot({ path: `test-results/${path}.png`, fullPage: true })
   }
 })

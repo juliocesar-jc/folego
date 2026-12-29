@@ -29,7 +29,7 @@ export interface Friend {
   /** Segunda-feira da última semana informada e quantos treinos ela teve. */
   week: string | null
   days: number
-  /** Meta de treinos por semana. */
+  /** Meta de treinos por semana. 0 para quem não mostra a semana. */
   goal: number
   /** Mensagens desta pessoa que você ainda não abriu. */
   unread: number
@@ -60,19 +60,29 @@ export interface Chat {
   more: boolean
 }
 
+/** Mensagens que acompanham uma denúncia sobre a conversa. */
+export const CASE_MESSAGES = 30
+/** Por quanto tempo uma denúncia sem decisão e um perfil fechado ficam registrados. */
+export const CASE_DAYS = 365
+export const BAN_DAYS = 730
+/** Motivos em que as mensagens vão junto: sem elas, não há o que analisar. */
+export const withMessages = (reason: string) => reason === 'mensagem ofensiva' || reason === 'outro motivo'
+
 export const REASONS = ['apelido ofensivo', 'mensagem ofensiva', 'não conheço esta pessoa', 'outro motivo'] as const
 
 export interface Social {
   profile: { nick: string; code: string; since: number; share: boolean } | null
   /** O dono fechou o perfil depois de uma denúncia. */
   closed: boolean
+  /** O motivo, para a pessoa poder pedir revisão. */
+  why: string | null
   friends: Friend[]
   /** Pedidos que esperam a sua resposta. */
   asks: { pid: string; nick: string }[]
   blocked: { pid: string; nick: string }[]
   feed: Post[]
   /** Só para o dono do app. */
-  reports: { id: string; nick: string; reason: string; at: number }[]
+  reports: { id: string; nick: string; reason: string; at: number; messages: { mine: number; text: string; song: string | null; at: number }[] }[]
 }
 
 /** Música importada nunca sai do aparelho e da conta de quem trouxe. */

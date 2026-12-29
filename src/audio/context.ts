@@ -11,8 +11,21 @@ let held = false
 export const isHeld = () => held
 export function hold(on: boolean) {
   held = on
-  if (context) void (on ? context.suspend() : context.resume())
+  if (context) void (on ? context.suspend() : context.resume()).catch(() => undefined)
 }
+
+/** Alguns aparelhos informam um atraso de saída sem pé nem cabeça, e a contagem ficaria presa no primeiro número. */
+export const latencyOf = (context: { outputLatency?: number }) => Math.min(0.6, Math.max(0, context.outputLatency || 0))
+
+/** Desliga e liga o som. Chame de dentro de um toque: há aparelho que só religa assim. */
+export function kick(context: AudioContext) {
+  held = false
+  void context.suspend().catch(() => undefined)
+  void context.resume().catch(() => undefined)
+}
+
+/** Quanto esperar o navegador ligar o som antes de seguir sem a resposta dele. */
+const RESUME = 2000
 
 /**
  * O relógio do áudio manda na contagem, na banda e na nota. Uma ligação, um fone que troca ou a placa de som ocupada
@@ -45,7 +58,8 @@ export async function getAudio(): Promise<AudioContext> {
     context = new AudioContext({ latencyHint: 'interactive' })
     keepAlive(context)
   }
-  if (context.state !== 'running') await context.resume()
+  // O pedido pode ficar em aberto para sempre. A tela segue, e o `keepAlive` continua tentando.
+  if (context.state !== 'running') await Promise.race([context.resume(), new Promise((ok) => setTimeout(ok, RESUME))])
   await soundsReady()
   return context
 }

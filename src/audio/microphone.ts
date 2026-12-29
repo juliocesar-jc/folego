@@ -129,7 +129,18 @@ export class Microphone {
       listener.leak = new Leak()
     }
     let frame = 0
+    let failures = 0
     const loop = () => {
+      // Marca o próximo quadro antes: um erro neste não pode calar a escuta até a pessoa sair da tela.
+      frame = requestAnimationFrame(loop)
+      try {
+        hear()
+        failures = 0
+      } catch (e) {
+        if (failures++ === 0) console.error('escuta', e)
+      }
+    }
+    const hear = () => {
       const now = performance.now()
       listener.wanted = wanted?.() ?? null
       const [node, samples] = listener.wanted ? [this.wide, this.wideBuffer] : [this.analyser, this.buffer]
@@ -145,7 +156,6 @@ export class Microphone {
         this.lastSound = this.snapshot()
       }
       onReading(reading)
-      frame = requestAnimationFrame(loop)
     }
     const wake = () => document.visibilityState === 'visible' && !isHeld() && void this.context.resume()
     document.addEventListener('visibilitychange', wake)

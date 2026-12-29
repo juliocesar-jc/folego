@@ -137,7 +137,7 @@ h1:focus { outline: none; }
 
 /* Campos de formulário */
 .field { display: grid; gap: 0.35rem; font-weight: 620; width: min(100%, 340px); }
-:is(select, textarea, input:is([type='search'], [type='time'], [type='date'], [type='number'], [type='url'], :not([type]))) {
+:is(select, textarea, input:is([type='search'], [type='time'], [type='date'], [type='number'], [type='url'], [type='email'], :not([type]))) {
   width: 100%; min-height: 48px; padding: 0.45rem 0.85rem; border: 0; border-radius: var(--r);
   background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); font: 500 1rem var(--body);
 }

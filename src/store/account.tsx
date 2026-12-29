@@ -6,8 +6,6 @@ import { accountInfo, readLink, syncNow, type SyncResult } from './sync.ts'
 interface Account {
   /** null enquanto não se sabe, ou sem servidor. */
   info: AccountInfo | null
-  /** Gasto do coach com IA. null quando ele não está disponível para esta pessoa. */
-  ai: { spent: number; cap: number } | null
   sync: SyncResult['state'] | 'working' | null
   /** Hora da última sincronização completa. */
   last: number | null
@@ -30,21 +28,16 @@ const practicing = () => document.querySelector('.play') !== null
 export function AccountProvider({ children }: { children: ReactNode }) {
   const { attempts, practice, settings, songs, workouts, reload } = useStore()
   const [info, setInfo] = useState<AccountInfo | null>(null)
-  const [local, setLocal] = useState<Account['ai']>(null)
   const [state, setState] = useState<Account['sync']>(null)
   const [last, setLast] = useState<number | null>(null)
   const [tooBig, setTooBig] = useState(0)
   const running = useRef<Promise<SyncResult['state']> | null>(null)
-  const user = info?.ready ? info.person?.id : undefined
+  // Sem confirmar a idade e os textos, nada sobe.
+  const user = info?.ready && info.person?.agreed ? info.person.id : undefined
 
   const refresh = useCallback(async () => {
     const next = await accountInfo()
     if (next) setInfo(next)
-    // No computador de quem desenvolve, a IA funciona só com a chave, sem conta nem publicação.
-    if (import.meta.env.DEV && !(next?.ready && next.ai)) {
-      const r = await fetch('/api/coach').catch(() => null)
-      setLocal(r?.ok && r.headers.get('content-type')?.includes('json') ? (await r.json()) as Account['ai'] : null)
-    }
     return next
   }, [])
 
@@ -98,5 +91,5 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
   }, [user, attempts, practice, settings, songs, workouts, syncAccount])
 
-  return <AccountContext value={{ info, ai: (info?.ready && info.ai) || local, sync: state, last, tooBig, refresh, syncAccount }}>{children}</AccountContext>
+  return <AccountContext value={{ info, sync: state, last, tooBig, refresh, syncAccount }}>{children}</AccountContext>
 }

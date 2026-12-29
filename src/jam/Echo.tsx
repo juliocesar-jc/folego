@@ -1,8 +1,10 @@
 import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { kick } from '../audio/context.ts'
 import { cue } from '../audio/cues.ts'
 import type { Heard } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
+import { fadeOut, room } from '../audio/room.ts'
 import { click, reedNote } from '../audio/synth.ts'
 import { Icon } from '../components/Icon.tsx'
 import type { Instrument } from '../music/instrument.ts'
@@ -18,7 +20,9 @@ import { motionless } from './Free.tsx'
 import { JamBand } from './loop.ts'
 import { Marks } from './Marks.tsx'
 import { groundOf, levelName, makePhrase, TOP, type Flavour, type Phrase } from './phrases.ts'
+import { Stopped } from './Stopped.tsx'
 import { headline, Talk, verdict, type Phase, type Result } from './Talk.tsx'
+import { useAway, watchCount } from './watch.ts'
 
 const BAR = 4
 /** Depois do último tempo, a última nota ainda está chegando no ouvido do app. */
@@ -28,6 +32,8 @@ const EARLY = 0.3
 const VOLUME = 0.5
 /** Com menos notas que isto, um atraso pode ser da pessoa, e não do aparelho. */
 const ENOUGH = 8
+/** Um buraco maior que este entre dois quadros engole a pergunta ou a resposta. Em milissegundos. */
+const LOST = 1500
 
 interface Round {
   phrase: Phrase
@@ -71,6 +77,12 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
   const [result, setResult] = useState<Result | null>(null)
   const [reveal, setReveal] = useState(false)
   const [paused, setPaused] = useState(false)
+  const away = useAway()
+  /** Cada número novo monta a banda e a contagem do zero. */
+  const [take, setTake] = useState(0)
+  const [failed, setFailed] = useState(false)
+  /** Recomeços sozinhos desde a última rodada que chegou ao fim. */
+  const tries = useRef(0)
   /** Pediu para ouvir a mesma outra vez. */
   const [again, setAgain] = useState(false)
   const [live, setLive] = useState<Played[]>([])
@@ -84,12 +96,16 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
   latest.current = { phones, lag, own, onLevel }
 
   useEffect(() => {
-    if (paused) return
+    // Escondida, a tela não desenha nem ouve no tempo: a rodada espera e recomeça na volta.
+    if (paused || away || failed) return
     const { context } = mic
     const g = game.current
     const jam = new JamBand(context, { beats: BAR * 4, beatsPerBar: BAR, chords: Array.from({ length: 4 }, (_, i) => ({ name: ground.chord, start: i * BAR, beats: BAR })), style: ground.style }, ground.tonic, ground.bpm, { volume: latest.current.phones ? VOLUME : 0 })
-    const voice = context.createGain()
+    let voice = context.createGain()
     voice.connect(context.destination)
+    /** A pergunta sai por um canal só dela, para calar junto quando a rodada recomeça. */
+    let asking = context.createGain()
+    asking.connect(room(context))
     const still = motionless()
     let frame = 0
     /** Semínima em que a pergunta de agora começa. */
@@ -101,6 +117,19 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
     let last = ''
     // Voltar da pausa repete a mesma pergunta, sem contar como tentativa nova.
     let current = g.round
+    setRound(current)
+    /** Hora do último quadro e até onde ele chegou. */
+    let frameAt = performance.now()
+    let drawn = jam.position
+    /** Já pediu para recomeçar: os quadros que ainda vierem antes da limpeza não contam outra vez. */
+    let given = false
+    const stuck = () => {
+      if (given) return
+      given = true
+      if (tries.current++) return setFailed(true)
+      kick(context)
+      setTake((n) => n + 1)
+    }
 
     const ask = () => {
       asked = true
@@ -108,7 +137,7 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
       const long = phrase.bars * BAR
       for (const n of phrase.notes) {
         const bend = n.play.spot?.bend
-        reedNote(context, n.play.midi, { when: Math.max(context.currentTime, jam.timeOf(head + n.start)), seconds: n.beats * jam.beat * 0.88, gain: 0.24, ...(bend ? { bend } : {}) })
+        reedNote(context, n.play.midi, { when: Math.max(context.currentTime, jam.timeOf(head + n.start)), seconds: n.beats * jam.beat * 0.88, gain: 0.24, to: asking, ...(bend ? { bend } : {}) })
       }
       if (latest.current.phones) return
       // Sem fone: clique só enquanto o microfone está fechado. Na vez da pessoa, quem conta é o pandeiro na tela.
@@ -118,6 +147,7 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
 
     const grade = () => {
       graded = true
+      tries.current = 0
       book.close()
       const { phrase } = current
       const { own } = latest.current
@@ -159,7 +189,8 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
       const long = current.phrase.bars * BAR
       const slow = g.delays.length >= ENOUGH ? Math.max(0, g.delays.toSorted((a, b) => a - b)[g.delays.length >> 1]!) : 0
       const t = (jam.position - head - long) * jam.beat - LATENCY - latest.current.lag
-      if (graded || t < -EARLY) return
+      // Depois de um travamento, quem decide é o quadro: a resposta que ninguém pôde dar não vira "Silêncio".
+      if (graded || t < -EARLY || performance.now() - frameAt > LOST) return
       if (t < long * jam.beat + slow) {
         const before = book.notes.length
         book.push(t, midiOf(r.heard), r.attack)
@@ -172,6 +203,27 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
       frame = requestAnimationFrame(tick)
       const long = current.phrase.bars * BAR
       let at = jam.position - head
+      const now = performance.now()
+      const gap = now - frameAt
+      frameAt = now
+      drawn = jam.position
+      // A cabeça passou sem a pergunta, ou a tela travou no meio: conta outra vez, no próximo compasso.
+      if (!graded && ((!asked && at > 0) || (gap > LOST && at > -1))) {
+        head = Math.ceil((jam.position + 1) / BAR) * BAR
+        at = jam.position - head
+        asked = false
+        book = new Notebook()
+        fadeOut(context, asking)
+        asking = context.createGain()
+        asking.connect(room(context))
+        fadeOut(context, voice)
+        voice = context.createGain()
+        voice.connect(context.destination)
+        mic.mute(0)
+        setLive([])
+      }
+      // Bem depois da vez da pessoa e sem nota nenhuma: a escuta morreu pelo caminho.
+      if (!graded && at > long * 2 + BAR + 2) return stuck()
       if (at >= long * 2 + BAR && graded) {
         head += long * 2 + BAR
         current = g.round
@@ -199,18 +251,27 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
       if (!still) drum.current?.style.setProperty('--hit', phase === 'veja' ? '0' : (0.5 * Math.exp(-hit * 6)).toFixed(3))
     }
     tick()
+    const unwatch = watchCount({ at: () => drawn, counting: () => drawn < head, longest: 2 * BAR * jam.beat * 1000 + 3000, onStuck: stuck })
     return () => {
+      unwatch()
       cancelAnimationFrame(frame)
       stopListening()
       jam.stop()
       voice.gain.value = 0
       voice.disconnect()
+      fadeOut(context, asking)
       mic.mute(0)
       // A frase volta do começo depois da pausa.
       if (!graded) g.round = current
       setResult(null)
     }
-  }, [mic, inst, ground, paused])
+  }, [mic, inst, ground, paused, away, take, failed])
+
+  const retry = () => {
+    tries.current = 0
+    kick(mic.context)
+    setFailed(false)
+  }
 
   const ease = useCallback(() => {
     const g = game.current
@@ -234,7 +295,7 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
   const say = result && phase === 'veja' ? verdict(result, phrase, own) : phase === 'toque' && own ? 'Qualquer resposta que caiba na escala.' : ''
   const [big, small] = phase === 'conte' ? [String(BAR - beat), 'prepare-se'] : phase === 'ouça' ? ['Ouça', round.times ? 'a mesma, outra vez' : null] : phase === 'toque' ? ['Toque', own ? 'do seu jeito' : null] : headline(result, phrase)
   return (
-    <main className="play jam-room echo" data-phase={phase} ref={stage}>
+    <main className="play jam-room echo" data-phase={failed ? 'parou' : phase} ref={stage}>
       <header className="bar">
         <Back onClick={onLeave} />
         <h1 className="chip">Nível {steps.level}<span className="chip-more"> {levelName(steps.level, ground)}</span></h1>
@@ -243,16 +304,16 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
           <button className="quiet" aria-pressed={reveal} onClick={() => setReveal(!reveal)}><Icon name="eye" />{reveal ? 'Esconder notas' : 'Mostrar notas'}</button>
           <button className="quiet" disabled={steps.level === 1} onClick={ease}>Mais fácil</button>
         </div>
-        <button className="quiet" onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'} fill />{paused ? 'Continuar' : 'Pausar'}</button>
+        <button className="quiet" disabled={failed} onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'} fill />{paused ? 'Continuar' : 'Pausar'}</button>
         <button className="quiet" onClick={end}>Terminar</button>
       </header>
       <div className="jam-stage">
-        <Drum surface={drum} marks={Array.from({ length: long }, (_, i) => String((i % BAR) + 1))} at={paused || phase === 'veja' ? null : beat}
-          big={paused ? 'Pausa' : big} small={paused ? null : small} {...(phase === 'toque' ? { tone: 'mine' as const } : phase === 'veja' && result?.good ? { tone: 'good' as const } : {})} />
+        <Drum surface={drum} marks={Array.from({ length: long }, (_, i) => String((i % BAR) + 1))} at={failed || paused || phase === 'veja' ? null : beat}
+          big={failed ? 'Parou' : paused ? 'Pausa' : big} small={failed || paused ? null : small} {...(phase === 'toque' ? { tone: 'mine' as const } : phase === 'veja' && result?.good ? { tone: 'good' as const } : {})} />
         <div className="jam-side">
           <Talk ref={lanes} phrase={phrase} ground={ground} open={open} phase={phase} beat={beat} result={phase === 'veja' ? result : null} live={live} spb={60 / ground.bpm} inst={inst} own={own} />
-          <p className="talk-say"><span role="status">{say}</span>
-            {phase === 'veja' && !own && <button className="link" onClick={() => { game.current.round = { ...round, times: Math.max(1, round.times) }; setAgain(true) }}>{again ? 'Já vai tocar' : 'Ouvir de novo'}</button>}</p>
+          {failed ? <Stopped onRetry={retry} /> : <p className="talk-say"><span role="status">{say}</span>
+            {phase === 'veja' && !own && <button className="link" onClick={() => { game.current.round = { ...round, times: Math.max(1, round.times) }; setAgain(true) }}>{again ? 'Já vai tocar' : 'Ouvir de novo'}</button>}</p>}
           <Marks inst={inst} plays={ground.pool} role={role} lit={lit} home={ground.pool[ground.home]!.midi} say={open ? `A frase é ${phrase.notes.map((n) => n.play.label).join(', ')}.` : 'Ache as notas de ouvido.'} />
         </div>
       </div>

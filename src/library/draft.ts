@@ -1,3 +1,4 @@
+import type { Why } from '../audio/melody.ts'
 import { harmonize } from '../music/harmonize.ts'
 import type { Song, SongNote } from '../music/song.ts'
 
@@ -6,6 +7,12 @@ export interface Item {
   midi: number | null
   beats: number
   tab?: string
+  /** Só em nota escutada: confiança de 0 a 1 (some depois de conferida), segunda altura, motivo da dúvida. */
+  sure?: number
+  other?: number
+  why?: Why
+  /** Trecho da gravação, em segundos. O som em si fica em `recording.ts`, só na memória. */
+  heard?: [number, number]
 }
 
 export interface Draft {

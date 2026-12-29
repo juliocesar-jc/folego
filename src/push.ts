@@ -63,6 +63,7 @@ export async function turnOn(state: PushState): Promise<PushProblem | null> {
     // Para o botão “Lembrar às 21h” funcionar com o app fechado.
     await (await caches.open('folego-aparelho')).put('/aparelho', new Response(deviceId()))
     if (!saved.ok) return 'offline'
+    localStorage.removeItem(OWED)
     // O servidor recomeça sem aviso de mensagem; a chave na tela também.
     localStorage.removeItem(ALERTS)
     return null
@@ -71,10 +72,20 @@ export async function turnOn(state: PushState): Promise<PushProblem | null> {
   }
 }
 
+/** O servidor ainda não soube que os lembretes foram desligados. */
+const OWED = 'folego:apagar-lembrete'
+/** Tenta de novo a cada abertura do app, até o servidor apagar o que guardava. */
+export async function finishTurnOff(): Promise<void> {
+  if (!localStorage.getItem(OWED)) return
+  const r = await call('subscribe', 'DELETE').catch(() => null)
+  if (r?.ok) localStorage.removeItem(OWED)
+}
+
 export async function turnOff(): Promise<void> {
   const worker = await navigator.serviceWorker?.getRegistration()
   await (await worker?.pushManager.getSubscription())?.unsubscribe()
-  await call('subscribe', 'DELETE').catch(() => undefined)
+  localStorage.setItem(OWED, '1')
+  await finishTurnOff()
   localStorage.removeItem(ALERTS)
 }
 

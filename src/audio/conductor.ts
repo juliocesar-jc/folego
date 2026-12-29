@@ -1,4 +1,5 @@
 import { backingOf, playBand, type BandNote, type Score } from './band.ts'
+import { latencyOf } from './context.ts'
 import { fadeOut, room } from './room.ts'
 import { click } from './synth.ts'
 
@@ -35,7 +36,7 @@ export class Conductor {
 
   /** Posição em segundos no som que a pessoa está ouvindo; negativa durante a contagem. */
   get position(): number {
-    return this.context.currentTime - this.start - (this.context.outputLatency || 0)
+    return this.context.currentTime - this.start - latencyOf(this.context)
   }
 
   get length(): number {

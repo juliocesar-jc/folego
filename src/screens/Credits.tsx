@@ -25,6 +25,14 @@ const PARTS: [title: string, list: Credit[]][] = [
     ['Ícones', 'Phosphor Icons', 'https://phosphoricons.com', 'MIT'],
     ['Letra', 'Mona Sans, GitHub', 'https://github.com/github/mona-sans', 'SIL OFL 1.1'],
   ]],
+  ['Programas', [
+    ['IA do coach', 'Multilingual E5 Small, de Liang Wang e outros, reduzido ao português', 'https://huggingface.co/intfloat/multilingual-e5-small', 'MIT'],
+    ['Motor da IA', 'ONNX Runtime Web, Microsoft', 'https://github.com/microsoft/onnxruntime', 'MIT'],
+    ['Telas', 'React, Meta', 'https://react.dev', 'MIT'],
+    ['3D', 'three.js e React Three Fiber', 'https://threejs.org', 'MIT'],
+    ['Conta e servidor', 'Better Auth e Hono', 'https://better-auth.com', 'MIT'],
+    ['Dados no aparelho', 'Dexie.js', 'https://dexie.org', 'Apache 2.0'],
+  ]],
 ]
 
 export function Credits() {
@@ -37,6 +45,7 @@ export function Credits() {
           <ul>{list.map(([what, who, href, terms]) => <li key={what}><span>{what}</span><a href={href} target="_blank" rel="noreferrer">{who}</a><small>{terms}</small></li>)}</ul>
         </section>
       ))}
+      <p className="hint">A lista completa, com o texto de cada licença, está em <a href="/licencas.txt" target="_blank" rel="noreferrer">licenças dos programas</a>.</p>
     </main>
   )
 }

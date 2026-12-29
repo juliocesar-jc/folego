@@ -1,13 +1,12 @@
 import { Hono } from 'hono'
-import type { AccountInfo } from '../shared/account.ts'
-import { MONTH_CAP } from '../shared/coach.ts'
-import { accountsReady, authFor, INVITE_COOKIE, whoIs, type Person } from './auth.ts'
-import { coach, spentThisMonth, validRequest } from './coach.ts'
+import { TERMS_VERSION, type AccountInfo } from '../shared/account.ts'
+import { accountsReady, authFor, dropUnfinished, INVITE_COOKIE, isOpen, whoIs, type Person } from './auth.ts'
+import { contact, countLetters, dropOldLetters, letters } from './contact.ts'
 import { hash, type Env } from './env.ts'
 import { push, remind } from './push.ts'
-import { dropOldMessages, social, socialErase, socialExport } from './social.ts'
+import { dropOldSocial, social, socialErase, socialExport } from './social.ts'
 import { parseSync, sync } from './sync.ts'
-import { videos } from './videos.ts'
+import { dropOldSearches, videos } from './videos.ts'
 
 export { remind }
 
@@ -19,6 +18,7 @@ app.use('*', async (c, next) => {
 })
 app.route('/push', push)
 app.route('/videos', videos)
+app.route('/contact', contact)
 
 /** Só os caminhos que o app usa: o resto da biblioteca de login fica fechado. */
 const AUTH = ['POST /api/auth/sign-in/social', 'GET /api/auth/callback/google', 'POST /api/auth/sign-out']
@@ -29,10 +29,11 @@ app.on(['GET', 'POST'], '/auth/*', (c) => {
 
 app.get('/account', async (c) => {
   if (!accountsReady(c.env)) return c.json({ ready: false } satisfies AccountInfo)
-  const person = await whoIs(c.env, c.req.raw)
-  if (!person) return c.json({ ready: true, person: null, ai: null } satisfies AccountInfo)
-  const ai = person.owner && c.env.ANTHROPIC_API_KEY ? { spent: await spentThisMonth(c.env.DB), cap: MONTH_CAP } : null
-  return c.json({ ready: true, person, ai } satisfies AccountInfo)
+  const person = await whoIs(c.env, c.req.raw, (cookie) => c.header('set-cookie', cookie, { append: true }))
+  return c.json({
+    ready: true, open: isOpen(c.env), by: c.env.CONTROLLER_NAME?.trim() || null, person,
+    letters: person?.owner ? await countLetters(c.env.DB) : 0,
+  } satisfies AccountInfo)
 })
 
 /** O link do convite só guarda o código no navegador. Ele é gasto quando a conta é criada. */
@@ -49,11 +50,20 @@ const signedIn = new Hono<{ Bindings: Env; Variables: { person: Person } }>()
 signedIn.use('*', async (c, next) => {
   // Outro site não pode usar a sessão da pessoa para gravar ou apagar.
   if (c.req.method !== 'GET' && c.req.header('origin') !== new URL(c.req.url).origin) return c.json({ error: 'origem inválida' }, 403)
-  const person = await whoIs(c.env, c.req.raw)
+  const person = await whoIs(c.env, c.req.raw, (cookie) => c.header('set-cookie', cookie, { append: true }))
   if (!person) return c.json({ error: 'entre na conta' }, 401)
   c.set('person', person)
   return next()
 })
+
+/** Idade e textos: sem isto, a conta só serve para levar ou apagar o que já existe. */
+signedIn.post('/agree', async (c) => {
+  const body = await c.req.json<{ version?: unknown; adult?: unknown }>().catch(() => null)
+  if (body?.version !== TERMS_VERSION || body.adult !== true) return c.json({ error: 'dados inválidos' }, 400)
+  await c.env.DB.prepare('INSERT INTO agreements (user_id, version, at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id) DO UPDATE SET version = ?2, at = ?3').bind(c.var.person.id, TERMS_VERSION, Date.now()).run()
+  return c.json({ ok: true })
+})
+signedIn.use('*', async (c, next) => (c.var.person.agreed || c.req.path === '/api/mine' ? next() : c.json({ error: 'falta aceitar' }, 409)))
 
 signedIn.post('/sync', async (c) => {
   const body = await parseSync(c.req.raw)
@@ -65,22 +75,38 @@ signedIn.post('/sync', async (c) => {
 /** Tudo o que o servidor sabe sobre a pessoa. */
 signedIn.get('/mine', async (c) => {
   const { id, name, email } = c.var.person
+  const agreed = await c.env.DB.prepare('SELECT version, at FROM agreements WHERE user_id = ?').bind(id).first()
   const user = await c.env.DB.prepare('SELECT "createdAt" FROM "user" WHERE id = ?').bind(id).first<{ createdAt: string }>()
   const { results } = await c.env.DB.prepare('SELECT kind, id, updated, data FROM records WHERE user_id = ? ORDER BY seq').bind(id).all<{ data: string }>()
+  const { results: sessions } = await c.env.DB.prepare('SELECT "createdAt", "expiresAt" FROM "session" WHERE "userId" = ?').bind(id).all()
+  const google = await c.env.DB.prepare('SELECT "accountId" FROM "account" WHERE "userId" = ?').bind(id).first<{ accountId: string }>()
+  const { results: devices } = await c.env.DB.prepare('SELECT state FROM devices WHERE user_id = ?').bind(id).all<{ state: string }>()
   c.header('content-disposition', 'attachment; filename="folego-conta.json"')
-  return c.json({ app: 'folego-conta', name, email, since: user?.createdAt, social: await socialExport(c.env.DB, c.var.person), records: results.map((r) => ({ ...r, data: JSON.parse(r.data) as unknown })) })
+  return c.json({ app: 'folego-conta', name, email, googleId: google?.accountId, since: user?.createdAt, sessions, devices: devices.map((d) => JSON.parse(d.state) as unknown), agreed, social: await socialExport(c.env.DB, c.var.person), records: results.map((r) => ({ ...r, data: JSON.parse(r.data) as unknown })) })
 })
 
+/** Apaga cada tabela por nome, sem depender só da exclusão em cascata. */
+const eraseAccount = (db: D1Database, id: string) => db.batch([
+  ...socialErase(db, id),
+  db.prepare('DELETE FROM records WHERE user_id = ?').bind(id),
+  db.prepare('DELETE FROM agreements WHERE user_id = ?').bind(id),
+  db.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(id),
+  db.prepare('DELETE FROM "account" WHERE "userId" = ?').bind(id),
+  db.prepare('DELETE FROM "user" WHERE id = ?').bind(id),
+])
+
 signedIn.delete('/mine', async (c) => {
-  const { id } = c.var.person
-  // Apaga cada tabela por nome, sem depender só da exclusão em cascata.
-  await c.env.DB.batch([
-    ...socialErase(c.env.DB, id),
-    c.env.DB.prepare('DELETE FROM records WHERE user_id = ?').bind(id),
-    c.env.DB.prepare('DELETE FROM "session" WHERE "userId" = ?').bind(id),
-    c.env.DB.prepare('DELETE FROM "account" WHERE "userId" = ?').bind(id),
-    c.env.DB.prepare('DELETE FROM "user" WHERE id = ?').bind(id),
-  ])
+  await eraseAccount(c.env.DB, c.var.person.id)
+  return c.json({ ok: true })
+})
+
+/** Para conta de menor de idade e para quem perdeu o acesso e pediu por escrito. */
+signedIn.post('/erase', async (c) => {
+  if (!c.var.person.owner) return c.json({ error: 'só o dono' }, 403)
+  const { email } = (await c.req.json<{ email?: unknown }>().catch(() => null)) ?? {}
+  const found = typeof email === 'string' ? await c.env.DB.prepare('SELECT id FROM "user" WHERE lower(email) = ?').bind(email.trim().toLowerCase()).first<{ id: string }>() : null
+  if (!found || found.id === c.var.person.id) return c.json({ error: 'conta não existe' }, 404)
+  await eraseAccount(c.env.DB, found.id)
   return c.json({ ok: true })
 })
 
@@ -95,17 +121,7 @@ signedIn.post('/invites', async (c) => {
   return c.json({ link: `${new URL(c.req.url).origin}/api/invite/${code}` })
 })
 
-signedIn.post('/coach', async (c) => {
-  if (!c.var.person.owner) return c.json({ problem: 'off' }, 403)
-  const text = await c.req.text()
-  if (text.length > 60_000) return c.json({ error: 'grande demais' }, 413)
-  let body: unknown = null
-  try {
-    body = JSON.parse(text)
-  } catch { /* cai na validação */ }
-  if (!validRequest(body)) return c.json({ error: 'dados inválidos' }, 400)
-  return c.json(await coach(c.env, body))
-})
+signedIn.route('/letters', letters)
 signedIn.route('/social', social)
 app.route('/', signedIn)
 
@@ -114,7 +130,7 @@ export default {
   async scheduled(event, env) {
     const now = new Date(event.scheduledTime)
     // Uma vez por dia, de madrugada. Uma falha aqui não pode segurar os lembretes.
-    if (now.getUTCHours() === 6 && now.getUTCMinutes() < 15) await dropOldMessages(env.DB, now.getTime()).catch((e) => console.error('falha na limpeza', e instanceof Error ? e.message : e))
+    if (now.getUTCHours() === 6 && now.getUTCMinutes() < 15) await env.DB.batch([...dropOldSocial(env.DB, now.getTime()), ...dropOldLetters(env.DB, now.getTime()), ...dropOldSearches(env.DB, now), ...dropUnfinished(env, now.getTime())]).catch((e) => console.error('falha na limpeza', e instanceof Error ? e.message : e))
     if (env.VAPID_PRIVATE_JWK) await remind(env, now)
   },
 } satisfies ExportedHandler<Env>

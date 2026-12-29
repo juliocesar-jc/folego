@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { micFrom, skipWelcome } from './helpers.ts'
-import { acceptGoogle, startApp } from './server.ts'
+import { acceptGoogle, agree, startApp } from './server.ts'
 
 test.use({ launchOptions: micFrom('escala.wav'), contextOptions: { reducedMotion: 'reduce' } })
 
@@ -18,6 +18,7 @@ async function enter(page: Page, email: string) {
   app.state.email = email
   await page.getByRole('button', { name: 'Entrar com Google' }).click()
   await expect(page.getByText(email)).toBeVisible()
+  await agree(page)
   await expect(page.getByText(/Tudo sincronizado/)).toBeVisible({ timeout: 10_000 })
 }
 async function clean(page: Page, screen: string) {
@@ -60,6 +61,7 @@ test('duas pessoas viram amigas, treinam juntas, conversam e aplaudem', async ({
   app.state.email = 'ana@exemplo.test'
   await ana.getByRole('button', { name: 'Entrar com Google' }).click()
   // Depois do login, o app volta sozinho para o convite do amigo.
+  await agree(ana)
   await ana.getByLabel('Seu apelido').fill('Ana')
   await ana.getByRole('button', { name: 'Criar perfil' }).click()
   await ana.getByRole('button', { name: 'Pedir amizade' }).click()
@@ -132,4 +134,22 @@ test('duas pessoas viram amigas, treinam juntas, conversam e aplaudem', async ({
   await dona.reload()
   await expect(dona.getByRole('heading', { name: 'A sua semana' })).toBeVisible()
   await expect(dona.getByText(/tirou três estrelas/)).toHaveCount(0)
+
+  // A dona lê a denúncia junto dos recados, com as mensagens que a conversa já não tem.
+  await dona.goto(`${app.home}/#/recados`)
+  await dona.getByText('Ler as mensagens denunciadas').click()
+  await expect(dona.getByText('Bora! Já abri a sua.')).toBeVisible()
+  await clean(dona, 'denúncias')
+  await dona.screenshot({ path: 'test-results/denuncias.png', fullPage: true })
+  await dona.getByRole('button', { name: 'Fechar perfil' }).click()
+  await expect(dona.getByText('Esta denúncia é sobre você')).toBeVisible()
+  await dona.getByRole('button', { name: 'Descartar' }).click()
+  await expect(dona.getByText('Denúncia descartada.')).toBeVisible()
+  await dona.getByText('Agir na conta de alguém').click()
+  await dona.getByLabel('E-mail da conta').fill('ana@exemplo.test')
+  await dona.getByRole('button', { name: 'Apagar a conta' }).click()
+  await clean(dona, 'agir na conta')
+  await dona.screenshot({ path: 'test-results/agir.png', fullPage: true })
+  await dona.getByRole('button', { name: 'Apagar a conta' }).click()
+  await expect(dona.getByText('Conta apagada.')).toBeVisible()
 })

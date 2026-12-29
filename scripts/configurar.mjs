@@ -1,45 +1,21 @@
-// Guarda as chaves da conta e do coach no cofre da Cloudflare. Cada valor é digitado direto no wrangler:
-// não passa por arquivo nem aparece na tela. Uso: npm run configurar -- conta, ia ou videos
+// Guarda as chaves da conta no cofre da Cloudflare. Cada valor é digitado direto no wrangler:
+// não passa por arquivo nem aparece na tela. Uso: npm run configurar -- conta, abrir, fechar ou videos
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
-import { Writable } from 'node:stream'
-
-// Sem publicar nada: a chave da IA fica só neste computador, em um arquivo que o Git ignora e só você lê.
-if (process.argv[2] === 'ia-local') {
-  const file = new URL('../.dev.vars', import.meta.url)
-  // O terminal repete cada tecla pela saída; depois da pergunta, a saída se cala.
-  let hidden = false
-  const output = new Writable({ write(chunk, _, done) { if (!hidden) process.stdout.write(chunk); done() } })
-  const ask = createInterface({ input: process.stdin, output, terminal: true })
-  const asked = ask.question('Cole a chave da API da Anthropic e aperte Enter. Ela não aparece na tela: ')
-  hidden = true
-  const key = (await asked).trim()
-  ask.close()
-  if (!/^sk-ant-[\w-]{20,}$/.test(key)) {
-    console.error('\nIsso não parece uma chave da Anthropic: ela começa com sk-ant-. Nada foi guardado.')
-    process.exit(1)
-  }
-  const others = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l && !l.startsWith('ANTHROPIC_API_KEY')) : []
-  writeFileSync(file, [...others, `ANTHROPIC_API_KEY=${key}`, ''].join('\n'), { mode: 0o600 })
-  chmodSync(file, 0o600)
-  console.log('\nPronto. Abra o app com npm run dev e entre em Pergunte ao coach.')
-  process.exit(0)
-}
 
 const GROUPS = {
   conta: [
     ['GOOGLE_CLIENT_ID', 'ID do cliente, criado no Google Cloud'],
     ['GOOGLE_CLIENT_SECRET', 'chave secreta do cliente, do mesmo lugar'],
-    ['OWNER_EMAIL', 'e-mail da sua conta Google. Só ele entra sem convite e pode usar a IA'],
+    ['OWNER_EMAIL', 'e-mail da sua conta Google. Quem entra com ele cuida do app'],
   ],
-  ia: [['ANTHROPIC_API_KEY', 'chave da API da Anthropic, criada no Claude Console']],
   videos: [['YOUTUBE_API_KEY', 'chave da YouTube Data API v3, criada no Google Cloud']],
 }
-const group = GROUPS[process.argv[2]]
-if (!group) {
-  console.log('Diga o que configurar:\n  npm run configurar -- conta\n  npm run configurar -- ia\n  npm run configurar -- ia-local\n  npm run configurar -- videos')
+const wish = process.argv[2]
+const group = GROUPS[wish]
+if (!group && wish !== 'abrir' && wish !== 'fechar') {
+  console.log('Diga o que configurar:\n  npm run configurar -- conta\n  npm run configurar -- abrir\n  npm run configurar -- fechar\n  npm run configurar -- videos')
   process.exit(1)
 }
 
@@ -55,6 +31,30 @@ const put = (name, options) => {
     console.error(`\nNão consegui guardar ${name}. Rode de novo quando quiser: o que já foi guardado continua.`)
     process.exit(1)
   }
+}
+
+// Conta para qualquer pessoa. A lei exige dizer quem responde pelos dados, e só o dono pode decidir pôr o nome dele em público.
+if (wish === 'fechar') {
+  put('SIGNUP', { input: 'convite' })
+  console.log('\nPronto. Contas novas voltam a precisar de convite. Quem já entrou continua.')
+  process.exit(0)
+}
+if (wish === 'abrir') {
+  const ask = createInterface({ input: process.stdin, output: process.stdout })
+  console.log(`
+Antes de abrir, leia as páginas de Privacidade e Termos do app.
+O nome que você digitar aqui aparece em público nelas: é quem responde pelos dados de todos.`)
+  const name = (await ask.question('\nSeu nome ou o da sua empresa: ')).trim()
+  const sure = name.length >= 3 && name.length <= 80 && (await ask.question(`"${name}" vai aparecer em público, e qualquer pessoa poderá criar conta. Confirma? (s/N) `)).trim().toLowerCase() === 's'
+  ask.close()
+  if (!sure) {
+    console.log('\nNada mudou.')
+    process.exit(0)
+  }
+  put('CONTROLLER_NAME', { input: name })
+  put('SIGNUP', { input: 'aberto' })
+  console.log('\nAberto. Falta um passo no Google Cloud: em "Público-alvo", toque em "Publicar app". Sem isso, só os usuários de teste entram.')
+  process.exit(0)
 }
 
 for (const [name, text] of group) {

@@ -15,10 +15,10 @@ import { MicProvider } from './practice/mic.tsx'
 import { ClimbPractice } from './practice/Climb.tsx'
 import { Recital } from './recital/Recital.tsx'
 import { WatchStage } from './practice/WatchStage.tsx'
-import { pushState, sync } from './push.ts'
+import { finishTurnOff, pushState, sync } from './push.ts'
 import { PlayerProvider } from './player.tsx'
 import { swap, go, TABS, useRoute } from './router.ts'
-import { AiCoach, type Talks } from './screens/AiCoach.tsx'
+import { AskCoach, type Talks } from './screens/AskCoach.tsx'
 import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
 import { askCollection } from './screens/collection.ts'
@@ -33,6 +33,7 @@ import { JourneyPage } from './screens/JourneyPage.tsx'
 import { KnownSong } from './screens/KnownSong.tsx'
 import { LessonPage } from './screens/LessonPage.tsx'
 import { Credits } from './screens/Credits.tsx'
+import { Contact, Letters } from './screens/Contact.tsx'
 import { Privacy, Terms } from './screens/Legal.tsx'
 import { Metronome } from './screens/Metronome.tsx'
 import { MicTest } from './screens/MicTest.tsx'
@@ -57,7 +58,7 @@ function useReminderSync() {
   const { settings, attempts, practice } = useStore()
   const state = settings.reminder.on ? JSON.stringify(pushState(settings, attempts, practice)) : null
   useEffect(() => {
-    if (!state) return
+    if (!state) return void finishTurnOff()
     const id = setTimeout(() => sync(JSON.parse(state)), 1500)
     return () => clearTimeout(id)
   }, [state])
@@ -145,18 +146,19 @@ interface Work {
   plan: { plan: Plan; key: number } | null
   workout: Draft | null
   start: (p: Plan | null) => void
-  edit: (from: Draft) => void
   talks: Talks
   setTalks: Dispatch<SetStateAction<Talks>>
 }
 
 /** Telas cheias, sem o menu. Devolve null quando o endereço é de uma aba. */
-function useFull({ plan, workout, start, edit, talks, setTalks }: Work) {
+function useFull({ plan, workout, start, talks, setTalks }: Work) {
   const [page = '', id, mode, options = '', extra] = useRoute()
   const { settings } = useStore()
 
   if (page === 'privacidade') return <Privacy />
   if (page === 'creditos') return <Credits />
+  if (page === 'contato') return <Contact about={id} />
+  if (page === 'recados') return <Letters />
   if (page === 'termos') return <Terms />
   // Quem volta do login ou chega por convite precisa ver a conta antes da primeira lição.
   if (!settings.welcomed && page !== 'microfone' && page !== 'ajustes' && page !== 'amigos' && page !== 'conversa') return <Welcome />
@@ -190,7 +192,7 @@ function useFull({ plan, workout, start, edit, talks, setTalks }: Work) {
   if (page === 'leitura') return <SightReading />
 
   if (page === 'conversa' && id) return <ChatScreen key={id} pid={id} />
-  if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} talks={talks} setTalks={setTalks} />
+  if (page === 'coach') return <AskCoach talks={talks} setTalks={setTalks} />
   if (page === 'montar') return <WorkoutEditor from={workout} onStart={start} />
   return null
 }
@@ -218,7 +220,7 @@ function Screens() {
     setWorkout(from)
     go('montar')
   }
-  const full = useFull({ plan, workout, start, edit, talks, setTalks })
+  const full = useFull({ plan, workout, start, talks, setTalks })
   // Só as abas reservam o espaço da barra de rolagem; a tela cheia vai de borda a borda.
   const filled = full !== null
   useLayoutEffect(() => { document.documentElement.toggleAttribute('data-full', filled) }, [filled])

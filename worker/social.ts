@@ -1,7 +1,8 @@
 import { Hono } from 'hono'
-import { cleanText, CODE, FRIENDS_LIMIT, MESSAGE_DAYS, MESSAGE_PAGE, MESSAGE_RATE, NICK, POST_DAYS, POSTS_LIMIT, publicSong, REASONS, validPost, validWeek, type Chat, type Friend, type Message, type Post, type Social } from '../shared/social.ts'
+import { BAN_DAYS, CASE_DAYS, CASE_MESSAGES, cleanText, CODE, FRIENDS_LIMIT, MESSAGE_DAYS, MESSAGE_PAGE, MESSAGE_RATE, NICK, POST_DAYS, POSTS_LIMIT, publicSong, REASONS, validPost, validWeek, type Chat, type Friend, type Message, type Post, type Social, withMessages } from '../shared/social.ts'
 import type { Person } from './auth.ts'
-import { hash, type Env } from './env.ts'
+import { tellOwner } from './contact.ts'
+import { hash, secretKey, type Env } from './env.ts'
 import { notifyMessage } from './push.ts'
 
 const DAY = 86_400_000
@@ -12,13 +13,14 @@ const newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map((n) =>
 
 type Row = Record<string, string | number | null>
 
-export async function socialOf(db: D1Database, me: Person, now = Date.now()): Promise<Social> {
-  const profile = await db.prepare('SELECT nick, code, since, share, closed FROM social_profiles WHERE user_id = ?').bind(me.id).first<Row>()
-  const open = profile !== null && !profile.closed
+/** `all` traz também o que um perfil fechado não vê: serve para a pessoa levar os próprios dados. */
+export async function socialOf(db: D1Database, me: Person, all = false, now = Date.now()): Promise<Social> {
+  const profile = await db.prepare('SELECT nick, code, since, share, closed, (SELECT reason FROM social_bans WHERE who = person_key) AS why FROM social_profiles WHERE user_id = ?').bind(me.id).first<Row>()
+  const open = profile !== null && (all || !profile.closed)
   const empty = { results: [] as Row[] }
   const [friends, asks, blocked, feed] = open
     ? await db.batch<Row>([
-      db.prepare(`SELECT p.pid, p.nick, CASE WHEN p.share THEN p.week END AS week, CASE WHEN p.share THEN p.days ELSE 0 END AS days, p.goal,
+      db.prepare(`SELECT p.pid, p.nick, CASE WHEN p.share THEN p.week END AS week, CASE WHEN p.share THEN p.days ELSE 0 END AS days, CASE WHEN p.share THEN p.goal ELSE 0 END AS goal,
           (SELECT COUNT(*) FROM social_messages m WHERE m.from_id = l.to_id AND m.to_id = l.from_id AND m.read = 0) AS unread
         FROM social_links l JOIN social_profiles p ON p.user_id = l.to_id WHERE l.from_id = ? AND l.state = 'friend' AND NOT p.closed ORDER BY p.nick`).bind(me.id),
       db.prepare(`SELECT p.pid, p.nick FROM social_links l JOIN social_profiles p ON p.user_id = l.from_id WHERE l.to_id = ? AND l.state = 'asked' AND NOT p.closed ORDER BY p.nick`).bind(me.id),
@@ -34,28 +36,30 @@ export async function socialOf(db: D1Database, me: Person, now = Date.now()): Pr
     ])
     : [empty, empty, empty, empty]
   const reports = me.owner
-    ? await db.prepare('SELECT r.id, p.nick, r.reason, r.at FROM social_reports r JOIN social_profiles p ON p.user_id = r.about_id WHERE NOT p.closed ORDER BY r.at DESC LIMIT 50').all<Social['reports'][number]>()
+    ? await db.prepare('SELECT id, nick, reason, at, messages FROM social_cases ORDER BY at LIMIT 50').all<Omit<Social['reports'][number], 'messages'> & { messages: string }>()
     : { results: [] }
   return {
     profile: open ? { nick: String(profile.nick), code: String(profile.code), since: Number(profile.since), share: Boolean(profile.share) } : null,
     closed: Boolean(profile?.closed),
+    why: profile?.closed && profile.why ? String(profile.why) : null,
     friends: friends!.results as unknown as Friend[],
     asks: asks!.results as unknown as Social['asks'],
     blocked: blocked!.results as unknown as Social['blocked'],
     feed: feed!.results.map((r) => ({ ...r, clapped: Boolean(r.clapped) })) as unknown as Post[],
-    reports: reports.results,
+    reports: reports.results.map((r) => ({ ...r, messages: JSON.parse(r.messages) as Social['reports'][number]['messages'] })),
   }
 }
 
 /** Tudo da parte social que é da pessoa, para ela baixar. */
 export async function socialExport(db: D1Database, me: Person) {
-  const { profile, friends, blocked } = await socialOf(db, me)
+  const { profile, friends, blocked, asks, closed, why } = await socialOf(db, me, true)
   const { results: posts } = await db.prepare('SELECT kind, ref, value, at FROM social_posts WHERE user_id = ? ORDER BY at').bind(me.id).all()
   const claps = await db.prepare('SELECT COUNT(*) AS n FROM social_claps WHERE user_id = ?').bind(me.id).first<{ n: number }>()
   const { results: messages } = await db.prepare(`SELECT p.nick AS friend, CASE WHEN m.from_id = ?1 THEN 'enviada' ELSE 'recebida' END AS way, m.text, m.song, m.at
     FROM social_messages m JOIN social_profiles p ON p.user_id = CASE WHEN m.from_id = ?1 THEN m.to_id ELSE m.from_id END
     WHERE m.from_id = ?1 OR m.to_id = ?1 ORDER BY m.id`).bind(me.id).all()
-  return { profile, friends: friends.map((f) => f.nick), blocked: blocked.map((b) => b.nick), posts, clapsGiven: claps?.n ?? 0, messages }
+  const { results: reported } = await db.prepare('SELECT nick, reason, at FROM social_cases WHERE by_id = ?').bind(me.id).all()
+  return { profile, closed, why, asks: asks.map((a) => a.nick), reported, friends: friends.map((f) => f.nick), blocked: blocked.map((b) => b.nick), posts, clapsGiven: claps?.n ?? 0, messages }
 }
 
 /** Apaga cada tabela por nome, sem depender só da exclusão em cascata. */
@@ -65,7 +69,8 @@ export const socialErase = (db: D1Database, id: string) => [
   db.prepare('DELETE FROM social_claps WHERE user_id = ?1 OR post_id IN (SELECT id FROM social_posts WHERE user_id = ?1)').bind(id),
   db.prepare('DELETE FROM social_posts WHERE user_id = ?').bind(id),
   db.prepare('DELETE FROM social_links WHERE from_id = ?1 OR to_id = ?1').bind(id),
-  db.prepare('DELETE FROM social_reports WHERE by_id = ?1 OR about_id = ?1').bind(id),
+  // A denúncia fica até ser analisada, mas sem dizer quem denunciou.
+  db.prepare(`UPDATE social_cases SET by_id = '' WHERE by_id = ?`).bind(id),
   db.prepare('DELETE FROM social_profiles WHERE user_id = ?').bind(id),
 ]
 
@@ -91,9 +96,12 @@ social.put('/profile', async (c) => {
   const nick = typeof c.var.body.nick === 'string' ? c.var.body.nick.normalize('NFC').trim().replace(/ +/g, ' ') : ''
   const { share = true } = c.var.body
   if (!NICK.test(nick) || typeof share !== 'boolean') return c.json({ error: 'apelido inválido' }, 400)
-  const r = await c.env.DB.prepare(`INSERT INTO social_profiles (user_id, pid, nick, code, since, share) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-    ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick, share = excluded.share WHERE NOT closed`)
-    .bind(c.var.person.id, crypto.randomUUID(), nick, newCode(), Date.now(), Number(share)).run()
+  const key = await secretKey(c.env, 'fechado', c.var.person.email)
+  const banned = await c.env.DB.prepare('SELECT 1 FROM social_bans WHERE who = ?').bind(key).first()
+  if (banned) return c.json({ error: 'perfil fechado' }, 403)
+  const r = await c.env.DB.prepare(`INSERT INTO social_profiles (user_id, pid, nick, code, since, share, person_key) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+    ON CONFLICT (user_id) DO UPDATE SET nick = excluded.nick, share = excluded.share, person_key = excluded.person_key WHERE NOT closed`)
+    .bind(c.var.person.id, crypto.randomUUID(), nick, newCode(), Date.now(), Number(share), key).run()
   if (!r.meta.changes) return c.json({ error: 'perfil fechado' }, 403)
   return c.json(await socialOf(c.env.DB, c.var.person))
 })
@@ -101,8 +109,10 @@ social.put('/profile', async (c) => {
 // Daqui para baixo é preciso ter perfil aberto.
 social.use('*', async (c, next) => {
   const mine = await c.env.DB.prepare('SELECT closed FROM social_profiles WHERE user_id = ?').bind(c.var.person.id).first<{ closed: number }>()
-  if (c.var.person.owner && c.req.path.endsWith('/judge')) return next()
-  if (!mine || mine.closed) return c.json({ error: 'crie um apelido' }, 403)
+  if (c.var.person.owner && /\/(judge|reopen)$/.test(c.req.path)) return next()
+  // Quem foi fechado ainda pode apagar o que é seu; o registro da decisão impede a volta.
+  const erasing = c.req.method === 'DELETE' && c.req.path.endsWith('/profile')
+  if (!mine || (mine.closed && !erasing)) return c.json({ error: 'crie um apelido' }, 403)
   return next()
 })
 
@@ -182,19 +192,32 @@ social.post('/leave', async (c) => {
       : db.prepare(`INSERT INTO social_links (from_id, to_id, state) VALUES (?, ?, 'blocked') ON CONFLICT (from_id, to_id) DO UPDATE SET state = 'blocked', told = 0`).bind(me, other),
   ]
   if (how === 'report') {
-    steps.push(
-      db.prepare('DELETE FROM social_reports WHERE by_id = ? AND about_id = ?').bind(me, other),
-      db.prepare('INSERT INTO social_reports (id, by_id, about_id, reason, at) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), me, other, reason, Date.now()),
+    const about = await db.prepare('SELECT u.email, p.nick FROM "user" u JOIN social_profiles p ON p.user_id = u.id WHERE u.id = ?').bind(other).first<{ email: string; nick: string }>()
+    // Antes de tudo: a cópia das mensagens precisa vir antes de elas serem apagadas.
+    steps.unshift(
+      // Uma denúncia repetida não apaga a anterior se ela guarda mensagens: a conversa já não existe mais.
+      db.prepare(`DELETE FROM social_cases WHERE by_id = ? AND about_id = ? AND messages = '[]'`).bind(me, other),
+      db.prepare(`INSERT INTO social_cases (id, at, by_id, about_id, about_key, nick, reason, messages) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7,
+        (SELECT json_group_array(json_object('mine', from_id = ?3, 'text', text, 'song', song, 'at', at)) FROM (
+          SELECT * FROM (SELECT * FROM social_messages WHERE ?8 AND ((from_id = ?3 AND to_id = ?4) OR (from_id = ?4 AND to_id = ?3)) ORDER BY id DESC LIMIT ${CASE_MESSAGES}) ORDER BY id)))`)
+        .bind(crypto.randomUUID(), Date.now(), me, other, await secretKey(c.env, 'fechado', about!.email), about!.nick, reason, Number(withMessages(String(reason)))),
     )
   }
   await db.batch(steps)
+  if (how === 'report') c.executionCtx.waitUntil(tellOwner(c.env, 'Chegou uma denúncia').catch((e) => console.error('aviso de denúncia', e instanceof Error ? e.message : e)))
   return c.json(await socialOf(db, c.var.person))
 })
 
 const TELL_AGAIN = 30 * 60_000
 
 /** O prazo vale mesmo para quem parou de usar o app. */
-export const dropOldMessages = (db: D1Database, now: number) => db.prepare('DELETE FROM social_messages WHERE at < ?').bind(now - MESSAGE_DAYS * DAY).run()
+export const dropOldSocial = (db: D1Database, now: number) => [
+  db.prepare('DELETE FROM social_messages WHERE at < ?').bind(now - MESSAGE_DAYS * DAY),
+  db.prepare('DELETE FROM social_claps WHERE post_id IN (SELECT id FROM social_posts WHERE at < ?)').bind(now - POST_DAYS * DAY),
+  db.prepare('DELETE FROM social_posts WHERE at < ?').bind(now - POST_DAYS * DAY),
+  db.prepare('DELETE FROM social_cases WHERE at < ?').bind(now - CASE_DAYS * DAY),
+  db.prepare('DELETE FROM social_bans WHERE at < ?').bind(now - BAN_DAYS * DAY),
+]
 
 /** Amigo dos dois lados e com perfil aberto. A conversa inteira depende disto. */
 const friendOf = async (db: D1Database, me: string, pid: unknown) =>
@@ -306,13 +329,35 @@ social.post('/clap', async (c) => {
   return c.json(await socialOf(db, c.var.person))
 })
 
+/** Depois de uma revisão, o dono devolve o perfil a quem pediu. */
+social.post('/reopen', async (c) => {
+  const { email } = c.var.body
+  if (!c.var.person.owner) return c.json({ error: 'só o dono' }, 403)
+  if (typeof email !== 'string') return c.json({ error: 'dados inválidos' }, 400)
+  const key = await secretKey(c.env, 'fechado', email)
+  const done = await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM social_bans WHERE who = ?').bind(key),
+    c.env.DB.prepare('UPDATE social_profiles SET closed = 0 WHERE closed AND person_key = ?').bind(key),
+  ])
+  return done.some((d) => d.meta.changes) ? c.json(await socialOf(c.env.DB, c.var.person)) : c.json({ error: 'conta não existe' }, 404)
+})
+
 /** O dono decide sobre uma denúncia: fecha o perfil ou descarta. */
 social.post('/judge', async (c) => {
   const { id, close } = c.var.body
   if (!c.var.person.owner) return c.json({ error: 'só o dono' }, 403)
   if (typeof id !== 'string' || typeof close !== 'boolean') return c.json({ error: 'dados inválidos' }, 400)
   const db = c.env.DB
-  if (close) await db.prepare('UPDATE social_profiles SET closed = 1 WHERE user_id = (SELECT about_id FROM social_reports WHERE id = ?)').bind(id).run()
-  await db.prepare('DELETE FROM social_reports WHERE id = ?').bind(id).run()
+  const about = await db.prepare('SELECT about_id FROM social_cases WHERE id = ?').bind(id).first<{ about_id: string }>()
+  if (close && about?.about_id === c.var.person.id) return c.json({ error: 'é você' }, 400)
+  await db.batch([
+    // Vale mesmo que a pessoa já tenha apagado a conta, e alcança a conta nova do mesmo e-mail. O dono não se fecha por engano.
+    ...(close ? [
+      db.prepare(`INSERT INTO social_bans (who, reason, at) SELECT about_key, reason, ?2 FROM social_cases WHERE id = ?1 AND about_id != ?3 ON CONFLICT (who) DO UPDATE SET at = ?2`).bind(id, Date.now(), c.var.person.id),
+      db.prepare(`UPDATE social_profiles SET closed = 1, person_key = (SELECT about_key FROM social_cases WHERE id = ?1)
+        WHERE user_id != ?2 AND (user_id = (SELECT about_id FROM social_cases WHERE id = ?1) OR person_key = (SELECT about_key FROM social_cases WHERE id = ?1))`).bind(id, c.var.person.id),
+    ] : []),
+    db.prepare('DELETE FROM social_cases WHERE id = ?').bind(id),
+  ])
   return c.json(await socialOf(db, c.var.person))
 })

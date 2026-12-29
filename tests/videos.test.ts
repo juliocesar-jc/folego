@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
-import { describe as askYouTube, embedUrl, hasVideo, loadVideos, myVideoKey, namesOf, parseVideos, searchUrl, videoCode, videosOf } from '../src/library/videos.ts'
-import { DEFAULTS } from '../src/store/db.ts'
+import { describe as askYouTube, embedUrl, hasVideo, hiddenIds, hiddenKey, loadVideos, myVideoKey, namesOf, parseVideos, searchUrl, videoCode, videosOf } from '../src/library/videos.ts'
+import { DEFAULTS, fits } from '../src/store/db.ts'
+import { refusal } from '../scripts/videos/regras.mjs'
 
 const file = readFileSync(new URL('../public/videos.tsv', import.meta.url), 'utf8')
 await loadVideos(async () => file)
@@ -88,4 +89,32 @@ test('confere o link colado e não aceita endereço de canal estranho', async ()
   expect(await askYouTube(ID)).toBe('gone')
   answer({}, 500)
   await expect(askYouTube(ID)).rejects.toThrow()
+})
+
+test('um vídeo marcado como errado some, entra a reserva, e o que se guarda passa na conferência da conta', () => {
+  const song = { title: 'Last Christmas', artist: 'Wham!' }
+  const [first] = videosOf(song, 'gaita')
+  const saved = { [hiddenKey(song, first!.id)]: { id: first!.id, title: first!.title, channel: first!.channel, channelUrl: first!.channelUrl } }
+  expect(fits('videos', saved)).toBe(true)
+  const hidden = hiddenIds(saved, song)
+  expect([...hidden]).toEqual([first!.id])
+  const next = videosOf(song, 'gaita', hidden)[0]
+  expect(next?.kind).toBe('original')
+  expect(next?.id).not.toBe(first!.id)
+  // Vale para a mesma música escrita de outro jeito, e não para outra.
+  expect(hiddenIds(saved, { title: 'LAST CHRISTMAS', artist: 'wham' }).size).toBe(1)
+  expect(hiddenIds(saved, { title: 'Last Christmas', artist: 'Ariana Grande' }).size).toBe(0)
+  expect(hiddenIds(saved, { title: 'Last', artist: 'Wham!' }).size).toBe(0)
+})
+
+test('as regras recusam o que não é a música ou o instrumento, sem tropeçar nos nomes', () => {
+  const original = (title: string, song = 'Hero', artist = 'Fulano') => refusal('o', song, artist, title, artist)
+  for (const title of ['Fulano - Hero (Karaoke)', 'Hero REACTION', 'The Making-of "Hero"', 'Hero Medley', 'Hero (cover)', 'Como tocar Hero', 'Fulano / Hero (Short Ver.)', 'Hero (Japanese Version)']) expect(original(title), title).not.toBeNull()
+  for (const title of ['Fulano - Hero (Official Video)', 'Fulano - Hero (Live)', 'Fulano - Hero (Tribute Video)']) expect(original(title), title).toBeNull()
+  expect(refusal('o', 'The Time of My Life', 'Bill Medley', 'Bill Medley - The Time of My Life', 'BillMedleyVEVO')).toBeNull()
+  expect(refusal('g', 'My Way', '*', 'My Way - Chromatic Harmonica', 'Canal')).toBe('outro instrumento')
+  expect(refusal('f', 'Hero', '*', 'Hero on tin whistle and recorder', 'Canal')).toBe('outro instrumento')
+  expect(refusal('e', 'Hero', '*', 'Hero piano', 'Canal')).toBe('o título e o canal não dizem o instrumento')
+  expect(refusal('e', 'Hero', '*', 'Trem Bala - Hero (Piano e Escaleta)', 'Canal')).toBeNull()
+  expect(refusal('g', 'Hero', '*', 'Hero', 'Diego Sales Harmonica')).toBeNull()
 })

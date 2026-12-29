@@ -161,7 +161,8 @@ export function above([page = '', id = '', mode]: string[]): string {
   if (page === 'adicionar') return id === 'editor' && mode ? `musica/${mode}` : id ? 'adicionar' : 'musicas'
   if (page === 'licao' || page === 'tema') return 'trilha'
   if (page === 'conversa') return 'amigos'
-  if (page === 'privacidade' || page === 'termos' || page === 'creditos') return 'ajustes'
+  if (page === 'privacidade' || page === 'termos' || page === 'creditos' || page === 'recados') return 'ajustes'
+  if (page === 'contato') return id ? 'privacidade' : 'ajustes'
   if (page === 'microfone') return id ? 'microfone' : 'ajustes'
   return ''
 }

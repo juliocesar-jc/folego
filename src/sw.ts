@@ -43,7 +43,7 @@ self.addEventListener('fetch', (e) => {
 })
 
 interface Notice {
-  kind: 'daily' | 'risk' | 'summary' | 'time' | 'message'
+  kind: 'daily' | 'risk' | 'summary' | 'time' | 'message' | 'letter'
   title: string
   body: string
   /** De quem é a mensagem. */
@@ -53,6 +53,7 @@ interface Notice {
 self.addEventListener('push', (e) => {
   const n = (e.data?.json() ?? { kind: 'daily', title: 'Hora do treino', body: 'Seu treino está pronto.' }) as Notice
   if (n.kind === 'message') return e.waitUntil(tell(n))
+  if (n.kind === 'letter') return e.waitUntil(self.registration.showNotification(n.title, { body: n.body, icon: '/icon-192.png', badge: '/badge-96.png', tag: 'recado', lang: 'pt-BR', data: { kind: 'letter' } }))
   const options: NotificationOptions & { actions: { action: string; title: string }[] } = {
     body: n.body, icon: '/icon-192.png', badge: '/badge-96.png', tag: 'treino', lang: 'pt-BR', data: { kind: n.kind },
     actions: n.kind === 'time' ? [{ action: 'settings', title: 'Mudar horário' }] : [{ action: 'train', title: 'Treinar' }, { action: 'snooze', title: 'Lembrar às 21h' }],
@@ -72,6 +73,7 @@ async function tell({ title, body, pid }: Notice) {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
   const { kind, pid } = (e.notification.data ?? {}) as { kind?: string; pid?: string }
+  if (kind === 'letter') return e.waitUntil(open('/#/recados', 'recados'))
   if (kind === 'message') return e.waitUntil(open(`/#/conversa/${pid}`, `conversa/${pid}`))
   if (e.action === 'snooze') return e.waitUntil(snooze())
   const settings = e.action === 'settings' || e.notification.data?.kind === 'time'

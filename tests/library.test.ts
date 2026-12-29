@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
-import { SCREENS } from '../shared/coach.ts'
+import { SCREENS } from '../src/coach/talk.ts'
 import { SKILLS, skillsOf } from '../src/content/lessons.ts'
-import { aboutTime, aboutHealth, findLessons, followsUp, screenFor, toCoach } from '../src/coach/library.ts'
+import { aboutTime, aboutHealth, findLessons, followsUp, screenFor } from '../src/coach/library.ts'
 import type { InstrumentId } from '../src/music/instrument.ts'
 
 const first = (inst: InstrumentId, asked: string) => findLessons(inst, asked)[0]?.lesson.title
@@ -72,9 +72,5 @@ it('cada pergunta aponta para uma tela que existe no instrumento', () => {
   expect(screenFor('gaita', 'minha nota tá desafinada')).toBe('afinador')
   expect(screenFor('gaita', 'como acelerar a música')).toBe('metronomo')
   expect(screenFor('gaita', 'jamais consigo o som')).toBeNull()
-  for (const asked of ['vibrato', 'articulação', 'improvisar', 'partitura', 'desafinado', 'escala']) expect(Object.keys(SCREENS)).toContain(screenFor('escaleta', asked))
-})
-
-it('o texto que vai para a IA cabe no limite do servidor', () => {
-  for (const inst of ['gaita', 'flauta', 'escaleta'] as const) for (const f of findLessons(inst, 'ar língua dedo escala ritmo', 5)) expect(toCoach(f).text.length).toBeLessThanOrEqual(900)
+  for (const asked of ['vibrato', 'articulação', 'improvisar', 'partitura', 'desafinado', 'escala']) expect(SCREENS).toContain(screenFor('escaleta', asked))
 })

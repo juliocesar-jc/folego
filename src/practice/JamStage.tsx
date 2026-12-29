@@ -7,6 +7,8 @@ import type { Jam } from '../content/lessons.ts'
 import { playOf, type Instrument, type Play } from '../music/instrument.ts'
 import { playsOf } from '../music/plays.ts'
 import { chordName, flatsInKey } from '../music/song.ts'
+import { Stopped } from '../jam/Stopped.tsx'
+import { watchCount } from '../jam/watch.ts'
 import type { Outcome } from './task.ts'
 
 interface Props {
@@ -23,6 +25,9 @@ const PER_BAR = 4
 export function JamStage({ inst, jam, seconds, header, onDone }: Props) {
   const names = useMemo(() => jam.chords.split(' '), [jam])
   const [bar, setBar] = useState(-1)
+  /** Muda para recomeçar a base do zero. */
+  const [attempt, setAttempt] = useState(0)
+  const [failed, setFailed] = useState(false)
   const shift = inst.id === 'gaita' ? inst.harp.notes[0]!.midi - 60 : 0
   const finish = useRef(onDone)
   finish.current = onDone
@@ -31,6 +36,15 @@ export function JamStage({ inst, jam, seconds, header, onDone }: Props) {
     let live = true
     let conductor: Conductor | null = null
     let timer: ReturnType<typeof setInterval> | undefined
+    let drawn = -PER_BAR
+    const stuck = () => {
+      clearInterval(timer)
+      conductor?.stop()
+      // A primeira parada recomeça sozinha; se repetir, a pessoa decide.
+      if (attempt === 0) setAttempt(1)
+      else setFailed(true)
+    }
+    let unwatch = () => {}
     const barSeconds = (60 / jam.bpm) * PER_BAR
     const loops = Math.max(1, Math.round(seconds / (names.length * barSeconds)))
     const total = names.length * loops
@@ -41,16 +55,20 @@ export function JamStage({ inst, jam, seconds, header, onDone }: Props) {
       conductor = clock
       timer = setInterval(() => {
         const now = clock.position
+        drawn = now / (60 / jam.bpm)
         setBar(now < 0 ? -1 : Math.floor(now / barSeconds))
         if (now > clock.length + 0.3) finish.current({ score: 100, misses: [] })
       }, 60)
+      // Só vigia depois que o som abriu: baixar os sons na primeira vez pode demorar.
+      unwatch = watchCount({ at: () => drawn, counting: () => drawn < 0, longest: PER_BAR * (60 / jam.bpm) * 1000 + 3000, onStuck: stuck })
     })
     return () => {
       live = false
+      unwatch()
       clearInterval(timer)
       conductor?.stop()
     }
-  }, [names, jam, seconds, shift])
+  }, [names, jam, seconds, shift, attempt])
 
   const at = Math.max(0, bar) % names.length
   const chord = names[at]!
@@ -78,7 +96,9 @@ export function JamStage({ inst, jam, seconds, header, onDone }: Props) {
           {names.map((_, i) => <li key={i} className={i === at && bar >= 0 ? 'now' : ''}>{name(i)}</li>)}
         </ol>
       </section>
-      <p className="say">{jam.tip}{jam.notes && <span className="jam-notes"> {lit.map((p) => p.label).join('  ')}</span>}</p>
+      {failed
+        ? <div className="say"><Stopped onRetry={() => { setFailed(false); setAttempt((n) => n + 1) }} /></div>
+        : <p className="say">{jam.tip}{jam.notes && <span className="jam-notes"> {lit.map((p) => p.label).join('  ')}</span>}</p>}
       <div className="harp-holder"><InstrumentView inst={inst} lit={lit} /></div>
     </main>
   )

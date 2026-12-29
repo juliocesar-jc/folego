@@ -52,7 +52,7 @@ export function ChatScreen({ pid }: { pid: string }) {
     setLate(false)
     void askAccount().then(() => refresh())
   }
-  const waiting = (info === null && !late) || (info?.ready && info.person && !social && !failed)
+  const waiting = (info === null && !late) || (info?.ready && info.person?.agreed && !social && !failed)
   return (
     <main className="page chat-none">
       <Back />

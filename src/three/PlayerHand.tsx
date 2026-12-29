@@ -1,8 +1,9 @@
 import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { Color, Group, Quaternion, Vector3 } from 'three'
+import { Color, Group, Matrix4, Quaternion, Vector3 } from 'three'
 import { useTick } from './beat.tsx'
 import { ballAt, dress, FINGERS, HandRig } from './hand.ts'
+import { seeThrough, type Window } from './veil.ts'
 import { lighten, useHand } from './load.ts'
 import { calm, damp, Spring, turnTo } from './motion.ts'
 import { place, settle, toHand, type Hold, type Wish } from './pose.ts'
@@ -26,11 +27,13 @@ export interface Plan {
   /** Quanto de luz cada dedo recebe da tecla ou do furo que toca, e a cor dela. */
   light: number[]
   tint: Color
+  /** Tecla que precisa ser vista através da mão. Só vale para quem pediu `clear`. */
+  window: Window | null
 }
 
 export const newPlan = (tips: readonly (readonly [number, number, number])[]): Plan => ({
   shift: new Vector3(), turn: new Quaternion(), pivot: new Vector3(), tips: tips.map((p) => new Vector3(...p)), haste: Array<number>(FINGERS).fill(20), grip: Array<boolean>(FINGERS).fill(false), pace: 12,
-  light: Array<number>(FINGERS).fill(0), tint: new Color(),
+  light: Array<number>(FINGERS).fill(0), tint: new Color(), window: null,
 })
 
 interface Props {
@@ -48,22 +51,25 @@ interface Props {
   /** Giro da polpa, por dedo. */
   roll?: readonly number[]
   plan: RefObject<Plan>
+  /** A mão fica translúcida onde cobre a tecla de `plan.window`. */
+  clear?: boolean
 }
 
 const spot = new Vector3()
 const turned = new Quaternion()
+const unseat = new Matrix4()
 
-export function PlayerHand({ right = false, flat = false, scale, hold, wishes, freedom = 1, elbow, roll, plan }: Props) {
+export function PlayerHand({ right = false, flat = false, scale, hold, wishes, freedom = 1, elbow, roll, plan, clear = false }: Props) {
   const file = useHand()
   const quality = useQuality()
   const group = useRef<Group>(null)
   const { invalidate } = useThree()
-  const { rig, lamp } = useMemo(() => {
+  const { rig, lamp, veil } = useMemo(() => {
     const rig = new HandRig(file, right, flat)
     const lamp = dress(rig.root, quality)
     lighten(rig.root, quality.light)
-    return { rig, lamp }
-  }, [file, quality, right, flat])
+    return { rig, lamp, veil: clear ? seeThrough(rig.root) : null }
+  }, [file, quality, right, flat, clear])
   // Procurar a pose custa uns milissegundos: só quando o instrumento muda.
   const base = useMemo(() => settle(rig, place(hold, scale, right), scale, right, wishes, freedom), [rig, hold, scale, right, wishes, freedom])
   const normals = useMemo(() => Array.from({ length: FINGERS }, (_, f) => wishes.find((w) => w.finger === f)?.normal), [wishes])
@@ -100,6 +106,10 @@ export function PlayerHand({ right = false, flat = false, scale, hold, wishes, f
       l.set(spot.x, spot.y, spot.z, power)
     }
     if (p.light.some(Boolean)) lamp.tint.copy(p.tint)
+    if (veil) {
+      camera.updateMatrixWorld()
+      veil.set(p.window, unseat.copy(world).invert().multiply(camera.matrixWorld))
+    }
     s.elbow.copy(elbow).applyQuaternion(turned.copy(s.at.quaternion).invert())
     if (right) s.elbow.x *= -1
     rig.forearm(s.elbow)

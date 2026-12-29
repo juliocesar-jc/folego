@@ -1,8 +1,9 @@
-import type { CoachLesson, ScreenId } from '../../shared/coach.ts'
+import type { ScreenId } from './talk.ts'
 import { allLessonsOf, lessonsOf } from '../content/lessons.ts'
 import type { Card, Lesson } from '../content/types.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import { plain } from '../text.ts'
+import { PHRASES_OF } from './phrases.ts'
 
 export interface Found {
   lesson: Lesson
@@ -45,18 +46,26 @@ export function wordsOf(text: string): string[] {
   return fullWords(text).map(stem)
 }
 
-interface Entry { lesson: Lesson; main: boolean; title: Set<string>; goal: Set<string>; cards: Set<string>[] }
-const shelves = new Map<InstrumentId, { entries: Entry[]; rare: Map<string, number>; used: Set<string> }>()
+/** Só o que nunca diz nada. Verbo e palavra do corpo contam aqui: “sai”, “boca” e “dedo” separam uma queixa da outra. */
+const HOLLOW = new Set('a o e as os um uma uns umas de do da dos das em no na nos nas por pra para pro com que se me meu minha meus minhas eu voce ele ela isso isto esse essa este esta sim e ao aos ou mas tambem ser eh ta to como qual quais quando onde porque gaita flauta escaleta instrumento'.split(' '))
+const spoken = (text: string) => clean(text).split(/[^\p{L}\p{N}]+/u).filter((w) => w && !HOLLOW.has(w)).map(stem)
+
+interface Entry { lesson: Lesson; main: boolean; title: Set<string>; goal: Set<string>; cards: Set<string>[]; said: Set<string>[] }
+const shelves = new Map<InstrumentId, { entries: Entry[]; rare: Map<string, number>; used: Set<string>; heard: Map<string, number> }>()
 function shelf(inst: InstrumentId) {
   let s = shelves.get(inst)
   if (s) return s
   const trail = new Set(lessonsOf(inst))
-  const entries = allLessonsOf(inst).map((lesson): Entry => ({ lesson, main: trail.has(lesson), title: new Set(wordsOf(lesson.title)), goal: new Set(wordsOf(lesson.goal)), cards: lesson.cards.map((c) => new Set(wordsOf(`${c.title} ${c.text}`))) }))
+  const entries = allLessonsOf(inst).map((lesson): Entry => ({ lesson, main: trail.has(lesson), title: new Set(wordsOf(lesson.title)), goal: new Set(wordsOf(lesson.goal)), cards: lesson.cards.map((c) => new Set(wordsOf(`${c.title} ${c.text}`))), said: (PHRASES_OF[lesson.id] ?? '').split('|').map((f) => new Set(spoken(f))) }))
   const rare = new Map<string, number>()
   for (const e of entries) for (const w of new Set([...e.title, ...e.goal, ...e.cards.flatMap((c) => [...c])])) rare.set(w, (rare.get(w) ?? 0) + 1)
   for (const [w, n] of rare) rare.set(w, Math.log(1 + entries.length / n))
   const used = new Set(entries.flatMap(({ lesson: l }) => fullWords([l.title, l.goal, ...l.cards.map((c) => `${c.title} ${c.text}`)].join(' '))))
-  shelves.set(inst, (s = { entries, rare, used }))
+  // O peso de cada palavra na fala das pessoas: a que aparece em toda pergunta não distingue nenhuma.
+  const heard = new Map<string, number>()
+  for (const e of entries) for (const w of new Set(e.said.flatMap((f) => [...f]))) heard.set(w, (heard.get(w) ?? 0) + 1)
+  for (const [w, n] of heard) heard.set(w, Math.log(1 + entries.length / n))
+  shelves.set(inst, (s = { entries, rare, used, heard }))
   return s
 }
 
@@ -74,43 +83,61 @@ function oneOff(a: string, b: string): boolean {
   return a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
 }
 
-/** Procura nas lições do instrumento. Vale para a pessoa e para a IA, que responde a partir delas. */
-export function findLessons(inst: InstrumentId, heard: string, max = 3): Found[] {
+/** Peso da palavra desconhecida, o quanto a fala precisa parecer e quanto ela vale. Medidos com perguntas que não estão nas frases. */
+const STRANGE = 5
+const HEARD = 0.5
+const VOICE = 5
+
+/** Procura nas lições do instrumento. Funciona sempre, sem baixar nada. */
+export const findLessons = (inst: InstrumentId, heard: string, max = 3): Found[] => sure(rankLessons(inst, heard)).slice(0, max)
+
+/** Só as que falam mesmo do assunto. */
+export const sure = (list: Found[]) => list.filter((f) => f.score > 2.4 && f.score > list[0]!.score * 0.45)
+
+/** Todas, da mais para a menos parecida. */
+export function rankLessons(inst: InstrumentId, heard: string): Found[] {
   const said = heard.replace(MANNERS, ' ')
   const asked = asks(said).replace(/\b(abafad|sujo|suja|chiad|rouc)\w*/g, MUFFLED[inst])
   const whole = fullWords(asked)
   const near = asked.split(/[^\p{L}\p{N}]+/u).flatMap((w) => SAME.flatMap(([like, words]) => (like.test(w) ? words.split(' ').map(stem) : [])))
-  if (OFF_TOPIC.test(plain(said))) return []
-  const { entries, rare, used } = shelf(inst)
+  if (OFF_TOPIC.test(plain(said)) || aboutTime(said)) return []
+  const { entries, rare, used, heard: known } = shelf(inst)
   // Um erro de digitação vale como a palavra parecida que as lições usam.
   const own = whole.map((w) => stem(near.length || rare.has(stem(w)) || w.length < 5 ? w : [...used].find((r) => oneOff(w, r)) ?? w))
   const wanted = new Map<string, number>([...near.map((w) => [w, 0.6] as const), ...own.map((w) => [w, 1] as const)])
-  if (!wanted.size) return []
-  // Metade das palavras não existe em nenhuma lição: o assunto é outro.
-  if (!near.length && own.filter((w) => !rare.has(w)).length * 2 >= own.length) return []
+  const voice = new Set(spoken(said))
+  // Palavra que ninguém usa para falar de lição pesa contra: o assunto pode ser outro.
+  const weight = (w: string) => known.get(w) ?? STRANGE
+  const size = (has: Set<string>) => Math.sqrt([...has].reduce((sum, w) => sum + weight(w) ** 2, 0)) || 1
+  const mine = size(voice)
+  const like = (f: Set<string>) => [...voice].reduce((sum, w) => sum + (f.has(w) ? weight(w) ** 2 : 0), 0) / (mine * size(f))
+  // A frase mais parecida decide; as outras da mesma lição confirmam.
+  const echo = (e: Entry) => {
+    const all = e.said.map(like).sort((x, y) => y - x)
+    return (all[0] ?? 0) + 0.5 * ((all[1] ?? 0) + (all[2] ?? 0))
+  }
+  // Metade das palavras não existe em nenhuma lição: as palavras das lições não servem para responder.
+  const foreign = !wanted.size || (!near.length && own.filter((w) => !rare.has(w)).length * 2 >= own.length)
   const weigh = (has: Set<string>) => [...wanted].reduce((sum, [w, v]) => sum + (has.has(w) ? v * (rare.get(w) ?? 0) : 0), 0)
   // Das lições que trazem o assunto no nome, a primeira é onde ele é ensinado; as outras já contam com ele.
   const says = (e: Entry) => own.reduce((sum, w) => sum + (e.title.has(w) ? (rare.get(w) ?? 0) : 0), 0)
   const most = Math.max(0, ...entries.filter((e) => e.main).map(says))
   const origin = most ? entries.find((e) => e.main && says(e) >= most * 0.99)?.lesson : undefined
-  const found = entries.map(({ lesson, main, title, goal, cards }): Found => {
+  const found = entries.map((entry): Found => {
+    const { lesson, main, title, goal, cards } = entry
     // “O primeiro bend” fala mais de bend do que “Do sopro direto ao bend”.
     const share = (has: Set<string>) => [...has].filter((w) => wanted.has(w)).length / (has.size || 1)
     const inCards = cards.map(weigh)
     const best = Math.max(0, ...inCards)
-    return { lesson, card: lesson.cards[inCards.indexOf(best)] ?? lesson.cards[0]!, score: (2 * weigh(title) * (0.6 + 0.9 * share(title)) + 1.4 * weigh(goal) + best + 0.3 * (inCards.reduce((a, b) => a + b, 0) - best)) / (1 + 0.12 * lesson.level) * (main ? 1.35 : 1) * (lesson === origin ? 2 : 1) }
+    const words = foreign ? 0 : (2 * weigh(title) * (0.6 + 0.9 * share(title)) + 1.4 * weigh(goal) + best + 0.3 * (inCards.reduce((a, b) => a + b, 0) - best)) / (1 + 0.12 * lesson.level) * (main ? 1.35 : 1) * (lesson === origin ? 2 : 1)
+    const e = echo(entry)
+    return { lesson, card: lesson.cards[inCards.indexOf(best)] ?? lesson.cards[0]!, score: words + (e > HEARD ? (VOICE * e) / (1 + 0.12 * lesson.level) * (main ? 1.35 : 1) : 0) }
   })
-  const list = found.filter((f) => f.score > 2.4).sort((a, b) => b.score - a.score || a.lesson.level - b.lesson.level)
-  return list.filter((f) => f.score > list[0]!.score * 0.45).slice(0, max)
+  return found.sort((a, b) => b.score - a.score || a.lesson.level - b.lesson.level)
 }
 
-/** O que a IA recebe de cada lição. */
-export const toCoach = ({ lesson }: Pick<Found, 'lesson'>): CoachLesson => ({
-  id: lesson.id, title: lesson.title, level: lesson.level,
-  text: lesson.cards.map((c) => `${c.title}. ${c.text}`).join(' ').slice(0, 900),
-})
-
 const DOORS: [RegExp, ScreenId][] = [
+  [/\b(mont|cri|faz|sug)\w* (um |uma |meu )?(treino|rotina|serie|aula)/, 'montar'],
   [/bend|dobr|meio tom/, 'laboratorio/bend'], [/vibrat|tremol|ondul/, 'laboratorio/vibrato'], [/articul|lingua|separar|staccat|ataque|\bta ta\b|\btu tu\b/, 'laboratorio/articulacao'],
   [/improvis|inventar|\bsolos?\b|blues|banda|\bjam\b/, 'improvisar'], [/partitura|pauta|primeira vista|\bler\b|leitura|clave/, 'leitura'], [/desafin|afina|longa|firme/, 'afinador'],
   [/metronom|ritmo|andamento|veloc|rapid|aceler|\btempo/, 'metronomo'], [/escala|acorde|digita|quais notas|onde fica|tecla|sustenid|bemol/, 'notas'],

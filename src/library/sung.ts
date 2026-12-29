@@ -16,5 +16,12 @@ export const doubtOf = (w: Written): Doubt => w.doubt ?? 'short'
 /** A melodia escutada vira um rascunho igual ao de qualquer outro caminho. */
 export function draftFrom({ notes, beats: { spots, bpm, beatsPerBar } }: Written, origin: string, about: About): Draft {
   const written: SongNote[] = notes.map((n, i) => ({ midi: n.midi, ...spots[i]! }))
-  return { ...blankDraft(origin, itemsOf(written), bpm, about), beatsPerBar }
+  let next = 0
+  // As pausas entram no meio; as notas continuam na ordem em que foram escutadas.
+  const items = itemsOf(written).map((item) => {
+    if (item.midi === null) return item
+    const { sure, other, why, from, to } = notes[next++]!
+    return { ...item, sure, other, why, heard: [from, to] as [number, number] }
+  })
+  return { ...blankDraft(origin, items, bpm, about), beatsPerBar }
 }

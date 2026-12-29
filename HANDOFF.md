@@ -2,7 +2,7 @@
 
 Atualizado em 29/12/2026. Serve para retomar o projeto em outra sessão, com outra pessoa ou outra IA, sem perder o que já foi decidido.
 
-**Onde está:** as etapas 0 a 15 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
+**Onde está:** as etapas 0 a 16 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
 
 **Leia nesta ordem:** este arquivo, [DESIGN.md](DESIGN.md) (como tem de parecer), [SPEC.md](SPEC.md) (o que foi decidido e por quê) e [README.md](README.md) (como rodar, publicar e configurar).
 
@@ -14,8 +14,8 @@ Atualizado em 29/12/2026. Serve para retomar o projeto em outra sessão, com out
 | Testar flauta e escaleta, e contar as teclas da escaleta (32 ou 37) | Aprovar a etapa 3 |
 | Testar no celular: 3D, atraso do som, lembrete, foto de partitura | Saber se o app funciona fora do computador |
 | Convidar o amigo: usuário de teste no Google e link de convite em Ajustes. O login já funciona | Provar Amigos e mensagens com duas contas reais |
-| Chave da Anthropic, se quiser. Dá para usar antes de publicar, com `npm run configurar -- ia-local` | Coach com IA |
-| Revisão jurídica, contato em `src/screens/Legal.tsx`, marca e licença do código | Convidar outras pessoas |
+| Abrir de vez: `npm run configurar -- abrir`, com o nome que vai aparecer, e a tela do Google em "Em produção". O passo a passo está no README, seção 5 | Qualquer adulto criar conta |
+| Consultar a marca "Fôlego" no INPI e escolher a licença do código. Se o app crescer, um advogado ler os textos | Crescer sem surpresa |
 
 ## 2. Fraquezas conhecidas
 
@@ -23,19 +23,19 @@ Atualizado em 29/12/2026. Serve para retomar o projeto em outra sessão, com out
 |---|---|
 | Tudo foi conferido com som sintético. A agulha do afinador e a subida de andamento são as que mais dependem do microfone de verdade | `src/screens/Tuner.tsx`, `src/practice/Climb.tsx` |
 | O 3D não foi medido em celular. Ele tem três níveis de qualidade e desce sozinho, mas só há contagem de triângulos e texturas | `src/three/`, `tests/quality3d.test.ts` |
-| Na escaleta, a mão ainda cobre a frente da tecla branca. Quem identifica é a parte de trás acesa, com o nome | `src/three/PlayerHand.tsx`, `src/three/pose.ts` |
+| Na escaleta, a mão fica translúcida só onde cobre a tecla que soa, que aparece inteira e com o nome. As vizinhas continuam atrás dos dedos, como em uma mão de verdade | `src/three/veil.ts`, `src/three/PlayerHand.tsx` |
 | Na flauta, de cima não se vê qual dos dois furinhos ficou livre no meio furo. O anel tracejado e a legenda dizem | `src/three/`, `src/components/InstrumentView.tsx` |
 | O atraso entre tocar e o app perceber (33 a 100 ms com som sintético) é descontado por um valor médio. Microfone de verdade pode pedir outro | `LATENCY` em `src/practice/rhythm.ts`, `tests/bench/entrada.ts` |
 | O laboratório nunca ouviu um bend de verdade: só som sintético. O alvo é o Lá em 440, e gaita com outra afinação aparece alguns centésimos fora | `src/lab/`, `tests/lab.test.ts` |
 | Na flauta, onda só de volume não conta como vibrato, porque duas notas longas reais eram confundidas com ele. Um vibrato muito raso pode passar em branco | `src/lab/vibrato.ts` |
 | Ninguém ouviu ainda as levadas de baião, samba, reggae, blues lento e balada. O volume foi medido e está na faixa das outras | `src/audio/band.ts`, `scripts/som/medir.mjs` |
 | Improvisar sem fone: o app desconta a banda do que o microfone ouve. Medido só em simulação. Os dois primeiros segundos servem para aprender o volume da sala, e uma nota longa igual à que a banda repete ainda pode sumir, sobretudo com a banda alta | `src/audio/leak.ts`, `tests/leak.test.ts` |
-| "Pergunta e resposta" parou uma vez na contagem, em teste, sem causa achada. Agora, se o relógio do som para com a tela aberta, o app o religa sozinho | `keepAlive` em `src/audio/context.ts` |
-| O coach com IA nunca falou com a Anthropic de verdade: só com respostas simuladas. Sem IA, a busca nas lições é por palavras e pode errar o assunto | `worker/coach.ts`, `src/coach/library.ts` |
+| A causa da contagem que parou uma vez continua desconhecida. Agora a tela vigia a contagem: recomeça sozinha uma vez e, se repetir, mostra um aviso com "Tentar de novo". Vale para Improvisar, Pergunta e resposta, ritmo e lições com base | `src/jam/watch.ts`, `keepAlive` em `src/audio/context.ts` |
+| A IA do coach roda no navegador e só escolhe a lição: a resposta é sempre o texto dela. Em 102 perguntas novas, a lição certa veio em primeiro em 69 e entre as três primeiras em 84. De 48 sem resposta no app, 12 receberam uma lição mesmo assim. As perguntas foram escritas por IA, e o tempo não foi medido em celular | `src/coach/`, `scripts/coach/`, `public/coach/` |
 | Na leitura no tempo, as semicolcheias do nível 5 são o ponto mais arriscado com som real | `src/reading/` |
 | Cortes, batidas e deslizes na flauta doce vêm de fontes de tin whistle | `src/content/temas/flauta.ts` |
-| Transcrição do canto: 65% a 70% de acordo com músicos treinados em 40 vozes reais. Os próprios músicos concordam entre si em 71% | `src/audio/melody.ts`, `tests/bench/vozes.ts` |
-| Vídeos conferidos por título e canal, não assistidos | A página da música deixa trocar o vídeo |
+| Transcrição do canto: cerca de 66% de acordo com músicos treinados em gravações que não foram usadas no ajuste. Os próprios músicos concordam entre si em 71%. O editor marca as notas duvidosas, mas só pega um terço dos erros | `src/audio/melody.ts`, `tests/bench/vozes.ts` |
+| Vídeos: os 5.960 links foram conferidos de novo em 29/12/2026 (no ar, mesmo título e canal), mas ninguém assistiu a todos | "Trocar vídeo" na página da música; `scripts/videos/` |
 | Muitas músicas brasileiras novas são curtas, e alguns andamentos são estimados. Há dúvida de ritmo em "Poesia e Amor" (compasso 27) e "O Pica-Pau" | `scripts/acervo/brasileiras.abc` |
 | Nazareth, Callado e Carlos Gomes têm poucas músicas; Anacleto de Medeiros, Patápio Silva e Marcelo Tupinambá, nenhuma | `scripts/acervo/brasileiras.abc` |
 | O iPhone só foi testado no motor do Safari, no GitHub, sem microfone | `tests/e2e/safari.spec.ts` |
@@ -43,7 +43,7 @@ Atualizado em 29/12/2026. Serve para retomar o projeto em outra sessão, com out
 
 ## 3. Próximos passos
 
-As etapas 9 a 14 foram construídas e estão descritas na [SPEC.md](SPEC.md). O próximo passo não é mais função: é uso.
+As etapas 9 a 16 foram construídas e estão descritas na [SPEC.md](SPEC.md). O próximo passo não é mais função: é uso.
 
 1. **Uma semana com a gaita.** Anote onde o app disse que você errou e você discorda. Esse é o material mais valioso para o próximo ajuste.
 2. **Publicar e abrir no celular.** Mede de uma vez o 3D, o atraso do som, o lembrete e o iPhone.
