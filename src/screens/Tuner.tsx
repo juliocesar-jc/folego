@@ -5,6 +5,7 @@ import { fadeOut, room } from '../audio/room.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
 import { INSTRUMENTS, playOf, range, usesFlats, type Instrument } from '../music/instrument.ts'
+import { reedNote } from '../audio/synth.ts'
 import { midiToFreq, noteName } from '../music/notes.ts'
 import { MicGate } from '../practice/mic.tsx'
 import { advice, centreOf, centsFrom, hold, IN_TUNE, lengthOf, Needle, pitchOf, refine, SPAN, verdictOf, wobble, type LongNote } from '../practice/tuning.ts'
@@ -31,22 +32,11 @@ function readSaved(): Saved {
   return { a4: 440, best: {} }
 }
 
-/** O som de um diapasão: quase puro, com um fio de harmônicos para sair no alto-falante do celular. */
-function fork(context: AudioContext, hz: number): GainNode {
+/** A nota de referência, no som do próprio instrumento e na afinação escolhida. */
+function example(context: AudioContext, midi: number, a4: number): GainNode {
   const all = context.createGain()
   all.connect(room(context))
-  const now = context.currentTime + 0.03
-  for (const [times, level, long] of [[1, 0.26, FORK_SECONDS], [2, 0.075, 2], [3, 0.035, 1.2]] as const) {
-    const osc = context.createOscillator()
-    osc.frequency.value = hz * times
-    const amp = context.createGain()
-    amp.gain.setValueAtTime(0, now)
-    amp.gain.linearRampToValueAtTime(level, now + 0.012)
-    amp.gain.setTargetAtTime(0, now + 0.05, long / 3.4)
-    osc.connect(amp).connect(all)
-    osc.start(now)
-    osc.stop(now + FORK_SECONDS + 0.4)
-  }
+  reedNote(context, midi + 12 * Math.log2(a4 / 440), { when: context.currentTime + 0.03, seconds: FORK_SECONDS - 0.3, gain: 0.26, to: all })
   return all
 }
 
@@ -173,7 +163,7 @@ function Dial({ mic, inst, a4, phones, onA4 }: { mic: Microphone; inst: Instrume
     silence()
     // Sem fone, o alto-falante entraria no microfone e a agulha mostraria o app, não a pessoa.
     if (!phones) mic.mute(FORK_SECONDS * 1000 + 350)
-    const node = fork(mic.context, (midiToFreq(midi) * a4) / 440)
+    const node = example(mic.context, midi, a4)
     tone.current = { node, timer: setTimeout(silence, FORK_SECONDS * 1000) }
     setSounding(true)
   }

@@ -15,7 +15,7 @@ interface Props {
 /** Teclado de notas do editor, com a cara do instrumento em uso. */
 export function NotePad({ inst, onPick }: Props) {
   const [bend, setBend] = useState(0)
-  if (inst.id === 'escaleta') return <KeyboardView keys={inst.keys} lit={[]} label="Teclado para escolher a nota." onPick={(midi) => onPick({ midi })} />
+  if (inst.id === 'escaleta') return <div className="keys-pad"><KeyboardView keys={inst.keys} lit={[]} label="Teclado para escolher a nota." onPick={(midi) => onPick({ midi })} /></div>
   if (inst.id === 'flauta') {
     const notes = Array.from({ length: FLUTE_HIGH - FLUTE_LOW + 1 }, (_, i) => playOf(inst, FLUTE_LOW + i)).filter((p) => p !== null)
     return (
@@ -23,7 +23,7 @@ export function NotePad({ inst, onPick }: Props) {
         {(['Graves', 'Agudas', 'Topo'] as const).map((name, i) => (
           <div key={name}>
             <span>{name}</span>
-            {notes.slice(i * 12, i * 12 + 12).map((p) => <button key={p.midi} onClick={() => onPick({ midi: p.midi })}>{p.label}</button>)}
+            <div>{notes.slice(i * 12, i * 12 + 12).map((p) => <button key={p.midi} onClick={() => onPick({ midi: p.midi })}>{p.label}</button>)}</div>
           </div>
         ))}
       </div>
@@ -47,7 +47,7 @@ export function NotePad({ inst, onPick }: Props) {
   return (
     <div className="harp-pad">
       <div className="grid ten" role="group" aria-label="Furos da gaita">{row('blow')}{row('draw')}</div>
-      <div className="chips" role="group" aria-label="Bend da próxima nota">
+      <div className="chips wrap" role="group" aria-label="Bend da próxima nota">
         {['Sem bend', 'Meio tom', 'Um tom', 'Um tom e meio'].map((name, i) => <button key={name} className="chip-button" aria-pressed={bend === i} onClick={() => setBend(i)}>{name}</button>)}
       </div>
     </div>

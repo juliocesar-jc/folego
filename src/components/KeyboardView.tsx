@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react'
 import { KEYS_LOW, type Play } from '../music/instrument.ts'
 import { noteName } from '../music/notes.ts'
 
@@ -28,7 +29,11 @@ export function KeyboardView({ keys, lit, targets = [], label, onPick }: Props) 
     const finger = (wanted ?? on)?.finger
     const { name } = noteName(midi)
     return (
-      <g key={midi} className={`pkey ${black ? 'black' : 'white'} ${on ? 'on' : ''} ${wanted ? 'wanted' : ''}`} onPointerDown={onPick && (() => onPick(midi))}>
+      <g key={midi} className={`pkey ${black ? 'black' : 'white'} ${on ? 'on' : ''} ${wanted ? 'wanted' : ''}`} {...(onPick ? {
+        // Clique, e não toque: arrastar o teclado para o lado não pode escrever notas.
+        role: 'button', tabIndex: 0, 'aria-label': `${name} ${Math.floor(midi / 12) - 1}`, onClick: () => onPick(midi),
+        onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(midi) } },
+      } : {})}>
         <rect x={left} y="46" width={width} height={height} rx={black ? 5 : 8} />
         {!black && (midi % 12 === 0 || wanted || on) && <text className="key-name" x={left + width / 2} y="222" textAnchor="middle">{name}</text>}
         {finger && (
@@ -41,7 +46,7 @@ export function KeyboardView({ keys, lit, targets = [], label, onPick }: Props) 
     )
   }
   return (
-    <svg className="keyboard" viewBox="0 0 1000 256" role="img" aria-label={targets.length ? `${label} Tecla ${targets.map((p) => p.label).join(', ')}.` : label}>
+    <svg className="keyboard" viewBox="0 0 1000 256" role={onPick ? 'group' : 'img'} aria-label={targets.length ? `${label} Tecla ${targets.map((p) => p.label).join(', ')}.` : label}>
       <defs>
         <linearGradient id="case" x2="0" y2="1"><stop offset="0" stopColor="#f05a3c" /><stop offset=".16" stopColor="#d23c20" /><stop offset="1" stopColor="#9c2410" /></linearGradient>
         <linearGradient id="ivory" x2="0" y2="1"><stop offset="0" stopColor="#d9d4c6" /><stop offset=".1" stopColor="#f8f5ec" /><stop offset=".93" stopColor="#fffefa" /><stop offset="1" stopColor="#cfc9b8" /></linearGradient>

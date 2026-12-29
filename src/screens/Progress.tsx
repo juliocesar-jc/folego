@@ -114,7 +114,7 @@ export function Progress() {
             )
           })}
         </ol>
-        <p className="hint"><span className="nowrap"><i className="swatch done" /> 5 minutos ou mais</span> <span className="nowrap"><i className="swatch some" /> menos de 5 minutos</span></p>
+        <p className="hint swatches"><span className="nowrap"><i className="swatch done" /> 5 minutos ou mais</span> <span className="nowrap"><i className="swatch some" /> menos de 5 minutos</span></p>
       </section>
 
       <section className="panel precision-card">

@@ -206,6 +206,7 @@ export function Metronome() {
                 onClick={() => setSetup({ ...setup, accents: accents.map((b, k) => (k === i ? NEXT[b] : b)) })}><i /></button></li>
             ))}
           </ol>
+          <p className="metro-hint">Toque em uma batida para deixar forte, normal ou muda.</p>
           <div className="metro-go">
             <button className="primary" onClick={toggle}><Icon name={running ? 'pause' : 'play'} fill />{running ? 'Parar' : 'Começar'}</button>
             <Tip text="Bata no ritmo da música"><button className="quiet big" onPointerDown={(e) => { if (e.button === 0) tap() }} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tap() } }}>

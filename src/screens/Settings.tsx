@@ -89,6 +89,7 @@ export function SettingsScreen() {
   const { info, ai } = useAccount()
   const signedIn = Boolean(info?.ready && info.person)
   const active = settings.pauses.filter((p) => p.to >= today)
+  const clash = active.some((p) => p.from <= to && from <= p.to)
 
   const toggle = async (on: boolean) => {
     setBusy(true)
@@ -147,10 +148,10 @@ export function SettingsScreen() {
           ))}
         </div>
         <div className="case-fit">
-          {inst === 'gaita' && <><HarpPicker value={settings.harp} onPick={(harp) => set({ harp })} labelledBy="harp" /><p className="hint">A tablatura é a mesma em todas. O que muda é a altura das notas.</p></>}
+          {inst === 'gaita' && <><h3 id="tom">Tom da gaita</h3><HarpPicker value={settings.harp} onPick={(harp) => set({ harp })} labelledBy="tom" /><p className="hint">A tablatura é a mesma em todas. O que muda é a altura das notas.</p></>}
           {inst === 'flauta' && <><Pick label="Digitação da flauta" value={settings.flute} of={[['german', 'Germânica, como a YRS-23'], ['baroque', 'Barroca, como a YRS-24B']]} onPick={(flute) => set({ flute })} /><p className="hint">Na germânica, o furo 5 é menor que o 4. Na barroca, é o contrário.</p></>}
           {inst === 'escaleta' && <Pick label="Teclas da escaleta" value={settings.keys} of={[[32, '32 teclas'], [37, '37 teclas']]} onPick={(keys) => set({ keys })} />}
-          <button className="quiet" onClick={() => go('microfone')}><Icon name="mic" />Tocar livre e testar o ouvido</button>
+          <button className="quiet" onClick={() => go(inst === 'gaita' ? 'microfone' : 'notas')}><Icon name="mic" />{inst === 'gaita' ? 'Tocar livre e testar o ouvido' : 'Achar notas pelo som'}</button>
         </div>
       </section>
 
@@ -193,8 +194,9 @@ export function SettingsScreen() {
           <div className="dates">
             <label className="field"><span>De</span><Day value={from} first={today} onPick={(d) => { setFrom(d); if (to < d) setTo(addDays(d, 7)) }} /></label>
             <label className="field"><span>Até</span><Day value={to} first={from} onPick={setTo} /></label>
-            <button className="quiet" disabled={to < from} onClick={() => set({ pauses: [...settings.pauses, { from, to }] })}>Marcar pausa</button>
+            <button className="quiet" disabled={to < from || clash} onClick={() => set({ pauses: [...settings.pauses, { from, to }] })}>Marcar pausa</button>
           </div>
+          {clash && <p className="hint">Já existe uma pausa marcada nesses dias.</p>}
         </Panel>
 
         <Panel of="lote" title="Músicas sem internet" now="Cada música que você abre já fica guardada">

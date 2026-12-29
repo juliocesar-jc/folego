@@ -9,7 +9,7 @@
 .pendulum img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 .pendulum-arm { position: absolute; inset: 0; transform-origin: 44.09% 72.63%; will-change: rotate; filter: drop-shadow(0.4vh 0.5vh 0.35vh #0009); }
 .pendulum-weight { transition: translate 260ms cubic-bezier(0.2, 0.8, 0.3, 1); }
-.metro-face { display: grid; gap: clamp(0.6rem, 2vh, 1.3rem); width: min(100%, 34rem); }
+.metro-face { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(0.6rem, 2vh, 1.3rem); width: min(100%, 34rem); }
 .metro-bpm { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .metro-bpm p { display: grid; justify-items: center; min-width: 12rem; }
 .metro-bpm strong { font: 600 expanded clamp(4.2rem, 19vh, 9.5rem)/0.92 var(--display); letter-spacing: -0.05em; }
@@ -37,7 +37,7 @@
 .metro-beats .now i::after { opacity: calc(0.34 + var(--glow) * 0.66); }
 .metro-beats .now .mute i::after { opacity: 0.4; }
 @media (hover: hover) { .metro-beats button:hover i { background: var(--wash); } }
-.metro-go { display: flex; gap: 0.7rem; }
+.metro-go { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .metro-go .primary { flex: 1; min-height: 58px; font-size: 1.2rem; }
 .metro-go .tip { flex: none; display: grid; }
 .metro-go .quiet { min-height: 58px; padding-inline: 1.1rem; justify-content: center; white-space: nowrap; touch-action: manipulation; }
@@ -143,7 +143,7 @@
 }
 
 /* Nota longa */
-.long-room { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(0.5rem, 2vh, 1.2rem); }
+.long-room { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(0.5rem, 2vh, 1.2rem); }
 .long-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1rem; min-height: clamp(4rem, 19vh, 9rem); }
 .long-note { font: 600 expanded clamp(2rem, 11vh, 5rem)/1 var(--display); letter-spacing: -0.03em; color: var(--ink-2); }
 .long-note[data-live='true'] { color: var(--ink); }
@@ -168,7 +168,14 @@
   .tool-door { display: grid; align-content: start; justify-items: start; padding: 0.4rem 0.9rem 1rem; }
   .tool-door .prop { justify-self: center; width: 118px; }
 }
-@media (max-width: 420px) { .metro-go .quiet { padding-inline: 0.8rem; font-size: 1rem; } }
+@media (max-width: 420px) {
+  .metro-go .quiet { padding-inline: 0.8rem; font-size: 1rem; }
+  .metro-set > div { flex-wrap: wrap; }
+  .metro-set .segmented, .metro-set > div:first-child .segmented { flex: 1; }
+  .metro-set .segmented button, .metro-set > div:first-child button { flex: 1; min-width: 0; }
+}
+.metro-hint { text-align: center; font-size: 0.94rem; color: var(--ink-2); }
+@media (max-height: 480px) { .metro-hint { display: none; } }
 /* Celulares baixos e estreitos, deitados: o pêndulo cede espaço aos botões. */
 @media (orientation: landscape) and (max-width: 700px) {
   .metro { padding-left: 1.6rem; gap: 0.8rem; }

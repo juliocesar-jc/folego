@@ -165,7 +165,7 @@ button.drum-skin:focus-visible { outline: 4px solid var(--focus); outline-offset
   .jam-side, .choose-side, .ending-side { width: 100%; height: 100%; }
   .choose-side, .ending-side { align-content: start; height: auto; max-height: none; overflow: visible; }
   /* Escolher e ver o resumo rolam como página. Tocando, tudo cabe sem rolar. */
-  :is(.choosing, .ending) { height: auto; min-height: 100dvh; overflow: visible; }
+  .play:is(.choosing, .ending) { height: auto; min-height: 100dvh; overflow: clip; }
   :is(.choosing, .ending) .jam-stage { flex: none; grid-template-rows: auto auto; }
   .choosing .drum { width: min(100%, 38vh); }
   .ending .drum { width: min(84%, 32vh); }
@@ -200,7 +200,9 @@ button.drum-skin:focus-visible { outline: 4px solid var(--focus); outline-offset
 }
 @media (orientation: portrait) and (max-width: 520px) {
   .chip-more { display: none; }
-  .jam-room .bar .quiet { padding-inline: 0.85rem; font-size: 0.96rem; }
+  .jam-room .bar .quiet { padding-inline: 0.8rem; font-size: 0.96rem; }
+  .jam-room.free .bar { flex-wrap: nowrap; gap: 0.35rem; }
+  .jam-room.free .bar .quiet { padding-inline: 0.65rem; white-space: nowrap; }
   .choosing .bar > .segmented { flex: 1 0 100%; order: 5; }
   .choosing .bar > .segmented button { flex: 1; padding-inline: 0.4rem; white-space: nowrap; }
   .free-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
@@ -210,3 +212,5 @@ button.drum-skin:focus-visible { outline: 4px solid var(--focus); outline-offset
   .talk h2 { font-size: 0.9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .say-note, .reed { transition: none; } .band-panel, .drum[data-tone='mine'] .drum-word strong { animation: none; } .drum { transition: none !important; } }
+
+@media (orientation: portrait) and (max-height: 700px) { .free .drum { width: min(100%, 32vh); } }

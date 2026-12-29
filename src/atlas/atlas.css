@@ -6,8 +6,10 @@
 .play.atlas .bar .find[aria-pressed='true'] { background: var(--ink); color: var(--deep); opacity: 1; }
 .atlas-card { grid-area: card; position: relative; z-index: 1; display: grid; align-content: center; justify-items: start; gap: clamp(0.5rem, 1.8vh, 1.1rem); min-width: 0; }
 .atlas-object { grid-area: object; min-width: 0; }
-.atlas-staff { grid-area: staff; align-self: center; display: grid; pointer-events: none; }
+.atlas-staff { grid-area: staff; position: relative; z-index: 2; align-self: center; display: grid; pointer-events: none; }
 .atlas-plate { grid-area: plate; position: relative; z-index: 1; min-width: 0; }
+/* O braço da mão de baixo some atrás da prancha, sem passar por trás dos desenhos. */
+.atlas-plate.flauta { background: color-mix(in oklab, var(--deep) 94%, var(--wash)); }
 .atlas .big { min-height: 52px; font: 600 1.05rem/1.2 var(--display); }
 .atlas-do { display: flex; align-items: center; gap: 0.6rem; }
 .atlas-do .round { width: 52px; height: 52px; font-size: 1.15rem; }
@@ -41,7 +43,7 @@
 .head .slip { fill: none; stroke: var(--accent); stroke-width: 1.8; }
 
 /* Escolher escala ou acorde: o título é o próprio controle */
-.scale-card { display: grid; justify-items: start; gap: 0.7rem; width: 100%; }
+.scale-card { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 0.7rem; width: 100%; }
 .scale-ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; max-width: 100%; }
 .atlas-card .scale-ask select { width: auto; max-width: 100%; min-height: 0; padding: 0.06em 1.15em 0.1em 0; border-radius: 6px; box-shadow: none; background-color: transparent; background-position: right 0.1em center; background-size: 0.62em; font: 600 expanded clamp(1.9rem, 6.6vh, 3.5rem)/1.12 var(--display); letter-spacing: -0.035em; field-sizing: content; }
 .scale-ask select + select { font-size: clamp(1.4rem, 4.4vh, 2.3rem); }

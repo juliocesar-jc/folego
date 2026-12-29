@@ -138,3 +138,5 @@
 /* Dentro de uma lição */
 .lab-check { flex: 1; min-height: 19rem; display: flex; flex-direction: column; gap: 0.8rem; }
 @media (prefers-reduced-motion: reduce) { .lab-both > div::after { transition: none; } }
+
+@media (max-width: 620px) { .harp-map li { --cell: 50px; } .harp-map ol { gap: 0 2px; } }

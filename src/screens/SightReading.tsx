@@ -145,14 +145,14 @@ function Room({ mic }: { mic: Microphone }) {
       {read && read.moved > 0 && <Party pieces={40} />}
       <Wall phrase={phrase} inst={inst} look={look} at={at} marks={read?.marks} />
       <footer className="read-foot">
-        {phase === 'look' && <Choices key={turn.n} mic={mic} inst={inst} options={[{ label: 'Tocar', act: start }, { label: 'Outra frase', act: () => another() }]} />}
+        {phase === 'look' && !sheet && <Choices key={turn.n} mic={mic} inst={inst} options={[{ label: 'Tocar', act: start }, { label: 'Outra frase', act: () => another() }]} />}
         {phase === 'play' && (saved.pace === 'livre'
           ? <Untimed key={turn.n} mic={mic} inst={inst} phrase={phrase} onAt={setAt} onDone={finish} />
           : <InTime key={turn.n} mic={mic} inst={inst} phrase={phrase} onAt={setAt} onDone={finish} lag={settings.lag} onLag={(lag) => set({ lag })} />)}
         {phase === 'end' && read && (
           <>
             <Verdicts read={read} timed={saved.pace === 'tempo'} level={standing.level} daily={turn.daily} />
-            <Choices key={turn.n} mic={mic} inst={inst} options={endings({ next: () => another(), again: start, listen, playing })} />
+            {!sheet && <Choices key={turn.n} mic={mic} inst={inst} options={endings({ next: () => another(), again: start, listen, playing })} />}
           </>
         )}
       </footer>
@@ -171,10 +171,13 @@ function Wall({ phrase, inst, look, at, marks }: { phrase: Phrase; inst: Instrum
   const wall = useRef<HTMLElement>(null)
   const shape = useShape(wall)
   const label = useMemo(() => readAloud(phrase), [phrase])
-  const abc = useMemo(() => wallAbc(phrase, inst.id, look === 'ambos'), [phrase, inst.id, look])
   // A pauta é desenhada na proporção da parede, sem espremer as notas: assim ela enche a tela em pé, deitada ou no computador.
-  const crowd = Math.max(...[0, 1].map((l) => phrase.notes.filter((n) => Math.floor(n.start / (2 * phrase.beatsPerBar)) === l).length))
-  const width = Math.round(Math.min(620, Math.max(80 + crowd * (look === 'ambos' ? 26 : 19), shape * (look === 'ambos' ? 170 : 132))))
+  // Em pé, uma frase cheia de notas ganha um compasso por linha: a altura sobra, a largura não.
+  const crowdOf = (bars: number) => Math.max(...Array.from({ length: 4 / bars }, (_, l) => phrase.notes.filter((n) => Math.floor(n.start / (bars * phrase.beatsPerBar)) === l).length))
+  const perLine = shape < 1.4 && crowdOf(2) > (look === 'ambos' ? 7 : 11) ? 1 : 2
+  const crowd = crowdOf(perLine)
+  const abc = useMemo(() => wallAbc(phrase, inst.id, look === 'ambos', perLine), [phrase, inst.id, look, perLine])
+  const width = Math.round(Math.min(620, Math.max(80 + crowd * (look === 'ambos' ? 34 : 19), shape * (look === 'ambos' ? 170 : 132))))
   return (
     <section className="read-wall" ref={wall}>
       {look === 'tab' ? <TabWall perLine={shape < 2.6 ? 1 : 2} phrase={phrase} label={label} at={at} marks={marks} /> : <Notation abc={abc} label={label} at={at} width={width} {...(marks ? { marks } : {})} />}

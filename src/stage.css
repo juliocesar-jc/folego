@@ -301,7 +301,7 @@
 .editor-notes { display: flex; flex-wrap: wrap; gap: 0.35rem; max-height: 42vh; min-height: 82px; overflow-y: auto; padding: 0.9rem; border-radius: var(--r); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
 .editor-notes .hint { align-self: center; }
 .bar-end { padding-right: 0.4rem; border-right: 2px solid var(--fill-2); }
-.edit-note { display: grid; justify-items: center; align-content: center; gap: 0.15rem; min-width: 48px; min-height: 54px; padding: 0.2rem 0.5rem; border-radius: var(--r); color: #fff; background: var(--note); }
+.edit-note { display: grid; justify-items: center; align-content: center; gap: 0.15rem; min-width: 48px; min-height: 54px; padding: 0.2rem 0.5rem; border-radius: var(--r); color: #17090d; background: var(--note); }
 .edit-note.blow { background: var(--blow); }
 .edit-note.draw { background: var(--draw); }
 .edit-note.rest { background: var(--bad); }
@@ -313,10 +313,22 @@
 .grid.ten button { height: 50px; padding: 0; border-radius: var(--r); font-size: 1.15rem; }
 .grid.ten button:disabled { opacity: 0.25; cursor: default; }
 .flute-pad { display: grid; gap: 0.5rem; }
-.flute-pad > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
-.flute-pad > div > span { width: 4.4rem; font-weight: 600; }
-.flute-pad button { min-width: 58px; min-height: 48px; border-radius: var(--r); background: var(--note); color: #fff; font: 600 expanded 0.836rem var(--display); }
+.flute-pad > div { display: grid; gap: 0.35rem; }
+.flute-pad > div > span { font-weight: 600; }
+.flute-pad > div > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.35rem; }
+@media (min-width: 700px) { .flute-pad > div > div { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.flute-pad button { min-height: 48px; border-radius: var(--r); background: var(--note); color: #17090d; font: 600 expanded 0.836rem var(--display); }
 .editor .pkey { cursor: pointer; }
+.editor .pkey:focus { outline: none; }
+.editor .pkey:focus-visible rect { stroke: var(--accent); stroke-width: 6; }
+.editor .pkey:active rect { fill: var(--accent); }
+/* No celular o teclado rola de lado: cada tecla branca fica do tamanho de um dedo. */
+.keys-pad { overflow-x: auto; overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+.keys-pad .keyboard { display: block; width: 100%; height: auto; }
+@media (max-width: 860px) { .keys-pad .keyboard { width: 860px; max-width: none; } }
+.editor .lengths { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 34rem); }
+.editor .lengths button { min-width: 0; padding: 0; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 .tapper, .transcribe { display: grid; gap: 1rem; }
 .tapper .pad { min-height: 34vh; cursor: pointer; }
 .tap-notes { display: flex; gap: 0.4rem; overflow: hidden; }
@@ -576,3 +588,4 @@
 .score .stars .on:nth-child(3) { animation-delay: 730ms; }
 @keyframes star-in { from { scale: 0.2; rotate: -40deg; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .score .stars .on { animation: none; } }
+@media (max-width: 480px) { .editor .grid.ten button { font-size: 1rem; letter-spacing: -0.04em; } }

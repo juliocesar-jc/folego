@@ -50,7 +50,8 @@ function refocus(kind: 'tab' | 'open' | 'back') {
 function change() {
   const next = read()
   const kind = isTab(next) && isTab(route()) ? 'tab' : going ?? 'back'
-  const restore = kind !== 'open'
+  // Entre as abas, cada uma volta onde estava. Dentro da mesma, um toque abre do topo; só o voltar recupera a altura.
+  const restore = kind === 'tab' ? going !== 'open' || next[0] !== route()[0] : kind !== 'open'
   const home = going === 'open' ? null : lifted
   // Voltar pelo aparelho também desconta: senão o botão da tela sairia do app.
   if (!going) count(-1)
@@ -100,6 +101,39 @@ const subscribe = (l: () => void) => {
 }
 export const useRoute = (): string[] => useSyncExternalStore(subscribe, route)
 
+/** Janelas abertas sobre a tela. O voltar do aparelho fecha a janela, e não a tela embaixo dela. */
+const sheets: (() => void)[] = []
+let leaving = false
+const lifts = () => !!(history.state as { sheet?: boolean } | null)?.sheet
+
+/** Avisa que uma janela abriu. Devolve o que chamar quando ela fechar. */
+export function overlay(close: () => void): () => void {
+  if (!lifts()) history.pushState({ ...(history.state as object | null), sheet: true }, '')
+  sheets.push(close)
+  return () => {
+    const at = sheets.indexOf(close)
+    if (at >= 0) sheets.splice(at, 1)
+    // Espera um instante: outra janela pode abrir no lugar desta.
+    setTimeout(() => { if (!sheets.length && lifts() && !leaving) history.back() })
+  }
+}
+if (typeof window !== 'undefined') {
+  addEventListener('popstate', () => {
+    leaving = false
+    if (lifts()) {
+      // Um degrau de janela que já fechou: passa direto por ele.
+      if (!sheets.length) history.back()
+    } else sheets.at(-1)?.()
+  })
+}
+/** Sai do degrau da janela antes de trocar de tela. */
+const landed = (then: () => void) => {
+  if (!lifts()) return then()
+  leaving = true
+  addEventListener('popstate', then, { once: true })
+  history.back()
+}
+
 /** `from` é o que foi tocado: se tiver uma capa, ela acompanha a troca de tela. */
 export function go(path: string, from?: Element | null) {
   const next = `#/${path}`
@@ -109,19 +143,22 @@ export function go(path: string, from?: Element | null) {
   if (!isTab(path.split('/'))) openers.push(from ?? document.activeElement)
   const cover = from?.closest('.record, .song, .feature')?.querySelector<HTMLElement>('.cover')
   lifted = cover ? { path, cover } : lifted
-  location.hash = `/${path}`
+  landed(() => { location.hash = `/${path}` })
 }
 
 /** Troca a tela atual por outra: voltar leva para antes das duas, e não para um passo que já terminou. */
 export function swap(path: string) {
-  going = 'open'
-  location.replace(`#/${path}`)
+  landed(() => {
+    going = 'open'
+    location.replace(`#/${path}`)
+  })
 }
 
 /** A tela de cima, para quem chegou por um link direto. */
 export function above([page = '', id = '', mode]: string[]): string {
   if (page === 'musica') return mode ? `musica/${id}` : 'musicas'
-  if (page === 'conhecida' || page === 'roteiro' || page === 'adicionar') return 'musicas'
+  if (page === 'conhecida' || page === 'roteiro') return 'musicas'
+  if (page === 'adicionar') return id === 'editor' && mode ? `musica/${mode}` : id ? 'adicionar' : 'musicas'
   if (page === 'licao' || page === 'tema') return 'trilha'
   if (page === 'conversa') return 'amigos'
   if (page === 'privacidade' || page === 'termos' || page === 'creditos') return 'ajustes'
@@ -135,6 +172,7 @@ export function back(steps: unknown = 1) {
   if (moves >= n) {
     count(-n)
     going = 'back'
-    history.go(-n)
+    leaving = lifts()
+    history.go(leaving ? -n - 1 : -n)
   } else location.replace(`#/${above(route())}`)
 }

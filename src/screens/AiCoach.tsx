@@ -30,11 +30,12 @@ type Entry =
   | { who: 'coach'; text: string; tune: Tune }
 
 const WISHES: Record<Wish, { name: string; hint: string; ideas: string[] }> = {
-  question: { name: 'Tirar dúvida', hint: 'O que está travando?', ideas: ['Por que minha nota sai abafada?', 'Como treinar ritmo sem barulho?'] },
+  question: { name: 'Tirar dúvida', hint: 'O que está travando?', ideas: [] },
   workout: { name: 'Montar treino', hint: 'Como você quer treinar?', ideas: ['Quero relaxar hoje', 'Só tenho 5 minutos', 'Quero caprichar no que mais erro'] },
   melody: { name: 'Criar melodia', hint: 'O que a melodia deve treinar?', ideas: ['Notas longas e calmas', 'Trocar de nota sem esbarrar na vizinha', 'Um ritmo mais animado'] },
 }
 const FIRST: Record<InstrumentId, string> = { gaita: 'Como faço o primeiro bend?', flauta: 'Por que a flauta apita?', escaleta: 'Como passar o polegar?' }
+const ALSO: Record<InstrumentId, string> = { gaita: 'Por que minha nota sai abafada?', flauta: 'Como chegar nas notas graves?', escaleta: 'Como tocar mais forte e mais fraco?' }
 const PROBLEM: Record<CoachProblem, string> = {
   limit: 'O limite de gasto deste mês acabou. Volto no dia 1º. O resto do app continua igual.',
   declined: 'Não posso ajudar com este pedido. Tente perguntar de outro jeito.',
@@ -151,7 +152,7 @@ export function AiCoach({ onStart, onEdit, talks, setTalks }: Props) {
   }
 
   const { hint, ideas } = WISHES[wish]
-  const shown = wish === 'question' ? [weak ? `Como melhorar em ${SKILLS[weak.id].name.toLowerCase()}?` : FIRST[inst.id], ...ideas] : ideas
+  const shown = wish === 'question' ? [weak ? `Como melhorar em ${SKILLS[weak.id].name.toLowerCase()}?` : FIRST[inst.id], ALSO[inst.id], 'Como treinar ritmo sem barulho?'] : ideas
   const said = talk.at(-1)
   const spoken = said?.who === 'coach' ? `${said.text} ${'quote' in said && said.quote ? `${said.quote.title}. ${said.quote.text}` : ''}` : ''
   const lastAsked = talk.findLastIndex((e) => e.who === 'me')

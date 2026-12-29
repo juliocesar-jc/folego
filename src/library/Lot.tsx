@@ -56,9 +56,9 @@ export function Lot({ sources, onBack, onSaved }: { sources: Source[]; onBack: (
     const all: Found[] = []
     const twin: Found[] = []
     for (const f of read.found) {
-      if (removed.has(f.song.id)) continue
       const same = f.print ? mine.has(f.print) ? 'Você já tem esta' : first.has(f.print) ? `Igual a ${first.get(f.print)}` : '' : ''
       if (f.print && !first.has(f.print)) first.set(f.print, f.song.title)
+      if (removed.has(f.song.id)) continue
       if (same) twins.set(f.song.id, same)
       if (same && !kept.has(f.song.id)) twin.push(f)
       else all.push(f)
@@ -106,6 +106,7 @@ export function Lot({ sources, onBack, onSaved }: { sources: Source[]; onBack: (
             <span className="unseen">Detalhes de {title}. </span>
             {shown !== 'twin' && <span>{[song.author !== NOBODY && song.author, fit.key, many(fit.notes, 'nota', 'notas')].filter(Boolean).join(', ')}</span>}
             {flag && <b>{flag}</b>}
+            <Icon name="forward" />
           </button>
         </div>
         {shown === 'twin' && <button className="quiet" onClick={() => setKept((k) => new Set(k).add(id))}>Incluir</button>}
@@ -127,7 +128,7 @@ export function Lot({ sources, onBack, onSaved }: { sources: Source[]; onBack: (
           </div>
         )}
       </header>
-      <p className="unseen" role="status">{read.over && `Li ${many(count.all + count.twin, 'música', 'músicas')}. ${many(count.failed, 'arquivo não abriu', 'arquivos não abriram')}.`}</p>
+      <p className="unseen" role="status">{read.over && read.found.length > 0 && `Li ${many(read.found.length, 'música', 'músicas')}.${count.failed ? ` ${many(count.failed, 'arquivo não abriu', 'arquivos não abriram')}.` : ''}`}</p>
       {read.full && <p className="problem">São músicas demais para uma vez só. Guarde estas e traga o resto depois.</p>}
       {saving === 'failed' && <p className="problem" role="alert">Não consegui guardar, e nada foi gravado. Pode faltar espaço no aparelho: tire algumas da lista e tente de novo.</p>}
       {empty && !count.failed && <p>Não achei MIDI, MusicXML, ABC nem tablatura no que você trouxe.</p>}

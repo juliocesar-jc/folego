@@ -1,3 +1,4 @@
+import { keepDraft, unfinished } from '../library/unfinished.ts'
 import { Back } from '../components/Back.tsx'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { Icon } from '../components/Icon.tsx'
@@ -43,7 +44,7 @@ type Step =
   | { at: 'rhythm'; pasted: Pasted }
   | { at: 'mic' }
   | { at: 'photo' }
-  | { at: 'edit'; draft: Draft }
+  | { at: 'edit'; draft: Draft; from?: Step }
 
 const EXAMPLE = '6 6 6 -5 5 5\n6 6 6 -5 5 5'
 
@@ -64,6 +65,24 @@ function useChooser(input: React.RefObject<HTMLInputElement | null>, wanted: boo
   }, [input, wanted])
 }
 
+const DONE = 'folego:trouxe'
+const VISIT = 'folego:trazer'
+/** A música entrou: a escolha de como trazer não tem mais o que fazer no caminho de volta. */
+const finished = () => sessionStorage.setItem(DONE, sessionStorage.getItem(VISIT) ?? '')
+function usePassed(choosing: boolean) {
+  useEffect(() => {
+    if (!choosing) return
+    const state = history.state as { visit?: string } | null
+    if (state?.visit && state.visit === sessionStorage.getItem(DONE)) {
+      sessionStorage.removeItem(DONE)
+      return back()
+    }
+    const visit = state?.visit ?? crypto.randomUUID()
+    history.replaceState({ ...state, visit }, '')
+    sessionStorage.setItem(VISIT, visit)
+  }, [choosing])
+}
+
 /** Uma música nova: voz, arquivo, texto, foto, microfone ou nota por nota. Quem veio da busca já traz nome e artista. */
 export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: string; how?: string; title?: string; author?: string }) {
   const about = useMemo(() => ({ title, author }), [title, author])
@@ -71,7 +90,7 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
   const [first] = useState<Step>(() => {
     const song = edit ? findSong(edit) : undefined
     if (song?.own) return { at: 'edit', draft: draftOf(song) }
-    return how === 'escrever' ? { at: 'edit', draft: blankDraft('Escrita por você', [], 90, about) } : START[how] ?? { at: 'choose' }
+    return how === 'escrever' ? { at: 'edit', draft: (!title && unfinished()) || blankDraft('Escrita por você', [], 90, about) } : START[how] ?? { at: 'choose' }
   })
   const [step, setStep] = useState<Step>(first)
   const [text, setText] = useState(() => (how === 'colar' ? takeShared() : ''))
@@ -80,18 +99,22 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
   const [over, setOver] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const folder = useRef<HTMLInputElement>(null)
+  usePassed(first.at === 'choose')
   useChooser(input, how === 'arquivo' && step.at === 'file')
 
   // A tela de trazer já cumpriu o papel: ao voltar do guia, a pessoa cai na página de onde veio.
   const save = (song: Song) => {
+    finished()
     saveSong(song)
     swap(`musica/${song.id}`)
   }
   const watch = (song: Song) => {
+    finished()
     saveSong(song)
     swap(`musica/${song.id}/ver`)
   }
   const correct = (draft: Draft) => setStep({ at: 'edit', draft })
+  const [half, setHalf] = useState(unfinished)
   const failed = (e: unknown) => setProblem(e instanceof ImportError ? e.message : 'Não consegui ler este arquivo. Ele pode estar incompleto.')
   const watchText = ({ midis, gaps, tabs, heading }: Pasted) => {
     const items = itemsOf(guessRhythm(midis, gaps).map((n, i) => ({ ...n, ...(tabs?.[i] ? { tab: tabs[i] } : {}) })))
@@ -152,6 +175,8 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
   // Dentro de um caminho, voltar leva ao começo dele; no começo, leva à tela de onde a pessoa veio.
   const home = () => {
     setProblem('')
+    if (step.at === 'edit' && step.from) return setStep(step.from)
+    setHalf(unfinished())
     if (step === first) back()
     else setStep(first)
   }
@@ -174,10 +199,14 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
       case 'edit': return (
         <>
           {missed}
-          <Editor inst={inst} draft={step.draft} onSave={save} onCancel={home} />
+          <Editor inst={inst} draft={step.draft} onSave={(song) => { keepDraft(null); save(song) }} onCancel={() => {
+            if (unfinished() && !confirm('Descartar o que você escreveu?')) return
+            keepDraft(null)
+            home()
+          }} />
         </>
       )
-      case 'preview': return <Preview tune={step.tune} origin={step.origin} about={step.about} {...(step.better ? { better: step.better } : {})} onWatch={watch} onSave={save} onEdit={(song) => setStep({ at: 'edit', draft: draftOf(song) })} onCancel={home} />
+      case 'preview': return <Preview tune={step.tune} origin={step.origin} about={step.about} {...(step.better ? { better: step.better } : {})} onWatch={watch} onSave={save} onEdit={(song) => setStep({ at: 'edit', draft: draftOf(song), from: step })} onCancel={home} />
       case 'rhythm': return <>{missed}<TapRhythm pasted={step.pasted} onDone={(items: Item[], bpm) => correct(blankDraft('Colada como texto', items, bpm, { ...about, title: title || step.pasted.heading || '' }))} onWatch={() => watchText(step.pasted)} /></>
       case 'photo': return <Suspense fallback={<p className="hint">Preparando o leitor…</p>}><Photo inst={inst} about={about} onCancel={home} onDone={(draft) => setStep({ at: 'edit', draft })} /></Suspense>
       case 'paste': return (
@@ -227,7 +256,7 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
     }
   }
 
-  if (step.at === 'lot') return <Lot sources={step.sources} onBack={home} onSaved={(only) => swap(only ? `musica/${only.id}/ver` : 'musicas/minhas')} />
+  if (step.at === 'lot') return <Lot sources={step.sources} onBack={home} onSaved={(only) => { finished(); swap(only ? `musica/${only.id}/ver` : 'musicas/minhas') }} />
   // Palcos de tela cheia. Ficam fora da página para não haver dois <main>.
   if (step.at === 'sing') return <MicGate>{(mic) => <Suspense fallback={wait}><Sing mic={mic} about={about} onWatch={watch} onEdit={correct} onCancel={home} /></Suspense>}</MicGate>
   if (step.at === 'audio') {
@@ -255,6 +284,16 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
         </header>
       ) : <header className="page-head"><Back onClick={home} /></header>}
       {problem && <p className="problem" role="alert">{problem}</p>}
+      {half && step.at === 'choose' && !edit && (
+        <section className="card tint unfinished">
+          <h2>Uma melodia ficou pela metade</h2>
+          <p>{half.title || 'Sem nome'}, {half.items.length} {half.items.length === 1 ? 'nota' : 'notas'}.</p>
+          <div className="actions">
+            <button className="primary" onClick={() => correct(half)}>Continuar</button>
+            <button className="quiet" onClick={() => { keepDraft(null); setHalf(null) }}>Descartar</button>
+          </div>
+        </section>
+      )}
       {body()}
     </main>
   )

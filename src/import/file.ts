@@ -31,6 +31,8 @@ function textTunes(text: string): Tunes {
 export function readAnyText(text: string): Loaded {
   if (isAbc(text)) return { kind: 'tune', tune: readAbc(text) }
   const pasted = readText(text)
+  if (!text.trim()) throw new ImportError('Não há nada escrito aqui.')
+  if (pasted.midis.length === 1) throw new ImportError('Só achei uma nota. Uma música precisa de ao menos duas.')
   if (pasted.midis.length < 2) {
     throw new ImportError(pasted.guitar
       ? 'Isto é tablatura de violão, que o app não lê. Procure a de gaita, os nomes das notas ou um arquivo MIDI.'
@@ -52,7 +54,11 @@ function decodeText(bytes: Uint8Array): string {
 /** Abre pelo conteúdo, sem confiar na extensão. */
 export async function openTunes(data: Blob): Promise<Tunes> {
   if (data.size > MAX_BYTES) throw new ImportError('Este arquivo é grande demais. O limite é 8 MB.')
+  if (!data.size) throw new ImportError('Este arquivo está vazio.')
   const bytes = new Uint8Array(await data.arrayBuffer())
+  const name = data instanceof File ? data.name : ''
+  if (/\.pdf$/i.test(name) || String.fromCharCode(...bytes.subarray(0, 5)) === '%PDF-') throw new ImportError('PDF não dá para ler. Tire uma foto ou um print da partitura e use “Fotografar”.')
+  if (/\.(mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i.test(name)) throw new ImportError('Não consegui abrir este áudio. Ele pode estar incompleto ou em um formato que o navegador não conhece.')
   if (midiStart(bytes) >= 0) return one('midi', { kind: 'tune', tune: readMidi(bytes.buffer) })
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) return one('score', { kind: 'tune', tune: await readMxl(data) })
   const text = decodeText(bytes)

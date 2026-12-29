@@ -169,11 +169,12 @@ function Check({ inst, about, picture, reading, onDone, onCancel, extra }: Check
         </label>
       </div>
       {reading.staves.length > 1 && (
-        <div className="chips" role="group" aria-label="Pautas que entram na música">
+        <><p id="pautas">Pautas que entram na música. Toque para tirar uma.</p>
+        <div className="chips wrap" role="group" aria-labelledby="pautas">
           {reading.staves.map((_, i) => (
-            <button key={i} className="chip-button" aria-pressed={!out.includes(i)} onClick={() => setOut((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]))}>Pauta {i + 1}</button>
+            <button key={i} className="chip-button" aria-pressed={!out.includes(i)} onClick={() => setOut((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]))}><Icon name={out.includes(i) ? 'close' : 'check'} />Pauta {i + 1}</button>
           ))}
-        </div>
+        </div></>
       )}
       <p className="hint">Repetições não são desdobradas: a música sai como está escrita. No editor, você ouve e corrige nota por nota.</p>
       <div className="actions">

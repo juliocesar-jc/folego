@@ -168,7 +168,9 @@ textarea { padding: 0.8rem 1rem; line-height: 1.5; resize: vertical; }
 .stars .icon { width: 1.15rem; height: 1.15rem; display: block; }
 .tip { position: relative; display: inline-flex; }
 .tip-text { position: absolute; z-index: 5; right: 0; bottom: calc(100% + 6px); width: max-content; max-width: 220px; padding: 0.35rem 0.7rem; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); font-size: 0.88rem; font-weight: 500; opacity: 0; visibility: hidden; transition: opacity 120ms; pointer-events: none; }
-.tip:is(:hover, :has(:focus-visible)) .tip-text { opacity: 1; visibility: visible; }
+.tip:has(:focus-visible) .tip-text { opacity: 1; visibility: visible; }
+/* No toque, o balão ficaria preso por cima do conteúdo. */
+@media (hover: hover) { .tip:hover .tip-text { opacity: 1; visibility: visible; } }
 .sheet { width: min(100% - 2rem, 500px); max-height: calc(100dvh - 1rem); margin: auto; padding: 0; border: 0; border-radius: var(--r); background: var(--surface); box-shadow: 0 30px 80px -20px #00000080; }
 .sheet::backdrop { background: #000000b8; }
 .sheet-body { display: grid; gap: 0.9rem; padding: 1.75rem; }
@@ -482,7 +484,9 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 620
 .stats small { font: 520 1rem var(--body); letter-spacing: 0; color: var(--ink-2); }
 .stats .ring { display: none; }
 .calendar-names { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; font-size: 0.88rem; font-weight: 600; text-align: center; color: var(--ink-2); }
-.calendar b { position: absolute; top: -0.1rem; left: 50%; translate: -50% 0; font: 620 0.662rem/1.2 var(--display); color: inherit; }
+.calendar b { position: absolute; z-index: 1; top: -0.45rem; left: 50%; translate: -50% 0; padding: 0.1rem 0.4rem; border-radius: 99px; background: var(--wall-up); font: 640 0.75rem/1.2 var(--display); color: var(--ink); }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+.swatches .nowrap { margin: 0; }
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .calendar li { display: grid; place-items: center; height: 52px; }
 .calendar span { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; height: 100%; font-weight: 580; color: var(--ink-2); }
@@ -716,3 +720,6 @@ table { border-collapse: collapse; }
 @media (min-width: 760px) { .credits li { grid-template-columns: 15rem 1fr 17rem; align-items: baseline; } }
 .placard > .back { position: absolute; z-index: 2; top: 1.1rem; left: max(var(--gutter), calc(50vw - 620px + var(--gutter))); }
 .placard:has(> .back) > div:last-child { padding-top: 3.4rem; }
+
+.account p { overflow-wrap: anywhere; }
+.account { min-width: 0; }

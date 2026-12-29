@@ -227,7 +227,7 @@ function Screens() {
   const tabs: Record<string, ReactNode> = {
     '': <Today key={`${inst}${today}${plan?.key}`} onStart={start} onEdit={edit} />,
     trilha: <PathTab key={inst} />,
-    musicas: <SongsTab view={at === 'musicas' ? tab[1] : undefined} />,
+    musicas: <SongsTab view={at === 'musicas' ? tab[1] : undefined} of={at === 'musicas' ? tab[2] : undefined} />,
     progresso: <ProgressTab />,
     amigos: <Friends code={at === 'amigos' ? tab[1] : undefined} />,
     ajustes: <SettingsTab />,

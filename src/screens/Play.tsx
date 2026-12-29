@@ -112,7 +112,7 @@ export function Play({ mic, harp, results, onResult, onSwitch, onHome }: Props) 
         {trial || choosing ? <Back label={trial && !finished ? 'Parar teste' : 'Voltar a tocar livre'} leave={!!trial && !finished} onClick={() => { setTrial(null); setChoosing(false) }} /> : <Back onClick={onHome} />}
         <span className="chip">Gaita em {harp.label.name} ({letter})</span>
         {!finished && !choosing && <span className="meter" aria-hidden="true"><i /></span>}
-        {!trial && !choosing && <button className="primary small" onClick={() => setChoosing(true)}>Testar esta gaita</button>}
+        {!trial && !choosing && <button className="primary small" aria-label="Testar esta gaita" onClick={() => setChoosing(true)}>Testar</button>}
         {want && trial && <span className="count">{trial.index + 1} de {trial.items.length}</span>}
       </header>
 

@@ -25,6 +25,8 @@ const PHRASES: [RegExp, string][] = [
   [/\barticul\w*( (com|usando) a lingua)?/g, ' separar '],
   [/\bao mesmo tempo\b|\bquantos? (tempo|minutos)\b/g, ' '],
 ]
+/** Som abafado tem uma causa em cada instrumento: furo vizinho na gaita, furo mal coberto na flauta, pouco sopro na escaleta. */
+const MUFFLED: Record<InstrumentId, string> = { gaita: 'abafada', flauta: 'apito', escaleta: 'forte sopro' }
 /** “Dó” é nota; “do” é só ligação. A diferença está no acento, que `plain` tira. */
 const clean = (text: string) => plain(text.replace(/(?<!\p{L})dó(?!\p{L})/giu, ' notado '))
 const asks = (text: string) => PHRASES.reduce((t, [like, words]) => t.replace(like, words), clean(text))
@@ -52,7 +54,7 @@ function shelf(inst: InstrumentId) {
 
 /** Procura nas lições do instrumento. Vale para a pessoa e para a IA, que responde a partir delas. */
 export function findLessons(inst: InstrumentId, said: string, max = 3): Found[] {
-  const asked = asks(said)
+  const asked = asks(said).replace(/\b(abafad|sujo|suja|chiad|rouc)\w*/g, MUFFLED[inst])
   const own = wordsOf(asked)
   const near = asked.split(/[^\p{L}\p{N}]+/u).flatMap((w) => SAME.flatMap(([like, words]) => (like.test(w) ? words.split(' ').map(stem) : [])))
   const wanted = new Map<string, number>([...near.map((w) => [w, 0.6] as const), ...own.map((w) => [w, 1] as const)])

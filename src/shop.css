@@ -71,7 +71,7 @@
 }
 
 /* No celular, o sorteio sai da fileira de botões e vai para o canto. */
-@media (max-width: 620px), (orientation: landscape) and (max-height: 480px) { .crate-now .tip:has([aria-label*='surpresa']) { position: absolute; top: -0.4rem; right: var(--gutter); } }
+
 
 /* Prateleiras */
 .songs section { content-visibility: auto; contain-intrinsic-size: auto 340px; }
@@ -238,3 +238,21 @@
   .see-hear:not(:has(> .video-none)) .theater > i { width: 76px; height: 76px; }
   .song-page > .video { width: min(100%, 60rem); margin-inline: auto; }
 }
+
+/* Um autor e todos os roteiros: telas próprias, com volta para Descobrir */
+.journeys { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.1rem; margin-top: 1rem; }
+.master-top { display: flex; align-items: center; gap: 1.2rem; margin-block: 1rem 1.2rem; }
+.master-top img { width: clamp(5.5rem, 22vw, 9rem); height: auto; border-radius: 50%; }
+.surprise { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; margin-top: 0.3rem; color: var(--ink); }
+.world h2, .world .quiet { overflow-wrap: anywhere; }
+/* Com o tocador aberto, a página ganha espaço para o fim dela aparecer. */
+body:has(.mini) :is(.screen > .page, .page) { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+@media (orientation: landscape) and (max-height: 559px), (orientation: landscape) and (max-width: 999px) {
+  .mini { inset: auto calc(0.5rem + env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem; }
+  body:has(nav .tab) .mini { left: calc(84px + 0.5rem + env(safe-area-inset-left)); }
+  body:has(.mini) :is(.screen > .page, .page) { padding-bottom: 5.5rem; }
+  .songs-head { row-gap: 0.6rem; }
+}
+.crate-now .surprise { justify-self: center; }
+.songs section > .back { margin-bottom: 0.9rem; }
+@media (orientation: landscape) and (max-height: 480px) { .crate-now .surprise { justify-self: start; margin-top: 0; } }

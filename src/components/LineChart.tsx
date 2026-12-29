@@ -39,7 +39,7 @@ export function LineChart({ points, goal, name }: { points: Point[]; goal: numbe
         aria-label={`${name}: de ${points[0]!.value} em ${label(points[0]!.day)} para ${last.value} em ${label(last.day)}. Use as setas para ver cada dia.`}
         onPointerMove={(e) => setAt(nearest(e.clientX))}
         onPointerDown={(e) => setAt(nearest(e.clientX))}
-        onPointerLeave={() => setAt(null)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setAt(null)}
         onBlur={() => setAt(null)}
         onKeyDown={(e) => {
           const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0

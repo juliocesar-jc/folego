@@ -227,7 +227,7 @@ function Board({ mic, inst, own, tab, line, setup, change, picked, onPick, onPla
         </div>
         {inst.id === 'gaita' && tab !== 'escalas' && <HarpRow value={inst.harp.key} own={own.id === 'gaita' ? own.harp.key : null} onPick={(harp) => change({ harp })} />}
         <span className="grow" />
-        <button className="quiet find" aria-pressed={finding} onClick={() => onFind(!finding)}><Icon name={finding ? 'close' : 'mic'} /><span>{finding ? 'Parar de ouvir' : 'Achar pelo som'}</span></button>
+        <button className="quiet find" aria-pressed={finding} onClick={() => onFind(!finding)}><Icon name="mic" /><span>{finding ? 'Parar de ouvir' : 'Achar pelo som'}</span></button>
         <button className="quiet print" onClick={() => window.print()}><Icon name="print" /><span>Imprimir</span></button>
       </header>
       <section className="atlas-card">

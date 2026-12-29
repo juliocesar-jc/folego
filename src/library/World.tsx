@@ -88,10 +88,11 @@ export function WorldResults({ query, inst, ready, pages, near }: Props) {
   }, [index, pages, text, world, ready])
 
   if (!text) return null
+  const said = text.length > 40 ? `${text.slice(0, 38)}…` : text
   return (
     <>
       <section className="world">
-        <h2>{ready.length ? 'Outras músicas' : waiting ? `Procurando “${text}”` : songs.length ? (songs.length === 1 ? 'Achei esta' : 'Achei estas') : `Ainda não tenho “${text}”`}</h2>
+        <h2>{ready.length ? 'Outras músicas' : waiting ? `Procurando “${said}”` : songs.length ? (songs.length === 1 ? 'Achei esta' : 'Achei estas') : `Ainda não tenho “${said}”`}</h2>
         {songs.length > 0 && <p className="hint">Escolha uma: mostro como trazer as notas e ver {inst === 'gaita' ? 'a gaita' : inst === 'flauta' ? 'a flauta' : 'a escaleta'} tocando.</p>}
         <ul className="song-list">{songs.slice(0, shown).map((s, i) => <KnownRow key={`${i}|${s.title}`} song={s} />)}</ul>
         {songs.length > shown && <button className="link" onClick={() => setShown(songs.length)}>Ver mais {songs.length - shown}</button>}
@@ -103,7 +104,7 @@ export function WorldResults({ query, inst, ready, pages, near }: Props) {
         {!waiting && (
           <div className="actions">
             {!Array.isArray(world) && <button className="quiet" disabled={world === 'busy'} onClick={() => setLive({ for: text, songs: 'busy' })}><Icon name="world" />Buscar ao vivo</button>}
-            <button className="quiet" onClick={() => go(knownPath({ title: text, artist: '' }))}>Trazer “{text}” eu mesmo</button>
+            <button className="quiet" onClick={() => go(knownPath({ title: text, artist: '' }))}>Trazer “{said}” eu mesmo</button>
           </div>
         )}
       </section>

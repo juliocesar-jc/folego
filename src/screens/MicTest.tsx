@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, useEffect } from 'react'
 import { buildHarp, type HarpKey } from '../music/harmonica.ts'
 import { MicGate } from '../practice/mic.tsx'
 import { useWakeLock } from '../practice/wakelock.ts'
 import { loadOldResults, loadResults, report, saveResults, type Result, type Results } from '../results.ts'
-import { back, go } from '../router.ts'
+import { back, go, swap } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 import { MicHome } from './MicHome.tsx'
 import { Play } from './Play.tsx'
@@ -21,6 +21,8 @@ export function MicTest({ step }: { step?: string }) {
   const [results, setResults] = useState(loadResults)
   const harp = useMemo(() => buildHarp(settings.harp), [settings.harp])
   const pick = (key: HarpKey) => set({ harp: key })
+  // O teste é furo a furo. Flauta e escaleta tocam livre em Notas, com a figura delas.
+  useEffect(() => { if (settings.instrument !== 'gaita') swap('notas') }, [settings.instrument])
   useWakeLock(step === 'tocar')
 
   const keep = useCallback((result: Result) => {

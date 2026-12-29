@@ -182,7 +182,7 @@ function Talk({ friend }: { friend: Friend }) {
             send(text)
           }}
         />
-        {left <= 60 && <small className="chat-left">{left}</small>}
+        {left <= 60 && <small className="chat-left" role="status">{left > 0 ? `Cabem mais ${left}` : `Limite de ${MESSAGE_MAX} letras`}</small>}
         <button className="primary chat-send" aria-label="Enviar" disabled={!text.trim()}><Icon name="send" fill /></button>
       </form>
 

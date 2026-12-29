@@ -1,4 +1,5 @@
-import { startTransition, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Back } from '../components/Back.tsx'
+import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { goalOf } from '../coach/plan.ts'
 import { nextMode, songReport } from '../coach/progress.ts'
 import { distance, knownSkills, type Distance } from '../coach/reach.ts'
@@ -23,7 +24,6 @@ import { STYLES, type Style } from '../music/song.ts'
 import { usePlayer } from '../player.tsx'
 import { go } from '../router.ts'
 import { FavButton } from '../components/FavButton.tsx'
-import { Tip } from '../components/Tip.tsx'
 import { useFavorites } from '../store/favorites.ts'
 import { Ways } from '../components/Ways.tsx'
 import { useStore } from '../store/store.tsx'
@@ -41,8 +41,9 @@ const MASTERS: [name: string, find: string][] = [
   ['Schubert', 'Schubert'], ['Tchaikovsky', 'Tchaikovsky'], ['Vivaldi', 'Vivaldi'], ['Händel', 'Handel'], ['Scott Joplin', 'Joplin'], ['O’Carolan', 'Carolan'], ['Chopin', 'Chopin'],
 ]
 
-export function Songs({ view: asked = '' }: { view?: string | undefined }) {
-  const view: View = asked in VIEWS ? (asked as View) : ''
+export function Songs({ view: asked = '', of = '' }: { view?: string | undefined; of?: string | undefined }) {
+  const master = asked === 'autor' ? MASTERS.find(([name]) => name === of) : undefined
+  const view: View | 'autor' | 'roteiros' = master ? 'autor' : asked === 'roteiros' ? asked : asked in VIEWS ? (asked as View) : ''
   const { attempts, coach, songs: own, today, instrument: inst } = useStore()
   const { open } = useOpenSong()
   const { listed, broken, retry } = useCollection()
@@ -52,6 +53,18 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
   const [reach, setReach] = useState<Distance | null>(null)
   const [sort, setSort] = useState<Sort>('known')
   const [pages, setPages] = useState<TabPage[]>([])
+  // Quem começa a buscar procura no acervo inteiro: um filtro esquecido não pode esconder a música.
+  const search = (text: string) => {
+    if (!query.trim() && text.trim()) { setStyle(null); setReach(null) }
+    setQuery(text)
+  }
+  // O estilo escolhido pode estar fora da parte visível da fileira.
+  const chips = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = chips.current
+    const on = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (row && on) row.scrollLeft = on.offsetLeft - row.offsetLeft - 40
+  }, [style, asked])
   const goal = goalOf(coach)
   const typed = useDeferredValue(query)
   // Em segundo plano: chegar depois não pode atrasar o primeiro quadro da aba.
@@ -86,7 +99,7 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
   }, [items])
   const masters = useMemo(() => MASTERS.map(([name, find]) => ({ name, n: items.filter((i) => i.author.includes(find)).length })).filter((m) => m.n > 2), [items])
   const searching = typed.trim() !== ''
-  const shown: View | 'busca' = searching ? 'busca' : view
+  const shown: View | 'busca' | 'autor' | 'roteiros' = searching ? 'busca' : view
 
   const note = (i: Item): Note => {
     const r = songReport(i.id, attempts, inst.id)
@@ -97,7 +110,7 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
   const shelf = (label: string, list: Item[]) => <section><h2>{label}</h2><Rail label={label}>{list.map((i) => <li key={i.id}><SongCard item={i} note={note(i)} /></li>)}</Rail></section>
   const row = (i: Item) => {
     const n = note(i)
-    return <SongRow id={i.id} title={i.title} by={byOf(i)} extra={`Nível ${i.level}. ${n.text || STYLES[i.style]}`} cover={i.cover()} end={n.stars > 0 ? <Stars count={n.stars} /> : undefined} />
+    return <SongRow id={i.id} title={i.title} by={byOf(i).replace(/ \(\d{4}.*?\)/, '')} extra={n.text || `Nível ${i.level}, ${STYLES[i.style].toLowerCase()}`} cover={i.cover()} end={n.stars > 0 ? <Stars count={n.stars} /> : undefined} />
   }
   const surprise = () => {
     const pool = items.filter((i) => !i.lost && distance(i.needs, known) !== 'far')
@@ -118,7 +131,7 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
         <InstrumentPicker />
         <h1>Músicas</h1>
         <div className="songs-find">
-          <label className="search"><Icon name="search" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Título, autor ou artista" aria-label="Buscar música" /></label>
+          <label className="search"><Icon name="search" /><input type="search" value={query} onChange={(e) => search(e.target.value)} placeholder="Título, autor ou artista" aria-label="Buscar música" /></label>
           <button className="primary" onClick={() => go('adicionar')}><Icon name="plus" />Adicionar</button>
         </div>
         <div className="views" role="group" aria-label="O que mostrar">
@@ -147,16 +160,16 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
                   <button className="primary" onClick={(e) => void open(i.id, e.currentTarget, 'ver')}><Icon name="play" fill />Ver tocando</button>
                   <button className="quiet" onClick={(e) => void open(i.id, e.currentTarget, nextMode(i.id, attempts, inst.id))}>Treinar</button>
                   <FavButton song={{ id: i.id, title: i.title, artist: i.author }} />
-                  <Tip text="Uma surpresa"><button className="round" aria-label="Abrir uma música surpresa" onClick={surprise}><Icon name="shuffle" /></button></Tip>
                 </div>
+                <button className="link surprise" onClick={surprise}><Icon name="shuffle" />Me surpreenda</button>
               </>
             )}
           </Crate>
           {favorites.list.length > 0 && <Shelf title="Suas favoritas" more="favoritas"><FavoriteCards limit={SHELF} byId={byId} note={note} /></Shelf>}
           {shelves.near.length > 0 && shelf('Você já consegue tocar', shelves.near)}
           <section>
-            <h2>Roteiros</h2>
-            <Rail label="Roteiros" wide>{JOURNEYS.map((j) => <li key={j.id}><JourneyCard journey={j} byId={byId} /></li>)}</Rail>
+            <div className="shelf-head"><h2>Roteiros</h2><a className="link" href="#/musicas/roteiros">Ver os {JOURNEYS.length}</a></div>
+            <Rail label="Roteiros" wide>{JOURNEYS.slice(0, 8).map((j) => <li key={j.id}><JourneyCard journey={j} byId={byId} /></li>)}</Rail>
           </section>
           <section>
             <h2>Coleções</h2>
@@ -184,7 +197,7 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
               <Rail label="Grandes autores">
                 {masters.map((m) => (
                   <li key={m.name}>
-                    <button className="master" onClick={() => setQuery(m.name.replace('’', ''))}>
+                    <button className="master" onClick={(e) => go(`musicas/autor/${encodeURIComponent(m.name)}`, e.currentTarget)}>
                       {PORTRAITS[m.name] && <img src={`/arte/autores/${PORTRAITS[m.name]}.webp`} width="480" height="480" loading="lazy" alt="" />}
                       <strong>{m.name}</strong><small>{count(m.n)} músicas</small>
                     </button>
@@ -196,6 +209,28 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
           <button className="primary see-all" onClick={() => { setStyle(null); go('musicas/todas') }}>Ver todas as {count(items.length)}</button>
         </>
       )}
+
+      {shown === 'roteiros' && (
+        <section>
+          <Back />
+          <h2>Roteiros <small>{JOURNEYS.length}</small></h2>
+          <ul className="journeys">{JOURNEYS.map((j) => <li key={j.id}><JourneyCard journey={j} byId={byId} /></li>)}</ul>
+        </section>
+      )}
+
+      {shown === 'autor' && master && (() => {
+        const works = items.filter((i) => i.author.includes(master[1]))
+        return (
+          <section>
+            <Back />
+            <div className="master-top">
+              {PORTRAITS[master[0]] && <img src={`/arte/autores/${PORTRAITS[master[0]]}.webp`} width="480" height="480" alt="" />}
+              <h2>{master[0]} <small>{count(works.length)} {works.length === 1 ? 'música' : 'músicas'}</small></h2>
+            </div>
+            <Roll items={works} label={`Músicas de ${master[0]}`}>{row}</Roll>
+          </section>
+        )
+      })()}
 
       {shown === 'favoritas' && (
         <section>
@@ -221,9 +256,9 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
 
       {(shown === 'todas' || shown === 'busca' && (list.length > 0 || style || reach)) && (
         <section>
-          <h2>{searching ? 'Prontas para tocar' : 'Todas as músicas'} <small>{count(list.length)}</small></h2>
+          <h2>{searching ? 'Prontas para tocar' : style ? STYLES[style] : 'Todas as músicas'} <small>{count(list.length)}</small></h2>
           {(!searching || list.length > 8 || style || reach) && <div className="filters">
-            <div className="chips" role="group" aria-label="Estilo">
+            <div className="chips" ref={chips} role="group" aria-label="Estilo">
               <button className="chip-button" aria-pressed={!style} onClick={() => setStyle(null)}>Todos</button>
               {styles.map(({ id: s }) => <button key={s} className="chip-button" aria-pressed={style === s} onClick={() => setStyle(style === s ? null : s)}>{STYLES[s]}</button>)}
             </div>
@@ -241,7 +276,7 @@ export function Songs({ view: asked = '' }: { view?: string | undefined }) {
               </label>
             </div>
           </div>}
-          {list.length === 0 && (listed || broken) && <p className="hint">Nenhuma música com esses filtros.</p>}
+          {list.length === 0 && (listed || broken) && <p className="hint">Nenhuma música com esses filtros. <button className="link" onClick={() => { setStyle(null); setReach(null) }}>Limpar filtros</button></p>}
           <Roll items={list} label="Músicas">{row}</Roll>
         </section>
       )}
