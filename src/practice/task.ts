@@ -21,6 +21,8 @@ export type Task =
 export interface Outcome {
   score: number
   misses: string[]
+  /** Quantas notas saíram, mesmo depois de errar. */
+  played?: number
   /** Trecho com mais erros, em compassos. */
   hard?: [number, number]
   /** Acerto por compasso do que foi tocado, contando do começo do trecho. */

@@ -3,7 +3,7 @@ import { harmonize } from '../music/harmonize.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import { INSTRUMENT_IDS } from '../music/instrument.ts'
 import type { Level, Song } from '../music/song.ts'
-import { words } from '../text.ts'
+import { indexed } from '../text.ts'
 import { isPacked, PACK_STYLES, SHARDS, shardOf, unpackNotes, type Entry } from './pack.ts'
 import { fetchSaved, JSON_TYPE, TABLE } from './saved.ts'
 
@@ -11,7 +11,8 @@ import { fetchSaved, JSON_TYPE, TABLE } from './saved.ts'
 const VERSION = 8
 const STORE = 'folego-acervo'
 type Read = (name: string) => Promise<string>
-const download: Read = (name) => fetchSaved(`/acervo/${name}?v=${VERSION}`, STORE, name.endsWith('.json') ? JSON_TYPE : TABLE)
+const address = (name: string) => `/acervo/${name}?v=${VERSION}`
+const download: Read = (name) => fetchSaved(address(name), STORE, name.endsWith('.json') ? JSON_TYPE : TABLE)
 
 export interface Listed extends Entry {
   /** Título, autor, origem e outros nomes sem acentos, para a busca. */
@@ -27,7 +28,7 @@ export function parseIndex(file: string): Listed[] {
     return {
       id, title, author, origin, style: PACK_STYLES[Number(style)]!, beatsPerBar: Number(per), bars: Number(bars),
       levels: [...levels].map(Number) as [Level, Level, Level], needs: [needs(a), needs(b), needs(c)], also,
-      text: ` ${words(`${title} ${author} ${origin} ${also}`)}`,
+      text: ` ${indexed(`${title} ${author} ${origin} ${also}`)}`,
     }
   })
 }
@@ -75,6 +76,10 @@ export async function saveAll(onStep: (done: number) => void): Promise<void> {
       onStep(++done / SHARDS)
     }
   }))
+  // Sem espaço, o arquivo chega mas não fica: só vale dizer que está tudo aqui se estiver mesmo.
+  const cache = await caches.open(STORE)
+  const kept = await Promise.all(['indice.tsv', ...Array.from({ length: SHARDS }, (_, i) => `${i}.json`)].map((name) => cache.match(address(name))))
+  if (!kept.every(Boolean)) throw new Error('Faltou espaço para guardar o acervo')
   localStorage.setItem(WHOLE, String(VERSION))
 }
 

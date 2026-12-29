@@ -1,4 +1,4 @@
-import { keepDraft, unfinished } from '../library/unfinished.ts'
+import { dropDraft, unfinished } from '../library/unfinished.ts'
 import { Back } from '../components/Back.tsx'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { Icon } from '../components/Icon.tsx'
@@ -106,7 +106,9 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
   const save = (song: Song) => {
     finished()
     saveSong(song)
-    swap(`musica/${song.id}`)
+    // Quem edita veio da página da música: trocar de tela deixaria a mesma página duas vezes no histórico.
+    if (edit) back()
+    else swap(`musica/${song.id}`)
   }
   const watch = (song: Song) => {
     finished()
@@ -200,9 +202,9 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
       case 'edit': return (
         <>
           {missed}
-          <Editor inst={inst} draft={step.draft} onSave={(song) => { keepDraft(null); save(song) }} onCancel={() => {
-            if (unfinished() && !confirm('Descartar o que você escreveu?')) return
-            keepDraft(null)
+          <Editor inst={inst} draft={step.draft} onSave={(song) => { dropDraft(step.draft.id); save(song) }} onCancel={() => {
+            if (unfinished(step.draft.id) && !confirm('Descartar o que você escreveu?')) return
+            dropDraft(step.draft.id)
             home()
           }} />
         </>
@@ -291,7 +293,7 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
           <p>{half.title || 'Sem nome'}, {half.items.length} {half.items.length === 1 ? 'nota' : 'notas'}.</p>
           <div className="actions">
             <button className="primary" onClick={() => correct(half)}>Continuar</button>
-            <button className="quiet" onClick={() => { keepDraft(null); setHalf(null) }}>Descartar</button>
+            <button className="quiet" onClick={() => { dropDraft(half.id); setHalf(unfinished()) }}>Descartar</button>
           </div>
         </section>
       )}

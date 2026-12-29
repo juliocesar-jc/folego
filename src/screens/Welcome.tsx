@@ -70,7 +70,7 @@ export function Welcome() {
             mic={mic} inst={inst} notes={notes} beat={0.65} tip={first.tip}
             header={<Back />}
             onDone={(o) => {
-              setPlayed(o.score > 0)
+              setPlayed((o.played ?? 0) > 0)
               swap('comecar/fim')
             }}
           />

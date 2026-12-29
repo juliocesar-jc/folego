@@ -77,6 +77,7 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
     // Deixa a última nota aparecer acesa antes de trocar de tela.
     const id = setTimeout(() => finish.current({
       score: followScore(s),
+      played: notes.length - s.skipped,
       misses: s.wrong.flatMap((w, i) => (w.length ? [missOf(notes[i]!)] : [])),
       ...(beatsPerBar && bars ? { bars: markBars(notes.map((n) => n.start), followPoints(s), beatsPerBar, bars) } : {}),
     }), 500)

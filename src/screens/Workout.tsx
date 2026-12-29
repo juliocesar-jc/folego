@@ -1,7 +1,7 @@
 import { Back } from '../components/Back.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { isBlock } from '../coach/blocks.ts'
-import { keepWorkout, readDraft } from '../coach/drafts.ts'
+import { dropWorkout, keepWorkout, readDraft } from '../coach/drafts.ts'
 import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
 import { canPace, TEMPOS } from '../practice/tempo.ts'
 import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
@@ -34,8 +34,8 @@ export function WorkoutEditor({ from: asked, onStart }: Props) {
   const inst = instrument.id
   // Sem pedido, a página foi recarregada: volta a montagem que estava aberta.
   const [{ from, draft }] = useState(() => {
-    const d = readDraft()
-    const fits = d && d.inst === inst && d.blocks.every((b) => isBlock(b, inst)) && (!asked || JSON.stringify(asked.blocks) === JSON.stringify(d.from.blocks) && asked.id === d.from.id)
+    const d = readDraft(inst, asked)
+    const fits = d && d.blocks.every((b) => isBlock(b, inst))
     return { from: asked ?? (fits ? d.from : { name: '', blocks: [] as Block[] }), draft: fits ? d : null }
   })
   const [id] = useState(() => from.id ?? crypto.randomUUID())
@@ -50,7 +50,8 @@ export function WorkoutEditor({ from: asked, onStart }: Props) {
   useEffect(() => {
     if (closed.current) return
     const changed = name !== from.name || JSON.stringify(blocks) !== JSON.stringify(from.blocks)
-    keepWorkout(changed ? { from, inst, name, blocks } : null)
+    if (changed) keepWorkout({ from, inst, name, blocks })
+    else dropWorkout(inst, from)
   }, [from, inst, name, blocks])
   useEffect(() => {
     if (!added.current) return
@@ -76,7 +77,7 @@ export function WorkoutEditor({ from: asked, onStart }: Props) {
   }
   const finish = () => {
     closed.current = true
-    keepWorkout(null)
+    dropWorkout(inst, from)
   }
   const save = () => {
     saveWorkout({ id, name: name.trim() || 'Meu treino', instrument: inst, blocks })

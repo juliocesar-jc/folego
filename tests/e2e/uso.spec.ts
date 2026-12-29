@@ -80,6 +80,13 @@ test('a montagem de um treino sobrevive a recarregar, desfaz e não reabre depoi
   await page.getByRole('button', { name: 'Desfazer', exact: true }).click()
   await page.reload()
   await expect(page.locator('.blocks > li')).toHaveCount(2)
+  // Abrir outro treino só para olhar não apaga esta montagem.
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Personalizar' }).first().click()
+  await expect(page.locator('.blocks > li').filter({ hasText: 'When the Saints Go Marching In' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Montar do zero/ }).click()
+  await expect(page.locator('.blocks > li').filter({ hasText: 'Tocar livre' })).toBeVisible()
   await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Meus treinos' })).toBeVisible()
   expect(await saved(page, 'workouts')).toHaveLength(1)

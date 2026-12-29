@@ -38,13 +38,15 @@ const asks = (text: string) => PHRASES.reduce((t, [like, words]) => t.replace(li
 
 const stem = (w: string) => (w.length > 5 ? w.slice(0, 5) : w)
 
+const fullWords = (text: string) => clean(text).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !EMPTY.has(w))
+
 /** As palavras que importam de um texto, sem acento e sem fim de palavra. */
 export function wordsOf(text: string): string[] {
-  return clean(text).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !EMPTY.has(w)).map(stem)
+  return fullWords(text).map(stem)
 }
 
 interface Entry { lesson: Lesson; main: boolean; title: Set<string>; goal: Set<string>; cards: Set<string>[] }
-const shelves = new Map<InstrumentId, { entries: Entry[]; rare: Map<string, number> }>()
+const shelves = new Map<InstrumentId, { entries: Entry[]; rare: Map<string, number>; used: Set<string> }>()
 function shelf(inst: InstrumentId) {
   let s = shelves.get(inst)
   if (s) return s
@@ -53,30 +55,35 @@ function shelf(inst: InstrumentId) {
   const rare = new Map<string, number>()
   for (const e of entries) for (const w of new Set([...e.title, ...e.goal, ...e.cards.flatMap((c) => [...c])])) rare.set(w, (rare.get(w) ?? 0) + 1)
   for (const [w, n] of rare) rare.set(w, Math.log(1 + entries.length / n))
-  shelves.set(inst, (s = { entries, rare }))
+  const used = new Set(entries.flatMap(({ lesson: l }) => fullWords([l.title, l.goal, ...l.cards.map((c) => `${c.title} ${c.text}`)].join(' '))))
+  shelves.set(inst, (s = { entries, rare, used }))
   return s
 }
 
 /** Assunto que nenhuma lição trata: melhor dizer que não sabe do que apontar qualquer uma. */
-const OFF_TOPIC = /\b(compr\w+|preco|quanto custa|loja|marca|obrigad\w+|valeu|bom dia|boa (tarde|noite))\b/
+const OFF_TOPIC = /\b(compr(o|a|ar|ei|ou|ando)|precos?|quanto custa|lojas?|(que|qual|qual a|melhor|melhores) marcas?)\b/
+/** Cumprimento não é assunto: sai da pergunta, e o resto dela vale. */
+const MANNERS = /\b(obrigad[oa]|valeu|bom dia|boa (tarde|noite)|ola|oi)\b/gi
 
-/** Uma letra trocada, a mais ou a menos. */
+/** Uma letra a mais, a menos ou duas invertidas. Uma letra diferente não conta: “filme” não é “firme”. */
 function oneOff(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false
   let i = 0
   while (i < a.length && a[i] === b[i]) i++
-  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
+  if (a.length === b.length) return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)
+  return a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
 }
 
 /** Procura nas lições do instrumento. Vale para a pessoa e para a IA, que responde a partir delas. */
-export function findLessons(inst: InstrumentId, said: string, max = 3): Found[] {
+export function findLessons(inst: InstrumentId, heard: string, max = 3): Found[] {
+  const said = heard.replace(MANNERS, ' ')
   const asked = asks(said).replace(/\b(abafad|sujo|suja|chiad|rouc)\w*/g, MUFFLED[inst])
-  const typed = wordsOf(asked)
+  const whole = fullWords(asked)
   const near = asked.split(/[^\p{L}\p{N}]+/u).flatMap((w) => SAME.flatMap(([like, words]) => (like.test(w) ? words.split(' ').map(stem) : [])))
   if (OFF_TOPIC.test(plain(said))) return []
-  const { entries, rare } = shelf(inst)
+  const { entries, rare, used } = shelf(inst)
   // Um erro de digitação vale como a palavra parecida que as lições usam.
-  const own = typed.map((w) => (near.length || rare.has(w) || w.length < 5 ? w : [...rare.keys()].find((r) => oneOff(w, r)) ?? w))
+  const own = whole.map((w) => stem(near.length || rare.has(stem(w)) || w.length < 5 ? w : [...used].find((r) => oneOff(w, r)) ?? w))
   const wanted = new Map<string, number>([...near.map((w) => [w, 0.6] as const), ...own.map((w) => [w, 1] as const)])
   if (!wanted.size) return []
   // Metade das palavras não existe em nenhuma lição: o assunto é outro.
@@ -112,7 +119,7 @@ const DOORS: [RegExp, ScreenId][] = [
 export const aboutHealth = (said: string) => /\b(dor|dores|doi|doem|doendo|doeu|doeram|dolorid\w*|tont\w*|formig\w*|dormen\w*|sangr\w*|machuc\w*|desmai\w*|enjo\w*)\b|falta de ar/.test(plain(said))
 
 /** Quanto treinar é rotina, não técnica: a resposta sai da meta da pessoa. */
-export const aboutTime = (said: string) => /quant[oa]s? (tempo|minutos|horas|vezes).*(trein|pratic|estud|toc)/.test(plain(said))
+export const aboutTime = (said: string) => /quant[oa]s? (tempo|minutos|horas|vezes)\b.*(\b(trein|pratic|estud)|\b(devo|preciso|tenho que) tocar|\btoc\w* por (dia|semana))/.test(plain(said))
 
 /** “E na flauta?” só faz sentido com a pergunta de antes. “Obrigado” não. */
 export const followsUp = (said: string) => /^(e|mas|na|no|nas|nos|com|para|pra)\b/.test(plain(said).trim())

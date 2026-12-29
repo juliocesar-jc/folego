@@ -77,7 +77,13 @@ export function Today({ onStart, onEdit }: Props) {
   /** O tempo foi escolhido pela pessoa, e não veio de um treino pronto. */
   const [own, setOwn] = useState(kept?.own ?? false)
   const [swaps, setSwaps] = useState<Record<number, Block>>(kept?.swaps ?? {})
-  useEffect(() => void picks.set(inst + today, { source, minutes, swaps, own }), [inst, today, source, minutes, swaps, own])
+  const [auto] = useState(late ? 'silent' : 'daily')
+  // Só o que a pessoa escolheu fica: sem escolha, valem sempre a duração e o horário de Ajustes.
+  const chosen = own || source.kind !== auto || Object.keys(swaps).length > 0
+  useEffect(() => {
+    if (chosen) picks.set(inst + today, { source, minutes, swaps, own })
+    else picks.delete(inst + today)
+  }, [inst, today, source, minutes, swaps, own, chosen])
 
   const base = useMemo(() => {
     switch (source.kind) {

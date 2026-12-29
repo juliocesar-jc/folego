@@ -1,4 +1,4 @@
-import { plain } from '../text.ts'
+import { indexed, plain, words } from '../text.ts'
 import { fetchSaved, TABLE } from './saved.ts'
 
 /** Página de outro site com a tablatura de uma música: guardamos só o nome e o endereço. */
@@ -34,9 +34,8 @@ export function pagesFor(all: TabPage[], title: string, artist = ''): TabPage[] 
 
 /** Páginas em que cada palavra buscada começa uma palavra do título ou do artista. */
 export function searchPages(all: TabPage[], query: string, size: number): TabPage[] {
-  const text = (s: string) => ` ${plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ')}`
-  const starts = text(query).trim().split(' ').filter(Boolean).map((w) => ` ${w}`)
+  const starts = words(query).split(' ').filter(Boolean).map((w) => ` ${w}`)
   if (!starts.length) return []
-  const found = all.filter((p) => starts.every((w) => text(`${p.title} ${p.artist}`).includes(w)))
+  const found = all.filter((p) => starts.every((w) => ` ${indexed(`${p.title} ${p.artist}`)}`.includes(w)))
   return [...new Map(found.map((p) => [key(p.title), p])).values()].slice(0, size)
 }

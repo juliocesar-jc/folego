@@ -71,14 +71,21 @@ export function WatchStage({ song }: { song: Song }) {
     setOn(sounding && at >= n.start - 0.02 && at < n.start + n.beats - Math.min(0.12, n.beats * 0.2))
   }, [notes, beatsPerBar, total, end, steady])
 
+  /** Cada pedido de tocar ou parar vale mais que o anterior: o som que ainda carregava não começa sozinho. */
+  const asked = useRef(0)
   const start = useCallback(async (from: number, next: Change = {}) => {
+    const mine = ++asked.current
     const context = await getAudio()
+    if (mine !== asked.current) return
     const who = next.company ?? company
     if (next.company || !guide.current) {
       guide.current?.pause()
+      // Se alguém pausar durante a espera, o próximo toque monta o grupo novo, e não o de antes.
+      guide.current = null
       const voices = companions(inst.id, 'melody', { ...arrangement, melody: arrangement.notes, second: secondFor(song, arrangement) }, who)
       // Cada parceiro com a gravação do próprio instrumento.
       await Promise.all([...new Set(voices.map((v) => v.of))].map((id) => id && bankReady(id, 5000)))
+      if (mine !== asked.current) return
       guide.current = new Guide(context, { ...arrangement, voices, ...(song.pulse ? { pulse: song.pulse } : {}) })
     }
     guide.current.mix(mix)
@@ -88,11 +95,13 @@ export function WatchStage({ song }: { song: Song }) {
   }, [arrangement, song, span, loop, speed, company, mix, inst])
 
   const pause = useCallback(() => {
+    asked.current++
     guide.current?.pause()
     setPlaying(false)
     setOn(false)
   }, [])
   useEffect(() => () => {
+    asked.current++
     guide.current?.pause()
     guide.current = null
   }, [arrangement])

@@ -52,8 +52,10 @@ export const voicesOf = (p: Play): Play[] => p.chord ?? [p]
 
 export const usesFlats = (inst: Instrument) => (inst.id === 'gaita' ? inst.harp.flats : inst.id === 'flauta')
 
-/** Bend e overblow levam nome de bemol, como nas lições. A exceção é a quarta aumentada, a sensível do tom vizinho: Fá sustenido na gaita em Dó. */
-export const flatOn = (harp: Harp, spot: Spot, midi: number) => harp.flats || ((!!spot.bend || !!spot.over) && (midi - harp.notes[0]!.midi + 48) % 12 !== 6)
+/** Quanto acima do furo 1 a nota pede bemol: segunda, terça, sexta e sétima menores. O resto é da escala da gaita, ou a quarta aumentada, que é sustenido. */
+const FLAT_STEPS = [1, 3, 8, 10]
+/** Bend e overblow levam o nome que as lições usam: Si bemol e Fá sustenido na gaita em Dó, Fá sustenido no 3 da gaita em Lá. */
+export const flatOn = (harp: Harp, spot: Spot, midi: number) => harp.flats || ((!!spot.bend || !!spot.over) && FLAT_STEPS.includes((midi - harp.notes[0]!.midi + 48) % 12))
 
 export function spotPlay(harp: Harp, spot: Spot): Play {
   const midi = midiOn(harp, spot)

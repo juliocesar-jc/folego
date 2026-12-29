@@ -23,7 +23,7 @@ import { barsOf, type Song } from '../music/song.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import { MODE_NAME, partFrom, togetherFrom, type Task } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { keepDraft, unfinished } from '../library/unfinished.ts'
+import { dropDraft } from '../library/unfinished.ts'
 import { Listen } from '../player.tsx'
 import { back, go } from '../router.ts'
 import { useFavorites } from '../store/favorites.ts'
@@ -143,7 +143,7 @@ export function SongPage({ song }: { song: Song }) {
             <button className="quiet" onClick={() => go(`adicionar/editor/${song.id}`)}>Editar as notas</button>
             <button className="quiet" onClick={() => {
               if (!confirm(`Apagar “${song.title}”? Suas notas nela continuam no histórico.`)) return
-              if (unfinished()?.id === song.id) keepDraft(null)
+              dropDraft(song.id)
               if (has(fav)) toggle(fav)
               removeSong(song.id)
               // Volta para de onde veio, sem deixar no histórico a página que não existe mais.

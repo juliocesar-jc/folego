@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { SCREENS } from '../shared/coach.ts'
 import { SKILLS, skillsOf } from '../src/content/lessons.ts'
-import { aboutHealth, findLessons, followsUp, screenFor, toCoach } from '../src/coach/library.ts'
+import { aboutTime, aboutHealth, findLessons, followsUp, screenFor, toCoach } from '../src/coach/library.ts'
 import type { InstrumentId } from '../src/music/instrument.ts'
 
 const first = (inst: InstrumentId, asked: string) => findLessons(inst, asked)[0]?.lesson.title
@@ -36,7 +36,13 @@ it('entende sinônimos e erros de digitação, e diz que não sabe do que o app 
   expect(first('flauta', 'saliva na flauta')).toBe('Montar e guardar')
   expect(first('escaleta', 'como passar o dedao')).toBe('Passar o polegar')
   expect(first('escaleta', 'como tocar legato')).toBe('Ligar com os dedos')
-  for (const inst of ['gaita', 'flauta', 'escaleta'] as const) for (const asked of ['que instrumento comprar', 'obrigado']) expect(first(inst, asked), asked).toBeUndefined()
+  // Palavra certa de outro assunto não vira palavra parecida das lições, e cumprimento não anula a pergunta.
+  expect(first('gaita', 'bom dia, como faço bend?')).toBe('O primeiro bend')
+  expect(first('gaita', 'como fazer uma nota comprida')).toBeDefined()
+  expect(first('gaita', 'como se marca o tempo')).toBeDefined()
+  expect(aboutTime('quantos tempos dura a semibreve quando toco')).toBe(false)
+  for (const asked of ['quanto tempo devo treinar', 'quantas vezes tocar por semana', 'quanto tempo preciso tocar']) expect(aboutTime(asked), asked).toBe(true)
+  for (const inst of ['gaita', 'flauta', 'escaleta'] as const) for (const asked of ['que instrumento comprar', 'obrigado', 'qual a melhor marca', 'qual o melhor filme', 'onde fica o mercado', 'quem ganhou a eleição']) expect(first(inst, asked), asked).toBeUndefined()
 })
 
 it('a ideia pronta para cada técnica sempre acha uma lição', () => {

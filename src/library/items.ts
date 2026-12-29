@@ -4,7 +4,7 @@ import type { SkillId } from '../content/lessons.ts'
 import { allSongs, SONGS } from '../content/songs.ts'
 import type { Instrument } from '../music/instrument.ts'
 import { barsOf, type Level, type Style } from '../music/song.ts'
-import { words as searchable } from '../text.ts'
+import { indexed, words as searchable } from '../text.ts'
 import { slotOf, type Listed } from './acervo.ts'
 
 /** Uma música da biblioteca, venha do app, da pessoa ou do acervo: tudo o que a lista precisa. */
@@ -32,7 +32,7 @@ export function readyItems(inst: Instrument): Item[] {
     const { needs, level, arrangement } = fitOf(s, inst)
     return {
       id: s.id, title: s.title, author: s.author, origin: s.origin, style: s.style, bars: barsOf(s), level, needs,
-      text: words(`${s.title} ${s.author} ${s.origin}`), own: s.own ?? false, lost: arrangement.missing, cover: () => s,
+      text: ` ${indexed(`${s.title} ${s.author} ${s.origin}`)}`, own: s.own ?? false, lost: arrangement.missing, cover: () => s,
     }
   })
 }

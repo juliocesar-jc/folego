@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { indexed } from '../src/text.ts'
 import { knownPath, loadIndex, sameSong, searchIndex, searchWorld } from '../src/library/known.ts'
 
 const read = async () => readFileSync(new URL('../public/catalogo.tsv', import.meta.url), 'utf8')
@@ -8,7 +9,9 @@ describe('índice de músicas', () => {
   test('acha músicas famosas, com e sem acento, por título ou artista', async () => {
     const index = await loadIndex(read)
     expect(index.songs.length).toBeGreaterThan(50_000)
-    // Quem digita no celular pula o apóstrofo.
+    // Quem digita no celular pula o apóstrofo, ou procura só a parte depois dele.
+    expect(` ${indexed("Turlough O'Carolan")}`).toContain(' carolan')
+    expect(` ${indexed("Turlough O'Carolan")}`).toContain(' ocarolan')
     expect(searchIndex(index, 'a hard days night')[0]!.title).toBe("A Hard Day's Night")
     expect(searchIndex(index, 'piano man')[0]).toMatchObject({ title: 'Piano Man', artist: 'Billy Joel', year: 1973 })
     expect(searchIndex(index, 'GAROTA de ipanema')[0]).toMatchObject({ title: 'Garota de Ipanema', brazilian: true })

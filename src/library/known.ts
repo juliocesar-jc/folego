@@ -1,4 +1,4 @@
-import { plain, words } from '../text.ts'
+import { indexed, plain, words } from '../text.ts'
 import { fetchSaved, TABLE } from './saved.ts'
 
 /** Uma música que existe no mundo. Só o nome: as notas, quando protegidas, quem traz é a pessoa. */
@@ -30,7 +30,7 @@ const download = () => fetchSaved(INDEX, 'folego-catalogo', TABLE)
 export function loadIndex(read: () => Promise<string> = download): Promise<Index> {
   index ??= read().then((text) => {
     const songs = text.split('\n').filter(Boolean)
-    return { songs, titles: songs.map((s) => ` ${words(s.slice(0, s.indexOf('\t')))}`), rest: songs.map((s) => ` ${words(s.slice(s.indexOf('\t') + 1))}`) }
+    return { songs, titles: songs.map((s) => ` ${indexed(s.slice(0, s.indexOf('\t')))}`), rest: songs.map((s) => ` ${indexed(s.slice(s.indexOf('\t') + 1))}`) }
   }).catch((e: unknown) => {
     index = null
     throw e
