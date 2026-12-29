@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { back } from '../router.ts'
 import { Icon } from './Icon.tsx'
@@ -19,7 +19,8 @@ export function Back({ onClick = back, label = 'Voltar', leave = false }: Props)
     watch.observe(button.current!)
     return () => watch.disconnect()
   }, [])
-  useEffect(() => {
+  // Antes de a tela aparecer: quem aperta Esc assim que a vê não pode ser ignorado.
+  useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], [aria-expanded="true"]:not(.block-name)')) return
       const at = e.target
