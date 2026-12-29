@@ -16,7 +16,7 @@
 /* No palco: em pé, a escada fica entre a tablatura e o instrumento; deitado, ao lado dele. */
 .rhythm > .stairs { order: 1; flex: none; margin-block: auto 0; max-width: 34rem; margin-inline: auto; }
 .rhythm > .harp-holder { order: 2; }
-.rhythm:has(> .stairs) .harp-holder { margin-top: 0; }
+.rhythm:has(> .stairs) .harp-holder { margin-top: 0; width: min(100%, 118vh, 1100px); }
 .climb-cue { margin-left: 0.8rem; font-weight: 600; }
 .climb-end .stairs { --tall: clamp(110px, 40vh, 250px); width: min(82vw, 27rem); }
 .climb-wait { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 1.6rem; text-align: center; }

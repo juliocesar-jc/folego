@@ -9,14 +9,12 @@ test('treino sem microfone pula o bloco, e a anotação do fim volta no treino s
   await skipWelcome(page, { minutes: 5 })
   await page.getByRole('button', { name: /^Começar/ }).click()
   const skip = page.getByRole('button', { name: 'Pular este bloco' })
-  for (let i = 0; i < 2; i++) {
-    await page.getByRole('button', { name: 'Sair do treino' }).click()
-    await skip.click()
-  }
+  await page.getByRole('button', { name: 'Sair do treino' }).click()
+  await skip.click()
   await expect(page.getByRole('heading', { name: 'Preciso do microfone' })).toBeVisible()
   await skip.click()
 
-  await expect(page.getByRole('heading', { name: 'Treino feito' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Um bom começo' })).toBeVisible()
   await page.getByRole('button', { name: 'No ponto' }).click()
   await page.getByLabel('O que vale lembrar no próximo treino?').fill('Boca mais solta')
   // Sem botão de salvar: sair da tela guarda.

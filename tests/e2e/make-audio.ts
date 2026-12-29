@@ -99,6 +99,8 @@ export default function setup() {
   writeFileSync(`${DIR}escala.mid`, midi(scale))
   // Furos 4 e 5 juntos, depois o furo errado, depois o certo.
   writeFileSync(`${DIR}erros.wav`, wav([[{ midi: 72 }, { midi: 76, gain: 0.9 }], [{ midi: 79 }], [{ midi: 72 }]]))
+  // Sala quieta, para usar os botões sem nenhuma nota no caminho.
+  writeFileSync(`${DIR}silencio.wav`, pack([hush(40, 7)]))
   // Duas vezes: com o computador ocupado, a primeira nota pode soar antes de o app escutar.
   writeFileSync(`${DIR}inicio.wav`, wav([72, 76, 77, 79, 72, 76, 77, 79].map((midi) => [{ midi }])))
   // Primeiro exercício da mão esquerda na flauta, com timbre quase só de fundamental.

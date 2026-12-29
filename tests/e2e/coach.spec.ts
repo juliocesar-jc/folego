@@ -35,7 +35,7 @@ test('treino silencioso inteiro, sem abrir o microfone', async ({ page }) => {
   await page.screenshot({ path: 'test-results/ouvido.png' })
   await page.getByRole('button', { name: 'Sair do treino' }).click()
   await page.getByRole('button', { name: 'Pular este bloco' }).click()
-  await expect(page.getByRole('heading', { name: 'Treino feito' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Um bom começo' })).toBeVisible()
   await page.screenshot({ path: 'test-results/fim-treino.png' })
   expect(await page.title()).toBe('Fôlego')
   const practice = await saved(page, 'practice')
