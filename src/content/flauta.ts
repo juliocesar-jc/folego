@@ -151,7 +151,7 @@ export const FLUTE: Course = {
     {
       id: 'f-bemol', instrument: 'flauta', level: 3, title: 'Si bemol', goal: 'Tocar no tom de Fá',
       cards: [
-        { title: 'Pinça', text: 'Polegar, primeiro e terceiro da esquerda, mais o quarto e o quinto. O segundo fica aberto.', demo: 'A5 Bb5 A5' },
+        { title: 'Pinça', text: 'Polegar, primeiro e terceiro da esquerda, mais o quarto. O segundo fica aberto.', demo: 'A5 Bb5 A5' },
         { title: 'Quando a barroca compensa', text: 'As duas flautas têm o mesmo Si bemol. A diferença pesa em outros sustenidos e no agudo, que afinam melhor na barroca. Vale pensar nela se este nível ficar confortável.' },
       ],
       checklist: [], exercise: { kind: 'drill', drill: 'f-si-bemol' }, source: SYSTEMS, video: 'flauta doce si bemol',

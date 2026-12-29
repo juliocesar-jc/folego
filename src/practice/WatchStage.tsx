@@ -1,5 +1,6 @@
 import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { bankReady } from '../audio/bank.ts'
 import { getAudio } from '../audio/context.ts'
 import { Guide } from '../audio/guide.ts'
 import { ask } from '../coach/feedback.ts'
@@ -76,6 +77,8 @@ export function WatchStage({ song }: { song: Song }) {
     if (next.company || !guide.current) {
       guide.current?.pause()
       const voices = companions(inst.id, 'melody', { ...arrangement, melody: arrangement.notes, second: secondFor(song, arrangement) }, who)
+      // Cada parceiro com a gravação do próprio instrumento.
+      await Promise.all([...new Set(voices.map((v) => v.of))].map((id) => id && bankReady(id, 5000)))
       guide.current = new Guide(context, { ...arrangement, voices, ...(song.pulse ? { pulse: song.pulse } : {}) })
     }
     guide.current.mix(mix)
@@ -117,8 +120,15 @@ export function WatchStage({ song }: { song: Song }) {
   const jump = (to: number) => {
     const at = Math.max(0, Math.min(end - 0.01, to))
     show(at, false)
-    if (playing) void start(at)
+    // O trecho repetido acompanha quem anda para fora dele.
+    const part = loop === null ? null : Math.floor(at / beatsPerBar / PART + 0.001)
+    if (part !== loop) setLoop(part)
+    if (playing) void start(at, { loop: part })
   }
+  /** Um compasso para trás ou para a frente. */
+  const walk = (by: -1 | 1) => jump((by < 0 ? Math.ceil(place() / beatsPerBar - 0.05) - 1 : Math.floor(place() / beatsPerBar + 0.05) + 1) * beatsPerBar)
+  const moves = useRef(walk)
+  moves.current = walk
   const change = (next: Change) => {
     if (next.speed !== undefined) setSpeed(next.speed)
     if (next.company) {
@@ -132,8 +142,12 @@ export function WatchStage({ song }: { song: Song }) {
   }
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest('button, input, select, a')) return
-      if (e.key !== ' ') return
+      if (e.target instanceof HTMLElement && e.target.closest('input, select, dialog')) return
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        return moves.current(e.key === 'ArrowLeft' ? -1 : 1)
+      }
+      if (e.key !== ' ' || (e.target instanceof HTMLElement && e.target.closest('button, a'))) return
       e.preventDefault()
       if (playing) pause()
       else void start(place())
@@ -147,7 +161,8 @@ export function WatchStage({ song }: { song: Song }) {
   const say = ask(inst, note)
   const [from, to] = span(loop)
   return (
-    <main className="play watch" ref={stage}>
+    // Um clique do mouse não prende o espaço no botão: ele continua tocando e pausando.
+    <main className="play watch" ref={stage} onClick={(e) => { if (e.detail > 0 && e.target instanceof Element) e.target.closest<HTMLElement>('button:not([aria-expanded])')?.blur() }}>
       <header className="bar">
         <Back />
         <span className="chip">{song.title}</span>
@@ -166,9 +181,9 @@ export function WatchStage({ song }: { song: Song }) {
         </div>
         <div className="transport-row">
           <div className="transport-keys">
-            <button className="round" aria-label="Um compasso para trás" onClick={() => jump((Math.ceil(place() / beatsPerBar - 0.05) - 1) * beatsPerBar)}><Icon name="rewind" fill /></button>
+            <button className="round" aria-label="Um compasso para trás" onClick={() => walk(-1)}><Icon name="rewind" fill /></button>
             <button className="round big" aria-label={playing ? 'Pausar' : 'Tocar'} onClick={() => (playing ? pause() : void start(place()))}><Icon name={playing ? 'pause' : 'play'} fill /></button>
-            <button className="round" aria-label="Um compasso para a frente" onClick={() => jump((Math.floor(place() / beatsPerBar + 0.05) + 1) * beatsPerBar)}><Icon name="forward" fill /></button>
+            <button className="round" aria-label="Um compasso para a frente" onClick={() => walk(1)}><Icon name="forward" fill /></button>
             <span className="transport-bar"><span>Compasso </span><b>{bar + 1}</b> de {total}</span>
           </div>
           <div className="transport-speed">

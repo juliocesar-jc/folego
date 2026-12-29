@@ -1,5 +1,5 @@
 import type { Instrument } from '../music/instrument.ts'
-import { getAudio } from './context.ts'
+import { getAudio, isHeld } from './context.ts'
 import { CHORD_WINDOW } from './chord.ts'
 import { Leak } from './leak.ts'
 import { Listener, rms, WINDOW, type Reading, type Wanted } from './listener.ts'
@@ -147,7 +147,7 @@ export class Microphone {
       onReading(reading)
       frame = requestAnimationFrame(loop)
     }
-    const wake = () => document.visibilityState === 'visible' && void this.context.resume()
+    const wake = () => document.visibilityState === 'visible' && !isHeld() && void this.context.resume()
     document.addEventListener('visibilitychange', wake)
     loop()
     return () => {

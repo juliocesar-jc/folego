@@ -723,3 +723,10 @@ table { border-collapse: collapse; }
 
 .account p { overflow-wrap: anywhere; }
 .account { min-width: 0; }
+
+/* Até doze blocos cabem na largura do celular. */
+.timeline > i { min-width: 0; overflow: hidden; }
+.timeline .prop { max-width: 100%; object-fit: contain; }
+.undo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 1rem; border-radius: var(--r); background: var(--sunk); }
+.harp-card { min-width: 44px; }
+@media (max-width: 460px) { .harps { grid-template-columns: repeat(4, minmax(0, 1fr)); } .harp-card { min-height: 3.9rem; } }

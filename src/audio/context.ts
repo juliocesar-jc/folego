@@ -6,6 +6,14 @@ let context: AudioContext | null = null
 const CHECK = 400
 const STUCK = 1100
 
+/** Pausa pedida pela pessoa: ninguém religa o som por conta própria. */
+let held = false
+export const isHeld = () => held
+export function hold(on: boolean) {
+  held = on
+  if (context) void (on ? context.suspend() : context.resume())
+}
+
 /**
  * O relógio do áudio manda na contagem, na banda e na nota. Uma ligação, um fone que troca ou a placa de som ocupada
  * podem pará-lo, às vezes com o navegador ainda dizendo que está tudo rodando. Sem isto, a tela esperaria para sempre.
@@ -18,7 +26,7 @@ export function keepAlive(context: AudioContext, visible = () => document.visibi
     const now = performance.now()
     const moved = context.currentTime !== last
     last = context.currentTime
-    if (moved || waking || !visible() || context.state === 'closed') return void (since = now)
+    if (moved || waking || held || !visible() || context.state === 'closed') return void (since = now)
     if (context.state === 'running' && now - since < STUCK) return
     since = now
     waking = true
@@ -32,6 +40,7 @@ export function keepAlive(context: AudioContext, visible = () => document.visibi
 
 /** Um só contexto de áudio para o app inteiro. Chame a partir de um toque na tela. */
 export async function getAudio(): Promise<AudioContext> {
+  held = false
   if (!context) {
     context = new AudioContext({ latencyHint: 'interactive' })
     keepAlive(context)

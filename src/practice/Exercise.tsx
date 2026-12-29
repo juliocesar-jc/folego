@@ -8,6 +8,7 @@ import { Prop } from '../components/Prop.tsx'
 import { Stars } from '../components/Icon.tsx'
 import { SongMap } from '../components/SongMap.tsx'
 import { CountUp, Party } from '../components/Party.tsx'
+import { tipIn } from '../content/barroca.ts'
 import { drillById, jamById } from '../content/lessons.ts'
 import { songById } from '../content/songs.ts'
 import type { Arrangement } from '../music/arrange.ts'
@@ -146,7 +147,7 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
       return <Drill key={round} {...shared} mic={mic!} inst={inst} drill={drill} ease={ease} />
     }
     case 'song':
-      if (task.mode === 'learn') return <Learn key={round} {...shared} mic={mic!} inst={inst} song={song!.part} bpm={song!.bpm} />
+      if (task.mode === 'learn') return <Learn key={round} {...shared} mic={mic!} inst={inst} song={song!.part} bpm={song!.bpm} keep={[inst.id, inst.id === 'gaita' ? '' : inst.id === 'escaleta' ? inst.keys : inst.system, task.ref, task.bars?.join('-') ?? '', task.together?.part ?? ''].join('/')} />
       return (
         <RhythmStage key={round} {...shared} mic={mic!} inst={inst} song={song!.part} pulse={song!.pulse}
           bpm={Math.round(song!.bpm * (task.speed ?? (task.mode === 'slow' ? SLOW : 1)) * (ease ? 0.8 : 1))}
@@ -167,10 +168,10 @@ function Drill({ drill, ease, ...rest }: StageProps & { drill: ReturnType<typeof
     const part = ease ? notes.slice(0, Math.max(3, Math.ceil(notes.length / (ease + 1)))) : notes
     return part.map((n, i) => ({ ...n, ...(n.hold && ease ? { hold: n.hold / 2 } : {}), start: i, beats: 1 }))
   })
-  return <FollowStage {...rest} notes={strip} beat={0.65} tip={drill.tip} tolerance={drill.tolerance && drill.tolerance * (1 + ease)} />
+  return <FollowStage {...rest} notes={strip} beat={0.65} tip={tipIn(drill.id, drill.tip, rest.inst.id === 'flauta' && rest.inst.system === 'baroque')} tolerance={drill.tolerance && drill.tolerance * (1 + ease)} />
 }
 
-function Learn({ song, bpm, ...rest }: StageProps & { song: Arrangement; bpm: number }) {
+function Learn({ song, bpm, ...rest }: StageProps & { song: Arrangement; bpm: number; keep: string }) {
   return (
     <FollowStage {...rest} notes={song.notes} beat={60 / bpm} beatsPerBar={song.beatsPerBar} bars={barsOf(song)}
       tip="Sem pressa: a música espera por você." />

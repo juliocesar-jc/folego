@@ -14,11 +14,11 @@ interface Props {
 const STEP = 84
 const x = (hole: number) => 122 + (hole - 1) * STEP
 
-function Air({ spot }: { spot: Spot }) {
+function Air({ spot, shift }: { spot: Spot; shift: number }) {
   // Soprar entra na gaita (sobe); aspirar sai dela (desce).
   const up = spot.dir === 'blow'
   return (
-    <g className={`air ${spot.dir}`} transform={`translate(${x(spot.hole)} 212)`}>
+    <g className={`air ${spot.dir}`} transform={`translate(${x(spot.hole) + shift} 212)`}>
       <path d={up ? 'M0 34V4M-13 16 0 3l13 13' : 'M0 2v30M-13 20 0 33l13-13'} />
     </g>
   )
@@ -90,7 +90,7 @@ export function Harmonica({ letter, lit = [], targets = [], marks, label }: Prop
           </g>
         )
       })}
-      {arrows.map((s) => <Air key={`${s.dir}${s.hole}`} spot={s} />)}
+      {arrows.map((s) => <Air key={`${s.dir}${s.hole}`} spot={s} shift={arrows.some((o) => o.hole === s.hole && o.dir !== s.dir) ? (s.dir === 'blow' ? -19 : 19) : 0} />)}
     </svg>
   )
 }

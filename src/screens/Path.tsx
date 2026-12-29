@@ -59,8 +59,8 @@ export function Path() {
         <Sheet title={`${ahead.title} fica mais à frente`} onClose={() => setAhead(null)}>
           <p>Antes dela vem “{open?.title}”. Você pode abrir mesmo assim, só pode achar mais difícil.</p>
           <div className="actions">
-            {open && <button className="primary" autoFocus onClick={() => go(`licao/${open.id}`)}>Ir para “{open.title}”</button>}
-            <button className="quiet" onClick={() => go(`licao/${ahead.id}`)}>Abrir assim mesmo</button>
+            {open && <button className="primary" autoFocus onClick={() => { setAhead(null); go(`licao/${open.id}`) }}>Ir para “{open.title}”</button>}
+            <button className="quiet" onClick={() => { setAhead(null); go(`licao/${ahead.id}`) }}>Abrir assim mesmo</button>
             <button className="quiet" onClick={() => setAhead(null)}>Cancelar</button>
           </div>
         </Sheet>

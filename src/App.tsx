@@ -16,7 +16,7 @@ import { Recital } from './recital/Recital.tsx'
 import { WatchStage } from './practice/WatchStage.tsx'
 import { pushState, sync } from './push.ts'
 import { PlayerProvider } from './player.tsx'
-import { go, TABS, useRoute } from './router.ts'
+import { swap, go, TABS, useRoute } from './router.ts'
 import { AiCoach, type Talks } from './screens/AiCoach.tsx'
 import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
@@ -182,7 +182,7 @@ function useFull({ plan, workout, start, edit, talks, setTalks }: Work) {
 
   if (page === 'conversa' && id) return <ChatScreen key={id} pid={id} />
   if (page === 'coach') return <AiCoach onStart={start} onEdit={edit} talks={talks} setTalks={setTalks} />
-  if (page === 'montar') return <WorkoutEditor from={workout ?? { name: '', blocks: [] }} onStart={start} />
+  if (page === 'montar') return <WorkoutEditor from={workout} onStart={start} />
   return null
 }
 
@@ -201,7 +201,9 @@ function Screens() {
   useNoticeLink()
   const start = (p: Plan | null) => {
     setPlan(p && { plan: p, key: Date.now() })
-    go('treino')
+    // Quem veio da montagem já terminou com ela: voltar leva para Hoje.
+    if (location.hash.startsWith('#/montar')) swap('treino')
+    else go('treino')
   }
   const edit = (from: Draft) => {
     setWorkout(from)

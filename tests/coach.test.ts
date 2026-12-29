@@ -98,7 +98,7 @@ describe('treino do dia', () => {
   })
   test('começa pela primeira lição e termina na música da meta', () => {
     const blocks = dailyPlan(ctx(), 15).blocks
-    expect(blocks.map((b) => b.kind)).toEqual(['breath', 'lesson', 'song'])
+    expect(blocks.map((b) => b.kind)).toEqual(['lesson', 'song'])
     expect(blocks.at(-1)).toMatchObject({ ref: 'saints', mode: 'learn' })
   })
   test('depois de uma semana parado, volta leve e só com o conhecido', () => {

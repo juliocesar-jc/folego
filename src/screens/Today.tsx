@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { isBlock } from '../coach/blocks.ts'
 import { addDays, dayKey, daysBetween, fromKey, weekDays, weekStart } from '../coach/days.ts'
 import type { Note } from '../store/db.ts'
@@ -22,7 +22,7 @@ import { everySong, songById } from '../content/songs.ts'
 import { artOf } from '../library/artwork.ts'
 import { readyItems } from '../library/items.ts'
 import { Listen } from '../player.tsx'
-import { readUnfinished } from '../practice/unfinished.ts'
+import { readUnfinished, saveUnfinished } from '../practice/unfinished.ts'
 import { MODE_NAME } from '../practice/task.ts'
 import { go } from '../router.ts'
 import { teamWeek } from '../social/milestones.ts'
@@ -66,15 +66,23 @@ const DOORS: { to: string; prop: PropName; name: string; text: string }[] = [
   { to: 'metronomo', prop: 'drill', name: 'Metrônomo', text: 'De 30 a 240, com acento e subdivisão' },
 ]
 
+interface Picked { source: Source; minutes: number; swaps: Record<number, Block>; own: boolean }
+/** O que a pessoa montou para hoje em cada instrumento: trocar de um para outro não desfaz. */
+const picks = new Map<string, Picked>()
+
 export function Today({ onStart, onEdit }: Props) {
   const { notes, coach, settings, set, practice, today, instrument, workouts } = useStore()
   const inst = instrument.id
   const { social, unread } = useSocial()
   const { info } = useAccount()
   const late = new Date().getHours() >= settings.quietAfter
-  const [source, setSource] = useState<Source>({ kind: late ? 'silent' : 'daily' })
-  const [minutes, setMinutes] = useState(settings.minutes)
-  const [swaps, setSwaps] = useState<Record<number, Block>>({})
+  const [kept] = useState(() => picks.get(inst + today))
+  const [source, setSource] = useState<Source>(kept?.source ?? { kind: late ? 'silent' : 'daily' })
+  const [minutes, setMinutes] = useState(kept?.minutes ?? settings.minutes)
+  /** O tempo foi escolhido pela pessoa, e não veio de um treino pronto. */
+  const [own, setOwn] = useState(kept?.own ?? false)
+  const [swaps, setSwaps] = useState<Record<number, Block>>(kept?.swaps ?? {})
+  useEffect(() => void picks.set(inst + today, { source, minutes, swaps, own }), [inst, today, source, minutes, swaps, own])
 
   const base = useMemo(() => {
     switch (source.kind) {
@@ -91,8 +99,10 @@ export function Today({ onStart, onEdit }: Props) {
   const past = left?.index ?? 0
 
   const choose = (s: Source, m = settings.minutes) => {
+    if (left) saveUnfinished(null)
     setLeft(null)
     setSource(s)
+    if (m !== minutes) setOwn(false)
     setMinutes(m)
     setSwaps({})
     scrollTo({ top: 0, behavior: 'smooth' })
@@ -142,10 +152,10 @@ export function Today({ onStart, onEdit }: Props) {
             {reminder && !left && !doneToday && <p className="last-note">{reminder.when}, você anotou: <q>{reminder.text}</q></p>}
           </header>
           <div className="opening-go">
-            <button className="primary start" onClick={() => onStart(left ? null : plan)}><Icon name="play" fill />{left ? 'Continuar, faltam' : 'Começar,'} {Math.max(1, Math.round(total / 60))} min</button>
+            <button className="primary start" onClick={() => { picks.delete(inst + today); onStart(left ? null : plan) }}><Icon name="play" fill />{left ? 'Continuar, faltam' : 'Começar,'} {Math.max(1, Math.round(total / 60))} min</button>
             {left ? <button className="quiet" onClick={() => choose({ kind: late ? 'silent' : 'daily' })}>Começar outro</button> : <div className="segmented" role="group" aria-label="Duração">
               {MINUTES.map((m) => (
-                <button key={m} aria-pressed={m === minutes} aria-label={`${m} min`} onClick={() => { setMinutes(m); setSwaps({}) }}>{m}</button>
+                <button key={m} aria-pressed={m === minutes} aria-label={`${m} min`} onClick={() => { setMinutes(m); setOwn(true); setSwaps({}) }}>{m}</button>
               ))}
             </div>}
           </div>
@@ -166,6 +176,7 @@ export function Today({ onStart, onEdit }: Props) {
           })}
         </ol>
         {!left && <div className="links">
+          {own && minutes !== settings.minutes && <button className="link" onClick={() => set({ minutes })}>Usar {minutes} min todo dia</button>}
           <button className="link" onClick={() => onEdit({ name: '', blocks: plan.blocks })}>Personalizar</button>
           {source.kind !== 'daily' && <button className="link" onClick={() => choose({ kind: 'daily' })}>Voltar ao treino do dia</button>}
         </div>}
@@ -294,7 +305,7 @@ export function Today({ onStart, onEdit }: Props) {
             value=""
             onChange={(e) => {
               const [kind, id] = e.target.value.split(':') as [string, string]
-              if (id) choose({ kind: 'focus', focus: kind === 'skill' ? { skill: id as SkillId } : { song: id } }, minutes)
+              if (id) choose({ kind: 'focus', focus: kind === 'skill' ? { skill: id as SkillId } : { song: id } }, source.kind === 'template' ? settings.minutes : minutes)
             }}
           >
             <option value="">O que você quer melhorar?</option>
@@ -302,9 +313,6 @@ export function Today({ onStart, onEdit }: Props) {
             <optgroup label="Música">{everySong().map((s) => <option key={s.id} value={`song:${s.id}`}>{s.title}</option>)}</optgroup>
           </select>
         </label>
-        <button className="link" onClick={() => set({ minutes })} hidden={minutes === settings.minutes || source.kind === 'template'}>
-          Usar {minutes} min como padrão
-        </button>
       </section>
     </div>
   )

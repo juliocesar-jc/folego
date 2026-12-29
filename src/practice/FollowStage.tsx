@@ -12,6 +12,7 @@ import type { PlayNote } from '../music/arrange.ts'
 import type { Instrument, Play } from '../music/instrument.ts'
 import { heardKey, heardPlays } from './heard.ts'
 import { follow, followPoints, followScore, holdProgress, isDone, skipStep, startFollow } from './follow.ts'
+import { keepMidway, readMidway } from './midway.ts'
 import { missOf, type Outcome } from './task.ts'
 
 const QUIET_MS = 7000
@@ -27,6 +28,8 @@ interface Props {
   beatsPerBar?: number
   bars?: number
   tip: string
+  /** Nome para lembrar onde parou. Sem ele, sempre recomeça. */
+  keep?: string
   header: ReactNode
   onDone: (o: Outcome) => void
 }
@@ -34,8 +37,10 @@ interface Props {
 const midisOf = (p: Play) => (p.chord ?? [p]).map((v) => v.midi)
 
 /** A tablatura espera a nota certa. O desenho grande mostra onde e como tocar. */
-export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, bars, tip, header, onDone }: Props) {
-  const [state, setState] = useState(() => startFollow(notes.map((n) => ({ midi: n.chord ? chordKey(midisOf(n)) : n.midi, hold: n.hold, tolerance }))))
+export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, bars, tip, keep, header, onDone }: Props) {
+  const [fresh] = useState(() => startFollow(notes.map((n) => ({ midi: n.chord ? chordKey(midisOf(n)) : n.midi, hold: n.hold, tolerance }))))
+  const [midway] = useState(() => readMidway(keep, notes.length))
+  const [state, setState] = useState(() => (midway ? { ...fresh, index: midway.index, wrong: midway.wrong } : fresh))
   const [heard, setHeard] = useState<Heard>({ kind: 'silence' })
   const [quiet, setQuiet] = useState(false)
   const [demo, setDemo] = useState<number | null>(null)
@@ -63,6 +68,7 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
   }, [mic, inst, wanted])
 
   const done = isDone(state)
+  useEffect(() => keepMidway(keep, done ? null : { index: state.index, wrong: latest.current.wrong }), [keep, done, state.index])
   const finish = useRef(onDone)
   finish.current = onDone
   useEffect(() => {
@@ -118,8 +124,8 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
       : state.last
         ? correct(inst, state.last, want)
         : quiet
-          ? 'Ainda não ouvi nada. Chegue mais perto do celular.'
-          : state.index === 0
+          ? 'Ainda não ouvi nada. Chegue mais perto do microfone.'
+          : midway?.index === state.index ? `Você parou aqui. ${ask(inst, want)}` : state.index === 0
             ? tip
             : want.hold
               ? `${ask(inst, want).slice(0, -1)} e segure.`
@@ -139,6 +145,7 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
         {want?.hold && <span className="hold" aria-hidden="true"><i /></span>}
         {say}
       </p>
+      {midway?.index === state.index && <button className="quiet resume" onClick={() => setState(fresh)}>Voltar ao começo</button>}
       <div className="harp-big">
         <InstrumentView big inst={inst} lit={lit} target={demo !== null ? undefined : shownNote} say={want ? ask(inst, want) : ''} />
       </div>

@@ -80,16 +80,25 @@ export function Choices({ options, mic, inst, auto }: Props) {
     return () => clearTimeout(id)
   }, [left])
 
+  // Qualquer sinal de que a pessoa está olhando a tela segura a contagem.
+  const waiting = left !== null
+  useEffect(() => {
+    if (!waiting) return
+    const hold = () => setLeft(null)
+    const signs = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const
+    signs.forEach((s) => addEventListener(s, hold, { passive: true }))
+    return () => signs.forEach((s) => removeEventListener(s, hold))
+  }, [waiting])
+
   return (
-    <div className="choices" onPointerDown={() => setLeft(null)}>
+    <div className="choices">
       {options.map((o, i) => (
         <button key={o.label} className={i === 0 ? 'primary' : 'quiet big'} onClick={o.act}>
           {mic && <span className={`blow-key ${inst.id}`} aria-hidden="true">{cues[i]?.name}</span>}
           {o.label}
-          {i === 0 && left !== null && <small className="auto" aria-hidden="true">{left}</small>}
         </button>
       ))}
-      {mic && <p className="hint">Toque no botão ou {inst.id === 'gaita' ? 'sopre o furo indicado' : 'toque a nota indicada'} nele.</p>}
+      {mic && <p className="hint">Toque no botão ou {inst.id === 'gaita' ? 'sopre o furo indicado' : 'toque a nota indicada'} nele.{left !== null && <span className="auto"> “{options[0]!.label}” começa em {left} s. Toque na tela para esperar.</span>}</p>}
     </div>
   )
 }

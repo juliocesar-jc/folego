@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { barReport, barsName, hardestPart, meanOf } from '../coach/bars.ts'
 import { PASS, type SongMode } from '../coach/progress.ts'
 import type { Arrangement } from '../music/arrange.ts'
@@ -40,6 +40,15 @@ export function Study({ song, arrangement, value, onChange, suggested, onTrain }
   // Trecho se estuda devagar; quem já toca a música inteira sobe pela escada.
   const mode = suggested === 'learn' ? 'learn' : 'slow'
 
+  // No celular os botões ficam abaixo do mapa: assim que a escolha para de mudar, eles aparecem.
+  const doing = useRef<HTMLDivElement>(null)
+  const chosen = value?.join('-')
+  useEffect(() => {
+    if (!chosen) return
+    const id = setTimeout(() => doing.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 450)
+    return () => clearTimeout(id)
+  }, [chosen])
+
   return (
     <section className="study" aria-label="Mapa da música">
       <div className="study-head">
@@ -49,7 +58,7 @@ export function Study({ song, arrangement, value, onChange, suggested, onTrain }
       <SongMapPicker id={song.id} song={arrangement} marks={marks} hard={hard} value={value} onChange={onChange} />
       <p className="study-say" role="status">{value ? found : how}</p>
       {part && (
-        <div className="study-go">
+        <div className="study-go" ref={doing}>
           <button className="primary" onClick={() => onTrain(mode, part)}>{value ? 'Treinar este trecho' : 'Treinar o mais difícil'}</button>
           <button className="quiet" onClick={() => onTrain('subir', part)}><Icon name="stairs" />Subir o andamento</button>
           <button className="quiet" onClick={excerpt.toggle}><Icon name={excerpt.playing ? 'pause' : 'play'} fill />{excerpt.playing ? 'Parar' : 'Ouvir'}</button>

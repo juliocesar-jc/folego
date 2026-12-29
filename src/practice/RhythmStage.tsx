@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { bank, bankReady } from '../audio/bank.ts'
+import { hold } from '../audio/context.ts'
 import { Conductor, type Backing } from '../audio/conductor.ts'
 import type { Heard } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
 import { markBars } from '../coach/bars.ts'
+import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { TabStrip } from '../components/TabStrip.tsx'
 import type { Arrangement } from '../music/arrange.ts'
@@ -38,12 +41,64 @@ interface Props {
   side?: ReactNode
 }
 
-/** A música corre no tempo. Cada nota ganha um sinal logo depois de passar. */
-export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone, cue, side, window, recital = false }: Props) {
+/** A música corre no tempo. Dá para pausar e recomeçar sem sair dela. */
+export function RhythmStage(props: Props) {
+  const [take, setTake] = useState(0)
+  // Num dueto, cada parceiro entra com a gravação do próprio instrumento: vale esperar por ela.
+  const { voices } = props.song
+  const [ready, setReady] = useState(() => !voices?.some((v) => v.of && !bank(v.of)))
+  useEffect(() => {
+    if (ready) return
+    let live = true
+    void Promise.all((voices ?? []).map((v) => v.of && bankReady(v.of, 5000))).then(() => live && setReady(true))
+    return () => { live = false }
+  }, [ready, voices])
+  if (!ready) return <main className="play rhythm"><header className="bar">{props.header}</header><p className="say" role="status">Afinando o grupo…</p></main>
+  return <Take key={take} {...props} onRestart={() => setTake(take + 1)} />
+}
+
+/** Cada nota ganha um sinal logo depois de passar. */
+function Take({ onRestart, mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone, cue, side, window, recital = false }: Props & { onRestart: () => void }) {
   const [heard, setHeard] = useState<Heard>({ kind: 'silence' })
   const [index, setIndex] = useState(0)
   const [verdicts, setVerdicts] = useState<(Verdict | null)[]>(() => song.notes.map(() => null))
   const [count, setCount] = useState<number | null>(song.beatsPerBar / pulse)
+  /** Tocando, em pausa, ou os tempos que faltam para voltar. */
+  const [still, setStill] = useState<'pause' | number | null>(null)
+  const stopped = useRef(false)
+  // Uma gravação ou um recital não para no meio: só recomeça.
+  const canPause = !record && !recital
+  const toggle = () => {
+    if (still === null) {
+      stopped.current = true
+      hold(true)
+      setStill('pause')
+    } else if (still === 'pause') setStill(3)
+    else setStill('pause')
+  }
+  useEffect(() => {
+    if (typeof still !== 'number') return
+    const id = setTimeout(() => {
+      if (still > 1) return setStill(still - 1)
+      stopped.current = false
+      hold(false)
+      setStill(null)
+    }, (60_000 / bpm) * pulse)
+    return () => clearTimeout(id)
+  }, [still, bpm, pulse])
+  useEffect(() => () => { if (stopped.current) hold(false) }, [])
+  const press = useRef(toggle)
+  press.current = toggle
+  useEffect(() => {
+    if (!canPause) return
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || (e.target instanceof HTMLElement && e.target.closest('button, input, a')) || document.querySelector('dialog[open]')) return
+      e.preventDefault()
+      press.current()
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [canPause])
   const stage = useRef<HTMLElement>(null)
   const track = useRef<HTMLOListElement>(null)
   const finish = useRef(onDone)
@@ -70,7 +125,7 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
     let judged = 0
     let over = false
     const stopListening = mic.listen(inst, (r) => {
-      if (over) return
+      if (over || stopped.current) return
       const now = conductor.position
       stage.current?.style.setProperty('--level', r.level.toFixed(2))
       track.current?.style.setProperty('--at', (now / beat).toFixed(3))
@@ -120,12 +175,14 @@ export function RhythmStage({ mic, inst, song, bpm, pulse = 1, level, backing, r
       <header className="bar">
         {header}
         <span className="grow" />
+        <button className="round" aria-label="Recomeçar" onClick={onRestart}><Icon name="rewind" fill /></button>
+        {canPause && <button className="round" aria-label={still === null ? 'Pausar' : 'Continuar'} onClick={toggle}><Icon name={still === null ? 'pause' : 'play'} fill /></button>}
         {record && <span className="rec">Gravando</span>}
         {!recital && <span className="count">{Math.round(bpm / pulse)} bpm</span>}
       </header>
       <TabStrip notes={notes} index={index} {...(recital ? {} : { verdicts })} beatsPerBar={song.beatsPerBar} bars={barsOf(song)} track={track} />
       <p className="say" role="status">
-        {count !== null ? <><strong className="countin" key={count}>{count}</strong>{cue}</> : recital ? null : <span className="legend-line">✓ certa <i>~ fora do tempo</i> <i>× outra nota</i> <i>– não ouvi</i></span>}
+        {still === 'pause' ? 'Pausado. Quando voltar, conto três tempos antes.' : still !== null ? <strong className="countin" key={`v${still}`}>{still}</strong> : count !== null ? <><strong className="countin" key={count}>{count}</strong>{cue}</> : recital ? null : <span className="legend-line">✓ certa <i>~ fora do tempo</i> <i>× outra nota</i> <i>– não ouvi</i></span>}
       </p>
       <div className="harp-holder">
         <InstrumentView inst={inst} lit={lit} target={now} />

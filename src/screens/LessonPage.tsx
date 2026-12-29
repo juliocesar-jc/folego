@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { Notation } from '../components/Notation.tsx'
 import { labOf } from '../content/lab.ts'
+import { cardIn, checkIn } from '../content/barroca.ts'
 import type { Lesson } from '../content/lessons.ts'
 import { TechniqueCheck } from '../lab/TechniqueCheck.tsx'
 import { demoAbc, demoOf } from '../music/demo.ts'
@@ -62,7 +63,8 @@ export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProp
   )
   if (step >= steps) return <Exercise task={task} lesson={lesson.id} header={header} nextLabel={nextLabel} onNext={onNext} />
 
-  const card = lesson.cards[step]
+  const baroque = inst.id === 'flauta' && inst.system === 'baroque'
+  const card = lesson.cards[step] && cardIn(lesson.cards[step], baroque)
   return (
     <main className="play lesson-page">
       <header className="bar">
@@ -70,7 +72,7 @@ export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProp
         <span className="grow" />
         <button className="quiet" onClick={() => { exercise(); setStep(steps) }}>Já sei isso</button>
       </header>
-      {card ? <CardView key={step} card={card} /> : (
+      {card ? <CardView key={`${step}${baroque}`} card={card} /> : (
         <section className="lesson-card">
           <div className="lesson-text">
             <h1>Antes de tocar, confira</h1>
@@ -80,7 +82,7 @@ export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProp
                 <li key={c}>
                   <label className="keep">
                     <input type="checkbox" checked={checked.includes(i)} onChange={() => setChecked(checked.includes(i) ? checked.filter((n) => n !== i) : [...checked, i])} />
-                    <span>{c}</span>
+                    <span>{checkIn(c, baroque)}</span>
                   </label>
                 </li>
               ))}

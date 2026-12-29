@@ -145,7 +145,7 @@ export function Play({ mic, harp, results, onResult, onSwitch, onHome }: Props) 
                   {trial.last
                     ? correct(inst, trial.last, spotPlay(harp, want))
                     : quietFor
-                      ? 'Ainda não ouvi nada. Chegue mais perto do celular.'
+                      ? 'Ainda não ouvi nada. Chegue mais perto do microfone.'
                       : trial.index === 0
                         ? 'Toque a nota indicada. Eu passo para a próxima sozinho.'
                         : 'Isso! Agora esta.'}

@@ -150,7 +150,8 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
   }
 
   const { lesson, theme } = dueLesson(ctx)
-  const items: [number, (s: number) => Block][] = [[2, breath]]
+  // A primeira lição já traz a respiração: fazer duas vezes seguidas cansa antes de tocar.
+  const items: [number, (s: number) => Block][] = lesson?.exercise.kind === 'breath' ? [] : [[2, breath]]
   // A revisão varia do que a lição do dia já vai treinar.
   const fresh = lesson?.exercise.kind === 'drill' ? drillById(lesson.exercise.drill).skill : null
   const picks = review.filter((s) => s !== fresh).slice(0, minutes >= 20 ? 2 : 1)
@@ -158,7 +159,7 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
   const weakest = review.find((s) => !picks.includes(s)) ?? WEAK[inst]
   items.push(
     lesson
-      ? [5, (seconds) => ({ kind: 'lesson', ref: lesson.id, seconds })]
+      ? [lesson.exercise.kind === 'breath' ? 3 : 5, (seconds) => ({ kind: 'lesson', ref: lesson.id, seconds })]
       : [5, drillBlock(drillsFor(weakest, ctx.attempts, inst)[0]!)],
     [4, songBlock(song, ctx)],
   )

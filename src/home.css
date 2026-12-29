@@ -223,6 +223,9 @@
   .podium .medal { width: min(40dvh, (100cqi + 4.4rem) / 3); margin-inline: -1.1rem; }
 }
 
+/* O texto passa por cima do palco: só ele recebe o toque, o resto é do instrumento. */
+.home:has(> .showcase) .hero { pointer-events: none; }
+.home:has(> .showcase) .hero > :is(a, button, .back) { pointer-events: auto; }
 .home > .showcase { view-transition-name: estrela; width: auto; max-width: none; justify-self: stretch; bottom: auto; height: 100dvh; }
 @media (min-width: 900px) and (min-height: 600px) { .home > .showcase { height: 82dvh; } }
 @media (orientation: landscape) { .home:has(> .showcase) .lead { max-width: 24ch; } }
@@ -276,3 +279,5 @@
 .hello-enter { margin-top: 0.3rem; }
 .today-enter { justify-items: start; }
 @media (orientation: landscape) and (max-height: 480px) { .hello-enter { position: absolute; top: 0.8rem; right: var(--gutter); margin: 0; } }
+
+.study-go { scroll-margin-block: 1.2rem; }

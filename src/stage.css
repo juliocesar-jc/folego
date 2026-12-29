@@ -171,7 +171,7 @@
 .lesson-nav { display: flex; align-items: center; justify-content: flex-end; gap: 0.9rem; }
 .lesson-nav .segments { margin-right: auto; }
 .lesson-more { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; font-size: 0.92rem; color: var(--ink-2); }
-.lesson-more a { padding: 0.25rem 0; text-underline-offset: 4px; }
+.lesson-more a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
 .checks { display: grid; gap: 0.2rem; }
 .checks .keep { font-size: 1.12rem; }
 .checks .keep input { width: 30px; height: 30px; border-radius: 9px; background: var(--fill-2); }
@@ -225,7 +225,7 @@
 .primary .blow-key { background: var(--accent-ink); color: var(--accent); }
 .blow-key:is(.flauta, .escaleta) { padding: 0 0.55em; }
 .quiet .blow-key:is(.flauta, .escaleta) { background: var(--note); }
-.auto { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #0000002b; }
+.auto { display: block; color: var(--ink); }
 
 /* Flauta e escaleta */
 .recorder, .keyboard { display: block; width: 100%; height: auto; max-height: 100%; }
@@ -379,7 +379,7 @@
   .lesson-text h1, .result-text h1 { font-size: 1.75rem; }
   .checks .keep { min-height: 40px; font-size: 1rem; }
   .lesson-more { position: absolute; left: max(var(--gutter), env(safe-area-inset-left)); bottom: 1.1rem; z-index: 1; max-width: 55%; gap: 0 1rem; }
-  .lesson-nav .segments { display: none; }
+  .lesson-nav .segments { flex: 0 0 90px; margin-right: 0.4rem; order: -1; }
   .lesson-nav > :first-child { margin-left: auto; }
   .lesson-nav .primary { min-height: 46px; }
   .result-text { gap: 0.25rem; }
@@ -401,7 +401,9 @@
 @media (orientation: portrait) and (max-width: 520px) {
   .bar { gap: 0.5rem; flex-wrap: wrap; }
   .bar .grow { display: none; }
-  .follow .bar .chip { display: none; }
+  .follow .bar .chip, .bar:has(> .segments) > .chip { order: 8; flex: 1 0 100%; }
+  .bar:has(> .segments) > .segments { flex: 1; }
+  .bar > .chip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
   .follow .bar .count { margin-left: auto; }
   .follow .bar .quiet { padding-inline: 0.8rem; font-size: 0.94rem; }
   .chip { flex: 1; font-size: 0.98rem; }
@@ -589,3 +591,36 @@
 @keyframes star-in { from { scale: 0.2; rotate: -40deg; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .score .stars .on { animation: none; } }
 @media (max-width: 480px) { .editor .grid.ten button { font-size: 1rem; letter-spacing: -0.04em; } }
+
+/* As mãos somem antes dos botões da lição. */
+.lesson-page .stage3d-view { mask-image: linear-gradient(#000 calc(100% - 11rem), transparent calc(100% - 7.5rem)); }
+@media (orientation: landscape) { .lesson-page .stage3d-view { mask-image: linear-gradient(transparent 3rem, #000 6rem calc(100% - 7rem), transparent calc(100% - 4.4rem)); } }
+
+/* Tocar livre com base, deitado: o acorde ao lado da fileira, sem nada por cima de nada. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .jam-body { flex: none; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2rem; }
+  .jam-now { gap: 0; }
+  .jam-now strong { font-size: 2.6rem; }
+  .jam-bars { justify-content: flex-start; gap: 0.25rem; }
+  .jam-bars li { min-width: 2.7rem; padding-block: 0.15rem; }
+  .jam > .harp-holder { margin-top: auto; flex: 0 1 auto; min-height: 0; }
+}
+
+/* No desenho plano não há palco por trás: a frase ganha a própria linha. */
+.watch:not(:has(.stage3d)) .say { height: auto; min-height: 1.7em; justify-content: center; }
+
+/* Resultado no celular: a nota menor e o que fazer sempre à vista. */
+@media (orientation: portrait) and (max-width: 620px) {
+  .result .score { width: clamp(118px, 21vh, 180px); }
+  .result .score > strong { font-size: clamp(2.1rem, 7vh, 3.4rem); }
+  .result .score > small { font-size: 0.85rem; line-height: 1; }
+  .result-body { gap: 0.9rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .result .choices { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--gutter)); padding: 1.4rem var(--gutter) 0.3rem; background: linear-gradient(transparent, color-mix(in srgb, var(--deep) 88%, transparent) 1.4rem); }
+}
+@media (max-width: 480px) { .transport-bar > span { display: none; } .transport-row { gap: 0.6rem 0.5rem; } .transport-extra { gap: 0.35rem; } }
+.paused { opacity: 0.45; }
+
+/* Nota curtíssima: só o número, inteiro. */
+@container (max-width: 40px) { .cell small { display: none; } .cell b { justify-self: center; font-size: clamp(0.8rem, 62cqi, 1.3rem); } }
+
+.resume { align-self: center; }

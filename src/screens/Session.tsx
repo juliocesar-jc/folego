@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { cue } from '../audio/cues.ts'
 import { dailyPlan, describeBlock, goalOf, type Plan } from '../coach/plan.ts'
 import { badges } from '../coach/badges.ts'
-import { songReport, trainedDays, weeks } from '../coach/progress.ts'
+import { DAY_SECONDS, songReport, trainedDays, weeks } from '../coach/progress.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
 import { Medal } from '../components/Medal.tsx'
@@ -15,7 +15,7 @@ import { Exercise } from '../practice/Exercise.tsx'
 import { taskOf, ungraded, type Outcome } from '../practice/task.ts'
 import { readUnfinished, saveUnfinished, type Done } from '../practice/unfinished.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { go } from '../router.ts'
+import { back, swap } from '../router.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 import { LessonFlow } from './LessonPage.tsx'
 import { DayNote } from '../components/DayNote.tsx'
@@ -52,7 +52,7 @@ export function Session({ plan: chosen }: { plan: Plan | null }) {
     setIndex((i) => i + 1)
   }, [block])
 
-  if (!block) return <Closing plan={plan} done={done} since={since} seconds={spent()} />
+  if (!block) return <Closing done={done} since={since} seconds={spent()} />
 
   const header = (
     <>
@@ -78,7 +78,7 @@ export function Session({ plan: chosen }: { plan: Plan | null }) {
           <div className="actions">
             <button className="primary" autoFocus onClick={() => setAsking(false)}>Continuar treinando</button>
             <button className="quiet" onClick={() => { setAsking(false); setIndex(index + 1) }}>Pular este bloco</button>
-            <button className="quiet" onClick={() => go('')}>Sair</button>
+            <button className="quiet" onClick={() => back()}>Sair</button>
           </div>
         </Sheet>
       )}
@@ -86,9 +86,12 @@ export function Session({ plan: chosen }: { plan: Plan | null }) {
   )
 }
 
-function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; since: number; seconds: number }) {
+function Closing({ done, since, seconds }: { done: Done[]; since: number; seconds: number }) {
   const { practice, settings, today, attempts, coach, instrument: { id: inst } } = useStore()
-  const week = weeks(trainedDays(practice), settings.goal, settings.pauses, today, 1)[0]!
+  const trained = trainedDays(practice)
+  // O relógio grava em pedaços: os últimos segundos podem ainda não ter chegado.
+  const counted = trained.has(today) || seconds >= DAY_SECONDS
+  const week = weeks(trained, settings.goal, settings.pauses, today, 1)[0]!
   const before = attempts.filter((a) => a.at < since)
   const learned = everySong().find((s) => songReport(s.id, attempts, inst).learned && !songReport(s.id, before, inst).learned)
   const scored = done.filter((d) => d.score !== null)
@@ -104,19 +107,19 @@ function Closing({ plan, done, since, seconds }: { plan: Plan; done: Done[]; sin
   useEffect(() => void cue(won.length ? 'medalha' : week.met ? 'recorde' : 'feito'), [won, week.met])
   return (
     <main className="closing field-band">
-      <Party pieces={week.met ? 80 : 44} />
+      {counted && <Party pieces={week.met ? 80 : 44} />}
       <div className="closing-text">
-        <h1>{week.met ? 'Meta da semana cumprida!' : 'Treino feito'}</h1>
+        <h1>{!counted ? 'Um bom começo' : week.met ? 'Meta da semana cumprida!' : 'Treino feito'}</h1>
         <p>
-          {clock(Math.max(60, Math.round(seconds / 60) * 60))} de {plan.title.toLowerCase()}. {week.met ? `Foram ${week.done} dias nesta semana.` : `Você tem ${week.done} de ${settings.goal} treinos na semana.`}
+          {clock(Math.max(60, Math.round(seconds / 60) * 60))} de treino. {!counted ? `O dia conta para a meta a partir de ${DAY_SECONDS / 60} minutos.` : week.met ? `Foram ${week.done} dias nesta semana.` : `Você tem ${week.done} de ${settings.goal} treinos na semana.`}
         </p>
         <ol className="punches" aria-hidden="true">{Array.from({ length: Math.max(settings.goal, week.done) }, (_, i) => <li key={i} className={i < week.done ? 'on' : ''}>{i < week.done && <Icon name="check" />}</li>)}</ol>
         {learned && <p><strong>{learned.title} entrou no seu repertório.</strong> A próxima meta é {songById(goalOf(coach)).title}.</p>}
         <DayNote day={today} ask="Como foi?" />
         <div className="actions">
-          <button className="primary" onClick={() => go('')}>Concluir</button>
-          {learned && <button className="quiet" onClick={() => go(`musica/${learned.id}/recital`)}>Fazer o recital</button>}
-          <button className="quiet" onClick={() => go('progresso')}>Ver progresso</button>
+          <button className="primary" onClick={() => back()}>Concluir</button>
+          {learned && <button className="quiet" onClick={() => swap(`musica/${learned.id}/recital`)}>Fazer o recital</button>}
+          <button className="quiet" onClick={() => swap('progresso')}>Ver progresso</button>
         </div>
       </div>
       <div className="closing-side">

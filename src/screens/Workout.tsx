@@ -1,5 +1,7 @@
 import { Back } from '../components/Back.tsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { isBlock } from '../coach/blocks.ts'
+import { keepWorkout, readDraft } from '../coach/drafts.ts'
 import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
 import { canPace, TEMPOS } from '../practice/tempo.ts'
 import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
@@ -8,7 +10,7 @@ import { BlockArt, Timeline } from '../components/BlockArt.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
 import { INSTRUMENTS } from '../music/instrument.ts'
-import { go } from '../router.ts'
+import { back } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 
 const TIMES = [30, 60, 90, 120, 180, 240, 300, 420, 600, 900]
@@ -22,24 +24,47 @@ export const planOf = (name: string, blocks: Block[]): Plan => ({
 
 interface Props {
   /** Treino salvo, ou blocos para começar a partir de um pronto. */
-  from: { id?: string; name: string; blocks: Block[] }
+  from: { id?: string; name: string; blocks: Block[] } | null
   onStart: (p: Plan) => void
 }
 
 /** Monta um treino bloco por bloco: exercício, tempo, andamento e repetições. */
-export function WorkoutEditor({ from, onStart }: Props) {
+export function WorkoutEditor({ from: asked, onStart }: Props) {
   const { coach, instrument, saveWorkout, removeWorkout } = useStore()
   const inst = instrument.id
+  // Sem pedido, a página foi recarregada: volta a montagem que estava aberta.
+  const [{ from, draft }] = useState(() => {
+    const d = readDraft()
+    const fits = d && d.inst === inst && d.blocks.every((b) => isBlock(b, inst)) && (!asked || JSON.stringify(asked.blocks) === JSON.stringify(d.from.blocks) && asked.id === d.from.id)
+    return { from: asked ?? (fits ? d.from : { name: '', blocks: [] as Block[] }), draft: fits ? d : null }
+  })
   const [id] = useState(() => from.id ?? crypto.randomUUID())
-  const [name, setName] = useState(from.name)
-  const [blocks, setBlocks] = useState(from.blocks)
-  const [open, setOpen] = useState(from.blocks.length ? -1 : 0)
+  const [name, setName] = useState(draft?.name ?? from.name)
+  const [blocks, setBlocks] = useState(draft?.blocks ?? from.blocks)
+  const [open, setOpen] = useState(blocks.length ? -1 : 0)
+  const [resumed, setResumed] = useState(draft !== null)
+  const [gone, setGone] = useState<{ block: Block; at: number } | null>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const added = useRef(false)
+  const closed = useRef(false)
+  useEffect(() => {
+    if (closed.current) return
+    const changed = name !== from.name || JSON.stringify(blocks) !== JSON.stringify(from.blocks)
+    keepWorkout(changed ? { from, inst, name, blocks } : null)
+  }, [from, inst, name, blocks])
+  useEffect(() => {
+    if (!added.current) return
+    added.current = false
+    list.current?.lastElementChild?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [blocks.length])
   const goal = goalOf(coach)
   const [songs] = useState(() => byReach(coach))
   const total = blocks.reduce((n, b) => n + b.seconds, 0)
 
   const patch = (i: number, change: object) => setBlocks(blocks.map((b, n) => (n === i ? ({ ...b, ...change } as Block) : b)))
   const add = (kind: BlockKind) => {
+    added.current = true
+    setGone(null)
     setBlocks([...blocks, newBlock(kind, inst, goal)])
     setOpen(blocks.length)
   }
@@ -49,7 +74,21 @@ export function WorkoutEditor({ from, onStart }: Props) {
     setBlocks(next)
     setOpen(-1)
   }
-  const save = () => saveWorkout({ id, name: name.trim() || 'Meu treino', instrument: inst, blocks })
+  const finish = () => {
+    closed.current = true
+    keepWorkout(null)
+  }
+  const save = () => {
+    saveWorkout({ id, name: name.trim() || 'Meu treino', instrument: inst, blocks })
+    finish()
+  }
+  const restart = () => {
+    setName(from.name)
+    setBlocks(from.blocks)
+    setResumed(false)
+    setGone(null)
+    setOpen(-1)
+  }
 
   const target = (b: Block, i: number) => {
     const pick = (value: string, label: string, options: React.ReactNode) => (
@@ -81,7 +120,8 @@ export function WorkoutEditor({ from, onStart }: Props) {
         <Timeline blocks={blocks} />
       </header>
       <label className="field"><span>Nome</span><input value={name} maxLength={60} placeholder="Meu treino" onChange={(e) => setName(e.target.value)} /></label>
-      <ol className="blocks">
+      {resumed && <p className="undo" role="status"><span>Continuando de onde você parou.</span><button className="quiet" onClick={restart}>{from.blocks.length ? 'Desfazer mudanças' : 'Começar do zero'}</button></p>}
+      <ol className="blocks" ref={list}>
         {blocks.map((b, i) => {
           const { label, title } = describeBlock(b)
           return (
@@ -92,7 +132,7 @@ export function WorkoutEditor({ from, onStart }: Props) {
               <span className="block-tools">
                 <button className="round" aria-label={`Subir ${title}`} disabled={i === 0} onClick={() => move(i, -1)}><Icon name="up" /></button>
                 <button className="round" aria-label={`Descer ${title}`} disabled={i === blocks.length - 1} onClick={() => move(i, 1)}><Icon name="down" /></button>
-                <button className="round" aria-label={`Tirar ${title}`} onClick={() => { setBlocks(blocks.filter((_, n) => n !== i)); setOpen(-1) }}><Icon name="trash" /></button>
+                <button className="round" aria-label={`Tirar ${title}`} onClick={() => { setGone({ block: b, at: i }); setBlocks(blocks.filter((_, n) => n !== i)); setOpen(-1) }}><Icon name="trash" /></button>
               </span>
               {open === i && (
                 <div className="block-form">
@@ -136,6 +176,7 @@ export function WorkoutEditor({ from, onStart }: Props) {
           )
         })}
       </ol>
+      {gone && <p className="undo" role="status"><span>{describeBlock(gone.block).title} saiu do treino.</span><button className="quiet" onClick={() => { setBlocks(blocks.toSpliced(gone.at, 0, gone.block)); setGone(null) }}>Desfazer</button></p>}
       {blocks.length < MAX_BLOCKS && (
         <section className="tray">
           <h2>Adicionar bloco</h2>
@@ -144,9 +185,9 @@ export function WorkoutEditor({ from, onStart }: Props) {
       )}
       <div className="actions">
         <button className="primary" disabled={!blocks.length} onClick={() => { save(); onStart(planOf(name.trim(), blocks)) }}>Salvar e começar{total > 0 && `, ${minutes(Math.max(60, Math.round(total / 60) * 60))}`}</button>
-        <button className="quiet" disabled={!blocks.length} onClick={() => { save(); go('') }}>Salvar</button>
-        {from.id && <button className="quiet" disabled={!blocks.length} onClick={() => { save(); saveWorkout({ id: crypto.randomUUID(), name: `${name.trim() || 'Meu treino'} (cópia)`, instrument: inst, blocks }); go('') }}>Duplicar</button>}
-        {from.id && <button className="quiet" onClick={() => { if (confirm(`Apagar “${name}”?`)) { removeWorkout(from.id!); go('') } }}>Apagar</button>}
+        <button className="quiet" disabled={!blocks.length} onClick={() => { save(); back() }}>Salvar</button>
+        {from.id && <button className="quiet" disabled={!blocks.length} onClick={() => { save(); saveWorkout({ id: crypto.randomUUID(), name: `${name.trim() || 'Meu treino'} (cópia)`, instrument: inst, blocks }); back() }}>Duplicar</button>}
+        {from.id && <button className="quiet" onClick={() => { if (confirm(`Apagar “${name}”?`)) { finish(); removeWorkout(from.id!); back() } }}>Apagar</button>}
       </div>
     </main>
   )
