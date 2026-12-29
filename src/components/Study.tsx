@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { barReport, barsName, hardestPart, meanOf } from '../coach/bars.ts'
 import { PASS, type SongMode } from '../coach/progress.ts'
 import type { Arrangement } from '../music/arrange.ts'
@@ -43,14 +43,26 @@ export function Study({ song, arrangement, value, onChange, suggested, onTrain }
   // No celular os botões ficam abaixo do mapa: assim que a escolha para de mudar, eles aparecem.
   const doing = useRef<HTMLDivElement>(null)
   const chosen = value?.join('-')
+  // Com o dedo no mapa, a página fica parada: deslizar no meio do arrasto trocaria o compasso debaixo dele.
+  const [held, setHeld] = useState(false)
   useEffect(() => {
-    if (!chosen) return
+    if (!held) return
+    const free = () => setHeld(false)
+    addEventListener('pointerup', free)
+    addEventListener('pointercancel', free)
+    return () => {
+      removeEventListener('pointerup', free)
+      removeEventListener('pointercancel', free)
+    }
+  }, [held])
+  useEffect(() => {
+    if (!chosen || held) return
     const id = setTimeout(() => doing.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 450)
     return () => clearTimeout(id)
-  }, [chosen])
+  }, [chosen, held])
 
   return (
-    <section className="study" aria-label="Mapa da música">
+    <section className="study" aria-label="Mapa da música" onPointerDownCapture={() => setHeld(true)}>
       <div className="study-head">
         <h2>{value ? upper(barsName(value)) : idle}</h2>
         <h2 className="ghost" aria-hidden="true">{idle}</h2>

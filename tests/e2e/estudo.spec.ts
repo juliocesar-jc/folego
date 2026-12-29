@@ -23,13 +23,20 @@ test.describe('mapa da música', () => {
     await bar(page, 2).click()
     await expect(bar(page, 2)).toHaveAttribute('aria-selected', 'false')
 
+    // A página desliza até os botões depois de uma escolha: espera parar e volta ao topo.
+    await page.waitForTimeout(900)
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     // O mapa não pode andar na página durante o arrasto.
     const [from, to] = [await bar(page, 2).boundingBox(), await bar(page, 6).boundingBox()]
     await page.mouse.move(from!.x + 9, from!.y + 60)
     await page.mouse.down()
     await page.mouse.move(to!.x + 9, to!.y + 60, { steps: 12 })
+    // Quem para no meio do gesto para olhar não pode ver a página fugir do dedo.
+    await page.waitForTimeout(700)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
     await page.mouse.up()
     await expect(page.getByRole('heading', { name: 'Compassos 2 a 6' })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
 
     await page.getByRole('listbox', { name: 'Compassos da música' }).focus()
     await page.keyboard.press('Escape')
