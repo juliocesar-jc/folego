@@ -176,7 +176,7 @@ function Take({ onRestart, mic, inst, song, bpm, pulse = 1, level, backing, reco
         {header}
         <span className="grow" />
         <button className="round" aria-label="Recomeçar" onClick={onRestart}><Icon name="rewind" fill /></button>
-        {canPause && <button className="round" aria-label={still === null ? 'Pausar' : 'Continuar'} onClick={toggle}><Icon name={still === null ? 'pause' : 'play'} fill /></button>}
+        {canPause && <button className="round" aria-label={still === 'pause' ? 'Continuar' : 'Pausar'} onClick={toggle}><Icon name={still === 'pause' ? 'play' : 'pause'} fill /></button>}
         {record && <span className="rec">Gravando</span>}
         {!recital && <span className="count">{Math.round(bpm / pulse)} bpm</span>}
       </header>

@@ -11,16 +11,21 @@ export interface Found {
   score: number
 }
 
-const EMPTY = new Set('a o e as os um uma uns umas de do da dos das em no na nos nas por pra para pro com sem que qual quais como quando onde porque se me meu minha meus minhas eu voce ele ela isso isto esse essa este esta mais menos muito pouco ja nao sim ser estar esta estou sou e ao aos ou mas tambem so quero quer consigo conseguir posso pode fazer faco faz fica ficar sai sair toda todo vez hora tocar toco tocando nota notas musica gaita flauta escaleta instrumento treino treinar treina melhor melhorar ajuda favor app ler leio lendo dia dias'.split(' '))
+const EMPTY = new Set('a o e as os um uma uns umas de do da dos das em no na nos nas por pra para pro com sem que qual quais como quando onde porque se me meu minha meus minhas eu voce ele ela isso isto esse essa este esta mais menos muito pouco ja nao sim ser estar esta estou sou e ao aos ou mas tambem so quero quer consigo conseguir posso pode fazer faco faz fica ficar sai sair toda todo vez hora tocar toco tocando nota notas musica gaita flauta escaleta instrumento treino treinar treina melhor melhorar ajuda favor saem sao feia feias feio feios usar uso usando diferenca entre app ler leio lendo dia dias'.split(' '))
 /** Como as pessoas dizem e como as lições escrevem. */
 const SAME: [RegExp, string][] = [
   [/^(abafad|sujo|suja|chiad|embolad|rouc)/, 'limpa vizinho labios'], [/^dois$|^vizinh|^esbarr/, 'vizinho furo limpa'], [/^(dobr|afund)/, 'dobrar bend relaxe'],
   [/^(velo|rapid|acelera)/, 'rapido andamento metronomo'], [/^(ritmo|tempo|compasso|metronomo|atras|adiant)/, 'tempo pulso contar metronomo'], [/^(folego|respir|ar$)/, 'ar respirar barriga solto'],
-  [/^(partitura|pauta|clave|ler$|leitura)/, 'pauta linhas clave ler'], [/^(improvis|inventar|criar|solo)/, 'improvisar inventar cinco'], [/^(apit|guinch|estrid)/, 'ar sopro furo tampar'], [/^(trem|ondul|balanc)/, 'vibrato'],
-  [/^(desafin|afinad|afina)/, 'afinar altura ar'], [/^(limp|lavar|cuid|guard|umid|agua|molha)/, 'cuidar limpar agua secar'], [/^(separ|articul)/, 'lingua comecar'], [/^profund/, 'bend'], [/^(barulh|silenci|vizinhos|noite)/, 'silencio pulso contar'],
+  [/^(partitura|pauta|clave|ler$|leitura)/, 'pauta clave ler'], [/^(improvis|inventar|criar|solo)/, 'improvisar inventar cinco'], [/^(apit|guinch|estrid)/, 'ar sopro furo tampar'], [/^(trem|ondul|balanc)/, 'vibrato'],
+  [/^(desafin|afinad|afina)/, 'afinar altura ar'], [/^(limp|lavar|cuid|guard|umid|agua|molha|saliva|cuspe|baba|sec(ar|a|o)$)/, 'cuidar limpar agua secar'], [/^(separ|articul)/, 'lingua comecar'], [/^(profund|bend)/, 'bend'],
+  [/^(palheta|trav|empen|quebr)/, 'cuidar limpar palheta'], [/^(colcheia|seminima|minima|semicolch)/, 'batida contar metade'], [/^(wah|ua$)/, 'concha maos'],
+  [/^(tampar|tapar|vedar|cobrir)/, 'furo polpa fechar'], [/^dedao/, 'polegar passar'], [/^(mangueira|cano|canudo)/, 'tubo'], [/^(staccato|estacato|picad)/, 'curta lingua destacar'], [/^(legato|ligad|ligar)/, 'ligado ligar'],
+  [/^(postura|posicionar|segur)/, 'segurar'], [/^(agud)/, 'agudo polegar fresta'], [/^(germanic)/, 'germanica barroca'], [/^(barulh|silenci|vizinhos|noite)/, 'silencio pulso contar'],
 ]
 /** Frases que, cortadas em palavras, apontariam para outro assunto. */
 const PHRASES: [RegExp, string][] = [
+  [/\b(primeira|segunda|terceira|quarta|[1-4][aªº]?)( e a?\s*(primeira|segunda|terceira|quarta|[1-4][aªº]?))? posic\w*/g, ' segunda posicao '],
+  [/\bbend\w+/g, ' bend '], [/\btongue block\w*/g, ' bloqueio lingua '], [/\bdo (central|do meio)\b/g, ' notado achar '], [/\b(flauta )?(barroca|germanica)\b/g, ' germanica '],
   [/\b(dois|2|varios) (furos|buracos)\b( juntos)?( ao mesmo tempo)?|\b(duas|2|varias) notas\b( juntas)?( ao mesmo tempo)?|\bum (furo|buraco) (so|por vez)\b|\buma nota (so|por vez|limpa|de cada vez)\b|\b(som|nota) limp[oa]\b/g, ' abafada '],
   [/\barticul\w*( (com|usando) a lingua)?/g, ' separar '],
   [/\bao mesmo tempo\b|\bquantos? (tempo|minutos)\b/g, ' '],
@@ -52,14 +57,28 @@ function shelf(inst: InstrumentId) {
   return s
 }
 
+/** Assunto que nenhuma lição trata: melhor dizer que não sabe do que apontar qualquer uma. */
+const OFF_TOPIC = /\b(compr\w+|preco|quanto custa|loja|marca|obrigad\w+|valeu|bom dia|boa (tarde|noite))\b/
+
+/** Uma letra trocada, a mais ou a menos. */
+function oneOff(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
+}
+
 /** Procura nas lições do instrumento. Vale para a pessoa e para a IA, que responde a partir delas. */
 export function findLessons(inst: InstrumentId, said: string, max = 3): Found[] {
   const asked = asks(said).replace(/\b(abafad|sujo|suja|chiad|rouc)\w*/g, MUFFLED[inst])
-  const own = wordsOf(asked)
+  const typed = wordsOf(asked)
   const near = asked.split(/[^\p{L}\p{N}]+/u).flatMap((w) => SAME.flatMap(([like, words]) => (like.test(w) ? words.split(' ').map(stem) : [])))
+  if (OFF_TOPIC.test(plain(said))) return []
+  const { entries, rare } = shelf(inst)
+  // Um erro de digitação vale como a palavra parecida que as lições usam.
+  const own = typed.map((w) => (near.length || rare.has(w) || w.length < 5 ? w : [...rare.keys()].find((r) => oneOff(w, r)) ?? w))
   const wanted = new Map<string, number>([...near.map((w) => [w, 0.6] as const), ...own.map((w) => [w, 1] as const)])
   if (!wanted.size) return []
-  const { entries, rare } = shelf(inst)
   // Metade das palavras não existe em nenhuma lição: o assunto é outro.
   if (!near.length && own.filter((w) => !rare.has(w)).length * 2 >= own.length) return []
   const weigh = (has: Set<string>) => [...wanted].reduce((sum, [w, v]) => sum + (has.has(w) ? v * (rare.get(w) ?? 0) : 0), 0)
@@ -91,6 +110,9 @@ const DOORS: [RegExp, ScreenId][] = [
 ]
 /** Queixa do corpo não se resolve com técnica: a resposta é parar. */
 export const aboutHealth = (said: string) => /\b(dor|dores|doi|doem|doendo|doeu|doeram|dolorid\w*|tont\w*|formig\w*|dormen\w*|sangr\w*|machuc\w*|desmai\w*|enjo\w*)\b|falta de ar/.test(plain(said))
+
+/** Quanto treinar é rotina, não técnica: a resposta sai da meta da pessoa. */
+export const aboutTime = (said: string) => /quant[oa]s? (tempo|minutos|horas|vezes).*(trein|pratic|estud|toc)/.test(plain(said))
 
 /** “E na flauta?” só faz sentido com a pergunta de antes. “Obrigado” não. */
 export const followsUp = (said: string) => /^(e|mas|na|no|nas|nos|com|para|pra)\b/.test(plain(said).trim())

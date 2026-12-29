@@ -71,7 +71,7 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
     // Bend de sopro fica de fora: é de quem já passou muito dos primeiros.
     return playable(inst, bends).filter((p) => !(p.spot?.bend && p.tone === 'blow') && (inst.id === 'flauta' ? p.midi <= 93 && clima.scale.includes((p.midi - tonic + 120) % 12) : roles.some((r) => r(p.midi))))
   }, [inst, clima, tonic, bends])
-  const names = useMemo(() => clima.bars.map((b) => nameOf(b, tonic, inst)), [clima, tonic, inst])
+  const names = useMemo(() => clima.bars.map((b) => nameOf(b, tonic, clima.bars[0]!)), [clima, tonic])
   const targets = useMemo(() => clima.bars.map((b) => {
     const role = rolesFor(clima, b, tonic)
     return [...new Set(plays.filter((p) => role(p.midi) === 'chord').map((p) => p.midi))]

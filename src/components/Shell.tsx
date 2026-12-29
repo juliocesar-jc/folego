@@ -40,6 +40,8 @@ export function Shell({ at, children }: { at: string; children: ReactNode }) {
           <a key={t.path} className={t === FRIENDS ? 'tab only-wide' : 'tab'} href={`#/${t.path}`} aria-current={t.path === at ? 'page' : undefined} onClick={() => t.path === at && scrollTo({ top: 0, behavior: 'smooth' })}>
             <Icon name={t.icon} fill={t.path === at} />
             <span>{t.name}</span>
+            {/* No celular, Amigos mora dentro de Progresso: o aviso aparece ali. */}
+            {t.path === 'progresso' && info?.ready && info.person && unread > 0 && <span className="news-dot only-narrow"><span className="unseen">, {unread} {unread === 1 ? 'mensagem nova' : 'mensagens novas'} em Amigos</span></span>}
             {t === FRIENDS && unread > 0 && <><span className="news-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span><span className="unseen">, {unread} {unread === 1 ? 'mensagem nova' : 'mensagens novas'}</span></>}
           </a>
         ))}

@@ -4,20 +4,20 @@ import type { Jam, Theme } from '../types.ts'
 
 export const KEYS_THEME_DRILLS = drills([
   // Acordes e mão esquerda
-  ['te-duas-maos', 'e-acordes', 'Baixo e resto do acorde', 'A esquerda toca uma tecla, a direita responde com duas.', 'C4 E4+G4 F3 A3+C4 G3 B3+D4 C4 E4+G4'],
-  ['te-um-cinco', 'e-acordes', 'Fundamental e quinta', 'A nota do acorde e a quinta tecla branca, contando a partir dela.', 'C4 G3 C4 G3 F3 C4 F3 C4 G3 D4 G3 D4 C4*900'],
-  ['te-nota-fica', 'e-acordes', 'A nota que fica', 'Em cada troca, um dedo continua na mesma tecla.', 'C4+E4+G4 C4+F4+A4 C4+E4+G4 B3+D4+G4 C4+E4+G4'],
-  ['te-quebrado', 'e-acordes', 'Acorde quebrado', 'Grave, aguda, do meio, aguda. O ar é um só.', 'C4 G4 E4 G4 C4 G4 E4 G4 B3 G4 D4 G4 C4 G4 E4 G4'],
-  ['te-baixo-melodia', 'e-acordes', 'Baixo e melodia', 'Uma tecla em cada mão, no mesmo sopro.', 'C4+E4 C4+G4 F3+A4 F3+C5 G3+B4 G3+D5 C4+C5*900'],
-  ['te-dois-cinco', 'e-acordes', 'Dois, cinco, um', 'O Fá espera parado enquanto o Dó desce para o Si.', 'D4+F4+C5 D4+F4+B4 C4+E4+B4 C4+E4+C5 D4+F4+C5 D4+F4+B4 C4+E4+C5'],
+  ['te-duas-maos', 'e-acordes', 'Baixo e resto do acorde', 'A esquerda toca uma tecla, a direita responde com duas.', 'C4@1 E4@1+G4@3 F3@5 A3@1+C4@3 G3@4 B3@1+D4@3 C4@1 E4@1+G4@3'],
+  ['te-um-cinco', 'e-acordes', 'Fundamental e quinta', 'A nota do acorde e a quinta tecla branca, contando a partir dela.', 'C4@1 G3@4 C4@1 G3@4 F3@5 C4@1 F3@5 C4@1 G3@5 D4@1 G3@5 D4@1 C4@2*900'],
+  ['te-nota-fica', 'e-acordes', 'A nota que fica', 'Em cada troca, um dedo continua na mesma tecla.', 'C4@1+E4@3+G4@5 C4@1+F4@3+A4@5 C4@1+E4@3+G4@5 B3@1+D4@2+G4@5 C4@1+E4@3+G4@5'],
+  ['te-quebrado', 'e-acordes', 'Acorde quebrado', 'Grave, aguda, do meio, aguda. O ar é um só.', 'C4@1 G4@5 E4@3 G4@5 C4@1 G4@5 E4@3 G4@5 B3@1 G4@5 D4@2 G4@5 C4@1 G4@5 E4@3 G4@5'],
+  ['te-baixo-melodia', 'e-acordes', 'Baixo e melodia', 'Uma tecla em cada mão, no mesmo sopro.', 'C4@1+E4@1 C4@1+G4@3 F3@5+A4@2 F3@5+C5@4 G3@4+B4@3 G3@4+D5@5 C4@1+C5@4*900'],
+  ['te-dois-cinco', 'e-acordes', 'Dois, cinco, um', 'O Fá espera parado enquanto o Dó desce para o Si.', 'D4@1+F4@2+C5@5 D4@1+F4@2+B4@4 C4@1+E4@2+B4@4 C4@1+E4@2+C5@5 D4@1+F4@2+C5@5 D4@1+F4@2+B4@4 C4@1+E4@2+C5@5'],
   // Reggae e dub
-  ['te-contratempo', 'e-acordes', 'Entre as batidas', 'Acordes curtíssimos. O pé bate, a mão responde.', 'A4+C5+E5 A4+C5+E5 A4+C5+E5 A4+C5+E5 G4+B4+D5 G4+B4+D5 G4+B4+D5 G4+B4+D5 A4+C5+E5'],
-  ['te-baixo-reggae', 'e-saltos', 'Linha de baixo', 'Fundamental, fundamental, quinta. Deixe ar entre elas.', 'A3 A3 E4 A3 A3 E4 G3 G3 D4 G3 G3 D4 A3*900'],
+  ['te-contratempo', 'e-acordes', 'Entre as batidas', 'Acordes curtíssimos. O pé bate, a mão responde.', 'A4@1+C5@3+E5@5 A4@1+C5@3+E5@5 A4@1+C5@3+E5@5 A4@1+C5@3+E5@5 G4@1+B4@3+D5@5 G4@1+B4@3+D5@5 G4@1+B4@3+D5@5 G4@1+B4@3+D5@5 A4@1+C5@3+E5@5'],
+  ['te-baixo-reggae', 'e-saltos', 'Linha de baixo', 'Fundamental, fundamental, quinta. Deixe ar entre elas.', 'A3@5 A3@5 E4@1 A3@5 A3@5 E4@1 G3@5 G3@5 D4@1 G3@5 G3@5 D4@1 A3@5*900'],
   ['te-espaco', 'e-improviso', 'Frase e silêncio', 'Três notas, uma longa, e só então a próxima ideia.', 'A4@1 C5@2 E5@4*1000 D5@3 C5@2 A4@1*1200 E5@4 D5@3 A4@1*1400'],
   ['te-dobrar', 'e-dinamica', 'Tecla pela metade', 'Solte a tecla bem devagar enquanto sopra um pouco mais.', 'A4@1*1600 C5@3*1600 E5@5*1800'],
   // Valsa e choro
-  ['te-tum-tcha', 'e-acordes', 'Tum, tchá, tchá', 'Uma grave e dois acordes leves.', 'C4 E4+G4 E4+G4 G3 B3+D4 B3+D4 F3 A3+C4 A3+C4 C4 E4+G4 E4+G4'],
-  ['te-valsa-menor', 'e-acordes', 'Valsa em Lá menor', 'O Sol sustenido aparece no segundo acorde e puxa de volta.', 'A3 C4+E4 C4+E4 E4 G#4+B4 G#4+B4 A3 C4+E4 C4+E4 A3*900'],
+  ['te-tum-tcha', 'e-acordes', 'Tum, tchá, tchá', 'Uma grave e dois acordes leves.', 'C4@1 E4@1+G4@3 E4@1+G4@3 G3@4 B3@1+D4@3 B3@1+D4@3 F3@5 A3@1+C4@3 A3@1+C4@3 C4@1 E4@1+G4@3 E4@1+G4@3'],
+  ['te-valsa-menor', 'e-acordes', 'Valsa em Lá menor', 'O Sol sustenido aparece no segundo acorde e puxa de volta.', 'A3@5 C4@1+E4@3 C4@1+E4@3 E4@1 G#4@2+B4@4 G#4@2+B4@4 A3@5 C4@1+E4@3 C4@1+E4@3 A3@5*900'],
   ['te-baixaria', 'e-polegar', 'Baixaria', 'O grave anda de degrau em degrau entre um acorde e outro.', 'C4@5 B3@4 A3@3 G3@2 F3@1 G3@2 A3@3 B3@4 C4@5 C4@5 D4@1 E4@2 F4@3 G4@4 C4@1'],
   ['te-tres-tons', 'e-saltos', 'Um desenho, três tons', 'Dó maior, Lá menor e Fá maior com a mesma forma de mão.', 'C4@1 E4@3 G4@5 E4@3 C4@1 A4@1 C5@3 E5@5 C5@3 A4@1 F4@1 A4@3 C5@5 A4@3 F4@1'],
   // Sopro e dedos
@@ -65,6 +65,7 @@ export const KEYS_THEME_LESSONS = lessons('escaleta', [
   [5, 'te-dois-cinco-li', 'Dois, cinco, um', 'Tocar a cadência do jazz e da bossa', [
     ['Ré menor, Sol, Dó', 'Três acordes que caem um sobre o outro, como dominós.', 'D4+F4+C5*900 D4+F4+B4*900 C4+E4+C5*1200'],
     ['Um dedo resolve', 'De Ré menor para Sol com sétima, só o Dó se mexe: desce para o Si. Escute esse passo.', 'C5*600 B4*600'],
+    ['O Sol escondido', 'Ré, Fá e Si são o Sol com sétima sem a nota Sol. Sozinhos, eles se chamam Si diminuto, e é esse o nome na fita. Com o baixo no Sol, você ouviria o acorde inteiro.', 'D4+F4+B4*1200'],
   ], 'drill:te-dois-cinco', S.twoFive, 'dois cinco um teclado cadência'],
 
   // Reggae e dub

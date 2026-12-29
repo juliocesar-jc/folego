@@ -4,7 +4,7 @@ import type { SkillId } from '../content/lessons.ts'
 import { allSongs, SONGS } from '../content/songs.ts'
 import type { Instrument } from '../music/instrument.ts'
 import { barsOf, type Level, type Style } from '../music/song.ts'
-import { plain } from '../text.ts'
+import { words as searchable } from '../text.ts'
 import { slotOf, type Listed } from './acervo.ts'
 
 /** Uma música da biblioteca, venha do app, da pessoa ou do acervo: tudo o que a lista precisa. */
@@ -25,7 +25,7 @@ export interface Item {
   cover: () => CoverOf
 }
 
-const words = (s: string) => ` ${plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ')}`
+const words = (s: string) => ` ${searchable(s)}`
 
 export function readyItems(inst: Instrument): Item[] {
   return allSongs().map((s) => {

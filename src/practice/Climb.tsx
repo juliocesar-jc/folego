@@ -54,7 +54,7 @@ function Run({ song, part, whole, mic }: { song: Song; part: [number, number]; w
   const header = (
     <>
       <Back label="Sair da subida" leave />
-      <span className="chip">{whole ? song.title : `${barsName(part)[0]!.toUpperCase()}${barsName(part).slice(1)} de ${song.title}`}</span>
+      <span className="chip">{whole ? song.title : `${barsName(part)[0]!.toUpperCase()}${barsName(part).slice(1)}`}</span>
     </>
   )
   const stairs = <Staircase climb={state} bpm={shown} />

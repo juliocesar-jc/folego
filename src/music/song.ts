@@ -107,3 +107,11 @@ export function chordName(name: string, shift: number, flats: boolean): string {
   const root = (LETTERS[m[1]!]! + (m[2] === '#' ? 1 : m[2] ? -1 : 0) + shift + 24) % 12
   return ((flats ? FLATS : SHARPS)[root]! + m[3]).replace('#', '♯').replace(/^([A-G])b/, '$1♭')
 }
+
+const FLAT_MAJOR = new Set([0, 1, 3, 5, 8, 10])
+const FLAT_MINOR = new Set([0, 2, 3, 5, 7, 10])
+/** Se os acordes do tom se escrevem com bemóis. `home` é o acorde de repouso, em Dó. */
+export function flatsInKey(home: string, shift: number): boolean {
+  const root = pitch(`${/^[A-G][#b]?/.exec(home)![0]}4`)
+  return (/^[A-G][#b]?m(?!aj)/.test(home) ? FLAT_MINOR : FLAT_MAJOR).has((((root + shift) % 12) + 12) % 12)
+}

@@ -21,10 +21,12 @@ export function Back({ onClick = back, label = 'Voltar', leave = false }: Props)
   }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], [aria-expanded="true"]')) return
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], [aria-expanded="true"]:not(.block-name)')) return
       const at = e.target
       // Quem está escrevendo sai do campo antes de sair da tela.
       if (at instanceof HTMLInputElement || at instanceof HTMLTextAreaElement || at instanceof HTMLSelectElement) return at.blur()
+      // Sem isto, o mesmo Esc fecharia a janela que o clique acabou de abrir.
+      e.preventDefault()
       button.current?.click()
     }
     addEventListener('keydown', key)

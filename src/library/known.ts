@@ -1,4 +1,4 @@
-import { plain } from '../text.ts'
+import { plain, words } from '../text.ts'
 import { fetchSaved, TABLE } from './saved.ts'
 
 /** Uma música que existe no mundo. Só o nome: as notas, quando protegidas, quem traz é a pessoa. */
@@ -22,8 +22,6 @@ interface Index {
   titles: string[]
   rest: string[]
 }
-
-const words = (s: string) => plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 let index: Promise<Index> | null = null
 

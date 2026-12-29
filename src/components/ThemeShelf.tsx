@@ -1,3 +1,4 @@
+import { isBaroque, nameIn } from '../content/barroca.ts'
 import { themeStates } from '../coach/progress.ts'
 import { ART } from '../content/art.ts'
 import { themeLessons, themesOf, type Theme } from '../content/lessons.ts'
@@ -34,12 +35,13 @@ export function ThemeShelf() {
 function Poster({ theme, followed }: { theme: Theme; followed: boolean }) {
   const art = artOfTheme(theme)
   const { lessons, done } = useThemeProgress(theme)
+  const { instrument: inst } = useStore()
   return (
     <button className="poster" style={{ '--ground': art.ground } as React.CSSProperties} onClick={() => go(`tema/${theme.id}`)}>
       <Art of={art} />
       <span className="poster-text">
         <strong>{theme.name}</strong>
-        <span>{theme.text}</span>
+        <span>{nameIn(theme.text, isBaroque(inst))}</span>
         <span className="poster-foot">
           {followed ? <b>No seu treino do dia</b> : done === 0 ? <span>{lessons.length} lições</span> : <span>{done === lessons.length ? 'Curso completo' : `${done} de ${lessons.length} lições`}</span>}
           {done > 0 && <Ring value={done / lessons.length}>{done}</Ring>}

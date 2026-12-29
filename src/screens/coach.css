@@ -1,7 +1,7 @@
 /* Pergunte ao coach: a pergunta é a maior coisa da tela; a resposta aparece embaixo dela, como em um caderno. */
 .ask-page.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.2rem, 3vh, 2rem); align-content: start; justify-items: stretch; max-width: 1040px; }
 .ask-page.page:not(.going) { grid-template-rows: auto minmax(min-content, 1fr); min-height: calc(100dvh - var(--nav, 0px)); }
-.ask-page.page > * { width: auto; }
+.ask-page.page > :not(.unseen) { width: auto; }
 .ask-head { display: flex; align-items: center; gap: 0.9rem; }
 .ask-head h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); }
 .ask-head .hint, .ask-head h1 + .ask-new { margin-left: auto; }
@@ -75,3 +75,5 @@
   .ask-box .segmented { justify-self: stretch; }
   .ask-box .segmented button { flex: 1 1 auto; padding-inline: 0.5rem; font-size: 0.92rem; white-space: nowrap; }
 }
+/* Ao responder, a tela rola até a pergunta: ela para abaixo do voltar flutuante. */
+.asked { scroll-margin-top: 5rem; }

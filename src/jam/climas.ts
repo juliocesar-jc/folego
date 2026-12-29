@@ -1,7 +1,7 @@
 import { chordNotes, type BandStyle } from '../audio/band.ts'
 import { playOf, usesFlats, type Instrument, type Play } from '../music/instrument.ts'
 import { noteName } from '../music/notes.ts'
-import { chordName, type Chord } from '../music/song.ts'
+import { chordName, flatsInKey, type Chord } from '../music/song.ts'
 
 /** Um jeito de tocar junto. Tudo está escrito em Dó e muda de tom na hora de tocar. */
 export interface Clima {
@@ -113,4 +113,4 @@ export function keyAdvice(inst: Instrument, key: Key): string {
   return `Sua gaita é em ${own}, e a banda toca em ${key.name}. ${how} ${where}`
 }
 
-export const nameOf = (bar: string, tonic: number, inst: Instrument) => chordName(bar, tonic, usesFlats(inst))
+export const nameOf = (bar: string, tonic: number, home: string) => chordName(bar, tonic, flatsInKey(home, tonic))

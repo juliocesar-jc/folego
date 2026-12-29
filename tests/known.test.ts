@@ -8,6 +8,8 @@ describe('índice de músicas', () => {
   test('acha músicas famosas, com e sem acento, por título ou artista', async () => {
     const index = await loadIndex(read)
     expect(index.songs.length).toBeGreaterThan(50_000)
+    // Quem digita no celular pula o apóstrofo.
+    expect(searchIndex(index, 'a hard days night')[0]!.title).toBe("A Hard Day's Night")
     expect(searchIndex(index, 'piano man')[0]).toMatchObject({ title: 'Piano Man', artist: 'Billy Joel', year: 1973 })
     expect(searchIndex(index, 'GAROTA de ipanema')[0]).toMatchObject({ title: 'Garota de Ipanema', brazilian: true })
     expect(searchIndex(index, 'love me do beatles')[0]!.title).toBe('Love Me Do')

@@ -111,7 +111,7 @@ export const KEYS: Course = {
     {
       id: 'e-mesma-musica', instrument: 'escaleta', level: 2, title: 'Uma música que você conhece', goal: 'Levar a gaita para as teclas',
       cards: [
-        { title: 'A melodia é a mesma', text: 'No modo Aprender, a tecla certa acende e espera por você. Tente achar os dedos antes de olhar.', demo: 'C4@1 E4@3 F4@4 G4@5' },
+        { title: 'A melodia é a mesma', text: 'No modo Aprender, a tecla certa acende e espera por você. Tente achar os dedos antes de olhar.', demo: 'C5@1 E5@3 F5@4 G5@5' },
       ],
       checklist: [], exercise: { kind: 'song', song: 'saints' }, source: WORLD, video: 'escaleta when the saints go marching in',
     },

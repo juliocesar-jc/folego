@@ -1,3 +1,4 @@
+import { isBaroque, nameIn } from '../content/barroca.ts'
 import { Back } from '../components/Back.tsx'
 import { useEffect, useMemo } from 'react'
 import { LessonArt } from '../components/BlockArt.tsx'
@@ -49,7 +50,7 @@ export function ThemePage({ theme }: { theme: Theme }) {
         </figure>
         <div>
           <h1>{theme.name}</h1>
-          <p>{theme.text}</p>
+          <p>{nameIn(theme.text, isBaroque(inst))}</p>
           <div className="theme-steps" role="img" aria-label={`${done} de ${lessons.length} lições feitas`}>
             {lessons.map((l) => <i key={l.id} className={states.get(l.id)} />)}
           </div>
@@ -72,7 +73,7 @@ export function ThemePage({ theme }: { theme: Theme }) {
                 <button className={`theme-stop ${state}`} onClick={() => go(`licao/${l.id}`)}>
                   <span className="theme-number">{i + 1}</span>
                   <span className="theme-art" aria-hidden="true"><LessonArt lesson={l} inst={inst} /></span>
-                  <span className="theme-what"><strong>{l.title}</strong><span>{l.goal}</span></span>
+                  <span className="theme-what"><strong>{l.title}</strong><span>{nameIn(l.goal, isBaroque(inst))}</span></span>
                   <span className="theme-state">{state === 'done' || state === 'mastered' ? <Icon name="check" /> : null}{STATE[state] ?? KIND[l.exercise.kind]}</span>
                 </button>
               </li>

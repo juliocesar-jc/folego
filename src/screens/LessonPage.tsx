@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { Notation } from '../components/Notation.tsx'
 import { labOf } from '../content/lab.ts'
-import { cardIn, checkIn } from '../content/barroca.ts'
+import { cardIn, checkIn, isBaroque, nameIn, sourceIn } from '../content/barroca.ts'
 import type { Lesson } from '../content/lessons.ts'
 import { TechniqueCheck } from '../lab/TechniqueCheck.tsx'
 import { demoAbc, demoOf } from '../music/demo.ts'
@@ -63,7 +63,8 @@ export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProp
   )
   if (step >= steps) return <Exercise task={task} lesson={lesson.id} header={header} nextLabel={nextLabel} onNext={onNext} />
 
-  const baroque = inst.id === 'flauta' && inst.system === 'baroque'
+  const baroque = isBaroque(inst)
+  const source = sourceIn(lesson.source, baroque)
   const card = lesson.cards[step] && cardIn(lesson.cards[step], baroque)
   return (
     <main className="play lesson-page">
@@ -96,8 +97,8 @@ export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProp
         <button className="primary" onClick={() => setStep(step + 1)}>{step + 1 < steps ? 'Próximo' : 'Praticar'}</button>
       </footer>
       <p className="lesson-more">
-        {lesson.source && <a href={lesson.source.url} target="_blank" rel="noreferrer">Fonte: {lesson.source.name}</a>}
-        <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(lesson.video)}`} target="_blank" rel="noreferrer">Buscar vídeos</a>
+        {source && <a href={source.url} target="_blank" rel="noreferrer">Fonte: {source.name}</a>}
+        <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(nameIn(lesson.video, baroque))}`} target="_blank" rel="noreferrer">Buscar vídeos</a>
       </p>
     </main>
   )
@@ -108,23 +109,29 @@ function CardView({ card }: { card: Lesson['cards'][number] }) {
   const notes = useMemo(() => (card.demo ? demoOf(inst, card.demo) : []), [card, inst])
   const abc = useMemo(() => (card.staff ? demoAbc(inst, notes, card.staff) : null), [card, inst, notes])
   const [at, setAt] = useState<number | null>(null)
+  /** Entre uma nota e outra a tecla apaga: silêncio e nota repetida também se veem. */
+  const [sounding, setSounding] = useState(false)
+  const rest = useRef(0)
   const player = useRef<Player | null>(null)
 
   const stop = useCallback(() => {
     player.current?.stop()
     player.current = null
   }, [])
-  useEffect(() => stop, [stop])
+  useEffect(() => () => { clearTimeout(rest.current); stop() }, [stop])
 
   const play = async () => {
     if (player.current) return stop()
     const context = await getAudio()
     player.current = playNotes(context, notes.map(({ play: p, from, seconds }) => ({ midi: p.midi, also: voicesOf(p).slice(1).map((v) => v.midi), from, seconds: seconds * 0.97 })), (i) => {
       setAt(i < 0 ? null : i)
+      clearTimeout(rest.current)
+      setSounding(i >= 0)
+      if (i >= 0) rest.current = window.setTimeout(() => setSounding(false), notes[i]!.seconds * 900)
       if (i < 0) player.current = null
     })
   }
-  const lit = at !== null ? voicesOf(notes[at]!.play) : []
+  const lit = at !== null && sounding ? voicesOf(notes[at]!.play) : []
   const first = at === null ? notes[0]?.play : undefined
   return (
     <section className={`lesson-card ${notes.length ? 'demo' : ''}`}>

@@ -19,7 +19,13 @@ function Air({ spot, shift }: { spot: Spot; shift: number }) {
   const up = spot.dir === 'blow'
   return (
     <g className={`air ${spot.dir}`} transform={`translate(${x(spot.hole) + shift} 212)`}>
-      <path d={up ? 'M0 34V4M-13 16 0 3l13 13' : 'M0 2v30M-13 20 0 33l13-13'} />
+      {spot.bend
+        // A seta entorta e diz quanto a nota desce, para não parecer a nota solta.
+        ? <>
+          <path d={up ? 'M-22 38Q-20 10 9 10M-2 0 9 10-2 20' : 'M-22-2Q-20 26 9 26M-2 16 9 26-2 36'} />
+          <text className="bend-depth" x="18" y={up ? 40 : 14}>{['', '½', '1', '1½'][spot.bend]}</text>
+        </>
+        : <path d={up ? 'M0 34V4M-13 16 0 3l13 13' : 'M0 2v30M-13 20 0 33l13-13'} />}
     </g>
   )
 }

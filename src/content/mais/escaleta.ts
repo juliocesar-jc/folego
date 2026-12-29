@@ -63,7 +63,7 @@ export const MORE_KEYS = lessons('escaleta', [
   ], 'drill:e-ligado', WORLD, 'escaleta legato dedos iniciante'],
   [1, 'e-saints', 'When the Saints', 'Entrar depois da batida um', [
     ['Conte e entre', 'A frase começa no dois. Conte "um" em silêncio e toque.'],
-    ['Quatro notas que sobem', 'Dó, Mi, Fá e a nota longa, Sol. Ela aparece três vezes.', 'C4@1 E4@3 F4@4 G4@5'],
+    ['Quatro notas que sobem', 'Dó, Mi, Fá e a nota longa, Sol. Ela aparece três vezes.', 'C5@1 E5@3 F5@4 G5@5'],
   ], 'song:saints', SOURCE.pickup, 'when the saints escaleta iniciante'],
   [1, 'e-destacar', 'Notas curtas', 'Dar balanço a uma frase', [
     ['A língua corta', 'Pense "tat". A tecla pode ficar embaixo: quem encurta a nota é o ar.', 'C4@1 E4@3 G4@5'],
@@ -166,7 +166,7 @@ export const MORE_KEYS = lessons('escaleta', [
     ['Bocal perto da boca', 'Deixe os lábios em volta do bocal, sem morder. Quanto mais solto, mais controle do ar.'],
   ], 'breath', SOURCE.melodicaTen, 'escaleta respiração relaxar iniciante', ['O queixo está solto', 'Os ombros estão baixos']],
   [1, 'e-lightly', 'Lightly Row', 'Tocar uma música inteira sem mover a mão', [
-    ['Cinco dedos, cinco teclas', 'De Dó a Sol, cada dedo cuida de uma tecla. A mão pousa e fica.', 'G4@5 E4@3 E4@3 F4@4 D4@2 D4@2'],
+    ['Cinco dedos, cinco teclas', 'De Dó a Sol, cada dedo cuida de uma tecla. A mão pousa e fica.', 'G5@5 E5@3 E5@3 F5@4 D5@2 D5@2'],
     ['Pares que se repetem', 'Uma nota sozinha e duas iguais. Separe as iguais com a língua, não com o dedo.'],
   ], 'song:lightly', SOURCE.melodica, 'lightly row escaleta cinco dedos', ['A mão não saiu do lugar']],
   [2, 'e-cravo', 'O Cravo e a Rosa', 'Tocar uma cantiga em compasso de três', [

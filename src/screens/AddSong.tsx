@@ -147,7 +147,8 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
       const loaded: Loaded = tunes.read(0)
       if (loaded.kind === 'text') {
         setSkipped(loaded.pasted.ignored)
-        return setStep({ at: 'rhythm', pasted: loaded.pasted })
+        // Sem título no texto, o nome do arquivo costuma ser o da música.
+        return setStep({ at: 'rhythm', pasted: { ...loaded.pasted, heading: loaded.pasted.heading || path.split('/').at(-1)!.replace(/\.[^.]+$/, '').replace(/[_\s]+/g, ' ').trim() } })
       }
       const first = nameFor(loaded.tune, path, undefined, tunes.format !== 'midi')
       setStep({ at: 'preview', tune: loaded.tune, origin: 'Arquivo importado', about: title ? about : { title: first.title, author: first.artist }, ...(title ? {} : { better: nameOf(source, inst) }) })
@@ -212,7 +213,7 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
       case 'paste': return (
         <section className="paste-form">
           <p>Serve tablatura de gaita, como 4 −4 5, nomes de notas, como Dó Ré Mi, ou ABC. A letra no meio não atrapalha.</p>
-          <textarea value={text} rows={8} aria-label="Texto da tablatura" placeholder={EXAMPLE} onChange={(e) => setText(e.target.value)} />
+          <textarea value={text} rows={8} aria-label="Texto da tablatura" placeholder={EXAMPLE} onChange={(e) => { setText(e.target.value); setProblem('') }} />
           <div className="actions">
             {text.trim()
               ? <><button className="primary" onClick={() => readPasted(text, true)}><Icon name="play" fill />Ver tocando</button><button className="quiet" onClick={() => readPasted(text, false)}>Acertar o ritmo</button></>

@@ -43,6 +43,7 @@
 .pick .segmented label > span { width: 100%; padding: 0 0.7rem; text-align: center; }
 .pick .segmented input { position: absolute; inset: 0; width: 100%; min-height: 0; opacity: 0; cursor: pointer; }
 .pick .segmented label:has(:focus-visible) > span { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 380px) { .pick .segmented label > span { min-width: 0; padding: 0; } }
 .day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .day-row button { min-height: 48px; border-radius: 10px; background: var(--fill); font-size: 0.95rem; }
 .day-row [aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); font-weight: 680; }

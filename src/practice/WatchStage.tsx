@@ -117,7 +117,13 @@ export function WatchStage({ song }: { song: Song }) {
   }, [playing, loop, start, span, pause, show, end])
 
   const place = () => Number(slider.current?.value ?? 0)
+  const finish = () => {
+    pause()
+    if (loop !== null) setLoop(null)
+    show(end - 0.01, false)
+  }
   const jump = (to: number) => {
+    if (playing && to >= end - 0.06) return finish()
     const at = Math.max(0, Math.min(end - 0.01, to))
     show(at, false)
     // O trecho repetido acompanha quem anda para fora dele.
@@ -126,7 +132,11 @@ export function WatchStage({ song }: { song: Song }) {
     if (playing) void start(at, { loop: part })
   }
   /** Um compasso para trás ou para a frente. */
-  const walk = (by: -1 | 1) => jump((by < 0 ? Math.ceil(place() / beatsPerBar - 0.05) - 1 : Math.floor(place() / beatsPerBar + 0.05) + 1) * beatsPerBar)
+  const walk = (by: -1 | 1) => {
+    // Do último compasso, avançar termina a música em vez de recomeçar.
+    if (by > 0 && playing && Math.floor(place() / beatsPerBar + 0.05) + 1 >= total) return finish()
+    jump((by < 0 ? Math.ceil(place() / beatsPerBar - 0.05) - 1 : Math.floor(place() / beatsPerBar + 0.05) + 1) * beatsPerBar)
+  }
   const moves = useRef(walk)
   moves.current = walk
   const change = (next: Change) => {
@@ -142,7 +152,7 @@ export function WatchStage({ song }: { song: Song }) {
   }
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest('input, select, dialog')) return
+      if (e.target !== slider.current && e.target instanceof HTMLElement && e.target.closest('input, select, dialog')) return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         return moves.current(e.key === 'ArrowLeft' ? -1 : 1)

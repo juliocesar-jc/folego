@@ -3,7 +3,7 @@ import type { PlayNote } from '../music/arrange.ts'
 import { chordOf } from '../music/chords.ts'
 import { fingersFor } from '../music/fingers.ts'
 import { bentNotes, buildHarp, HARP_KEYS, type Harp, type HarpKey, type HarpNote, type Spot } from '../music/harmonica.ts'
-import { playOf, range, spotPlay, usesFlats, type Instrument, type Play } from '../music/instrument.ts'
+import { flatOn, playOf, range, spotPlay, usesFlats, type Instrument, type Play } from '../music/instrument.ts'
 import { describeFingering, fingering } from '../music/recorder.ts'
 import { CHORDS, positionOf, spell, spellSteps, type Quality, type Scale, type Spelled } from './theory.ts'
 
@@ -20,7 +20,7 @@ export function notesOf(inst: Instrument): AtlasNote[] {
   const plays = inst.id === 'gaita'
     ? [...inst.harp.notes, ...bentNotes(inst.harp)].map((n) => spotPlay(inst.harp, spotOf(n)))
     : Array.from({ length: high - low + 1 }, (_, i) => playOf(inst, low + i)).filter((p) => p !== null)
-  return plays.sort((a, b) => a.midi - b.midi || hard(a.spot) - hard(b.spot)).map((play) => ({ play, spelled: spell(play.midi, flats) }))
+  return plays.sort((a, b) => a.midi - b.midi || hard(a.spot) - hard(b.spot)).map((play) => ({ play, spelled: spell(play.midi, inst.id === 'gaita' ? flatOn(inst.harp, play.spot!, play.midi) : flats) }))
 }
 
 const KEYS = [

@@ -19,8 +19,8 @@ export const FLUTE_THEME_DRILLS = drills([
   ['tf-cadencia', 'f-ornamentos', 'Trinado de cadência', 'Comece pela nota de cima e termine passando pela de baixo.', 'B5 A5 B5 A5 G5 A5 G5*900 C6 B5 C6 B5 A5 B5 A5*900 G5*1200'],
   // Celta
   ['tf-batida', 'f-ornamentos', 'A batida', 'O dedo de baixo quica no furo e divide a nota em duas.', 'A5 G5 A5 A5 G5 A5 B5 A5 B5 B5 A5 B5 A5 G5*900'],
-  ['tf-escorregar', 'f-ornamentos', 'Chegar escorregando', 'O dedo sai de lado, devagar, e a nota sobe até o lugar.', 'E5 F#5*800 F#5 G5*800 A5 B5*800 A5 G5*1200'],
-  ['tf-rolo', 'f-ornamentos', 'Rolo longo', 'Nota, corte, nota, batida, nota. Uma língua só para tudo.', 'G5 A5 G5 F#5 G5*700 A5 B5 A5 G5 A5*700 G5*1000'],
+  ['tf-escorregar', 'f-ornamentos', 'Chegar escorregando', 'O dedo sai de lado, devagar, e a nota sobe até o lugar.', 'G5 A5*800 G5 A5*800 A5 B5*800 A5 G5*1200'],
+  ['tf-rolo', 'f-ornamentos', 'Rolo longo', 'Nota, corte, nota, batida, nota. Uma língua só para tudo.', 'A5 B5 A5 G5 A5*700 A5 B5 A5 G5 A5*700 G5*1000'],
   // Digitação cruzada
   ['tf-troca-fa', 'f-alteracoes', 'Entrar e sair do Fá sustenido', 'O furo 4 abre, os três de baixo fecham. Tudo no mesmo instante.', 'E5 F#5 E5 F#5 G5 F#5 G5 F#5 E5 F#5 D5'],
   ['tf-re-oitava', 'f-alteracoes', 'Ré maior, de ponta a ponta', 'Dois sustenidos: Fá embaixo, Dó em cima.', 'D5 E5 F#5 G5 A5 B5 C#6 D6 C#6 B5 A5 G5 F#5 E5 D5'],
@@ -81,6 +81,7 @@ export const FLUTE_THEME_LESSONS = lessons('flauta', [
     ['Respire antes do impulso', 'Nunca entre ele e a batida forte. Cortar ali é como tropeçar.'],
   ], 'drill:tf-bourree', S.bourree, 'bourrée flauta doce anacruse'],
   [3, 'tf-minueto', 'Minueto em Sol', 'Dar elegância ao compasso de três', [
+    ['O tom mudou', 'O original é em Sol. Aqui ele vai para Ré, para a melodia caber na flauta. Por isso aparecem Fá e Dó sustenidos.', 'A5 D5 E5 F#5 G5 A5'],
     ['Duas metades', 'O minueto tem duas partes, e cada uma se repete. Use a repetição para tocar mais suave.'],
     ['Um passo por compasso', 'Sinta uma batida grande a cada três notas. Contar todas deixa a dança pesada.'],
   ], 'song:minueto', S.minuet, 'minueto em sol petzold flauta doce'],
@@ -117,7 +118,7 @@ export const FLUTE_THEME_LESSONS = lessons('flauta', [
     ['No whistle e aqui', 'A técnica nasceu na flauta irlandesa de metal. Na flauta doce o gesto é o mesmo.'],
   ], 'drill:tf-batida', S.taps, 'tin whistle tap strike ornamento', ['O dedo quicou sem apertar o furo']],
   [4, 'tf-escorregar-li', 'Chegar escorregando', 'Subir até a nota sem degrau', [
-    ['Descubra o furo aos poucos', 'Em vez de levantar o dedo, deslize-o para o lado. A nota sobe como uma voz.', 'F#5*250 G5*900 A5*250 B5*900'],
+    ['Descubra o furo aos poucos', 'Em vez de levantar o dedo, deslize-o para o lado. A nota sobe como uma voz.', 'G5*250 A5*900 A5*250 B5*900'],
     ['Uma por frase', 'Escolha a nota mais importante e escorregue só nela. Em todas, vira careta.'],
   ], 'drill:tf-escorregar', S.slides, 'tin whistle slide como fazer'],
   [4, 'tf-sally', 'Down by the Sally Gardens', 'Enfeitar uma canção lenta', [
@@ -125,7 +126,7 @@ export const FLUTE_THEME_LESSONS = lessons('flauta', [
     ['Três enfeites', 'Na segunda vez, escolha um corte, uma batida e um escorregão. Três na música toda.'],
   ], 'song:sally', S.taps, 'down by the sally gardens flauta', ['Escolhi os lugares antes de tocar']],
   [5, 'tf-rolo-li', 'O rolo', 'Transformar uma nota longa em ritmo', [
-    ['Três vezes a mesma nota', 'O rolo divide uma nota longa em três. O corte começa a segunda e a batida começa a terceira.', 'G5*300 A5*60 G5*300 F#5*60 G5*400'],
+    ['Três vezes a mesma nota', 'O rolo divide uma nota longa em três. O corte começa a segunda e a batida começa a terceira.', 'A5*300 B5*60 A5*300 G5*60 A5*400'],
     ['Primeiro, enorme', 'Toque os enfeites como notas de verdade, bem devagar. Eles encolhem sozinhos com a prática.'],
     ['Uma língua', 'Só a primeira nota tem ataque. O resto é dedo.'],
   ], 'drill:tf-rolo', S.rolls, 'long roll tin whistle passo a passo', ['O corte e a batida caíram no tempo']],
@@ -202,7 +203,7 @@ export const FLUTE_THEME_LESSONS = lessons('flauta', [
     ['Entre o Mi e o Sol', 'Não mexa no polegar. Se ele abrir demais, a nota quebra para baixo.', 'E6 F#6 G6'],
   ], 'drill:tf-fa-sus-agudo', S.german, 'fá sustenido agudo flauta doce germânica', ['A fresta do polegar ficou do mesmo tamanho']],
   [4, 'tf-lua', 'Lua Branca', 'Usar os dedos cruzados em uma canção', [
-    ['Três bemóis', 'Neste tom a modinha de Chiquinha Gonzaga pede Mi, Lá e Si bemóis. O Lá bemol tem os mesmos dedos do Sol sustenido.', 'D5 Eb5 F5 G5 G#5'],
+    ['Três bemóis', 'Neste tom a modinha de Chiquinha Gonzaga pede Mi, Lá e Si bemóis. O Lá bemol tem os mesmos dedos do Sol sustenido.', 'D5 Eb5 F5 G5 Ab5'],
     ['Dois compassos por vez', 'Junte só quando o par sair três vezes sem tropeço.'],
   ], 'song:lua', S.recorder, 'lua branca chiquinha gonzaga flauta doce'],
 ])

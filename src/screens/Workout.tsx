@@ -186,8 +186,8 @@ export function WorkoutEditor({ from: asked, onStart }: Props) {
       <div className="actions">
         <button className="primary" disabled={!blocks.length} onClick={() => { save(); onStart(planOf(name.trim(), blocks)) }}>Salvar e começar{total > 0 && `, ${minutes(Math.max(60, Math.round(total / 60) * 60))}`}</button>
         <button className="quiet" disabled={!blocks.length} onClick={() => { save(); back() }}>Salvar</button>
-        {from.id && <button className="quiet" disabled={!blocks.length} onClick={() => { save(); saveWorkout({ id: crypto.randomUUID(), name: `${name.trim() || 'Meu treino'} (cópia)`, instrument: inst, blocks }); back() }}>Duplicar</button>}
-        {from.id && <button className="quiet" onClick={() => { if (confirm(`Apagar “${name}”?`)) { finish(); removeWorkout(from.id!); back() } }}>Apagar</button>}
+        {from.id && <button className="quiet" disabled={!blocks.length} onClick={() => { finish(); saveWorkout({ id: crypto.randomUUID(), name: `${name.trim() || 'Meu treino'} (cópia)`, instrument: inst, blocks }); back() }}>Duplicar</button>}
+        {from.id && <button className="quiet" onClick={() => { if (confirm(`Apagar “${from.name || 'Meu treino'}”?`)) { finish(); removeWorkout(from.id!); back() } }}>Apagar</button>}
       </div>
     </main>
   )

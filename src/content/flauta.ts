@@ -29,7 +29,7 @@ export const FLUTE_DRILLS: Drill[] = [
   drill('f-escala-do', 'f-escala', 'Escala de Dó', 'Um dedo por vez até o Sol.', 'C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5 F5 E5 D5 C5'),
   drill('f-saltos', 'f-escala', 'Pular notas da escala', 'Vários dedos se movem juntos.', 'C5 E5 D5 F5 E5 G5 F5 A5 G5 B5 A5 C6'),
   drill('f-fa-sus', 'f-alteracoes', 'Fá sustenido', 'Na germânica, feche também os furos 5, 6 e 7.', 'G5 F#5 G5 A5 G5 F#5 E5 F#5 G5'),
-  drill('f-si-bemol', 'f-alteracoes', 'Si bemol', 'O dedo 2 levanta e o 3 fica.', 'A5 Bb5 A5 G5 A5 Bb5 C6 Bb5 A5'),
+  drill('f-si-bemol', 'f-alteracoes', 'Si bemol', 'Vindo do Lá, o dedo 2 levanta enquanto o 3 e o 4 descem.', 'A5 Bb5 A5 G5 A5 Bb5 C6 Bb5 A5'),
   drill('f-mi-agudo', 'f-agudo', 'Mi agudo', 'Role o polegar até sobrar uma fresta.', 'E5 E6 E5 E6 D6 E6 D6 E6'),
   drill('f-agudas', 'f-agudo', 'Até o Lá agudo', 'O ar fica mais rápido, não mais forte.', 'D6 E6 F6 G6 A6 G6 F6 E6 D6'),
   drill('f-trinado', 'f-ornamentos', 'Trinado lento', 'Começa devagar e acelera aos poucos.', 'A5 B5 A5 B5 A5 B5 A5*800 G5 A5 G5 A5 G5*1000'),

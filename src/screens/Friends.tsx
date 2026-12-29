@@ -38,6 +38,8 @@ export function Friends({ code }: { code?: string }) {
   const { social, failed, refresh } = useSocial()
   const invited = code && CODE.test(code) ? code : undefined
   useEffect(() => void (social && refresh()), []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Um link cortado ao copiar não pode passar em silêncio, como se fosse a tela comum.
+  if (code && !invited) return <Blank title="Este link não abriu"><p>{PROBLEMS['código inválido']}</p><button className="primary" onClick={() => go('amigos')}>Ir para Amigos</button></Blank>
 
   if (!info?.ready || !info.person) {
     return (
@@ -258,15 +260,18 @@ function ProfileSheet({ profile, blocked, busy, run, onClose }: { profile: NonNu
   const [share, setShare] = useState(profile.share)
   const [sure, setSure] = useState(false)
   const good = NICK.test(nick.trim())
+  const save = () => void run('PUT', '/profile', { nick, share }, 'Perfil salvo.').then((ok) => ok && onClose())
   return (
     <Sheet title="Meu perfil" onClose={onClose}>
-      <label className="field"><span>Apelido</span><input value={nick} maxLength={24} onChange={(e) => setNick(e.target.value)} /></label>
+      <form className="profile-form" onSubmit={(e) => { e.preventDefault(); if (good && !busy) save() }}>
+      <label className="field"><span>Apelido</span><input value={nick} maxLength={24} enterKeyHint="done" onChange={(e) => setNick(e.target.value)} /></label>
       {!good && <p className="problem" role="alert">{PROBLEMS['apelido inválido']}</p>}
       <label className="keep"><input type="checkbox" role="switch" checked={share} onChange={(e) => setShare(e.target.checked)} /><span>Mostrar minhas conquistas e a minha semana aos amigos</span></label>
       <div className="actions">
-        <button className="primary" disabled={busy || !good} onClick={() => void run('PUT', '/profile', { nick, share }, 'Perfil salvo.').then((ok) => ok && onClose())}>Salvar</button>
-        <button className="quiet" onClick={onClose}>Cancelar</button>
+        <button type="submit" className="primary" disabled={busy || !good}>Salvar</button>
+        <button type="button" className="quiet" onClick={onClose}>Cancelar</button>
       </div>
+      </form>
       <MessageAlert busy={busy} />
       {blocked.length > 0 && (
         <>
@@ -297,14 +302,21 @@ function MessageAlert({ busy }: { busy: boolean }) {
 
 function FriendSheet({ friend, asked, busy, run, onClose }: { friend: { pid: string; nick: string }; asked: boolean; busy: boolean; run: Run; onClose: () => void }) {
   const [reason, setReason] = useState<string>('')
+  /** Apaga a conversa dos dois lados: pede um segundo toque. */
+  const [sure, setSure] = useState<'remove' | 'block' | null>(null)
   const leave = (how: 'remove' | 'block' | 'report', done: string) => void run('POST', '/leave', { pid: friend.pid, how, ...(how === 'report' ? { reason } : {}) }, done).then((ok) => ok && onClose())
   return (
     <Sheet title={friend.nick} onClose={onClose}>
       <p>{asked ? 'Bloquear impede novos pedidos desta pessoa.' : 'Ao desfazer a amizade ou bloquear, vocês deixam de ver as conquistas um do outro e a conversa é apagada para os dois.'} A pessoa não recebe aviso.</p>
-      <div className="actions">
-        {!asked && <button className="quiet" disabled={busy} onClick={() => leave('remove', `Você e ${friend.nick} não são mais amigos.`)}>Desfazer amizade</button>}
-        <button className="quiet" disabled={busy} onClick={() => leave('block', `${friend.nick} foi bloqueado.`)}>Bloquear</button>
-      </div>
+      {sure
+        ? <div className="card tint"><p>{sure === 'block' ? `Bloquear ${friend.nick}?` : `Desfazer a amizade com ${friend.nick}?`}{!asked && ' A conversa de vocês some e não volta.'}</p><div className="actions">
+          <button className="primary" disabled={busy} onClick={() => (sure === 'block' ? leave('block', `${friend.nick} está na sua lista de bloqueados.`) : leave('remove', `Você e ${friend.nick} não são mais amigos.`))}>{sure === 'block' ? 'Bloquear' : 'Desfazer amizade'}</button>
+          <button className="quiet" autoFocus onClick={() => setSure(null)}>Manter</button>
+        </div></div>
+        : <div className="actions">
+          {!asked && <button className="quiet" disabled={busy} onClick={() => setSure('remove')}>Desfazer amizade</button>}
+          <button className="quiet" disabled={busy} onClick={() => setSure('block')}>Bloquear</button>
+        </div>}
       <label className="field"><span>Denunciar</span>
         <select value={reason} onChange={(e) => setReason(e.target.value)}><option value="">Escolha o motivo</option>{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
       </label>

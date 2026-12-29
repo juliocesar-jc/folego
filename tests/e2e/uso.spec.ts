@@ -96,3 +96,51 @@ test('o voltar do aparelho fecha a janela aberta, e não a tela', async ({ page 
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page).toHaveURL(/trilha/)
 })
+
+test('o treino montado continua montado para quem abre e desiste', async ({ page }) => {
+  await skipWelcome(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: '30 min', exact: true }).click()
+  await page.getByRole('button', { name: /^Começar, 30 min/ }).click()
+  await expect(page).toHaveURL(/treino/)
+  // O Esc abre a confirmação de saída, e não a fecha no mesmo toque.
+  await page.keyboard.press('Escape')
+  const leave = page.getByRole('dialog').getByRole('button', { name: /^Sair/ })
+  await expect(leave).toBeVisible()
+  await leave.click()
+  await expect(page.getByRole('button', { name: /^Começar, 30 min/ })).toBeVisible()
+})
+
+test('no guia, o teclado funciona com a posição em foco e avançar no fim termina a música', async ({ page }) => {
+  await skipWelcome(page, { flatHarp: true })
+  await page.goto('/#/musica/saints/ver')
+  const slider = page.getByRole('slider', { name: 'Posição na música' })
+  await expect(slider).toBeVisible({ timeout: 15_000 })
+  await slider.focus()
+  await page.keyboard.press(' ')
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible()
+  const forward = page.getByRole('button', { name: 'Um compasso para a frente' })
+  for (let i = 0; i < 24 && (await page.getByRole('button', { name: 'Pausar' }).count()); i++) await forward.click()
+  await expect(page.getByRole('button', { name: 'Tocar', exact: true })).toBeVisible()
+  expect(Number(await slider.inputValue())).toBeGreaterThan(Number(await slider.getAttribute('max')) - 1)
+})
+
+test('perguntar ao coach não alarga a página', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await skipWelcome(page)
+  await page.goto('/#/coach')
+  const box = page.locator('.ask-page textarea')
+  await box.fill('como faz bend')
+  await box.press('Enter')
+  await expect(page.getByRole('heading', { name: 'como faz bend' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('marcar uma pausa confirma, e um link de amigo cortado avisa', async ({ page }) => {
+  await skipWelcome(page)
+  await page.goto('/#/ajustes')
+  await page.getByRole('button', { name: 'Marcar pausa' }).click()
+  await expect(page.getByText('Pausa marcada. Os lembretes voltam')).toBeVisible()
+  await page.goto('/#/amigos/abc')
+  await expect(page.getByText('Este link não vale mais')).toBeVisible()
+})

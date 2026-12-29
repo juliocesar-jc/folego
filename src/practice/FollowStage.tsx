@@ -124,7 +124,7 @@ export function FollowStage({ mic, inst, notes, tolerance, beat, beatsPerBar, ba
       : state.last
         ? correct(inst, state.last, want)
         : quiet
-          ? 'Ainda não ouvi nada. Chegue mais perto do microfone.'
+          ? state.index ? 'Não estou ouvindo agora. Chegue mais perto do microfone.' : 'Ainda não ouvi nada. Chegue mais perto do microfone.'
           : midway?.index === state.index ? `Você parou aqui. ${ask(inst, want)}` : state.index === 0
             ? tip
             : want.hold

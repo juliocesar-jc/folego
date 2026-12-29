@@ -68,7 +68,7 @@ export function AttackStage({ mic, inst, onTry }: Props) {
     if (now - drawn.current.at < 0.04) return
     drawn.current.at = now
     drawn.current.attacks = findAttacks(t.puffs, t.points, gate)
-    setHeard(Math.min(99, drawn.current.attacks.filter((a) => a.from > t.grid.zero - t.grid.beat / 2).length))
+    setHeard(Math.min(BEATS, drawn.current.attacks.filter((a) => a.from > t.grid.zero - t.grid.beat / 2).length))
     if (now < t.grid.zero + BEATS * t.grid.beat + TAIL) return
     const result = measureAttacks(drawn.current.attacks, t.grid)
     drawn.current.result = result
@@ -148,7 +148,7 @@ export function AttackStage({ mic, inst, onTry }: Props) {
       <div className="lab-paper"><canvas ref={canvas} role="img" aria-label="Oito espaços, um por batida. Cada nota enche o seu com o comprimento e a força que teve." /></div>
       <div className="lab-side">
         <div className="lab-say" role="status"><p>{what}</p>{say?.how && <p className="how">{say.how}</p>}</div>
-        <p className="lab-number"><strong>{last?.take?.attacks.length ?? heard}</strong><span>de {BEATS}<br />notas</span></p>
+        <p className="lab-number"><strong>{Math.min(BEATS, last?.take?.attacks.length ?? heard)}</strong><span>de {BEATS}<br />notas</span></p>
         <p className="lab-detail">{[last?.take ? detailAttacks(last.take) : '', best ? `Melhor: ${best} bpm` : ''].filter(Boolean).join('. ')}</p>
         <Stepper label="batidas por minuto" value={String(bpm)} less="Mais devagar" more="Mais rápido" atLeast={running || bpm <= SLOWEST} atMost={running || bpm >= FASTEST}
           onStep={(d) => {

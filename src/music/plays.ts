@@ -14,7 +14,8 @@ function chordPlay(inst: Instrument, notes: DrillNote[]): DrillNote {
   const name = chordOf(midis, usesFlats(inst))
   const holes = notes.flatMap((n) => n.spot?.hole ?? [])
   const label = holes.length
-    ? `${notes[0]!.tone === 'draw' ? '−' : ''}${holes.join(holes.includes(10) ? ' ' : '')}`
+    // "34" se leria trinta e quatro, e "−2 3" como aspirar um e soprar o outro.
+    ? notes[0]!.tone === 'draw' ? holes.map((h) => `−${h}`).join('') : holes.join('+')
     : name?.letter ?? notes.map((n) => n.label).join(' ')
   const hold = notes.find((n) => n.hold)?.hold
   return { midi: Math.min(...midis), label, sub: (holes.length ? name?.letter : name?.name) ?? '', tone: notes[0]!.tone, chord: notes, ...(hold ? { hold } : {}) }

@@ -1,3 +1,4 @@
+import { isBaroque, nameIn } from '../content/barroca.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { LessonState } from '../coach/progress.ts'
 import type { Lesson } from '../content/lessons.ts'
@@ -79,7 +80,7 @@ export function Trail({ lessons, inst, first, states, onEnter }: Props) {
               </span>
               <strong>{l.title}</strong>
               <small>{first + i}. {state === 'open' ? 'Comece aqui' : name}</small>
-              <span className="unseen">. {l.goal}. {STATE[state]}</span>
+              <span className="unseen">. {nameIn(l.goal, isBaroque(inst))}. {STATE[state]}</span>
             </button>
           </li>
         )

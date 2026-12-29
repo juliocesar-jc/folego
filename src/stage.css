@@ -179,6 +179,15 @@
 .checks .keep input:checked { background: var(--ok); }
 .checks .keep input:checked::after { translate: none; opacity: 1; }
 
+/* O voltar flutua no canto: o título da anotação começa ao lado dele. */
+@media (orientation: landscape) and (max-height: 480px) { .transcribe > :is(h1, p:first-of-type) { padding-left: 3.6rem; } }
+
+/* Se o cartão não couber, a página rola: nada cobre nada. */
+.lesson-page { overflow: hidden auto; }
+/* O refletor é maior que a tela e contaria como conteúdo para rolar. */
+.lesson-page::before, .lesson-page::after { position: fixed; }
+.lesson-page > :not(.lesson-card) { flex: none; }
+
 /* Treino silencioso */
 .breathing, .reading, .ear { flex: 1; min-height: 0; display: grid; place-content: center; place-items: center; gap: 1.5rem; text-align: center; }
 .lung { position: relative; display: grid; place-items: center; width: min(50vh, 270px); aspect-ratio: 1; border-radius: 50%; background: var(--fill); }
@@ -248,6 +257,9 @@
 .key-finger { font: 600 expanded 15.2px var(--display); fill: #fff; }
 .pkey.black .key-finger { fill: var(--deep); }
 .key-name { font: 600 expanded 12.92px var(--display); fill: var(--deep); }
+.keyboard.close .key-name { font-size: 17px; }
+.keyboard.close .key-finger { font-size: 21px; }
+.bend-depth { font: 650 22px var(--display); fill: var(--ink); stroke: none; }
 .harp-brand.light { font-size: 20px; fill: #fff; }
 .nameless :is(.shown, .key-name) { display: none; }
 .reading.picture { width: 100%; }
@@ -378,11 +390,11 @@
   .lesson-text { gap: 0.45rem; }
   .lesson-text h1, .result-text h1 { font-size: 1.75rem; }
   .checks .keep { min-height: 40px; font-size: 1rem; }
-  .lesson-more { position: absolute; left: max(var(--gutter), env(safe-area-inset-left)); bottom: 1.1rem; z-index: 1; max-width: 44%; gap: 0 1rem; flex-wrap: nowrap; white-space: nowrap; }
+  /* Na mesma linha dos botões, mas dentro da página: se o cartão for alto, desce junto. */
+  .lesson-more { align-self: start; margin-top: calc(-50px - 0.6rem); z-index: 1; max-width: 42%; gap: 0 1rem; flex-wrap: nowrap; white-space: nowrap; }
   .lesson-more a { flex: none; }
   .lesson-more a:not(:last-child) { flex: 0 1 auto; display: block; line-height: 44px; overflow: hidden; text-overflow: ellipsis; }
-  .lesson-nav .segments { flex: 0 0 90px; margin-right: 0.4rem; order: -1; }
-  .lesson-nav > :first-child { margin-left: auto; }
+  .lesson-nav .segments { flex: 0 0 90px; margin: 0 0.4rem 0 auto; order: -1; }
   .lesson-nav .primary { min-height: 46px; }
   .result-text { gap: 0.25rem; }
   .choices { margin-top: 0.3rem; }
@@ -622,6 +634,12 @@
   .result-body { gap: 0.9rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
   .result .choices { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--gutter)); padding: 1.4rem var(--gutter) 0.3rem; background: linear-gradient(transparent, color-mix(in srgb, var(--deep) 88%, transparent) 1.4rem); }
 }
+@media (max-width: 560px) and (orientation: portrait) {
+  .lesson-more { flex-wrap: nowrap; }
+  .lesson-more a { flex: none; }
+  .lesson-more a:not(:last-child) { flex: 0 1 auto; display: block; line-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 380px) { .watch .chip-button { padding: 0 0.55rem; } .transport-keys { gap: 0.3rem; } .transport-bar { margin-left: 0; font-size: 0.85rem; } .lesson-nav { gap: 0.5rem; } .lesson-nav .segments { flex: 1 1 0; min-width: 0; } .lesson-nav button { padding-inline: 0.9rem; } }
 @media (max-width: 480px) { .transport-bar > span { display: none; } .transport-row { gap: 0.6rem 0.5rem; } .transport-extra { gap: 0.35rem; } }
 .paused { opacity: 0.45; }
 

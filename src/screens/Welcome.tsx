@@ -1,5 +1,5 @@
 import { Back } from '../components/Back.tsx'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { loadBank, WINDS } from '../audio/bank.ts'
 import { Enter } from '../components/Enter.tsx'
@@ -38,9 +38,12 @@ export function Welcome() {
   const first = FIRST[inst.id]
   const tall = matchMedia('(orientation: landscape)').matches
   const notes = useMemo(() => playsOf(inst, first.notes).map((n, i) => ({ ...n, start: i, beats: 1 })), [inst, first])
+  /** Pular tudo não é tocar: a tela final só comemora o que foi ouvido. */
+  const [played, setPlayed] = useState(true)
   const enter = () => {
     set({ welcomed: true })
-    swap('')
+    // Desfaz os passos daqui: o voltar do aparelho não passa de novo por eles.
+    back(step === 'pronto' ? 1 : 2)
     scrollTo({ top: 0, behavior: 'instant' })
   }
 
@@ -66,7 +69,10 @@ export function Welcome() {
           <FollowStage
             mic={mic} inst={inst} notes={notes} beat={0.65} tip={first.tip}
             header={<Back />}
-            onDone={() => swap('comecar/fim')}
+            onDone={(o) => {
+              setPlayed(o.score > 0)
+              swap('comecar/fim')
+            }}
           />
         )}
       </MicGate>
@@ -75,9 +81,9 @@ export function Welcome() {
   if (step === 'fim') {
     return (
       <main className="calibrate velvet">
-        <Party pieces={70} />
-        <h1>Você acabou de tocar “{first.tune}”</h1>
-        <p>É o começo da sua primeira música. O coach já preparou um treino para continuar daqui.</p>
+        {played && <Party pieces={70} />}
+        <h1>{played ? `Você acabou de tocar “${first.tune}”` : `“${first.tune}” fica para já, já`}</h1>
+        <p>{played ? 'É o começo da sua primeira música. O coach já preparou um treino para continuar daqui.' : 'Não ouvi nenhuma nota desta vez, e tudo bem. O treino começa do zero e volta a este trecho com calma.'}</p>
         <button className="primary" onClick={enter}>Ver o meu treino</button>
       </main>
     )

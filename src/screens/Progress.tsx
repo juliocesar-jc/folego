@@ -16,6 +16,7 @@ import { drillsOf, SKILLS } from '../content/lessons.ts'
 import { everySong, findSong } from '../content/songs.ts'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
 import { go } from '../router.ts'
+import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { WeekNote } from './AiCoach.tsx'
@@ -31,6 +32,7 @@ export function Progress() {
   const [day, setDay] = useState<string | null>(null)
   const { attempts: every, practice, notes, settings, today, instrument: { id: inst } } = useStore()
   const { info } = useAccount()
+  const { unread } = useSocial()
   // Dias e minutos somam tudo; técnica e repertório são de cada instrumento.
   const attempts = useMemo(() => every.filter((a) => playedOn(a) === inst), [every, inst])
   const trained = useMemo(() => trainedDays(practice), [practice])
@@ -58,9 +60,12 @@ export function Progress() {
   const going = songs.filter(({ r }) => !r.learned && (r.learn !== null || r.slow !== null || r.record !== null))
   const days = Array.from({ length: WEEKS * 7 }, (_, i) => addDays(weekStart(today), i - (WEEKS - 1) * 7))
 
+  const friends = info?.ready && info.person && <button className="quiet only-narrow" onClick={() => go('amigos')}><Icon name="friends" />Amigos{unread > 0 && <><span className="news-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span><span className="unseen">, {unread} {unread === 1 ? 'mensagem nova' : 'mensagens novas'}</span></>}</button>
+
   if (!every.length && !practice.length) {
     return (
       <div className="progress">
+      {friends}
       <Blank title="Seu progresso começa no primeiro treino">
         <p>Aqui vão aparecer os dias treinados, as músicas que você aprendeu, cada técnica e a sua precisão.</p>
         <button className="primary" onClick={() => go('')}>Ver o treino de hoje</button>
@@ -89,7 +94,7 @@ export function Progress() {
         <div><dt>{known.length === 1 ? 'Música aprendida' : 'Músicas aprendidas'}</dt><dd><CountUp to={known.length} /></dd></div>
       </dl>
       </header>
-      {info?.ready && info.person && <button className="quiet only-narrow" onClick={() => go('amigos')}><Icon name="friends" />Amigos</button>}
+      {friends}
       <WeekNote />
 
       <section className="cabinet bleed">

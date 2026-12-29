@@ -6,9 +6,16 @@
 .notation .abcjs-note { transition: fill 140ms ease, color 140ms ease; }
 .notation .abcjs-note.now { color: var(--accent); fill: var(--accent); }
 
+/* Pauta e instrumento têm altura própria: a página rola antes de um cobrir o outro. */
+.lesson-card:has(.lesson-staff) { min-height: max-content; }
 .lesson-staff { align-self: center; width: 100%; display: grid; gap: clamp(1rem, 5dvh, 3rem); align-content: center; justify-items: center; }
 .lesson-staff .notation { max-width: 780px; }
 .lesson-staff > :is(.recorder, .keyboard, .harmonica) { width: min(100%, 720px); }
+@media (orientation: landscape) and (max-height: 480px) {
+  .lesson-staff { gap: 0.4rem; }
+  .lesson-staff .notation { max-width: 84dvh; }
+  .lesson-staff > :is(.recorder, .keyboard, .harmonica) { width: min(100%, 116dvh); }
+}
 
 /* Pergunta de leitura: a nota grande de um lado, a pergunta e os nomes do outro. */
 .play > .reading.on-staff { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: clamp(1rem, 3.4dvh, 2rem); width: 100%; }

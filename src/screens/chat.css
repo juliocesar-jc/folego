@@ -57,6 +57,8 @@
 
 .friend-talk { flex: none; }
 nav .tab .news-count { margin-left: 0.4rem; }
+nav .tab:has(.news-dot) { position: relative; }
+nav .tab .news-dot { position: absolute; top: 0.45rem; left: calc(50% + 0.6rem); width: 11px; height: 11px; border-radius: 50%; background: var(--cta); box-shadow: 0 0 0 3px var(--deep); }
 .news-count { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding-inline: 0.4rem; border-radius: 99px; background: var(--cta); color: var(--cta-ink); font: 700 0.85rem/1 var(--body); }
 .friends .team-people { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .friends .team-people li { gap: 0.6rem; }

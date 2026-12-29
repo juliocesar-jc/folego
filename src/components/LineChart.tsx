@@ -53,9 +53,9 @@ export function LineChart({ points, goal, name }: { points: Point[]; goal: numbe
           </g>
         ))}
         <line className="ref-line" x1={PAD.left} x2={width - PAD.right} y1={y(goal)} y2={y(goal)} />
-        <text className="tick strong" x={PAD.left + 2} y={y(goal) - 6}>Domínio, {goal}</text>
         {on && <line className="cross" x1={x(on)} x2={x(on)} y1={PAD.top} y2={H - PAD.bottom} />}
         <polyline className="line" points={points.map((p) => `${x(p)},${y(p.value)}`).join(' ')} />
+        <text className="tick strong" x={PAD.left + 2} y={y(goal) - 6}>Domínio, {goal}</text>
         {(on ? [on, last] : [last]).map((p, i) => <circle key={i} className="dot" cx={x(p)} cy={y(p.value)} r="5" />)}
         <text className="value" x={x(last) + 10} y={y(last.value) + 5}>{last.value}</text>
         <text className="tick" x={PAD.left} y={H - 6}>{label(points[0]!.day)}</text>

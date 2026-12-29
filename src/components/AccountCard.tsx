@@ -102,7 +102,7 @@ export function AccountCard() {
       {owner && (
         <>
           <h3>Convidar alguém</h3>
-          <p className="hint">Cada link serve para uma pessoa e vale 14 dias. Antes de convidar, veja o que falta revisar no guia do projeto.</p>
+          <p className="hint">Cada link serve para uma pessoa e vale 14 dias. Quem entra passa a valer pelos textos de Privacidade e Termos, então confira os dois antes.</p>
           {invite
             ? <div className="actions"><input className="invite" readOnly value={invite} aria-label="Link do convite" onFocus={(e) => e.target.select()} /><button className="quiet" onClick={() => void navigator.clipboard.writeText(invite).then(() => setNote('Link copiado.'))}>Copiar</button></div>
             : <button className="quiet" disabled={busy} onClick={() => void makeInvite()}>Criar um convite</button>}

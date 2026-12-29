@@ -28,6 +28,17 @@ it('frase comum não cai no assunto errado por causa de uma palavra solta', () =
   expect(first('gaita', 'Como melhorar em articular com a língua?')).toBe('Separar as notas')
 })
 
+it('entende sinônimos e erros de digitação, e diz que não sabe do que o app não ensina', () => {
+  expect(first('gaita', 'uma palheta travou')).toBe('Cuidar da gaita')
+  expect(first('gaita', 'qual a diferença de 1ª e 2ª posição')).toBe('Segunda posição')
+  expect(first('gaita', 'tongue blocking')).toBe('Bloqueio de língua')
+  expect(first('gaita', 'bendi no 2')).toMatch(/bend/i)
+  expect(first('flauta', 'saliva na flauta')).toBe('Montar e guardar')
+  expect(first('escaleta', 'como passar o dedao')).toBe('Passar o polegar')
+  expect(first('escaleta', 'como tocar legato')).toBe('Ligar com os dedos')
+  for (const inst of ['gaita', 'flauta', 'escaleta'] as const) for (const asked of ['que instrumento comprar', 'obrigado']) expect(first(inst, asked), asked).toBeUndefined()
+})
+
 it('a ideia pronta para cada técnica sempre acha uma lição', () => {
   for (const inst of ['gaita', 'flauta', 'escaleta'] as const) for (const id of skillsOf(inst)) {
     expect(findLessons(inst, `Como melhorar em ${SKILLS[id].name.toLowerCase()}?`).length, `${id}: ${SKILLS[id].name}`).toBeGreaterThan(0)

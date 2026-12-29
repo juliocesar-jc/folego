@@ -86,5 +86,6 @@ export function correct(inst: Instrument, h: Heard, want: Play): string {
     return `${what} Há dedos a mais fechados.`
   }
   const side = h.midi > want.midi ? 'esquerda' : 'direita'
+  if ((h.midi - want.midi) % 12 === 0) return `Ouvi ${want.label}, mas de outra oitava. O pedido fica para a ${side}.`
   return `${what} ${want.label} fica para a ${side}.`
 }

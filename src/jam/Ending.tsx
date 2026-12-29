@@ -42,7 +42,7 @@ export function FreeEnding({ result, clima, tuning, bpm, inst, phones, onAgain, 
   return (
     <main className="play jam-room ending">
       <div className="jam-stage">
-        <Drum marks={clima.bars.map((b) => nameOf(b, tuning.tonic, inst))} at={null} big={minutes(seconds)} small={s?.turns ? count(s.turns, 'volta', 'voltas') : null} {...(heard ? { heat: s!.bars } : {})} />
+        <Drum marks={clima.bars.map((b) => nameOf(b, tuning.tonic, clima.bars[0]!))} at={null} big={minutes(seconds)} small={s?.turns ? count(s.turns, 'volta', 'voltas') : null} {...(heard ? { heat: s!.bars } : {})} />
         <div className="ending-side">
           <h1>{!s ? 'A banda agradece' : !heard ? 'Não ouvi notas suas desta vez' : phones ? `Você tocou ${count(s.notes, 'nota', 'notas')}` : 'Bom som'}</h1>
           {heard && phrase.length > 1 && (

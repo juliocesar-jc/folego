@@ -3,8 +3,9 @@ import { isBlock } from '../coach/blocks.ts'
 import { addDays, dayKey, daysBetween, fromKey, weekDays, weekStart } from '../coach/days.ts'
 import type { Note } from '../store/db.ts'
 import {
-  CLOSING, dailyPlan, describeBlock, dueLesson, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Focus, type Plan,
+  CLOSING, dailyPlan, describeBlock, dueLesson, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Plan,
 } from '../coach/plan.ts'
+import { picks, type Source } from '../coach/picks.ts'
 import { DAY_SECONDS, songReport, trainedDays, weeks } from '../coach/progress.ts'
 import { distance, knownSkills } from '../coach/reach.ts'
 import { Showcase } from '../components/Showcase.tsx'
@@ -38,8 +39,6 @@ const DAY_LONG = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' })
 const half = (seconds: number) => (Math.round(seconds / 30) / 2).toLocaleString('pt-BR')
 export const clock = (seconds: number) => `${half(seconds)} min`
 
-type Source = { kind: 'daily' } | { kind: 'silent' } | { kind: 'template'; id: string } | { kind: 'focus'; focus: Focus }
-
 interface Props {
   /** null continua o treino que parou no meio. */
   onStart: (p: Plan | null) => void
@@ -65,10 +64,6 @@ const DOORS: { to: string; prop: PropName; name: string; text: string }[] = [
   { to: 'afinador', prop: 'limpa', name: 'Afinador', text: 'Veja se a nota está no lugar e treine a nota longa' },
   { to: 'metronomo', prop: 'drill', name: 'Metrônomo', text: 'De 30 a 240, com acento e subdivisão' },
 ]
-
-interface Picked { source: Source; minutes: number; swaps: Record<number, Block>; own: boolean }
-/** O que a pessoa montou para hoje em cada instrumento: trocar de um para outro não desfaz. */
-const picks = new Map<string, Picked>()
 
 export function Today({ onStart, onEdit }: Props) {
   const { notes, coach, settings, set, practice, today, instrument, workouts } = useStore()
@@ -152,7 +147,7 @@ export function Today({ onStart, onEdit }: Props) {
             {reminder && !left && !doneToday && <p className="last-note">{reminder.when}, você anotou: <q>{reminder.text}</q></p>}
           </header>
           <div className="opening-go">
-            <button className="primary start" onClick={() => { picks.delete(inst + today); onStart(left ? null : plan) }}><Icon name="play" fill />{left ? 'Continuar, faltam' : 'Começar,'} {Math.max(1, Math.round(total / 60))} min</button>
+            <button className="primary start" onClick={() => onStart(left ? null : plan)}><Icon name="play" fill />{left ? 'Continuar, faltam' : 'Começar,'} {Math.max(1, Math.round(total / 60))} min</button>
             {left ? <button className="quiet" onClick={() => choose({ kind: late ? 'silent' : 'daily' })}>Começar outro</button> : <div className="segmented" role="group" aria-label="Duração">
               {MINUTES.map((m) => (
                 <button key={m} aria-pressed={m === minutes} aria-label={`${m} min`} onClick={() => { setMinutes(m); setOwn(true); setSwaps({}) }}>{m}</button>

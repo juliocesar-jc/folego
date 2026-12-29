@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { cue } from '../audio/cues.ts'
 import { dailyPlan, describeBlock, goalOf, type Plan } from '../coach/plan.ts'
 import { badges } from '../coach/badges.ts'
+import { picks } from '../coach/picks.ts'
 import { DAY_SECONDS, songReport, trainedDays, weeks } from '../coach/progress.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
@@ -42,6 +43,7 @@ export function Session({ plan: chosen }: { plan: Plan | null }) {
     blockStart.current = performance.now()
   }, [index])
   useEffect(() => {
+    if (index > 0) picks.delete(inst + today)
     const keep = () => saveUnfinished(index > 0 && index < plan.blocks.length ? { day: today, inst, plan, index, done, since, spent: spent() } : null)
     keep()
     return keep

@@ -34,7 +34,7 @@ export function Editor({ inst, draft: first, onSave, onCancel }: Props) {
   const chosen = items[at]
   useEffect(() => () => player.current?.stop(), [])
   // Só o que a pessoa mudou vira rascunho: abrir uma música para olhar não deixa nada pendente.
-  const touched = draft !== first || first.origin !== 'Escrita por você'
+  const touched = draft !== first
   useEffect(() => { if (touched) keepDraft(draft) }, [draft, touched])
 
   const change = (next: Item[], cursor = at) => {

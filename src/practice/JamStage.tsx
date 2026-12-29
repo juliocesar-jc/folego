@@ -4,9 +4,9 @@ import { Conductor } from '../audio/conductor.ts'
 import { getAudio } from '../audio/context.ts'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import type { Jam } from '../content/lessons.ts'
-import { playOf, usesFlats, type Instrument, type Play } from '../music/instrument.ts'
+import { playOf, type Instrument, type Play } from '../music/instrument.ts'
 import { playsOf } from '../music/plays.ts'
-import { chordName } from '../music/song.ts'
+import { chordName, flatsInKey } from '../music/song.ts'
 import type { Outcome } from './task.ts'
 
 interface Props {
@@ -54,7 +54,7 @@ export function JamStage({ inst, jam, seconds, header, onDone }: Props) {
 
   const at = Math.max(0, bar) % names.length
   const chord = names[at]!
-  const name = (i: number) => chordName(names[i % names.length]!, shift, usesFlats(inst))
+  const name = (i: number) => chordName(names[i % names.length]!, shift, flatsInKey(names[0]!, shift))
   const lit = useMemo<Play[]>(() => {
     if (jam.notes) return playsOf(inst, jam.notes)
     // Sem escala sugerida, acende o próprio acorde na região do meio do teclado.

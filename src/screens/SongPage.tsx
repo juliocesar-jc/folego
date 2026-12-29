@@ -23,8 +23,10 @@ import { barsOf, type Song } from '../music/song.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import { MODE_NAME, partFrom, togetherFrom, type Task } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
+import { keepDraft, unfinished } from '../library/unfinished.ts'
 import { Listen } from '../player.tsx'
 import { back, go } from '../router.ts'
+import { useFavorites } from '../store/favorites.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 
 export { Recordings }
@@ -61,6 +63,8 @@ export function SongPage({ song }: { song: Song }) {
   const best = { learn: report.learn, slow: report.slow, play: report.record }
   const known = knownSkills(attempts)
   const art = artOf(song)
+  const { has, toggle } = useFavorites()
+  const fav = { id: song.id, title: song.title, artist: song.author }
   const missing = needs.filter((n) => !known.has(n))
   const lessonFor = (skill: string) => lessonsOf(inst.id).find((l) => l.exercise.kind === 'drill' && drillById(l.exercise.drill).skill === skill)
 
@@ -139,8 +143,11 @@ export function SongPage({ song }: { song: Song }) {
             <button className="quiet" onClick={() => go(`adicionar/editor/${song.id}`)}>Editar as notas</button>
             <button className="quiet" onClick={() => {
               if (!confirm(`Apagar “${song.title}”? Suas notas nela continuam no histórico.`)) return
+              if (unfinished()?.id === song.id) keepDraft(null)
+              if (has(fav)) toggle(fav)
               removeSong(song.id)
-              go('musicas')
+              // Volta para de onde veio, sem deixar no histórico a página que não existe mais.
+              back()
             }}>Apagar</button>
           </div>
         )}

@@ -136,7 +136,7 @@ export const HARP_THEME_LESSONS = lessons('gaita', [
   ], 'drill:tg-apoio', S.baiao, 'melodia de baião modo mixolídio frase'],
   [3, 'tg-fole-li', 'Jogo de fole', 'Repetir a nota com balanço', [
     ['A mesma nota, quatro vezes', 'O sanfoneiro sacode o fole e a nota vira ritmo. Na gaita, quem sacode é a língua: "tacataca".', '-4*150 -4*150 -4*150 -4*150 4*150 4*150 4*150 4*150'],
-    ['Três, três, dois', 'Acentue a primeira, a quarta e a sétima. Oito notas iguais ganham molejo.', '-4*150 4*150 4*150 -4*150 4*150 4*150 -4*150 4*150'],
+    ['Três, três, dois', 'Acentue a primeira, a quarta e a sétima. Oito notas do mesmo tamanho ganham molejo.', '-4*150 4*150 4*150 -4*150 4*150 4*150 -4*150 4*150'],
   ], 'drill:tg-fole', S.baiao, 'resfolego sanfona gaita notas repetidas', ['A língua ficou leve e a garganta, solta']],
   [3, 'tg-tercas-baiao-li', 'Resposta em terças', 'Tocar duas notas como uma sanfona', [
     ['Dois furos vizinhos', 'Lado a lado, no mesmo ar, eles quase sempre formam uma terça.', '-4+-5 4+5 -2+-3'],

@@ -145,10 +145,10 @@
 /* Nota longa */
 .long-room { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(0.5rem, 2vh, 1.2rem); }
 .long-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1rem; min-height: clamp(4rem, 19vh, 9rem); }
-.long-note { font: 600 expanded clamp(2rem, 11vh, 5rem)/1 var(--display); letter-spacing: -0.03em; color: var(--ink-2); }
+.long-note { font: 600 expanded clamp(1.7rem, min(11vh, 9vw), 5rem)/1 var(--display); letter-spacing: -0.03em; color: var(--ink-2); }
 .long-note[data-live='true'] { color: var(--ink); }
 .long-count, .long-best { display: grid; justify-items: center; }
-.long-count strong { min-width: 3.6ch; text-align: center; font: 600 expanded clamp(3.4rem, 18vh, 8.6rem)/1.06 var(--display); letter-spacing: -0.05em; }
+.long-count strong { min-width: 3.6ch; text-align: center; font: 600 expanded clamp(2.4rem, min(18vh, 11.5vw), 8.6rem)/1.06 var(--display); letter-spacing: -0.05em; }
 .long-top span { color: var(--ink-2); line-height: 1.2; }
 .long-best { justify-items: end; text-align: right; }
 .long-best strong { font: 600 expanded clamp(1.5rem, 6vh, 2.6rem)/1.1 var(--display); color: var(--accent); }

@@ -52,9 +52,12 @@ export const voicesOf = (p: Play): Play[] => p.chord ?? [p]
 
 export const usesFlats = (inst: Instrument) => (inst.id === 'gaita' ? inst.harp.flats : inst.id === 'flauta')
 
+/** Bend e overblow levam nome de bemol, como nas lições. A exceção é a quarta aumentada, a sensível do tom vizinho: Fá sustenido na gaita em Dó. */
+export const flatOn = (harp: Harp, spot: Spot, midi: number) => harp.flats || ((!!spot.bend || !!spot.over) && (midi - harp.notes[0]!.midi + 48) % 12 !== 6)
+
 export function spotPlay(harp: Harp, spot: Spot): Play {
   const midi = midiOn(harp, spot)
-  return { midi, label: tab(spot).replace('-', '−'), sub: noteName(midi, harp.flats).name, tone: spot.dir, spot }
+  return { midi, label: tab(spot).replace('-', '−'), sub: noteName(midi, flatOn(harp, spot, midi)).name, tone: spot.dir, spot }
 }
 
 export function range(inst: Instrument): [low: number, high: number] {

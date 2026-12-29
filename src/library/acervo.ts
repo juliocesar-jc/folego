@@ -3,7 +3,7 @@ import { harmonize } from '../music/harmonize.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import { INSTRUMENT_IDS } from '../music/instrument.ts'
 import type { Level, Song } from '../music/song.ts'
-import { plain } from '../text.ts'
+import { words } from '../text.ts'
 import { isPacked, PACK_STYLES, SHARDS, shardOf, unpackNotes, type Entry } from './pack.ts'
 import { fetchSaved, JSON_TYPE, TABLE } from './saved.ts'
 
@@ -27,7 +27,7 @@ export function parseIndex(file: string): Listed[] {
     return {
       id, title, author, origin, style: PACK_STYLES[Number(style)]!, beatsPerBar: Number(per), bars: Number(bars),
       levels: [...levels].map(Number) as [Level, Level, Level], needs: [needs(a), needs(b), needs(c)], also,
-      text: ` ${plain(`${title} ${author} ${origin} ${also}`).replace(/[^\p{L}\p{N}]+/gu, ' ')}`,
+      text: ` ${words(`${title} ${author} ${origin} ${also}`)}`,
     }
   })
 }
@@ -60,6 +60,10 @@ export async function loadPacked(ids: string[], read: Read = download): Promise<
   }))
 }
 
+const WHOLE = 'folego:acervo-inteiro'
+/** Esta versão do acervo já foi toda baixada neste aparelho. */
+export const hasAll = () => localStorage.getItem(WHOLE) === String(VERSION)
+
 /** Guarda o acervo inteiro, para treinar sem internet. */
 export async function saveAll(onStep: (done: number) => void): Promise<void> {
   await loadAcervo()
@@ -71,6 +75,7 @@ export async function saveAll(onStep: (done: number) => void): Promise<void> {
       onStep(++done / SHARDS)
     }
   }))
+  localStorage.setItem(WHOLE, String(VERSION))
 }
 
 export const slotOf = (inst: InstrumentId) => INSTRUMENT_IDS.indexOf(inst)

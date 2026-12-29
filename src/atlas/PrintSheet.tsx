@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { bentNotes, buildHarp, HARP_KEYS, type Harp } from '../music/harmonica.ts'
-import type { Instrument } from '../music/instrument.ts'
+import { flatOn, type Instrument } from '../music/instrument.ts'
 import { noteName } from '../music/notes.ts'
 import { fingering, type FluteSystem } from '../music/recorder.ts'
 import { Pipe } from './FlutePlate.tsx'
@@ -42,7 +42,7 @@ function HarpSheet({ inst }: { inst: Extract<Instrument, { id: 'gaita' }> }) {
           const step = n.over ? 1 : n.bend ?? 0
           return (
             <div key={`${n.dir}${n.hole}${step}`} className={`${n.dir} ${step ? 'far' : ''}`} style={{ gridColumn: n.hole, gridRow: n.dir === 'blow' ? 3 - step : 5 + step }}>
-              <strong>{nameOn(harp, n.midi).name}</strong><small>{n.dir === 'draw' ? '−' : ''}{n.hole}{n.over ? 'o' : "'".repeat(n.bend ?? 0)}</small>
+              <strong>{noteName(n.midi, flatOn(harp, n, n.midi)).name}</strong><small>{n.dir === 'draw' ? '−' : ''}{n.hole}{n.over ? 'o' : "'".repeat(n.bend ?? 0)}</small>
             </div>
           )
         })}

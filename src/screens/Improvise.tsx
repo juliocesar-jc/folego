@@ -97,7 +97,7 @@ export function Improvise() {
       </header>
       <div className="jam-stage">
         {free
-          ? <Drum marks={clima.bars.map((b) => nameOf(b, tuning.tonic, inst))} at={null} big={<><Icon name="play" fill />Tocar</>} small={`em ${tuning.name}`} onPress={() => play()} />
+          ? <Drum marks={clima.bars.map((b) => nameOf(b, tuning.tonic, clima.bars[0]!))} at={null} big={<><Icon name="play" fill />Tocar</>} small={`em ${tuning.name}`} onPress={() => play()} />
           : <Drum marks={['1', '2', '3', '4']} at={null} big={<><Icon name="play" fill />Tocar</>} small={`nível ${level}`} onPress={() => play()} />}
         <div className="choose-side">
           {free ? (

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateActio
 import { TEXT_LIMIT, type CoachProblem, type ScreenId, type Turn } from '../../shared/coach.ts'
 import { askCoach, blocksOf, factsOf, lessonsFor, melodyNotes, tuneOf, workoutOptions } from '../coach/ai.ts'
 import { weekStart } from '../coach/days.ts'
-import { aboutHealth, findLessons, followsUp, screenFor } from '../coach/library.ts'
+import { aboutHealth, aboutTime, findLessons, followsUp, screenFor } from '../coach/library.ts'
 import { describeBlock, type Block, type Plan } from '../coach/plan.ts'
 import { allSkills } from '../coach/progress.ts'
 import { LessonArt } from '../components/BlockArt.tsx'
@@ -63,6 +63,8 @@ interface Props {
 const QUIET: Entry[] = []
 const STOP = 'Pare de tocar por agora e descanse. Isso não se resolve com técnica. Se continuar ou voltar quando você tocar, procure um profissional de saúde.'
 
+const WORDS: Record<InstrumentId, string> = { gaita: '“bend”, “respiração” ou “furo limpo”', flauta: '“polegar”, “notas agudas” ou “respiração”', escaleta: '“acordes”, “polegar” ou “respiração”' }
+
 export function AiCoach({ onStart, onEdit, talks, setTalks }: Props) {
   const { coach, settings, today, instrument: inst, saveSong, saveWorkout } = useStore()
   const { ai, refresh } = useAccount()
@@ -104,10 +106,11 @@ export function AiCoach({ onStart, onEdit, talks, setTalks }: Props) {
 
   const fromLessons = (said: string): Entry => {
     if (aboutHealth(said)) return { who: 'coach', text: STOP }
+    if (aboutTime(said)) return { who: 'coach', text: `Quinze minutos, cinco vezes por semana, já criam ritmo: pouco e sempre rende mais que muito de uma vez. A sua meta é de ${settings.minutes} minutos, ${settings.goal} vezes por semana. Dá para mudar em Ajustes.` }
     const last = talk.findLast((e) => e.who === 'me')?.text ?? ''
     const own = findLessons(inst.id, said)
     const found = own.length || !followsUp(said) ? own : findLessons(inst.id, `${last} ${said}`)
-    if (!found.length) return { who: 'coach', text: 'Não achei isso nas lições. Tente com outras palavras, como “nota dobrada”, “respiração” ou “ritmo”.', screen: screenFor(inst.id, said) }
+    if (!found.length) return { who: 'coach', text: 'Não achei isso nas lições. Tente com outras palavras, como ' + WORDS[inst.id] + '.', screen: screenFor(inst.id, said) }
     const { lesson, card } = found[0]!
     return { who: 'coach', text: `Na lição ${lesson.title}:`, quote: card, lessons: found.map((f) => f.lesson), screen: screenFor(inst.id, said) }
   }

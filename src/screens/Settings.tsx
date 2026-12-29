@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { saveAll } from '../library/acervo.ts'
+import { hasAll, saveAll } from '../library/acervo.ts'
 import { addDays, fromKey } from '../coach/days.ts'
 import { AccountCard } from '../components/AccountCard.tsx'
 import { HarpPicker } from '../components/HarpPicker.tsx'
@@ -81,9 +81,12 @@ export function SettingsScreen() {
   const [note, setNote] = useState('')
   const [data, setData] = useState('')
   const [saving, setSaving] = useState<number | null>(null)
+  const [whole, setWhole] = useState(hasAll)
   const [kept, setKept] = useState('')
   const [from, setFrom] = useState(today)
   const [to, setTo] = useState(addDays(today, 7))
+  /** A pausa que acabou de ser marcada: ela não é um conflito com ela mesma. */
+  const [marked, setMarked] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const { reminder } = settings
   const { info, ai } = useAccount()
@@ -126,6 +129,7 @@ export function SettingsScreen() {
     setKept('')
     try {
       await saveAll(setSaving)
+      setWhole(true)
       setKept('Pronto. Todas as músicas do acervo estão neste aparelho.')
     } catch {
       setKept('A conexão caiu no meio. O que já baixou ficou guardado: toque de novo para continuar.')
@@ -192,17 +196,17 @@ export function SettingsScreen() {
             </p>
           ))}
           <div className="dates">
-            <label className="field"><span>De</span><Day value={from} first={today} onPick={(d) => { setFrom(d); if (to < d) setTo(addDays(d, 7)) }} /></label>
+            <label className="field"><span>De</span><Day value={from} first={today} onPick={(d) => { setFrom(d); const end = addDays(d, 91); setTo(to < d ? addDays(d, 7) : to > end ? end : to) }} /></label>
             <label className="field"><span>Até</span><Day value={to} first={from} onPick={setTo} /></label>
-            <button className="quiet" disabled={to < from || clash} onClick={() => set({ pauses: [...settings.pauses, { from, to }] })}>Marcar pausa</button>
+            <button className="quiet" disabled={to < from || clash} onClick={() => { setMarked(from + to); set({ pauses: [...settings.pauses, { from, to }] }) }}>Marcar pausa</button>
           </div>
-          {clash && <p className="hint">Já existe uma pausa marcada nesses dias.</p>}
+          {clash && <p className="hint" role="status">{marked === from + to ? 'Pausa marcada. Os lembretes voltam sozinhos quando ela acabar.' : 'Já existe uma pausa marcada nesses dias.'}</p>}
         </Panel>
 
         <Panel of="lote" title="Músicas sem internet" now="Cada música que você abre já fica guardada">
-          <p>Para ter o acervo inteiro sem internet, baixe tudo de uma vez.</p>
+          {whole ? !kept && <p>Todas as músicas do acervo já estão neste aparelho.</p> : <p>Para ter o acervo inteiro sem internet, baixe tudo de uma vez.</p>}
           {saving === null
-            ? <button className="quiet" onClick={() => void keepAll()}>Baixar todas as músicas</button>
+            ? !whole && <button className="quiet" onClick={() => void keepAll()}>Baixar todas as músicas</button>
             : <div className="load-bar" role="progressbar" aria-label="Baixando as músicas" aria-valuenow={Math.round(saving * 100)}><i style={{ transform: `scaleX(${saving})` }} /></div>}
           <p role="status">{kept}</p>
         </Panel>

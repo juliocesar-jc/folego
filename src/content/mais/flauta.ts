@@ -13,7 +13,7 @@ export const MORE_FLUTE_DRILLS = drills([
   ['f-si-so', 'f-sopro', 'Um Si calmo', 'Sopre leve o bastante para não apagar uma vela.', 'B5*1200 B5*1200 B5*1600 B5*2000'],
   ['f-si-la', 'f-esquerda', 'Si e Lá', 'Um dedo desce, um dedo sobe. O resto não se mexe.', 'B5 A5 B5 A5 B5 B5 A5 A5 B5 A5'],
   ['f-ligado', 'f-esquerda', 'Ligar duas notas', 'A língua toca só a primeira do par.', 'B5*600 A5*600 A5*600 G5*600 G5*600 A5*600 A5*600 B5*600 G5*1200'],
-  ['f-quatro-notas', 'f-esquerda', 'Sol, Lá, Si, Dó', 'No Dó, o dedo do meio fica e o indicador sai.', 'G5 A5 B5 C6 B5 A5 G5 B5 C6 A5 G5'],
+  ['f-quatro-notas', 'f-esquerda', 'Sol, Lá, Si, Dó', 'Do Si para o Dó, o indicador sobe e o dedo do meio desce.', 'G5 A5 B5 C6 B5 A5 G5 B5 C6 A5 G5'],
   ['f-curtas', 'f-articulacao', 'Notas curtas', 'Pense "dut": a língua fecha o ar de novo.', 'G5 G5 A5 A5 B5 B5 C6 C6 B5 A5 G5'],
   ['f-dudu', 'f-articulacao', 'Dois a dois', 'Alterne "du" e "ru" para as notas rápidas fluírem.', 'G5 A5 B5 C6 D6 C6 B5 A5 G5 A5 B5 A5 G5'],
   ['f-ponte', 'f-direita', 'A ponte entre as mãos', 'Do Sol para o Fá, só a mão direita trabalha.', 'A5 G5 F5 G5 A5 F5 G5 F5 A5 G5 F5'],
@@ -108,7 +108,7 @@ export const MORE_FLUTE = lessons('flauta', [
   ], 'drill:f-re-maior', CHART, 'flauta doce germânica fá sustenido ré maior'],
   [3, 'f-fa', 'A escala de Fá', 'Trocar o Si pelo Si bemol', [
     ['Um bemol na clave', 'O sinal no começo da pauta vale para a música inteira: todo Si vira Si bemol.', 'A5 Bb5 C6'],
-    ['Os dedos cruzam', 'O dedo 2 levanta enquanto o 1, o 3 e o 4 ficam. Treine a troca com o Lá.'],
+    ['Os dedos cruzam', 'Vindo do Lá, o dedo 2 levanta enquanto o 3 e o 4 descem. O polegar e o 1 não saem do lugar.'],
   ], 'drill:f-fa-maior', CHART, 'flauta doce escala de fá maior'],
   [3, 'f-do-sustenido', 'Dó sustenido', 'Abrir o polegar na hora certa', [
     ['Sem o polegar', 'O furo de trás fica aberto, e os dedos 1 e 2 fecham.', 'D6 C#6 D6'],

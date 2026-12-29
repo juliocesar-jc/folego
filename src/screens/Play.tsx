@@ -280,6 +280,7 @@ function Finished({ trial, harp, results, onAgain, onSwitch, onHome }: FinishedP
           {next
             ? <button className="primary" onClick={() => onSwitch(next)}>Ir para a gaita em {buildHarp(next).label.name}</button>
             : <button className="primary" onClick={onHome}>Ver resultado geral</button>}
+          {next && <button className="quiet" onClick={onHome}>Ver resultado</button>}
           <button className="quiet" onClick={onAgain}>Repetir</button>
         </div>
       </div>
