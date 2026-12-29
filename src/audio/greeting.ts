@@ -1,5 +1,5 @@
 import type { InstrumentId } from '../music/instrument.ts'
-import { loadBank } from './bank.ts'
+import { bankReady } from './bank.ts'
 import { getAudio } from './context.ts'
 import { cuesOn } from './cues.ts'
 import { deafen } from './microphone.ts'
@@ -18,7 +18,7 @@ export async function greet(id: InstrumentId) {
   if (!cuesOn()) return
   const mine = ++turn
   const context = await getAudio()
-  const ready = await Promise.race([loadBank(id).then(() => true), new Promise<false>((ok) => setTimeout(() => ok(false), 700))])
+  const ready = await bankReady(id, 700)
   // Quem passou depressa por dois instrumentos ouve só o último.
   if (!ready || mine !== turn) return
   const now = context.currentTime + 0.03

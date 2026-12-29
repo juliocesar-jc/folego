@@ -226,7 +226,8 @@
 .home > .showcase { view-transition-name: estrela; width: auto; max-width: none; justify-self: stretch; bottom: auto; height: 100dvh; }
 @media (min-width: 900px) and (min-height: 600px) { .home > .showcase { height: 82dvh; } }
 @media (orientation: landscape) { .home:has(> .showcase) .lead { max-width: 24ch; } }
-@media (orientation: portrait) and (max-width: 899.98px) { .home:has(> .showcase) { align-content: start; } .home:has(> .showcase) .hero { padding-bottom: min(60vw, 20rem); } .home:has(> .showcase) { --showcase-top: 12.5rem; } }
+@media (orientation: portrait) and (max-width: 720px) { .home:has(> .showcase) h1 { font-size: clamp(2.3rem, 11.4vw, 4rem); line-height: 1; } .home:has(> .showcase) .hero { padding-bottom: min(52vw, 17rem); gap: 0.7rem; } .home:has(> .showcase) { gap: 1rem; } }
+@media (orientation: portrait) and (max-width: 899.98px) { .home:has(> .showcase) { align-content: start; } .home:has(> .showcase) .hero { padding-bottom: min(54vw, 20rem); } .home:has(> .showcase) { --showcase-top: 12.5rem; } }
 @media (orientation: landscape), (min-width: 900px) { .home:has(> .showcase) { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-content: end; } .home:has(> .showcase) > section { justify-self: start; } .home:has(> .showcase) .hero { grid-column: 1 / -1; } .home:has(> .showcase) .picker { width: min(100%, 27rem); } }
 
 /* Deitado no celular: o instrumento e o nome de um lado, a pergunta e o botão do outro, tudo à vista. */
@@ -267,3 +268,11 @@
 .modes .suggested > .mode-ring { --ring: var(--accent-ink); --track: #0000002b; }
 /* O repertório na parede, como em uma exposição que cresce. */
 .hung { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 12.5rem), 1fr)); gap: 1.8rem 1.4rem; width: 100%; margin-top: 0.6rem; }
+
+/* Entrar: à vista na primeira tela, no menu do computador e no topo de Ajustes */
+.account { margin-bottom: 1.4rem; padding: 1.2rem 1.3rem; border: 0; border-radius: var(--r); background: var(--surface); }
+.nav-enter { display: none; align-items: center; }
+.nav-enter .quiet { min-height: 44px; padding-inline: 1.1rem; }
+.hello-enter { margin-top: 0.3rem; }
+.today-enter { justify-items: start; }
+@media (orientation: landscape) and (max-height: 480px) { .hello-enter { position: absolute; top: 0.8rem; right: var(--gutter); margin: 0; } }

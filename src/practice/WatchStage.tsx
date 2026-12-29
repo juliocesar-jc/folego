@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getAudio } from '../audio/context.ts'
 import { Guide } from '../audio/guide.ts'
@@ -10,7 +11,7 @@ import { TabStrip } from '../components/TabStrip.tsx'
 import { companions, roundOf, secondFor } from '../music/duet.ts'
 import { voicesOf } from '../music/instrument.ts'
 import { barsOf, type Song } from '../music/song.ts'
-import { back, go } from '../router.ts'
+import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 import { useWakeLock } from './wakelock.ts'
 
@@ -148,7 +149,7 @@ export function WatchStage({ song }: { song: Song }) {
   return (
     <main className="play watch" ref={stage}>
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <Back />
         <span className="chip">{song.title}</span>
         <span className="grow" />
         <button className="primary" onClick={() => go(`musica/${song.id}/learn`)}>Agora eu toco</button>

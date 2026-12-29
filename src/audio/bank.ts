@@ -63,19 +63,25 @@ export function setTimbre(id: InstrumentId) {
 }
 
 const BAND: BankId[] = ['violao', 'banda']
+export const WINDS: InstrumentId[] = ['gaita', 'flauta', 'escaleta']
 
 /** Traz os sons com o app parado, para o primeiro toque já sair com o instrumento de verdade. */
 export async function warmUp() {
   await Promise.all([loadBank(current), loadBank('sinais')])
   await Promise.all(BAND.map(loadBank))
+  await Promise.all(WINDS.map(loadBank))
 }
 
-/** Espera um pouco pelos sons que faltam: melhor meio segundo de silêncio que meia música com outro timbre. */
-export function soundsReady(limit = 1200): Promise<unknown> {
-  const wanted: BankId[] = [current, 'sinais', ...BAND]
-  if (wanted.every((id) => ready.has(id))) return Promise.resolve()
-  return Promise.race([Promise.all(wanted.map(loadBank)), new Promise((r) => setTimeout(r, limit))])
+/** O instrumento vale a espera: ninguém quer ouvir outro timbre no lugar dele. A banda pode entrar depois. */
+export function soundsReady(limit = 5000): Promise<unknown> {
+  const wait = (ids: BankId[], ms: number) =>
+    ids.every((id) => ready.has(id)) ? null : Promise.race([Promise.all(ids.map(loadBank)), new Promise((r) => setTimeout(r, ms))])
+  return Promise.all([wait([current, 'sinais'], limit), wait(BAND, Math.min(limit, 1200))])
 }
+
+/** O som de um instrumento, já aberto. Falso se ele não chegar a tempo. */
+export const bankReady = (id: BankId, limit: number): Promise<boolean> =>
+  Promise.race([loadBank(id).then(() => ready.has(id)), new Promise<false>((ok) => setTimeout(() => ok(false), limit))])
 
 /** O som gravado mais perto da nota pedida. */
 export function nearest(pieces: Piece[], midi: number): Piece {

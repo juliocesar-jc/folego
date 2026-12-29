@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useMemo } from 'react'
 import { songReport } from '../coach/progress.ts'
 import { Icon, Stars } from '../components/Icon.tsx'
@@ -9,7 +10,7 @@ import { artOf } from '../library/artwork.ts'
 import { readyItems } from '../library/items.ts'
 import { INSTRUMENTS } from '../music/instrument.ts'
 import { usePlayer } from '../player.tsx'
-import { back, go } from '../router.ts'
+import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 import { itemsOf, useCollection } from './collection.ts'
 
@@ -29,7 +30,7 @@ export function JourneyPage({ journey }: { journey: Journey }) {
   return (
     <main className="page song-page">
       <header className="song-hero journey-hero" style={{ '--ground': ground } as React.CSSProperties}>
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <Back />
         <div className="journey-stack" aria-hidden="true">{songs.slice(0, 4).map((i) => <SongCover key={i.id} song={i.cover()} size="big" />)}</div>
         <div>
           <h1>{journey.name}</h1>

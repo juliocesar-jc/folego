@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cue } from '../audio/cues.ts'
 import type { Heard } from '../audio/listener.ts'
@@ -235,7 +236,7 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
   return (
     <main className="play jam-room echo" data-phase={phase} ref={stage}>
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={onLeave}><Icon name="close" /></button>
+        <Back onClick={onLeave} />
         <h1 className="chip">Nível {steps.level}<span className="chip-more"> {levelName(steps.level, ground)}</span></h1>
         <span className="grow" />
         <div className="echo-help">

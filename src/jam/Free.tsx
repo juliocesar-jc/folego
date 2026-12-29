@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getAudio } from '../audio/context.ts'
 import type { Heard } from '../audio/listener.ts'
@@ -189,7 +190,7 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
   return (
     <main className="play jam-room free" ref={stage}>
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={onLeave}><Icon name="close" /></button>
+        <Back onClick={onLeave} />
         <h1 className="chip free-name">{clima.name} em {tuning.name}</h1>
         <span className="grow" />
         {mic && Tape.possible && (taping ? <span className="rec">Gravando</span> : <button className="quiet" onClick={record}><i className="rec-dot" aria-hidden="true" />Gravar</button>)}

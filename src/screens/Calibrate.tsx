@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Back } from '../components/Back.tsx'
 import type { Microphone } from '../audio/microphone.ts'
 
 /** Acima disto, o ruído do lugar já se confunde com notas fracas. */
 const NOISY = 0.012
 
-export function Calibrate({ mic, onDone }: { mic: Microphone; onDone: () => void }) {
+export function Calibrate({ mic, onDone, onLeave }: { mic: Microphone; onDone: () => void; onLeave: () => void }) {
   const [noisy, setNoisy] = useState(false)
   const [round, setRound] = useState(0)
 
@@ -23,6 +24,7 @@ export function Calibrate({ mic, onDone }: { mic: Microphone; onDone: () => void
 
   return (
     <main className="calibrate velvet">
+      <Back onClick={onLeave} />
       <div className={`breath ${noisy ? 'still' : ''}`} aria-hidden="true"><i /><i /><i /></div>
       {noisy ? (
         <>

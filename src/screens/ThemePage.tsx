@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useMemo } from 'react'
 import { LessonArt } from '../components/BlockArt.tsx'
 import { Icon } from '../components/Icon.tsx'
@@ -9,7 +10,7 @@ import { artOfTheme, useThemeProgress } from '../components/ThemeShelf.tsx'
 import type { Lesson, Theme } from '../content/lessons.ts'
 import { readyItems } from '../library/items.ts'
 import { songReport, type LessonState } from '../coach/progress.ts'
-import { back, go } from '../router.ts'
+import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 
 const KIND: Record<Lesson['exercise']['kind'], string> = {
@@ -41,7 +42,7 @@ export function ThemePage({ theme }: { theme: Theme }) {
   return (
     <main className="page theme-page">
       <header className="theme-hero">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <Back />
         <figure>
           <span className="framed"><Art of={art} size="big" /></span>
           <figcaption><cite>{art.work}</cite>{[art.artist, art.year].filter(Boolean).map((x) => `, ${x}`).join('')}</figcaption>

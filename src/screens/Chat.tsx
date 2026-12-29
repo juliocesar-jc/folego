@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { MESSAGE_MAX, type Friend, type Message } from '../../shared/social.ts'
 import { dayKey, daysBetween } from '../coach/days.ts'
@@ -12,7 +13,7 @@ import { findSong } from '../content/songs.ts'
 import { loadAcervo, loadPacked, type Listed } from '../library/acervo.ts'
 import { packedItems, pick, readyItems, type Item } from '../library/items.ts'
 import { isPacked } from '../library/pack.ts'
-import { back, go } from '../router.ts'
+import { go } from '../router.ts'
 import { useChat } from '../social/chat.ts'
 import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
@@ -54,7 +55,7 @@ export function ChatScreen({ pid }: { pid: string }) {
   const waiting = (info === null && !late) || (info?.ready && info.person && !social && !failed)
   return (
     <main className="page chat-none">
-      <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+      <Back />
       {waiting ? <p role="status">Abrindo a conversa.</p>
         : lost ? <Blank title="Conversa"><p role="alert">Não consegui falar com o servidor. Confira a internet e tente de novo.</p><button className="primary" onClick={retry}>Tentar de novo</button></Blank>
           : <Blank title="Esta conversa não existe"><p>As conversas são só entre amigos. Se a amizade acabou, ela foi apagada.</p><button className="primary" onClick={() => go('amigos')}>Ver amigos</button></Blank>}
@@ -132,7 +133,7 @@ function Talk({ friend }: { friend: Friend }) {
   return (
     <main className="page chat">
       <header className="chat-head">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <Back />
         <Avatar nick={friend.nick} />
         <h1>{friend.nick}</h1>
       </header>

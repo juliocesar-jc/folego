@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getAudio } from '../audio/context.ts'
 import { playNotes, type Player } from '../audio/synth.ts'
@@ -13,7 +14,7 @@ import { Exercise } from '../practice/Exercise.tsx'
 import { MicGate } from '../practice/mic.tsx'
 import type { Outcome, Task } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { back } from '../router.ts'
+import { back, go, useRoute } from '../router.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 
 function taskFor({ exercise: e }: Lesson): Task {
@@ -32,11 +33,14 @@ interface FlowProps {
   header: ReactNode
   nextLabel: string
   onNext: (o: Outcome | null) => void
+  /** Quem guarda o passo no endereço faz o voltar do aparelho voltar um cartão. */
+  walk?: { step: number; to: (step: number) => void }
 }
 
 /** Explicação em passos curtos, conferência do corpo e exercício. */
-export function LessonFlow({ lesson, header, nextLabel, onNext }: FlowProps) {
-  const [step, setStep] = useState(0)
+export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProps) {
+  const [own, setOwn] = useState(0)
+  const { step, to: setStep } = walk ?? { step: own, to: setOwn }
   const [checked, setChecked] = useState<number[]>([])
   const { instrument: inst } = useStore()
   const lab = labOf(lesson.id)
@@ -85,7 +89,7 @@ export function LessonFlow({ lesson, header, nextLabel, onNext }: FlowProps) {
         </section>
       )}
       <footer className="lesson-nav">
-        {step > 0 && <button className="quiet" onClick={() => setStep(step - 1)}>Voltar</button>}
+        {step > 0 && <button className="quiet" onClick={() => setStep(step - 1)}>Anterior</button>}
         <ol className="segments" aria-label={`Passo ${step + 1} de ${steps}`}>{Array.from({ length: steps }, (_, i) => <li key={i} className={i < step ? 'past' : i === step ? 'now' : ''} />)}</ol>
         <button className="primary" onClick={() => setStep(step + 1)}>{step + 1 < steps ? 'Próximo' : 'Praticar'}</button>
       </footer>
@@ -143,8 +147,28 @@ function CardView({ card }: { card: Lesson['cards'][number] }) {
   )
 }
 
+/** Os passos abertos nesta visita. Quem pulou direto para o exercício subiu um degrau só, e sair precisa descer a mesma conta. */
+function climbed(lesson: string, step: number): number[] {
+  const KEY = 'folego:passos'
+  let old: { lesson?: string; steps?: number[] } = {}
+  try { old = JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as typeof old } catch { /* Começa de novo. */ }
+  const steps = old.lesson === lesson && step > 0 ? old.steps ?? [] : []
+  const at = steps.indexOf(step)
+  const now = at < 0 ? [...steps, step] : steps.slice(0, at + 1)
+  try { sessionStorage.setItem(KEY, JSON.stringify({ lesson, steps: now })) } catch { /* Sem espaço, sair volta uma tela. */ }
+  return now
+}
+
 export function LessonPage({ lesson }: { lesson: Lesson }) {
   const { settings, set } = useStore()
+  const [, , at] = useRoute()
+  const step = Math.max(0, Number(at) || 0)
+  const stairs = climbed(lesson.id, step)
+  const walk = {
+    step,
+    to: (n: number) => (stairs.includes(n) ? back(stairs.length - 1 - stairs.indexOf(n)) : go(`licao/${lesson.id}/${n}`)),
+  }
+  const leave = () => back(stairs.length)
   // Abrir a lição de um instrumento é pegar esse instrumento.
   useEffect(() => {
     if (settings.instrument !== lesson.instrument) set({ instrument: lesson.instrument })
@@ -155,9 +179,10 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   return (
     <LessonFlow
       lesson={lesson}
-      header={<><button className="round" aria-label="Sair da lição" onClick={back}><Icon name="close" /></button><span className="chip">{lesson.title}</span></>}
+      header={<><Back label="Sair da lição" leave onClick={leave} /><span className="chip">{lesson.title}</span></>}
       nextLabel="Concluir"
-      onNext={back}
+      onNext={leave}
+      walk={walk}
     />
   )
 }

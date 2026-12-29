@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LOW_HZ, lookAt, prepare, reach } from '../audio/contour.ts'
 import { hearIt } from '../audio/hear.ts'
@@ -141,7 +142,7 @@ export default function Sing({ mic, about, onWatch, onEdit, onCancel }: Props) {
   return (
     <main className="play sing" ref={stage}>
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={onCancel}><Icon name="back" /></button>
+        <Back onClick={onCancel} />
         <span className="chip">{about.title || 'Cantar ou assobiar'}</span>
         <span className="grow" />
         {singing && <span className="rec">Ouvindo</span>}

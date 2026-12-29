@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { cue } from '../audio/cues.ts'
 import type { Microphone } from '../audio/microphone.ts'
@@ -16,7 +17,6 @@ import { BPM, compose, daily, READING_LEVELS, type Phrase, type ReadingLevel } f
 import { InTime, Untimed, type Read } from '../reading/PlayPhrase.tsx'
 import { readAloud, wallAbc } from '../reading/score.ts'
 import { TabWall } from '../reading/TabWall.tsx'
-import { back } from '../router.ts'
 import { joinReading } from '../store/merge.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 import '../reading/reading.css'
@@ -129,7 +129,7 @@ function Room({ mic }: { mic: Microphone }) {
   return (
     <main className="play reading-room" data-phase={phase} data-look={look}>
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <Back />
         <h1 className="chip">{turn.daily ? 'Frase do dia' : 'À primeira vista'}</h1>
         <span className="grow" />
         {phase === 'play'

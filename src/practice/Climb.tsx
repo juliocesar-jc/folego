@@ -1,9 +1,9 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import type { Microphone } from '../audio/microphone.ts'
 import { barsName } from '../coach/bars.ts'
 import { PASS, playerLevel } from '../coach/progress.ts'
 import { fitOf } from '../coach/reach.ts'
-import { Icon } from '../components/Icon.tsx'
 import { Party } from '../components/Party.tsx'
 import { Staircase } from '../components/Staircase.tsx'
 import type { Instrument } from '../music/instrument.ts'
@@ -53,7 +53,7 @@ function Run({ song, part, whole, mic }: { song: Song; part: [number, number]; w
   }
   const header = (
     <>
-      <button className="round" aria-label="Sair da subida" onClick={back}><Icon name="close" /></button>
+      <Back label="Sair da subida" leave />
       <span className="chip">{whole ? song.title : `${barsName(part)[0]!.toUpperCase()}${barsName(part).slice(1)} de ${song.title}`}</span>
     </>
   )

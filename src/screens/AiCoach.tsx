@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { TEXT_LIMIT, type CoachProblem, type ScreenId, type Turn } from '../../shared/coach.ts'
 import { askCoach, blocksOf, factsOf, lessonsFor, melodyNotes, tuneOf, workoutOptions } from '../coach/ai.ts'
@@ -6,13 +7,12 @@ import { aboutHealth, findLessons, followsUp, screenFor } from '../coach/library
 import { describeBlock, type Block, type Plan } from '../coach/plan.ts'
 import { allSkills } from '../coach/progress.ts'
 import { LessonArt } from '../components/BlockArt.tsx'
-import { Icon } from '../components/Icon.tsx'
 import { Prop, type PropName } from '../components/Prop.tsx'
 import { lessonById, SKILLS, type Lesson } from '../content/lessons.ts'
 import type { Tune } from '../import/tune.ts'
 import { Preview } from '../library/Preview.tsx'
 import type { InstrumentId } from '../music/instrument.ts'
-import { back, go } from '../router.ts'
+import { go } from '../router.ts'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { clock } from './Today.tsx'
@@ -158,7 +158,7 @@ export function AiCoach({ onStart, onEdit, talks, setTalks }: Props) {
   return (
     <main className={`page ask-page ${talk.length ? 'going' : ''}`}>
       <header className="ask-head">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <Back />
         <h1>Pergunte ao coach</h1>
         {on && <p className="hint">{money(ai.spent)} de {money(ai.cap)} neste mês</p>}
         {talk.length > 0 && !busy && <button className="link ask-new" onClick={() => setTalks((all) => ({ ...all, [inst.id]: undefined }))}>Limpar<span> conversa</span></button>}

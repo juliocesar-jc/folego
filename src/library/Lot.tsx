@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { Roll } from '../components/Roll.tsx'
@@ -116,7 +117,7 @@ export function Lot({ sources, onBack, onSaved }: { sources: Source[]; onBack: (
   return (
     <main className="page add lot">
       <header className="builder-head field-band bleed">
-        <button className="round" aria-label="Voltar" onClick={leave}><Icon name="back" /></button>
+        <Back onClick={leave} />
         <h1>{empty ? 'Nada para guardar' : !read.over ? 'Lendo as músicas' : many(count.all, 'música', 'músicas')}</h1>
         {!read.over && (
           <div className="lot-progress">

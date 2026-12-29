@@ -3,22 +3,12 @@ import { stopAlerts, turnOff } from '../push.ts'
 import { useAccount } from '../store/account.tsx'
 import { wipe } from '../store/db.ts'
 import { forgetLink } from '../store/sync.ts'
+import { cameBack } from '../store/enter.ts'
+import { Enter } from './Enter.tsx'
 import { Sheet } from './Sheet.tsx'
 
 const TIME = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
 const post = (path: string, body: object = {}) => fetch(`/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-
-/** O Google volta para o app com o motivo no endereço. */
-function readReturn(): string {
-  const q = new URLSearchParams(location.search)
-  const error = q.get('error')
-  if (q.has('convite')) return 'Convite aceito. Entre com a sua conta Google para usar.'
-  if (error?.includes('sem_convite')) return 'Esta conta Google ainda não tem convite. Peça um link a quem cuida do app.'
-  if (error?.includes('email_nao_confirmado')) return 'O e-mail desta conta Google ainda não foi confirmado.'
-  return q.has('conta') || error ? 'Não consegui entrar desta vez. Tente de novo.' : ''
-}
-const cameBack = readReturn()
-if (cameBack) history.replaceState(null, '', location.pathname + (location.hash || '#/ajustes'))
 
 export function AccountCard() {
   const { info, sync, last, tooBig, refresh, syncAccount } = useAccount()
@@ -44,12 +34,6 @@ export function AccountCard() {
     }
     setBusy(false)
   }
-  const enter = () => attempt(async () => {
-    const r = await post('auth/sign-in/social', { provider: 'google', callbackURL: '/#/ajustes', errorCallbackURL: '/?conta=erro' })
-    const { url } = (await r.json()) as { url?: string }
-    if (!r.ok || !url) throw new Error('sem endereço')
-    location.assign(url)
-  })
   const clean = async () => {
     await turnOff().catch(() => undefined)
     await wipe()
@@ -83,10 +67,10 @@ export function AccountCard() {
 
   if (!info.person) {
     return (
-      <section className="card" ref={card}>
+      <section className="card account" ref={card}>
         <h2>Conta</h2>
         <p>Entre para ver o mesmo progresso no celular, no tablet e no computador. Sem conta, tudo continua funcionando neste aparelho.</p>
-        <button className="primary" disabled={busy} onClick={() => void enter()}>Entrar com Google</button>
+        <Enter />
         <p className="hint">Guardo seu nome, e-mail, treinos, ajustes e músicas adicionadas. Gravações não saem do aparelho. <a href="#/privacidade">Privacidade</a> e <a href="#/termos">termos</a>.</p>
         {note && <p role="status">{note}</p>}
       </section>
@@ -94,7 +78,7 @@ export function AccountCard() {
   }
   const { name, email, owner } = info.person
   return (
-    <section className="card" ref={card}>
+    <section className="card account" ref={card}>
       <h2>Conta</h2>
       <p><strong>{name}</strong><br />{email}</p>
       {sync === 'other' ? (

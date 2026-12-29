@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useState } from 'react'
 import { barsName } from '../coach/bars.ts'
 import { goalOf } from '../coach/plan.ts'
@@ -71,7 +72,7 @@ export function SongPage({ song }: { song: Song }) {
   return (
     <main className="page song-page">
       <header className="song-hero" style={{ '--ground': art.ground } as React.CSSProperties}>
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <Back />
         <div className="record-art"><i className="vinyl" aria-hidden="true" /><SongCover song={song} size="big" /><Listen id={song.id} title={song.title} /></div>
         <div>
           <h1>{song.title}</h1>
@@ -164,7 +165,7 @@ export function SongPractice({ song, mode, options }: { song: Song; mode: SongMo
   return (
     <Exercise
       task={task}
-      header={<><button className="round" aria-label="Sair da música" onClick={back}><Icon name="close" /></button><span className="chip">{song.title}</span></>}
+      header={<><Back label="Sair da música" leave /><span className="chip">{song.title}</span></>}
       nextLabel="Concluir"
       onNext={back}
     />

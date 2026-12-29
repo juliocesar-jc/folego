@@ -10,6 +10,7 @@ import { distance, knownSkills } from '../coach/reach.ts'
 import { Showcase } from '../components/Showcase.tsx'
 import { Prop, type PropName } from '../components/Prop.tsx'
 import { BlockArt, LessonArt, Timeline } from '../components/BlockArt.tsx'
+import { Enter } from '../components/Enter.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentPicker } from '../components/InstrumentPicker.tsx'
 import { Rail } from '../components/Rail.tsx'
@@ -26,6 +27,7 @@ import { MODE_NAME } from '../practice/task.ts'
 import { go } from '../router.ts'
 import { teamWeek } from '../social/milestones.ts'
 import { useSocial } from '../social/social.tsx'
+import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
 import { planOf } from './Workout.tsx'
 import './tools.css'
@@ -68,6 +70,7 @@ export function Today({ onStart, onEdit }: Props) {
   const { notes, coach, settings, set, practice, today, instrument, workouts } = useStore()
   const inst = instrument.id
   const { social, unread } = useSocial()
+  const { info } = useAccount()
   const late = new Date().getHours() >= settings.quietAfter
   const [source, setSource] = useState<Source>({ kind: late ? 'silent' : 'daily' })
   const [minutes, setMinutes] = useState(settings.minutes)
@@ -241,6 +244,14 @@ export function Today({ onStart, onEdit }: Props) {
           </section>
         )}
       </div>}
+
+      {info?.ready && !info.person && (
+        <section className="card tint today-enter">
+          <h2>Leve o seu progresso com você</h2>
+          <p>Entre para continuar no celular, no tablet e no computador, e para tocar com amigos.</p>
+          <Enter />
+        </section>
+      )}
 
       <section className="tools">
         <h2>Tocar e explorar</h2>

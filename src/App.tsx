@@ -1,7 +1,7 @@
+import { Back } from './components/Back.tsx'
 import { loadPages } from './library/pages.ts'
 import { Activity, memo, startTransition, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react'
 import type { Block, Plan } from './coach/plan.ts'
-import { Icon } from './components/Icon.tsx'
 import { useRoom } from './components/room.ts'
 import { Shell } from './components/Shell.tsx'
 import { lessonById, themeById } from './content/lessons.ts'
@@ -16,7 +16,7 @@ import { Recital } from './recital/Recital.tsx'
 import { WatchStage } from './practice/WatchStage.tsx'
 import { pushState, sync } from './push.ts'
 import { PlayerProvider } from './player.tsx'
-import { back, go, TABS, useRoute } from './router.ts'
+import { go, TABS, useRoute } from './router.ts'
 import { AiCoach, type Talks } from './screens/AiCoach.tsx'
 import { SocialProvider } from './social/social.tsx'
 import { AddSong } from './screens/AddSong.tsx'
@@ -119,7 +119,7 @@ function OneSong({ id }: { id: string }) {
   }
   return (
     <main className="page fetching" aria-busy={state === 'busy'}>
-      <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+      <Back />
       {state === 'busy' ? <p role="status">Abrindo a música</p> : (
         <>
           <h1>Não consegui abrir esta música</h1>

@@ -135,6 +135,7 @@ export function SettingsScreen() {
   return (
     <div className="settings">
       <h1>Ajustes</h1>
+      <AccountCard />
 
       <section className="case bleed" aria-labelledby="harp">
         <h2 id="harp">O que você toca</h2>
@@ -203,8 +204,6 @@ export function SettingsScreen() {
             : <div className="load-bar" role="progressbar" aria-label="Baixando as músicas" aria-valuenow={Math.round(saving * 100)}><i style={{ transform: `scaleX(${saving})` }} /></div>}
           <p role="status">{kept}</p>
         </Panel>
-
-        <AccountCard />
 
         {ai && (
           <Panel of="microfone" title="Coach com IA" now={settings.ai ? 'Ligado' : 'Desligado'}>

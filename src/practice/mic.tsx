@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { MicError, Microphone, type MicProblem } from '../audio/microphone.ts'
 import { back } from '../router.ts'
@@ -72,9 +73,10 @@ export function MicGate({ children, onLeave = back, instead }: Gate) {
     void mic.context.resume()
     return children(mic)
   }
-  if (mic) return <Calibrate mic={mic} onDone={calibrated} />
+  if (mic) return <Calibrate mic={mic} onDone={calibrated} onLeave={onLeave} />
   return (
     <main className="calibrate velvet">
+      <Back onClick={onLeave} />
       <h1>{problem ? 'Preciso do microfone' : 'Vou ouvir você tocar'}</h1>
       <p role={problem ? 'alert' : undefined}>
         {problem ? PROBLEMS[problem] : 'O som é analisado aqui no aparelho e nunca é enviado.'}
@@ -82,7 +84,6 @@ export function MicGate({ children, onLeave = back, instead }: Gate) {
       <div className="actions">
         <button className="primary" onClick={open} disabled={opening}>{opening ? 'Abrindo o microfone…' : 'Ligar o microfone'}</button>
         {instead && <button className="quiet" onClick={instead.go}>{instead.label}</button>}
-        <button className="quiet" onClick={onLeave}>Voltar</button>
       </div>
     </main>
   )

@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useState } from 'react'
 import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
 import { canPace, TEMPOS } from '../practice/tempo.ts'
@@ -7,7 +8,7 @@ import { BlockArt, Timeline } from '../components/BlockArt.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
 import { INSTRUMENTS } from '../music/instrument.ts'
-import { back, go } from '../router.ts'
+import { go } from '../router.ts'
 import { useStore } from '../store/store.tsx'
 
 const TIMES = [30, 60, 90, 120, 180, 240, 300, 420, 600, 900]
@@ -74,7 +75,7 @@ export function WorkoutEditor({ from, onStart }: Props) {
   return (
     <main className="page workout">
       <header className="builder-head field-band bleed">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <Back />
         <h1>{from.id ? 'Editar treino' : 'Montar treino'}</h1>
         <p>{INSTRUMENTS[inst].name}. {blocks.length ? `${blocks.length === 1 ? '1 bloco' : `${blocks.length} blocos`}, ${minutes(total)}` : 'Escolha as peças e ponha na ordem que quiser.'}</p>
         <Timeline blocks={blocks} />

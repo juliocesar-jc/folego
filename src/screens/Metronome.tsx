@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAudio } from '../audio/context.ts'
 import { fadeOut, room } from '../audio/room.ts'
@@ -7,7 +8,6 @@ import { Pendulum } from '../components/Pendulum.tsx'
 import { Tip } from '../components/Tip.tsx'
 import { clampTempo, FASTEST, Pulse, SLOWEST, tapTempo, TAP_GAP_MS, tempoName, type Accent } from '../practice/pulse.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { back } from '../router.ts'
 import './tools.css'
 
 interface Setup {
@@ -185,7 +185,7 @@ export function Metronome() {
   return (
     <main className="play tool metronome" data-on={running}>
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <Back />
         <h1 className="chip">Metrônomo</h1>
       </header>
       <div className="metro">

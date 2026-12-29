@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { Back } from '../components/Back.tsx'
+import { useEffect, useMemo } from 'react'
 import { flushSync } from 'react-dom'
+import { loadBank, WINDS } from '../audio/bank.ts'
+import { Enter } from '../components/Enter.tsx'
 import { sing } from '../components/sing.ts'
 import { HarpPicker } from '../components/HarpPicker.tsx'
-import { Icon } from '../components/Icon.tsx'
 import { Party } from '../components/Party.tsx'
 import { Scene } from '../components/Photo.tsx'
 import { Logo } from '../components/Shell.tsx'
@@ -11,6 +13,9 @@ import { INSTRUMENT_IDS, INSTRUMENTS, type InstrumentId } from '../music/instrum
 import { playsOf } from '../music/plays.ts'
 import { FollowStage } from '../practice/FollowStage.tsx'
 import { MicGate } from '../practice/mic.tsx'
+import { back, go, swap, useRoute } from '../router.ts'
+import { useAccount } from '../store/account.tsx'
+import { cameBack } from '../store/enter.ts'
 import type { Settings } from '../store/db.ts'
 import { useStore } from '../store/store.tsx'
 
@@ -24,40 +29,50 @@ const FIRST: Record<InstrumentId, { say: string; notes: string; tune: string; ti
 /** Primeira vez: escolher o instrumento, tocar logo e configurar depois. */
 export function Welcome() {
   const { settings, set, instrument: inst } = useStore()
-  const [step, setStep] = useState<'choose' | 'ready' | 'play' | 'done'>('choose')
+  const { info } = useAccount()
+  // Cada passo é um endereço: o voltar do aparelho volta um passo, em vez de fechar o app.
+  const [page, at] = useRoute()
+  const step = page === 'comecar' && (at === 'pronto' || at === 'tocar' || at === 'fim') ? at : 'escolher'
+  // Os três sons chegam enquanto a pessoa lê a tela: o primeiro toque já sai com o instrumento de verdade.
+  useEffect(() => WINDS.forEach((id) => void loadBank(id)), [])
   const first = FIRST[inst.id]
   const tall = matchMedia('(orientation: landscape)').matches
   const notes = useMemo(() => playsOf(inst, first.notes).map((n, i) => ({ ...n, start: i, beats: 1 })), [inst, first])
   const enter = () => {
     set({ welcomed: true })
+    swap('')
     scrollTo({ top: 0, behavior: 'instant' })
   }
 
   // A foto tocada cresce até virar o cartaz da próxima tela.
   const choose = (id: InstrumentId, from: Element) => {
     void sing(id)
-    const next = () => flushSync(() => { set({ instrument: id }); setStep('ready') })
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return next()
+    const next = () => new Promise<void>((ok) => {
+      flushSync(() => set({ instrument: id }))
+      addEventListener('hashchange', () => ok(), { once: true })
+      go('comecar/pronto')
+    })
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return void next()
     const photo = from.querySelector<HTMLElement>('.scene')
     if (photo) photo.style.viewTransitionName = 'estrela'
     document.documentElement.dataset.nav = 'open'
     document.startViewTransition(next).ready.catch(() => undefined)
   }
 
-  if (step === 'play') {
+  if (step === 'tocar') {
     return (
-      <MicGate onLeave={() => setStep('ready')} instead={{ label: 'Entrar sem microfone', go: enter }}>
+      <MicGate onLeave={back} instead={{ label: 'Entrar sem microfone', go: enter }}>
         {(mic) => (
           <FollowStage
             mic={mic} inst={inst} notes={notes} beat={0.65} tip={first.tip}
-            header={<button className="quiet" onClick={enter}>Sair</button>}
-            onDone={() => setStep('done')}
+            header={<Back />}
+            onDone={() => swap('comecar/fim')}
           />
         )}
       </MicGate>
     )
   }
-  if (step === 'done') {
+  if (step === 'fim') {
     return (
       <main className="calibrate velvet">
         <Party pieces={70} />
@@ -67,13 +82,15 @@ export function Welcome() {
       </main>
     )
   }
-  if (step === 'choose') {
+  if (step === 'escolher') {
     return (
       <main className="hello">
         <header>
           <Logo />
           <h1>Toque, que eu escuto.</h1>
           <p>Escolha o seu instrumento. Em dois minutos você toca o começo de uma música.</p>
+          {info?.ready && !info.person && <div className="hello-enter"><Enter className="quiet">Já tenho conta</Enter></div>}
+          {cameBack && <p className="hint" role="status">{cameBack}</p>}
         </header>
         <div className="bands">
           {INSTRUMENT_IDS.map((id) => (
@@ -91,13 +108,13 @@ export function Welcome() {
     <main className="home field-band" style={{ background: SHOWCASE_EDGE[inst.id] }}>
       <Showcase of={inst.id} view="hero" />
       <section className="hero">
-        <button className="round" aria-label="Escolher outro instrumento" onClick={() => setStep('choose')}><Icon name="back" /></button>
+        <Back label="Escolher outro instrumento" onClick={back} />
         <h1>{INSTRUMENTS[inst.id].name}</h1>
         <p className="lead">Você vai tocar o começo de “{first.tune}”. O resto a gente ajusta depois.</p>
       </section>
       <section className="picker paper">
         <Which settings={settings} set={set} />
-        <button className="primary" onClick={() => setStep('play')}>Tocar as primeiras notas</button>
+        <button className="primary" onClick={() => go('comecar/tocar')}>Tocar as primeiras notas</button>
         <button className="quiet" onClick={enter}>Ir direto para o app</button>
         <p className="hint">O som é analisado aqui no aparelho e nunca é enviado.</p>
       </section>

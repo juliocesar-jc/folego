@@ -12,7 +12,13 @@ const placeOf = (r: string[]) => r.join('/')
 let current: string[] | null = null
 /** Lido só no primeiro uso: um texto compartilhado pode trocar o endereço antes. */
 const route = () => (current ??= read())
-let moves = 0
+/** Quantas telas foram abertas aqui. Recarregar a página não apaga o histórico, então também não zera a conta. */
+const MOVES = 'folego:telas'
+let moves = typeof sessionStorage === 'undefined' ? 0 : Number(sessionStorage.getItem(MOVES)) || 0
+const count = (by: number) => {
+  moves = Math.max(0, moves + by)
+  try { sessionStorage.setItem(MOVES, String(moves)) } catch { /* Sem espaço, só vale até recarregar. */ }
+}
 let going: 'open' | 'back' | null = null
 /** A capa tocada na lista vira a capa grande da página, e volta para o lugar dela. */
 let lifted: { path: string; cover: HTMLElement } | null = null
@@ -46,6 +52,8 @@ function change() {
   const kind = isTab(next) && isTab(route()) ? 'tab' : going ?? 'back'
   const restore = kind !== 'open'
   const home = going === 'open' ? null : lifted
+  // Voltar pelo aparelho também desconta: senão o botão da tela sairia do app.
+  if (!going) count(-1)
   going = null
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   // Troca seca: sem capa para levar, dissolver uma tela na outra só mostra as duas ao mesmo tempo.
@@ -76,6 +84,13 @@ function change() {
 if (typeof window !== 'undefined') {
   history.scrollRestoration = 'manual'
   addEventListener('hashchange', change)
+  // Um link comum é ida, e não volta: precisa contar como os botões.
+  document.addEventListener('click', (e) => {
+    const link = e.target instanceof Element ? e.target.closest('a[href^="#/"]') : null
+    if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    go(link.getAttribute('href')!.slice(2))
+  })
   addEventListener('scroll', () => heights.set(placeOf(route()), scrollY), { passive: true })
 }
 
@@ -89,9 +104,9 @@ export const useRoute = (): string[] => useSyncExternalStore(subscribe, route)
 export function go(path: string, from?: Element | null) {
   const next = `#/${path}`
   if (location.hash === next) return
-  moves++
+  count(1)
   going = 'open'
-  openers.push(from ?? document.activeElement)
+  if (!isTab(path.split('/'))) openers.push(from ?? document.activeElement)
   const cover = from?.closest('.record, .song, .feature')?.querySelector<HTMLElement>('.cover')
   lifted = cover ? { path, cover } : lifted
   location.hash = `/${path}`
@@ -103,11 +118,23 @@ export function swap(path: string) {
   location.replace(`#/${path}`)
 }
 
-/** Volta uma tela; se o app foi aberto direto nela, vai para o início. */
-export function back() {
-  if (moves > 0) {
-    moves--
+/** A tela de cima, para quem chegou por um link direto. */
+export function above([page = '', id = '', mode]: string[]): string {
+  if (page === 'musica') return mode ? `musica/${id}` : 'musicas'
+  if (page === 'conhecida' || page === 'roteiro' || page === 'adicionar') return 'musicas'
+  if (page === 'licao' || page === 'tema') return 'trilha'
+  if (page === 'conversa') return 'amigos'
+  if (page === 'privacidade' || page === 'termos' || page === 'creditos') return 'ajustes'
+  if (page === 'microfone') return id ? 'microfone' : 'ajustes'
+  return ''
+}
+
+/** Volta uma tela, ou `steps` passos da mesma tela. */
+export function back(steps: unknown = 1) {
+  const n = typeof steps === 'number' ? steps : 1
+  if (moves >= n) {
+    count(-n)
     going = 'back'
-    history.back()
-  } else location.replace('#/')
+    history.go(-n)
+  } else location.replace(`#/${above(route())}`)
 }

@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Heard } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
@@ -108,9 +109,7 @@ export function Play({ mic, harp, results, onResult, onSwitch, onHome }: Props) 
   return (
     <main className="play" ref={stage}>
       <header className="bar">
-        <button className="quiet" onClick={trial || choosing ? () => { setTrial(null); setChoosing(false) } : onHome}>
-          {finished ? 'Tocar livre' : choosing ? 'Voltar' : trial ? 'Parar teste' : 'Trocar gaita'}
-        </button>
+        {trial || choosing ? <Back label={trial && !finished ? 'Parar teste' : 'Voltar a tocar livre'} leave={!!trial && !finished} onClick={() => { setTrial(null); setChoosing(false) }} /> : <Back onClick={onHome} />}
         <span className="chip">Gaita em {harp.label.name} ({letter})</span>
         {!finished && !choosing && <span className="meter" aria-hidden="true"><i /></span>}
         {!trial && !choosing && <button className="primary small" onClick={() => setChoosing(true)}>Testar esta gaita</button>}

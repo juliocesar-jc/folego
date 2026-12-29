@@ -1,13 +1,12 @@
+import { Back } from '../components/Back.tsx'
 import type { ReactNode } from 'react'
-import { Icon } from '../components/Icon.tsx'
-import { back } from '../router.ts'
 
 const UPDATED = '26 de dezembro de 2026'
 
 function TextPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="page text-page">
-      <header className="page-head"><button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button><div><h1>{title}</h1><p className="hint">Atualizado em {UPDATED}</p></div></header>
+      <header className="page-head"><Back /><div><h1>{title}</h1><p className="hint">Atualizado em {UPDATED}</p></div></header>
       {children}
     </main>
   )

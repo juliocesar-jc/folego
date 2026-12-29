@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cue } from '../audio/cues.ts'
 import { dailyPlan, describeBlock, goalOf, type Plan } from '../coach/plan.ts'
@@ -55,7 +56,7 @@ export function Session({ plan: chosen }: { plan: Plan | null }) {
 
   const header = (
     <>
-      <button className="round" aria-label="Sair do treino" onClick={() => setAsking(true)}><Icon name="close" /></button>
+      <Back label="Sair do treino" leave onClick={() => setAsking(true)} />
       <ol className="segments" aria-label={`Bloco ${index + 1} de ${plan.blocks.length}: ${describeBlock(block).title}`}>
         {plan.blocks.map((_, i) => <li key={i} className={i < index ? 'past' : i === index ? 'now' : ''} />)}
       </ol>

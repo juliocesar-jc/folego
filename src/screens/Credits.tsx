@@ -1,5 +1,4 @@
-import { Icon } from '../components/Icon.tsx'
-import { back } from '../router.ts'
+import { Back } from '../components/Back.tsx'
 
 type Credit = [what: string, who: string, href: string, terms: string]
 
@@ -31,7 +30,7 @@ const PARTS: [title: string, list: Credit[]][] = [
 export function Credits() {
   return (
     <main className="credits">
-      <header className="page-head"><button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button><div><h1>Créditos</h1><p>O Fôlego toca com o que muita gente deixou aberto.</p></div></header>
+      <header className="page-head"><Back /><div><h1>Créditos</h1><p>O Fôlego toca com o que muita gente deixou aberto.</p></div></header>
       {PARTS.map(([title, list]) => (
         <section key={title}>
           <h2>{title}</h2>

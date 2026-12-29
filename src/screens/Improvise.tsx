@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { parseChoice, type Choice } from '../jam/choice.ts'
@@ -9,7 +10,6 @@ import { Free, type FreeResult } from '../jam/Free.tsx'
 import { groundOf, LEVELS, levelName } from '../jam/phrases.ts'
 import { Tempo } from '../jam/Tempo.tsx'
 import { MicGate } from '../practice/mic.tsx'
-import { back } from '../router.ts'
 import { joinChoice } from '../store/merge.ts'
 import { useStore } from '../store/store.tsx'
 import '../jam/jam.css'
@@ -87,7 +87,7 @@ export function Improvise() {
   return (
     <main className="play jam-room choosing">
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <Back />
         <h1 className="chip">Improvisar</h1>
         <span className="grow" />
         <div className="segmented" role="group" aria-label="Como tocar">

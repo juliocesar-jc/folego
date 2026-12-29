@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getAudio } from '../audio/context.ts'
 import { cue } from '../audio/cues.ts'
@@ -7,7 +8,6 @@ import { loadBank } from '../audio/bank.ts'
 import { PASS, playerLevel } from '../coach/progress.ts'
 import { fitOf } from '../coach/reach.ts'
 import { BeforeAfter } from '../components/BeforeAfter.tsx'
-import { Icon } from '../components/Icon.tsx'
 import { Party } from '../components/Party.tsx'
 import { SongCover } from '../components/SongCover.tsx'
 import { artOf } from '../library/artwork.ts'
@@ -67,7 +67,7 @@ function Programme({ song, onBegin }: { song: Song; onBegin: () => void }) {
   const seconds = Math.round((song.beats * 60) / song.bpm)
   return (
     <main className="programme velvet">
-      <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+      <Back />
       <div className="programme-art"><SongCover song={song} size="big" /></div>
       <div className="programme-text">
         <h1>{song.title}</h1>
@@ -96,7 +96,7 @@ function Stage({ song, mic, onDone }: { song: Song; mic: Microphone; onDone: (o:
       level={Math.max(level, playerLevel(attempts, inst.id)) as Level}
       // Sem fone, só a contagem: metrônomo em recital quebraria a cena.
       backing={settings.headphones ? 'band' : 'none'} lag={settings.lag} onLag={(lag) => set({ lag })}
-      header={<><button className="round" aria-label="Sair do recital" onClick={back}><Icon name="close" /></button><span className="chip">{song.title}</span></>}
+      header={<><Back label="Sair do recital" leave /><span className="chip">{song.title}</span></>}
       onDone={onDone}
     />
   )

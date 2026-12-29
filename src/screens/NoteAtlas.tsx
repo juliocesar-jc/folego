@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../atlas/atlas.css'
 import { getAudio } from '../audio/context.ts'
@@ -219,7 +220,7 @@ function Board({ mic, inst, own, tab, line, setup, change, picked, onPick, onPla
   return (
     <main className="play atlas" data-tab={tab} data-of={inst.id}>
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <Back />
         <h1 className="chip">Notas e escalas</h1>
         <div className="segmented atlas-tabs" role="group" aria-label="O que consultar">
           {(Object.keys(PATH) as Tab[]).map((t) => <button key={t} aria-pressed={t === tab} onClick={() => t !== tab && swap(PATH[t])}>{t === 'notas' ? 'Notas' : t === 'escalas' ? 'Escalas' : inst.id === 'flauta' ? 'Arpejos' : 'Acordes'}</button>)}

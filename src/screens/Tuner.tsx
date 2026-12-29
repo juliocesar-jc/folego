@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Microphone } from '../audio/microphone.ts'
 import { fadeOut, room } from '../audio/room.ts'
@@ -8,7 +9,6 @@ import { midiToFreq, noteName } from '../music/notes.ts'
 import { MicGate } from '../practice/mic.tsx'
 import { advice, centreOf, centsFrom, hold, IN_TUNE, lengthOf, Needle, pitchOf, refine, SPAN, verdictOf, wobble, type LongNote } from '../practice/tuning.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { back } from '../router.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 import './tools.css'
 
@@ -76,7 +76,7 @@ function Open({ mic }: { mic: Microphone }) {
   return (
     <main className="play tool tuner">
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <Back />
         <h1 className="chip">Afinador</h1>
         <span className="grow" />
         <div className="segmented" role="group" aria-label="O que treinar">

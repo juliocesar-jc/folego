@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
+import { Enter } from './Enter.tsx'
 import { Icon, type IconName } from './Icon.tsx'
 import { InstrumentPicker } from './InstrumentPicker.tsx'
 
@@ -43,6 +44,7 @@ export function Shell({ at, children }: { at: string; children: ReactNode }) {
           </a>
         ))}
         <InstrumentPicker />
+        {info?.ready && !info.person && <div className="nav-enter only-wide"><Enter className="quiet">Entrar</Enter></div>}
       </nav>
       <div className="screen">{children}</div>
     </div>

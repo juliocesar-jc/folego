@@ -1,6 +1,7 @@
 /* Palco: telas de tocar, treinar e editar. As páginas ficam em styles.css. */
 /* Primeira vez e telas de espera */
 .calibrate { display: grid; place-content: center; justify-items: center; gap: 0.9rem; text-align: center; }
+.calibrate > .back { position: absolute; top: calc(1rem + env(safe-area-inset-top)); left: calc(var(--gutter) + env(safe-area-inset-left)); }
 .calibrate p { max-width: 42ch; font-size: 1.12rem; color: var(--ink-2); }
 .calibrate .actions { justify-content: center; margin-top: 0.5rem; }
 .breath { position: relative; width: 132px; height: 132px; margin-bottom: 0.75rem; }
@@ -501,7 +502,7 @@
 .transport { position: relative; display: grid; gap: 0.5rem; }
 /* O palco escurece atrás dos controles, para as mãos poderem passar por baixo. */
 .transport::before { content: ''; position: absolute; z-index: -1; inset: -3.5rem calc(-1 * max(var(--gutter), env(safe-area-inset-right))) calc(-1 * max(1.25rem, env(safe-area-inset-bottom))) calc(-1 * max(var(--gutter), env(safe-area-inset-left))); background: linear-gradient(color-mix(in srgb, var(--deep) 0%, transparent), color-mix(in srgb, var(--deep) 85%, transparent) 3.4rem, color-mix(in srgb, var(--deep) 95%, transparent)); pointer-events: none; }
-.seek { --done: 0; --thumb: 14px; position: relative; height: 34px; }
+.seek { --done: 0; --thumb: 14px; position: relative; height: 44px; }
 .seek::before, .seek::after, .seek i { content: ''; position: absolute; top: 50%; pointer-events: none; }
 /* Trilho, parte tocada, e por cima as divisões de compasso; a cada trecho a divisão é inteira. */
 .seek::before {

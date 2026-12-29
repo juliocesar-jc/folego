@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
@@ -233,7 +234,7 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
     return <Suspense fallback={wait}><FromAudio file={step.file} about={about} onSing={() => (how === 'cantar' ? home() : go(`adicionar/cantar${title ? `/${encodeURIComponent(title)}/${encodeURIComponent(author || '-')}` : ''}`))} onOther={home} onWatch={watch} onEdit={correct} /></Suspense>
   }
   if (step.at === 'mic') {
-    return <MicGate>{(mic) => <main className="page add"><header className="page-head"><button className="round" aria-label="Voltar" onClick={home}><Icon name="back" /></button></header><Transcribe mic={mic} inst={inst} onCancel={home} onDone={(items, bpm) => correct(blankDraft('Anotada pelo microfone', items, bpm, about))} /></main>}</MicGate>
+    return <MicGate>{(mic) => <main className="page add"><header className="page-head"><Back onClick={home} /></header><Transcribe mic={mic} inst={inst} onCancel={home} onDone={(items, bpm) => correct(blankDraft('Anotada pelo microfone', items, bpm, about))} /></main>}</MicGate>
   }
   // Prévia e foto já têm o próprio título, que muda conforme a etapa.
   const heading = step.at === 'choose' ? ['Adicionar música', title ? `${title}${author ? `, ${author}` : ''}` : 'Fica só com você, adaptada para o seu instrumento.']
@@ -248,11 +249,11 @@ export function AddSong({ edit, how = '', title = '', author = '' }: { edit?: st
     <main className={`page add ${dropping && over ? 'over' : ''}`} {...drop}>
       {heading ? (
         <header className="builder-head field-band bleed">
-          <button className="round" aria-label="Voltar" onClick={home}><Icon name="back" /></button>
+          <Back onClick={home} />
           <h1>{heading[0]}</h1>
           {heading[1] && <p>{heading[1]}</p>}
         </header>
-      ) : <header className="page-head"><button className="round" aria-label="Voltar" onClick={home}><Icon name="back" /></button></header>}
+      ) : <header className="page-head"><Back onClick={home} /></header>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       {body()}
     </main>

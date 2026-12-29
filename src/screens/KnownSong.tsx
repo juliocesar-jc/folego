@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useState } from 'react'
 import { FavButton } from '../components/FavButton.tsx'
 import { Icon } from '../components/Icon.tsx'
@@ -10,7 +11,7 @@ import { findPlayable, type Playable } from '../library/match.ts'
 import { hearLink, outsideLinks } from '../library/outside.ts'
 import { INSTRUMENTS } from '../music/instrument.ts'
 import { loadPages, pagesFor, type TabPage } from '../library/pages.ts'
-import { back, go } from '../router.ts'
+import { go } from '../router.ts'
 import { artOfKnown } from '../library/artwork.ts'
 import { ArtCredit } from './SongPage.tsx'
 import { useStore } from '../store/store.tsx'
@@ -40,7 +41,7 @@ export function KnownSong({ title, artist, year, free }: Known) {
   return (
     <main className="page song-page">
       <header className="song-hero" style={{ '--ground': art.ground } as React.CSSProperties}>
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="back" /></button>
+        <Back />
         <div className="record-art"><i className="vinyl" aria-hidden="true" /><Sleeve title={title} artist={artist} size="big" /></div>
         <div>
           <h1>{title}</h1>

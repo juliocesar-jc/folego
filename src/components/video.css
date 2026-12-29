@@ -22,7 +22,7 @@
 .video-foot:empty, .video-foot > .actions:empty { display: none; }
 .video-foot a:not(.quiet), .video-choose .hint a { text-underline-offset: 3px; }
 .video-foot p { color: var(--ink-2); font-size: 0.94rem; overflow-wrap: anywhere; }
-.video-foot p a { color: var(--ink); display: inline-block; padding-block: 0.35rem; }
+.video-foot p a { color: var(--ink); display: inline-flex; align-items: center; min-height: 44px; }
 .video-choose { display: flex; flex-wrap: wrap; align-items: end; gap: 0.9rem 1rem; min-width: 0; }
 .video-choose > :not(.video-find, form) { flex: 1 0 100%; min-width: 0; }
 .video-choose form { display: flex; flex: 1 1 22rem; align-items: end; gap: 0.6rem; min-width: 0; }

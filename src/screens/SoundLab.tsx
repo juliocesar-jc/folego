@@ -1,5 +1,5 @@
+import { Back } from '../components/Back.tsx'
 import type { Microphone } from '../audio/microphone.ts'
-import { Icon } from '../components/Icon.tsx'
 import { AttackStage } from '../lab/AttackStage.tsx'
 import { BendStage } from '../lab/BendStage.tsx'
 import type { Technique } from '../lab/TechniqueCheck.tsx'
@@ -7,7 +7,7 @@ import { VibratoStage } from '../lab/VibratoStage.tsx'
 import type { Instrument } from '../music/instrument.ts'
 import { MicGate } from '../practice/mic.tsx'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { back, swap } from '../router.ts'
+import { swap } from '../router.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 import '../lab/lab.css'
 import './tools.css'
@@ -33,7 +33,7 @@ function Open({ mic, inst, tabs, at }: { mic: Microphone; inst: Instrument; tabs
   return (
     <main className="play tool sound-lab">
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={back}><Icon name="close" /></button>
+        <Back />
         <h1 className="chip">Laboratório do som</h1>
         <span className="grow" />
         <div className="segmented" role="group" aria-label="O que medir">

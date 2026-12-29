@@ -1,6 +1,6 @@
+import { Back } from '../components/Back.tsx'
 import { useState } from 'react'
 import type { Microphone } from '../audio/microphone.ts'
-import { Icon } from '../components/Icon.tsx'
 import { Party } from '../components/Party.tsx'
 import type { Instrument } from '../music/instrument.ts'
 import { Choices, type Choice } from '../practice/Choices.tsx'
@@ -29,7 +29,7 @@ export function Practice({ mic, inst, line, beat, next, onLeave }: Props) {
   usePracticeClock(false)
   const [run, setRun] = useState(0)
   const [missed, setMissed] = useState<string[] | null>(null)
-  const header = <><button className="round" aria-label="Voltar para a prancha" onClick={onLeave}><Icon name="close" /></button><h1 className="chip">{line.title}</h1></>
+  const header = <><Back label="Voltar para a prancha" onClick={onLeave} /><h1 className="chip">{line.title}</h1></>
   const again = () => { setMissed(null); setRun(run + 1) }
 
   if (!missed) return (

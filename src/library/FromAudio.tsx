@@ -1,3 +1,4 @@
+import { Back } from '../components/Back.tsx'
 import { useEffect, useState } from 'react'
 import { hearIt } from '../audio/hear.ts'
 import type { Written } from '../audio/written.ts'
@@ -54,7 +55,7 @@ export default function FromAudio({ file, about, onSing, onOther, onWatch, onEdi
   return (
     <main className="play sing">
       <header className="bar">
-        <button className="round" aria-label="Voltar" onClick={onOther}><Icon name="back" /></button>
+        <Back onClick={onOther} />
         <span className="chip">{about.title || file.name}</span>
       </header>
       {state.at === 'hearing' && (
