@@ -11,6 +11,8 @@ export interface Piece {
   name?: string
   /** Trecho que se repete para a nota durar o quanto precisar. */
   loop?: number[]
+  /** Acerto de volume em dB, para toda nota soar com a mesma força no ouvido. Vem de scripts/som/igualar.mjs. */
+  trim?: number
 }
 
 interface Bank {

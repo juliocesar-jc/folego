@@ -9,9 +9,14 @@ const out = process.argv[2]
 if (out) mkdirSync(out, { recursive: true })
 // Uma imagem serve de página: o som não depende das telas.
 const browser = await chromium.launch()
-const page = await browser.newPage()
+// Cada parte em uma janela própria, ao mesmo tempo: de uma vez só, passava de dois minutos.
+const SLICES = 4
+const PARTS = ['gaita', 'flauta', 'escaleta', 'cliques', ...Array.from({ length: SLICES }, (_, i) => `musicas-${i}`), 'climas-0', 'climas-1']
+const measure = async (part) => {
+const page = await (await browser.newContext()).newPage()
 await page.goto(`${URL}/icon-192.png`)
-const result = await page.evaluate(async () => {
+return page.evaluate(async ({ part, SLICES }) => {
+  const mine = (kind, i, of) => part === `${kind}-${i % of}`
   const [listener, inst, songs, arrange] = await Promise.all(['audio/listener', 'music/instrument', 'content/songs', 'music/arrange'].map((m) => import(`/src/${m}.ts`)))
   // Depois de uma edição, o Vite serve cada módulo com outro endereço. Os do som precisam ser os mesmos que tocam, senão quem soa é a reserva.
   const from = async (url, name) => (await (await fetch(url)).text()).match(new RegExp(`"(/src/audio/${name}\\.ts[^"]*)"`))[1]
@@ -43,7 +48,7 @@ const result = await page.evaluate(async () => {
   if (!bank.bank('gaita') || !bank.bank('banda')) throw new Error('as gravações não carregaram')
   const report = { notes: [], clicks: [], songs: [], wavs: {} }
   const gear = { harp: 'C', flute: 'german', keys: 32 }
-  for (const id of ['gaita', 'flauta', 'escaleta']) {
+  for (const id of ['gaita', 'flauta', 'escaleta'].filter((id) => id === part)) {
     bank.setTimbre(id)
     const i = inst.buildInstrument(id, gear)
     const [lo, hi] = inst.range(i)
@@ -61,7 +66,7 @@ const result = await page.evaluate(async () => {
     const v = levels.map((l) => l[1])
     report.notes.push({ id, ok, n, wrong, cents: [Math.min(...cents), Math.max(...cents)], db: [Math.min(...v), Math.max(...v)] })
   }
-  for (const id of ['gaita', 'flauta', 'escaleta']) {
+  for (const id of part === 'cliques' ? ['gaita', 'flauta', 'escaleta'] : []) {
     const i = inst.buildInstrument(id, gear)
     for (const bpm of [60, 132, 200]) {
       const x = await render(6, (c, to) => { for (let b = 0; b * 60 / bpm < 5.6; b++) synth.click(c, 0.1 + (b * 60) / bpm, b % 4 === 0, to) })
@@ -72,7 +77,7 @@ const result = await page.evaluate(async () => {
   for (const s of songs.SONGS ?? songs.allSongs?.() ?? []) pick[`${s.style}-${s.beatsPerBar}${s.pulse ? 'c' : ''}`] ??= s
   bank.setTimbre('gaita')
   const g = inst.buildInstrument('gaita', gear)
-  for (const [k, s] of Object.entries(pick)) {
+  for (const [k, s] of Object.entries(pick).filter((_, i) => mine('musicas', i, SLICES))) {
     const a = arrange.arrange(s, g), beat = 60 / s.bpm, long = Math.min(11, s.beats * beat + 1)
     const notes = band.arrangeBand({ ...a, pulse: s.pulse }, a.chordShift)
     const only = await render(long, (c, to) => { for (const n of notes) if (n.at * beat < long - 1) band.playBand(c, n, 0.05 + n.at * beat, beat, to) })
@@ -88,8 +93,8 @@ const result = await page.evaluate(async () => {
   }
   // Os climas de Improvisar: sem melodia, então a referência é uma nota longa do instrumento no mesmo volume.
   const { CLIMAS } = await import('/src/jam/climas.ts')
-  const tone = await felt(await render(8, (c, to) => { for (let t = 0; t < 8; t++) synth.reedNote(c, 72, { when: t, seconds: 0.95, gain: 0.2, to }) }))
-  for (const m of CLIMAS) {
+  const tone = !part.startsWith('climas') ? 0 : await felt(await render(8, (c, to) => { for (let t = 0; t < 8; t++) synth.reedNote(c, 72, { when: t, seconds: 0.95, gain: 0.2, to }) }))
+  for (const m of CLIMAS.filter((_, i) => mine('climas', i, 2))) {
     const beat = 60 / m.bpm, long = 4 * m.beatsPerBar * beat
     const chords = m.bars.map((name, i) => ({ name, start: i * m.beatsPerBar, beats: m.beatsPerBar }))
     const notes = band.arrangeBand({ beats: chords.length * m.beatsPerBar, beatsPerBar: m.beatsPerBar, pulse: m.pulse, chords, style: m.style }, 0)
@@ -97,7 +102,10 @@ const result = await page.evaluate(async () => {
     report.songs.push(`clima ${m.id.padEnd(28)} banda ${((await felt(x)) - tone).toFixed(1)} dB sobre a nota, pico ${level(x).peak.toFixed(2)}, ${(notes.filter((n) => n.at * beat < long).length / (4 * m.beatsPerBar)).toFixed(1)} batidas por tempo`)
   }
   return report
-})
+}, { part, SLICES })
+}
+const all = await Promise.all(PARTS.map(measure))
+const result = { notes: all.flatMap((r) => r.notes), clicks: all.flatMap((r) => r.clicks), songs: all.flatMap((r) => r.songs), wavs: Object.assign({}, ...all.map((r) => r.wavs)) }
 for (const n of result.notes) console.log(`${n.id}: ${n.ok} de ${n.n} notas, desvio ${n.cents.map((c) => c.toFixed(0)).join(' a ')} centésimos, volume ${n.db.join(' a ')} dB`, n.wrong.length ? JSON.stringify(n.wrong) : '')
 console.log(result.clicks.join('\n'))
 console.log(result.songs.join('\n'))

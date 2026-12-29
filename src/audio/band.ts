@@ -287,7 +287,7 @@ export function backingOf(song: Score, band: boolean, shift = 0): BandNote[] {
 }
 
 /** A banda inteira fica atrás de quem toca. */
-const LEVEL = 0.62
+const LEVEL = 0.52
 
 /** Toca uma batida da banda na hora marcada. */
 export function playBand(context: BaseAudioContext, note: BandNote, when: number, beat: number, to: AudioNode) {

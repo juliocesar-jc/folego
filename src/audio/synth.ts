@@ -31,6 +31,24 @@ interface WindVoice extends Voice {
 
 /** Quanto a gravação precisa subir para soar tão forte quanto o antigo som sintetizado. */
 const LEVEL: Record<BankId, number> = { gaita: 3.8, flauta: 3.8, escaleta: 3.4, violao: 4.4, banda: 1, sinais: 1, plateia: 1 }
+/** A gaita gravada de perto fere no fone: entre 2 e 6 kHz ela tinha bem mais força que os outros instrumentos. Aqui ela recua, como a alguns passos de distância. */
+const SOFTEN: Partial<Record<InstrumentId, [BiquadFilterType, number, number, number][]>> = {
+  gaita: [['peaking', 3300, -8, 0.6], ['highshelf', 6500, -5, 0]],
+}
+
+/** O caminho da nota até a saída, já com o recuo do instrumento. */
+function soften(context: BaseAudioContext, of: InstrumentId, out: AudioNode): AudioNode {
+  return (SOFTEN[of] ?? []).reduceRight<AudioNode>((next, [type, hz, db, q]) => {
+    const f = context.createBiquadFilter()
+    f.type = type
+    f.frequency.value = hz
+    f.gain.value = db
+    f.Q.value = q
+    f.connect(next)
+    return f
+  }, out)
+}
+
 /** Tempo que a nota leva para morrer quando o ar para. */
 const RELEASE: Record<InstrumentId, number> = { gaita: 0.028, flauta: 0.034, escaleta: 0.022 }
 
@@ -61,7 +79,7 @@ export function reedNote(context: BaseAudioContext, midi: number, { when, second
   const cents = (midi - piece.midi!) * 100 + (Math.random() * 2 - 1) * 3
   const source = play(context, sounds.buffer, piece, when, seconds + release * 9, cents)
   const amp = context.createGain()
-  const level = gain * LEVEL[of] * human(0.06)
+  const level = gain * LEVEL[of] * 10 ** ((piece.trim ?? 0) / 20) * human(0.06)
   const end = when + seconds
   amp.gain.setValueAtTime(level, when)
   if (seconds > 0.5) {
@@ -96,7 +114,7 @@ export function reedNote(context: BaseAudioContext, midi: number, { when, second
     wave.start(when)
     wave.stop(end + release * 7)
   }
-  source.connect(amp).connect(out)
+  source.connect(amp).connect(soften(context, of, out))
 }
 
 /** Som de reserva, enquanto as gravações não chegam. */

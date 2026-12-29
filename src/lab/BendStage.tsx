@@ -100,7 +100,7 @@ export function BendStage({ mic, harp, only, onTry }: Props) {
     if (!headphones) ear.mute(EXAMPLE * 1000 + 350)
     const node = mic.context.createGain()
     node.connect(room(mic.context))
-    reedNote(mic.context, goal.target, { when: mic.context.currentTime + 0.05, seconds: EXAMPLE, gain: 0.32, to: node, of: 'gaita', bend: spot.bend })
+    reedNote(mic.context, goal.target, { when: mic.context.currentTime + 0.05, seconds: EXAMPLE, gain: 0.24, to: node, of: 'gaita', bend: spot.bend })
     example.current = { node, timer: setTimeout(silence, EXAMPLE * 1000) }
     setSounding(true)
   }
