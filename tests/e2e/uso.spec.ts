@@ -143,4 +143,7 @@ test('marcar uma pausa confirma, e um link de amigo cortado avisa', async ({ pag
   await expect(page.getByText('Pausa marcada. Os lembretes voltam')).toBeVisible()
   await page.goto('/#/amigos/abc')
   await expect(page.getByText('Este link não vale mais')).toBeVisible()
+  // Uma música apagada explica o que houve, em vez de abrir outra tela.
+  await page.goto('/#/musica/minha-que-sumiu')
+  await expect(page.getByRole('heading', { name: 'Esta música não está aqui' })).toBeVisible()
 })

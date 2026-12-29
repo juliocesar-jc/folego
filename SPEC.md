@@ -430,7 +430,7 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 - **O que o servidor guarda:** o texto, por até um ano, sem criptografia de ponta a ponta. Desfazer a amizade, bloquear ou apagar a conta apaga a conversa inteira.
 - **Aviso:** opcional e por aparelho. Diz quem escreveu, nunca o texto, e não se repete enquanto a conversa não for aberta.
 - **Fora:** grupos, fotos, áudio e músicas importadas.
-- **Publicação:** o app está na Cloudflare, no plano gratuito. O login do Google ainda depende das credenciais.
+- **Publicação:** o app está na Cloudflare, no plano gratuito. O login do Google está configurado desde 29/12/2026, em modo de teste: cada pessoa convidada precisa entrar na lista de usuários de teste.
 
 ## 9. Riscos
 
@@ -457,7 +457,7 @@ Lojas de aplicativos e pagamentos, por decisão sua. Cópia automática de sites
 O passo a passo está no [README.md](README.md). Nada disso impede o uso no computador.
 
 1. **Publicar:** feito em 28/12/2026. Cada versão nova pede `npm run publicar`.
-2. **Conta:** credenciais do Google. Libera a sincronização e é necessária para a IA.
+2. **Conta:** feita. Falta convidar uma segunda pessoa e trocar mensagens de verdade.
 3. **IA, se quiser:** conta e créditos na Anthropic, com limite de gasto também no painel deles.
 4. **Escaleta:** conferir se tem 32 ou 37 teclas e ajustar no app.
 5. **Testar com os instrumentos:** gaita nos modos com ritmo, acordes, flauta, escaleta, foto de uma partitura, gaita 3D e lembrete no celular.

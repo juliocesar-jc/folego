@@ -1,6 +1,6 @@
 # Handoff do Fôlego
 
-Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com outra pessoa ou outra IA, sem perder o que já foi decidido.
+Atualizado em 29/12/2026. Serve para retomar o projeto em outra sessão, com outra pessoa ou outra IA, sem perder o que já foi decidido.
 
 **Onde está:** as etapas 0 a 15 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
 
@@ -13,7 +13,7 @@ Atualizado em 28/12/2026. Serve para retomar o projeto em outra sessão, com out
 | Tocar uma semana com a gaita nos modos com ritmo | Saber se a pontuação é justa. É o critério de aprovação da etapa 1 |
 | Testar flauta e escaleta, e contar as teclas da escaleta (32 ou 37) | Aprovar a etapa 3 |
 | Testar no celular: 3D, atraso do som, lembrete, foto de partitura | Saber se o app funciona fora do computador |
-| Credenciais do Google | Sincronizar aparelhos e usar Amigos |
+| Convidar o amigo: usuário de teste no Google e link de convite em Ajustes. O login já funciona | Provar Amigos e mensagens com duas contas reais |
 | Chave da Anthropic, se quiser. Dá para usar antes de publicar, com `npm run configurar -- ia-local` | Coach com IA |
 | Revisão jurídica, contato em `src/screens/Legal.tsx`, marca e licença do código | Convidar outras pessoas |
 

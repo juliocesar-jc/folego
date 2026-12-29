@@ -121,6 +121,10 @@ test('duas pessoas viram amigas, treinam juntas, conversam e aplaudem', async ({
   await ana.getByRole('button', { name: 'Opções de Lua' }).click()
   await ana.screenshot({ path: 'test-results/amigos-opcoes.png' })
   await clean(ana, 'opções')
+  // Desfazer apaga a conversa dos dois: o primeiro toque só pergunta.
+  await ana.getByRole('button', { name: 'Desfazer amizade' }).click()
+  await expect(ana.getByText('Desfazer a amizade com Lua?')).toBeVisible()
+  await ana.getByRole('button', { name: 'Manter' }).click()
   await ana.getByLabel('Denunciar').selectOption('outro motivo')
   await ana.getByRole('button', { name: 'Enviar denúncia' }).click()
   await expect(ana.getByText('Denúncia enviada.')).toBeVisible()

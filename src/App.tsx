@@ -1,4 +1,5 @@
 import { Back } from './components/Back.tsx'
+import { Blank } from './components/Blank.tsx'
 import { loadPages } from './library/pages.ts'
 import { Activity, memo, startTransition, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react'
 import type { Block, Plan } from './coach/plan.ts'
@@ -94,6 +95,14 @@ function InRoom({ song, children }: { song: Song; children: ReactNode }) {
   return children
 }
 
+/** Uma música apagada, ou trazida em outro aparelho: o endereço ficou, as notas não. */
+const NoSong = () => (
+  <main className="page"><Back /><Blank title="Esta música não está aqui">
+    <p>Ela foi apagada ou ainda não chegou a este aparelho.</p>
+    <button className="primary" onClick={() => swap('musicas')}>Ver as músicas</button>
+  </Blank></main>
+)
+
 /** Uma música, do app ou do acervo. A melodia do acervo chega em um arquivo pequeno e fica guardada. */
 function OneSong({ id }: { id: string }) {
   const [, , mode, options = ''] = useRoute()
@@ -160,7 +169,7 @@ function useFull({ plan, workout, start, edit, talks, setTalks }: Work) {
     const theme = themeById(id ?? '')
     if (theme) return <ThemePage key={theme.id} theme={theme} />
   }
-  if (page === 'musica' && id && (findSong(id) || isPacked(id))) return <OneSong key={id} id={id} />
+  if (page === 'musica' && id) return findSong(id) || isPacked(id) ? <OneSong key={id} id={id} /> : <NoSong />
   if (page === 'treino') return <Session key={plan?.key ?? 'aberto'} plan={plan?.plan ?? null} />
   if (page === 'adicionar') return id === 'editor'
     ? <AddSong key={mode} edit={mode} />
