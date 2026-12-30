@@ -4,7 +4,7 @@ import { SKILLS } from './content/lessons.ts'
 import type { PushState } from '../shared/reminder.ts'
 import type { Settings } from './store/db.ts'
 
-export type PushProblem = 'unsupported' | 'denied' | 'offline'
+export type PushProblem = 'unsupported' | 'denied' | 'offline' | 'full'
 
 /** Identificador aleatório deste aparelho. Também é a senha dele no servidor, então não aparece em lugar nenhum. */
 function deviceId(): string {
@@ -62,7 +62,7 @@ export async function turnOn(state: PushState): Promise<PushProblem | null> {
     const saved = await call('subscribe', 'POST', { subscription: subscription.toJSON(), state })
     // Para o botão “Lembrar às 21h” funcionar com o app fechado.
     await (await caches.open('folego-aparelho')).put('/aparelho', new Response(deviceId()))
-    if (!saved.ok) return 'offline'
+    if (!saved.ok) return saved.status === 429 ? 'full' : 'offline'
     localStorage.removeItem(OWED)
     // O servidor recomeça sem aviso de mensagem; a chave na tela também.
     localStorage.removeItem(ALERTS)

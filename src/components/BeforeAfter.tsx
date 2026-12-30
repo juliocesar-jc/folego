@@ -3,6 +3,8 @@ import { getAudio } from '../audio/context.ts'
 import type { Song } from '../music/song.ts'
 import { usePlayer } from '../player.tsx'
 import { openTake, RUN_UP, Together, wave, type Take } from '../practice/takes.ts'
+import { useWakeLock } from '../practice/wakelock.ts'
+import { takeTurn } from '../sounding.ts'
 import type { Recording } from '../store/db.ts'
 import { Icon } from './Icon.tsx'
 import { Tip } from './Tip.tsx'
@@ -110,10 +112,13 @@ export function BeforeAfter({ song, list, onRemove }: Props) {
     return () => document.removeEventListener('visibilitychange', hide)
   }, [pause])
 
+  useWakeLock(playing)
+
   const play = async () => {
     if (!takes) return
     close()
     const context = await getAudio()
+    takeTurn(pause)
     sound.current ??= new Together(context, takes, length)
     if (at.current >= length - 0.1) show(-RUN_UP)
     sound.current.play(at.current, which)

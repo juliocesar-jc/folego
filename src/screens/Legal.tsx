@@ -25,7 +25,7 @@ function Who() {
 export function Privacy() {
   return (
     <TextPage title="Privacidade">
-      <p>O Fôlego funciona inteiro sem conta. Nesse caso, o seu progresso fica no seu aparelho. Se você ligar os lembretes, o servidor guarda só o que eles precisam, descrito abaixo. Não há anúncios, venda de dados nem medição de uso.</p>
+      <p>O Fôlego funciona inteiro sem conta. Nesse caso, o seu progresso fica no seu aparelho. Se você ligar os lembretes, o servidor guarda só o que eles precisam. Se algo quebrar, o app conta o defeito, sem dizer de quem é o aparelho. Os dois casos estão descritos abaixo. Não há anúncios, venda de dados nem medição de uso.</p>
       <p><Who /></p>
       <h2>O que nunca sai do aparelho</h2>
       <ul>
@@ -51,7 +51,9 @@ export function Privacy() {
       <p>Não precisam de conta. Dependem da sua autorização, que é a base legal, e param quando você desligar. O servidor guarda um endereço de aviso do aparelho, o horário, o fuso, a duração do treino, a meta e os dias escolhidos, os dias treinados nas duas últimas semanas, as pausas, a técnica em foco e quando foi o último aviso. Se você ligar o aviso de mensagem, o aparelho fica ligado à sua conta. O aviso passa pelo serviço de notificações do seu navegador, com o conteúdo cifrado. Ao desligar os lembretes, tudo isso é apagado; sem internet, some na próxima vez que o app abrir conectado. Eles são do aparelho: apagar a conta não os desliga. No aviso de mensagem, aparece só quem escreveu.</p>
       <h2>Recados que você manda</h2>
       <p>O recado e o e-mail de resposta servem só para tratar do assunto. Saem do servidor quando ele se resolve ou em até um ano. A resposta vai do e-mail de quem cuida do app, e a conversa fica lá pelo tempo necessário para provar o atendimento. A base legal é cumprir a lei e responder a você.</p>
-      <p>Para conter abusos, os recados e a busca de vídeos guardam por até dois dias um código do seu endereço de internet, embaralhado com uma chave secreta. O endereço em si não é gravado.</p>
+      <p>Para conter abusos, os recados, os lembretes, os avisos de defeito e a busca de vídeos guardam por até dois dias um código do seu endereço de internet, embaralhado com uma chave secreta. O endereço em si não é gravado.</p>
+      <h2>Quando algo quebra</h2>
+      <p>O app avisa o servidor sozinho, para o defeito ser corrigido. Vão o nome da tela, a mensagem técnica do erro e o lugar no código. Não vão a sua conta, o seu nome, a música, o que você escreveu nem o som. Defeitos iguais são somados, sem dizer de quem vieram, e saem 30 dias depois da última vez. A base legal é o legítimo interesse de manter o app funcionando.</p>
       <h2>IA do coach</h2>
       <p>É opcional. Ao ligar, o aparelho baixa {MEGABYTES} MB do próprio Fôlego. Ela só compara a sua pergunta com as lições, dentro do aparelho: não escreve respostas, não aprende com você, não toma decisões sobre você e não envia nada.</p>
       <h2>Outros serviços</h2>
@@ -71,7 +73,7 @@ export function Privacy() {
       <ul>
         <li><strong>Confirmar, ver e levar</strong>: em Ajustes, use “Baixar o que está na conta” ou “Baixar cópia”.</li>
         <li><strong>Corrigir</strong>: mude os ajustes, as músicas, o apelido e os treinos no próprio app. O nome e o e-mail vêm do Google: para corrigir, mande um recado.</li>
-        <li><strong>Apagar</strong>: “Apagar a conta” remove na hora os treinos, as músicas, o perfil, as mensagens e o seu nome e e-mail. Ficam só o que está em denúncias, perfis fechados e recados, pelos prazos acima, e os lembretes do aparelho. Cópias de segurança automáticas da hospedagem podem durar até 30 dias.</li>
+        <li><strong>Apagar</strong>: “Apagar a conta” remove na hora os treinos, as músicas, o perfil, as mensagens e o seu nome e e-mail. Ficam só o que está em denúncias, perfis fechados e recados, pelos prazos acima, e os lembretes do aparelho. Cópias de segurança do banco, da hospedagem ou de quem cuida do app, podem durar até 30 dias. Se uma delas precisar voltar depois de um acidente, algo que você apagou nesse período pode reaparecer. Quem cuida do app avisa por e-mail quem tem conta, e você apaga de novo ou manda um recado.</li>
         <li><strong>Voltar atrás</strong>: desligue os lembretes ou saia da conta quando quiser. O que foi feito antes continua válido.</li>
         <li><strong>Bloquear ou tornar anônimo</strong> o que for desnecessário ou estiver fora da lei, e <strong>saber com quem</strong> seus dados foram compartilhados: mande um recado.</li>
         <li><strong>Perguntar, se opor ou pedir explicação</strong>: <a href="#/contato/dados">mande um recado</a>. A resposta chega em até 15 dias.</li>

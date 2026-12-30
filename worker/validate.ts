@@ -24,23 +24,29 @@ export function validSubscription(v: unknown): v is Subscription {
   }
 }
 
-function validZone(zone: unknown): zone is string {
-  if (typeof zone !== 'string' || zone.length > 60) return false
+/** O nome oficial do fuso. Sem isto, maiúsculas trocadas virariam centenas de fusos para calcular a cada volta. */
+function zoneOf(zone: unknown): string | null {
+  if (typeof zone !== 'string' || zone.length > 60 || /^[+-]/.test(zone)) return null
   try {
-    new Intl.DateTimeFormat('en', { timeZone: zone })
-    return true
+    return new Intl.DateTimeFormat('en', { timeZone: zone }).resolvedOptions().timeZone
   } catch {
-    return false
+    return null
   }
 }
 
-export function validState(v: unknown): v is PushState {
-  return isObject(v)
-    && validZone(v.zone)
+const validState = (v: unknown): v is PushState =>
+  isObject(v)
     && typeof v.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)
     && Array.isArray(v.days) && v.days.length <= 7 && v.days.every((d) => isInt(d, 0, 6))
     && isInt(v.goal, 1, 7) && isInt(v.minutes, 1, 120)
     && Array.isArray(v.trained) && v.trained.length <= 20 && v.trained.every(isDay)
     && Array.isArray(v.pauses) && v.pauses.length <= 20 && v.pauses.every((p) => isObject(p) && isDay(p.from) && isDay(p.to))
     && (v.focus === null || (typeof v.focus === 'string' && v.focus.length <= 60))
+
+/** Só os campos conhecidos, para nada a mais ocupar o banco. null se algo estiver errado. */
+export function stateOf(v: unknown): PushState | null {
+  if (!validState(v)) return null
+  const zone = zoneOf(v.zone)
+  const { time, days, goal, minutes, trained, pauses, focus } = v
+  return zone === null ? null : { zone, time, days, goal, minutes, trained, pauses: pauses.map(({ from, to }) => ({ from, to })), focus }
 }

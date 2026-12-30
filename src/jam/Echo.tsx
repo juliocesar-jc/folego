@@ -1,6 +1,6 @@
 import { Back } from '../components/Back.tsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { kick } from '../audio/context.ts'
+import { kick, latencyOf } from '../audio/context.ts'
 import { cue } from '../audio/cues.ts'
 import type { Heard } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
@@ -142,7 +142,7 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
       if (latest.current.phones) return
       // Sem fone: clique só enquanto o microfone está fechado. Na vez da pessoa, quem conta é o pandeiro na tela.
       for (let b = 0; b < long; b++) click(context, Math.max(context.currentTime, jam.timeOf(head + b)), b % BAR === 0, voice)
-      mic.mute((jam.timeOf(head + long) - context.currentTime + (context.outputLatency || 0)) * 1000 - 40)
+      mic.mute((jam.timeOf(head + long) - context.currentTime + latencyOf(context)) * 1000 - 40)
     }
 
     const grade = () => {

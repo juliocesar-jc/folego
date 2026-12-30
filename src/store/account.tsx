@@ -49,7 +49,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       setState('working')
       const r = await syncNow(user, join).catch((): SyncResult => ({ state: 'offline' }))
       setState(r.state)
-      if (r.state === 'signed-out') await refresh()
+      if (r.state === 'signed-out' || r.state === 'terms') await refresh()
       if (r.state !== 'done') return r.state
       setLast(Date.now())
       setTooBig(r.tooBig)

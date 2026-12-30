@@ -55,10 +55,10 @@ export function localTime(now: Date, zone: string): Local {
 
 const shift = (day: string, by: number) => new Date(Date.parse(`${day}T12:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10)
 export const mondayOf = (l: Pick<Local, 'day' | 'weekday'>) => shift(l.day, -((l.weekday + 6) % 7))
-const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+export const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
 /** Janela de uma hora: se o servidor atrasar, o aviso ainda sai; depois disso, não vale mais. */
-const WINDOW = 60
+export const WINDOW = 60
 
 export function decide(state: PushState, log: PushLog, now: Local): Notice | null {
   if (log.lastDay === now.day && log.snoozeDay !== now.day) return null

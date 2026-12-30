@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { latencyOf } from '../audio/context.ts'
 import { cue } from '../audio/cues.ts'
 import { gateFor } from '../audio/listener.ts'
 import type { Microphone } from '../audio/microphone.ts'
@@ -97,7 +98,7 @@ export function AttackStage({ mic, inst, onTry }: Props) {
     // Tudo marcado de uma vez no relógio do áudio: a tela pode engasgar que o clique não atrasa.
     for (let i = 0; i < LEAD + BEATS; i++) click(context, first + i * beat, i % 4 === 0, i < LEAD ? clicks : soft)
     // O que a pessoa ouve sai um pouco depois do que foi marcado.
-    take.current = { grid: { zero: first + LEAD * beat + (context.outputLatency || 0), beat, count: BEATS }, puffs: [], points: [], clicks }
+    take.current = { grid: { zero: first + LEAD * beat + latencyOf(context), beat, count: BEATS }, puffs: [], points: [], clicks }
     drawn.current = { attacks: [], result: null, at: 0 }
     setHeard(0)
     setLast(null)

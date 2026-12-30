@@ -1,4 +1,5 @@
 /** Duas gravações na mesma linha do tempo. Fora do React: quem manda no tempo é o relógio do áudio. */
+import { latencyOf } from '../audio/context.ts'
 
 /** Trecho que se ouve antes da primeira nota, para o começo não vir cortado. */
 export const RUN_UP = 0.4
@@ -80,7 +81,7 @@ export class Together {
   /** Onde a música está, em segundos desde a primeira nota. */
   get position(): number {
     if (!this.running) return this.from
-    return Math.max(this.from, Math.min(this.length, this.context.currentTime - this.zero - (this.context.outputLatency || 0)))
+    return Math.max(this.from, Math.min(this.length, this.context.currentTime - this.zero - latencyOf(this.context)))
   }
 
   get done(): boolean {

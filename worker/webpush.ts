@@ -65,15 +65,27 @@ export function publicKey(jwk: string): string {
   return encode(join(new Uint8Array([4]), decode(x), decode(y)))
 }
 
+/** A assinatura vale 12 horas para o mesmo serviço de push: reaproveitar poupa o processamento curto do plano grátis. */
+const signed = new Map<string, { at: number; header: string }>()
+const REUSE = 6 * 3_600_000
+
 async function authorization(jwk: string, endpoint: string, contact: string, now: number): Promise<string> {
+  const aud = new URL(endpoint).origin
+  const id = `${aud} ${contact} ${jwk}`
+  const before = signed.get(id)
+  if (before && now >= before.at && now < before.at + REUSE) return before.header
   const { kty, crv, x, y, d } = JSON.parse(jwk) as VapidKey
   const algorithm = { name: 'ECDSA', namedCurve: 'P-256' }
   const key = await crypto.subtle.importKey('jwk', { kty, crv, x, y, d }, algorithm, false, ['sign'])
   const part = (o: object) => encode(utf8(JSON.stringify(o)))
-  const claims = { aud: new URL(endpoint).origin, exp: Math.floor(now / 1000) + 12 * 3600, sub: contact }
+  const claims = { aud, exp: Math.floor(now / 1000) + 12 * 3600, sub: contact }
   const unsigned = `${part({ typ: 'JWT', alg: 'ES256' })}.${part(claims)}`
   const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf8(unsigned))
-  return `vapid t=${unsigned}.${encode(signature)}, k=${publicKey(jwk)}`
+  const header = `vapid t=${unsigned}.${encode(signature)}, k=${publicKey(jwk)}`
+  // Quem escolhe o serviço é o navegador: um teto evita guardar endereços sem fim.
+  if (signed.size >= 50) signed.clear()
+  signed.set(id, { at: now, header })
+  return header
 }
 
 export interface Push {

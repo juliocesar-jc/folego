@@ -1,3 +1,5 @@
+import { latencyOf } from '../audio/context.ts'
+
 /** Grava a pessoa junto com a banda, só na memória do aparelho. Nada é enviado nem guardado sem ela pedir. */
 export class Tape {
   private recorder: MediaRecorder
@@ -15,7 +17,7 @@ export class Tape {
     this.nodes = [mic]
     if (band) {
       const late = context.createDelay(1)
-      late.delayTime.value = Math.max(0, Math.min(0.9, (context.outputLatency || 0) + (context.baseLatency || 0) + Math.max(0, lag)))
+      late.delayTime.value = Math.max(0, Math.min(0.9, latencyOf(context) + Math.min(0.2, context.baseLatency || 0) + Math.max(0, lag)))
       const soft = context.createGain()
       soft.gain.value = 0.7
       band.connect(soft).connect(late).connect(mix)

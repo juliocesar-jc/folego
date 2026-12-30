@@ -203,8 +203,10 @@ social.post('/leave', async (c) => {
         .bind(crypto.randomUUID(), Date.now(), me, other, await secretKey(c.env, 'fechado', about!.email), about!.nick, reason, Number(withMessages(String(reason)))),
     )
   }
+  // Repetir a mesma denúncia atualiza a que está na fila, sem apitar de novo.
+  const first = how === 'report' && !(await db.prepare('SELECT 1 FROM social_cases WHERE by_id = ? AND about_id = ?').bind(me, other).first())
   await db.batch(steps)
-  if (how === 'report') c.executionCtx.waitUntil(tellOwner(c.env, 'Chegou uma denúncia').catch((e) => console.error('aviso de denúncia', e instanceof Error ? e.message : e)))
+  if (first) c.executionCtx.waitUntil(tellOwner(c.env, 'Chegou uma denúncia', true).catch((e) => console.error('aviso de denúncia', e instanceof Error ? e.message : e)))
   return c.json(await socialOf(db, c.var.person))
 })
 

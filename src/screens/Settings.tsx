@@ -13,13 +13,15 @@ import { buildHarp } from '../music/harmonica.ts'
 import { INSTRUMENT_IDS, INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
 import { go } from '../router.ts'
 import { pushState, test, turnOff, turnOn, type PushProblem } from '../push.ts'
-import { exportData, importData, type Settings } from '../store/db.ts'
+import { importData, type Settings } from '../store/db.ts'
 import { useAccount } from '../store/account.tsx'
+import { downloadCopy } from '../store/copy.ts'
 import { useStore } from '../store/store.tsx'
 
 const PUSH: Record<PushProblem, string> = {
   unsupported: 'Este navegador não recebe lembretes aqui. No Android, use o Chrome e instale o app na tela inicial.',
   denied: 'As notificações estão bloqueadas. Toque no ícone ao lado do endereço e permita.',
+  full: 'Muitos aparelhos ligaram os lembretes hoje. Tente de novo amanhã.',
   offline: 'Não consegui falar com o servidor de lembretes. Eles só funcionam no endereço publicado do app, com internet.',
 }
 const DAYS = [[1, 'Seg'], [2, 'Ter'], [3, 'Qua'], [4, 'Qui'], [5, 'Sex'], [6, 'Sáb'], [0, 'Dom']] as const
@@ -93,7 +95,7 @@ export function SettingsScreen() {
   const { reminder } = settings
   const { info } = useAccount()
   const reader = useReader()
-  const signedIn = Boolean(info?.ready && info.person)
+  const signedIn = Boolean(info?.ready && info.person?.agreed)
   const active = settings.pauses.filter((p) => p.to >= today)
   const clash = active.some((p) => p.from <= to && from <= p.to)
 
@@ -111,12 +113,6 @@ export function SettingsScreen() {
     setBusy(false)
   }
 
-  const save = async () => {
-    const url = URL.createObjectURL(await exportData())
-    const a = Object.assign(document.createElement('a'), { href: url, download: `folego-${today}.json` })
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
   const load = async (f: File) => {
     try {
       const n = await importData(f)
@@ -221,7 +217,7 @@ export function SettingsScreen() {
         <Panel of="minhas" title="Seus dados" now={signedIn ? 'Neste aparelho e na sua conta' : 'Só neste aparelho'}>
           <p>{signedIn ? 'Uma cópia extra nunca é demais.' : 'Guarde uma cópia do progresso de vez em quando.'}</p>
           <div className="actions">
-            <button className="quiet" onClick={() => void save()}>Baixar cópia</button>
+            <button className="quiet" onClick={() => void downloadCopy().catch(() => setData('Não consegui criar a cópia. Recarregue a página e tente de novo.'))}>Baixar cópia</button>
             <button className="quiet" onClick={() => file.current?.click()}>Restaurar cópia</button>
             <input ref={file} type="file" accept="application/json" hidden onChange={(e) => {
               const f = e.target.files?.[0]

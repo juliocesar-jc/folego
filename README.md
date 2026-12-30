@@ -83,6 +83,29 @@ Para voltar a exigir convite, rode `npm run configurar -- fechar`. Quem já tem 
 
 Cabem 300 contas, por causa do plano grátis da Cloudflare. Recados e denúncias chegam em Ajustes, no cartão "Conta", link "Recados": pedidos sobre dados têm prazo de 15 dias. Para ser avisado no celular, ligue os lembretes e, em Amigos, "Meu perfil", o aviso de mensagem. O registro do tratamento de dados está em [docs/dados-pessoais.md](docs/dados-pessoais.md).
 
+## 6. Cópia do banco
+
+A Cloudflare já guarda as últimas mudanças por 7 dias. Para ter uma cópia sua, rode de vez em quando, principalmente antes de publicar uma versão com mudança no banco:
+
+```bash
+npm run copia
+```
+
+Ela vai para a pasta `folego-copias`, na sua pasta pessoal, fora do projeto. **Tem nomes, e-mails e mensagens das pessoas:** não envie a ninguém nem ponha no GitHub. `npm run copia` e `npm run publicar` apagam as cópias com mais de 30 dias, que é o prazo prometido em Privacidade. Se você não for rodar nenhum dos dois, apague à mão.
+
+Para voltar a uma hora dos últimos 7 dias, rode antes `npm run copia`, porque a volta substitui o banco atual. Depois: `npx wrangler d1 time-travel restore folego --timestamp=2026-12-29T12:00:00Z`. Nos dois casos, o que foi apagado depois volta: siga [docs/dados-pessoais.md](docs/dados-pessoais.md).
+
+Para usar a cópia, crie um banco vazio, carregue o arquivo nele e troque o `database_id` em `wrangler.jsonc` pelo que o primeiro comando mostrar. Depois, publique:
+
+```bash
+npx wrangler d1 create folego-volta
+npx wrangler d1 execute folego-volta --remote --file ~/folego-copias/NOME-DO-ARQUIVO.sql
+```
+
+## 7. Quando algo quebra
+
+O app conta sozinho os defeitos, sem dizer com quem aconteceram. Eles aparecem em Ajustes, cartão "Conta", link "Recados". Os do servidor também ficam por alguns dias no painel da Cloudflare, em Workers, "folego", Logs.
+
 ## Testes
 
 ```bash

@@ -1,5 +1,6 @@
+import { report } from '../errors.ts'
 import type { Instrument } from '../music/instrument.ts'
-import { getAudio, isHeld } from './context.ts'
+import { getAudio, isHeld, soundFor } from './context.ts'
 import { CHORD_WINDOW } from './chord.ts'
 import { Leak } from './leak.ts'
 import { Listener, rms, WINDOW, type Reading, type Wanted } from './listener.ts'
@@ -55,12 +56,14 @@ export class Microphone {
   static async open(): Promise<Microphone> {
     if (!navigator.mediaDevices?.getUserMedia) throw new MicError('insecure')
     let stream: MediaStream
+    soundFor('play-and-record')
     try {
       // Os filtros de voz do celular tratam nota longa como ruído e a apagam.
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
       })
     } catch (e) {
+      soundFor('playback')
       const name = e instanceof DOMException ? e.name : ''
       if (name === 'NotAllowedError' || name === 'SecurityError') throw new MicError('denied')
       if (name === 'NotFoundError' || name === 'OverconstrainedError') throw new MicError('missing')
@@ -79,7 +82,10 @@ export class Microphone {
   }
 
   onLost(callback: () => void) {
-    this.stream.getAudioTracks()[0]?.addEventListener('ended', callback)
+    this.stream.getAudioTracks()[0]?.addEventListener('ended', () => {
+      soundFor('playback')
+      callback()
+    })
   }
 
   /** Mede o ruído do ambiente. Usa um valor alto da medição para tolerar variações. */
@@ -137,7 +143,7 @@ export class Microphone {
         hear()
         failures = 0
       } catch (e) {
-        if (failures++ === 0) console.error('escuta', e)
+        if (failures++ === 0) report(e)
       }
     }
     const hear = () => {

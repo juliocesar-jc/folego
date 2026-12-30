@@ -265,6 +265,14 @@ export function Today({ onStart, onEdit }: Props) {
         </section>
       )}
 
+      {info?.ready && info.person?.agreed === false && (
+        <section className="card tint today-enter">
+          <h2>Falta aceitar os textos</h2>
+          <p>Para a conta funcionar, aceite Privacidade e Termos de uso. Até lá, os treinos novos ficam só neste aparelho.</p>
+          <button className="quiet" onClick={() => go('ajustes')}>Ver e aceitar</button>
+        </section>
+      )}
+
       <section className="tools">
         <h2>Tocar e explorar</h2>
         {DOORS.map(({ to, prop, name, text }) => (

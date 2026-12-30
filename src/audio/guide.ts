@@ -1,5 +1,6 @@
 import { voicesOf, type Play } from '../music/instrument.ts'
 import { backingOf, playBand, type BandNote, type Score } from './band.ts'
+import { latencyOf } from './context.ts'
 import { fadeOut, room } from './room.ts'
 import { reedNote } from './synth.ts'
 
@@ -44,7 +45,7 @@ export class Guide {
   /** Onde a música está no som que a pessoa ouve. */
   get position(): number {
     if (!this.master) return this.from
-    return Math.max(this.from, Math.min(this.until, (this.context.currentTime - this.zero - (this.context.outputLatency || 0)) / this.beat))
+    return Math.max(this.from, Math.min(this.until, (this.context.currentTime - this.zero - latencyOf(this.context)) / this.beat))
   }
 
   get done(): boolean {

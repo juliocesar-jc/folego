@@ -1,5 +1,5 @@
 /** Muda quando Privacidade ou Termos mudam de sentido: todos leem e aceitam de novo. */
-export const TERMS_VERSION = '2026-12-29'
+export const TERMS_VERSION = '2026-12-29b'
 
 export type AccountInfo =
   /** Publicado sem as chaves do login: o app funciona só no aparelho. */

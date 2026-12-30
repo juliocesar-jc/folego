@@ -3,7 +3,7 @@ import type { FoundVideo, VideoWant } from '../../shared/videos.ts'
 import { artOfKnown, type Artwork } from '../library/artwork.ts'
 import { canSearch, describe, embedUrl, hiddenHere, hiddenIds, hiddenKey, myOriginalKey, myVideoKey, searchUrl, searchVideos, useVideos, videoCode, videosOf, watchUrl, type Video as Clip, type VideoSong } from '../library/videos.ts'
 import type { InstrumentId } from '../music/instrument.ts'
-import { usePlayer } from '../player.tsx'
+import { takeTurn } from '../sounding.ts'
 import type { MyVideo } from '../store/db.ts'
 import { useStore } from '../store/store.tsx'
 import { Icon } from './Icon.tsx'
@@ -178,25 +178,22 @@ function Player({ song, instrument, art = artOfKnown(song.title, song.artist) }:
 function Screen({ clip }: { clip: Shown }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [broken, setBroken] = useState(false)
-  const app = usePlayer()
-  const player = useRef(app)
-  player.current = app
 
   const say = useCallback((message: object) => frame.current?.contentWindow?.postMessage(JSON.stringify(message), PLAYER), [])
   const command = useCallback((func: string, args: unknown[] = []) => say({ event: 'command', func, args }), [say])
 
-  /** Um som por vez: o vídeo cala a música do app e as gravações da pessoa. */
-  const hush = useCallback(() => {
-    const { id, playing, toggle } = player.current
-    if (id && playing) toggle(id)
-    document.querySelectorAll('audio').forEach((a) => a.pause())
-  }, [])
-  useEffect(() => {
-    hush()
-    frame.current?.focus()
-  }, [hush])
   // Começou outro som depois: o vídeo pausa e fica no ponto em que estava.
-  useEffect(() => { if (app.playing) command('pauseVideo') }, [app.playing, command])
+  const pause = useCallback(() => command('pauseVideo'), [command])
+  /** Um som por vez: o vídeo cala a música, o trecho e as gravações da pessoa. */
+  const hush = useCallback(() => {
+    document.querySelectorAll('audio').forEach((a) => a.pause())
+    return takeTurn(pause)
+  }, [pause])
+  useEffect(() => {
+    const done = hush()
+    frame.current?.focus()
+    return done
+  }, [hush])
   useEffect(() => {
     const other = (e: Event) => e.target instanceof HTMLMediaElement && command('pauseVideo')
     document.addEventListener('play', other, true)

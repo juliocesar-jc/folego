@@ -51,9 +51,23 @@ export function keepAlive(context: AudioContext, visible = () => document.visibi
   return () => clearInterval(id)
 }
 
+type Session = 'playback' | 'play-and-record'
+/** O microfone fica aberto entre os exercícios: enquanto ele estiver, o som não pode voltar a ser só de saída. */
+let recording = false
+/**
+ * No iPhone, o som de uma página obedece à chave de silencioso, como um aviso qualquer. Dizer que é música resolve;
+ * com o microfone aberto, precisa dizer que é música e gravação, senão ele não abre.
+ */
+export function soundFor(use: Session) {
+  recording = use === 'play-and-record'
+  const session = (navigator as { audioSession?: { type: string } }).audioSession
+  if (session && session.type !== use) try { session.type = use } catch { /* Recusado: fica como estava. */ }
+}
+
 /** Um só contexto de áudio para o app inteiro. Chame a partir de um toque na tela. */
 export async function getAudio(): Promise<AudioContext> {
   held = false
+  if (!recording) soundFor('playback')
   if (!context) {
     context = new AudioContext({ latencyHint: 'interactive' })
     keepAlive(context)

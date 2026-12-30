@@ -9,5 +9,7 @@
   },
   // Sem database_id: o primeiro "npm run publicar" cria o banco e anota o id aqui.
   "d1_databases": [{ "binding": "DB", "database_name": "folego", "database_id": "ef6caf83-9159-4c2f-9173-dcb1b6ddf389", "migrations_dir": "worker/migrations" }],
-  "triggers": { "crons": ["*/15 * * * *"] }
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Só o que o servidor escreve ao falhar. O registro de cada pedido traria endereço de internet e cookies de quem usa.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

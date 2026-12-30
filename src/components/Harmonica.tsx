@@ -14,11 +14,11 @@ interface Props {
 const STEP = 84
 const x = (hole: number) => 122 + (hole - 1) * STEP
 
-function Air({ spot, shift }: { spot: Spot; shift: number }) {
+function Air({ spot, shift, scale }: { spot: Spot; shift: number; scale: number }) {
   // Soprar entra na gaita (sobe); aspirar sai dela (desce).
   const up = spot.dir === 'blow'
   return (
-    <g className={`air ${spot.dir}`} transform={`translate(${x(spot.hole) + shift} 212)`}>
+    <g className={`air ${spot.dir}`} transform={`translate(${x(spot.hole) + shift} ${212 + 18 * (1 - scale)}) scale(${scale})`}>
       {spot.bend
         // A seta entorta e diz quanto a nota desce, para não parecer a nota solta.
         ? <>
@@ -30,8 +30,16 @@ function Air({ spot, shift }: { spot: Spot; shift: number }) {
   )
 }
 
+/** Onde fica cada seta quando o mesmo furo tem mais de uma: soprar, aspirar e, por fim, o bend. */
+function place(spot: Spot, all: Spot[]): { shift: number; scale: number } {
+  const same = all.filter((o) => o.hole === spot.hole).sort((a, b) => Number(a.dir === 'draw') - Number(b.dir === 'draw') || (a.bend ?? 0) - (b.bend ?? 0))
+  if (same.length < 2) return { shift: 0, scale: 1 }
+  const at = same.indexOf(spot)
+  return same.length === 2 && !same.some((o) => o.bend) ? { shift: at ? 19 : -19, scale: 1 } : { shift: (at - (same.length - 1) / 2) * 27 - 3, scale: 0.6 }
+}
+
 export function Harmonica({ letter, lit = [], targets = [], marks, label }: Props) {
-  const arrows = [...lit, ...targets.filter((t) => !lit.some((s) => s.hole === t.hole && s.dir === t.dir))]
+  const arrows = [...lit, ...targets.filter((t) => !lit.some((s) => s.hole === t.hole && s.dir === t.dir && (s.bend ?? 0) === (t.bend ?? 0)))]
   return (
     <svg className="harmonica" viewBox="0 0 1000 256" role="img" aria-label={label}>
       <defs>
@@ -96,7 +104,7 @@ export function Harmonica({ letter, lit = [], targets = [], marks, label }: Prop
           </g>
         )
       })}
-      {arrows.map((s) => <Air key={`${s.dir}${s.hole}`} spot={s} shift={arrows.some((o) => o.hole === s.hole && o.dir !== s.dir) ? (s.dir === 'blow' ? -19 : 19) : 0} />)}
+      {arrows.map((s) => <Air key={`${s.dir}${s.hole}${s.bend ?? 0}`} spot={s} {...place(s, arrows)} />)}
     </svg>
   )
 }

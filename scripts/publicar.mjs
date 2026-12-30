@@ -1,6 +1,7 @@
 // Publica o app na Cloudflare. Na primeira vez, cria também o banco e a chave dos lembretes.
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { dropOld } from './copias.mjs'
 
 const CONFIG = 'wrangler.jsonc'
 
@@ -16,6 +17,7 @@ function run(args, { input, capture = false } = {}) {
   return r.stdout
 }
 
+dropOld()
 const build = spawnSync('npm', ['run', 'build'], { stdio: 'inherit' })
 if (build.status !== 0) process.exit(1)
 

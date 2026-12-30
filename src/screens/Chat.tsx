@@ -58,6 +58,7 @@ export function ChatScreen({ pid }: { pid: string }) {
       <Back />
       {waiting ? <p role="status">Abrindo a conversa.</p>
         : lost ? <Blank title="Conversa"><p role="alert">Não consegui falar com o servidor. Confira a internet e tente de novo.</p><button className="primary" onClick={retry}>Tentar de novo</button></Blank>
+          : info?.ready && info.person?.agreed === false ? <Blank title="Falta aceitar os textos"><p>Para abrir a conversa, aceite Privacidade e Termos de uso. Nada foi apagado.</p><button className="primary" onClick={() => go('ajustes')}>Ver e aceitar</button></Blank>
           : <Blank title="Esta conversa não existe"><p>As conversas são só entre amigos. Se a amizade acabou, ela foi apagada.</p><button className="primary" onClick={() => go('amigos')}>Ver amigos</button></Blank>}
     </main>
   )

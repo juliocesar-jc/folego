@@ -4,6 +4,8 @@ import { Guide } from '../audio/guide.ts'
 import { fitOf } from '../coach/reach.ts'
 import type { Song } from '../music/song.ts'
 import { setPlaying } from '../playing.ts'
+import { useWakeLock } from '../practice/wakelock.ts'
+import { takeTurn } from '../sounding.ts'
 import { useStore } from '../store/store.tsx'
 
 /** Ouve uma música que ainda não foi guardada, como ela vai soar no instrumento. `on` diz qual está tocando. */
@@ -28,12 +30,14 @@ export function useHear() {
     if (asked.current !== key) return
     const { arrangement } = fitOf(song, inst)
     const g = new Guide(context, arrangement)
+    takeTurn(stop)
     guide.current = g
     // Sem acompanhamento: aqui o que importa é reconhecer a melodia.
     g.play(0, arrangement.notes.reduce((n, o) => Math.max(n, o.start + o.beats), 0), song.bpm, false)
     setPlaying({ song, at: () => g.position })
     setOn(key)
   }
+  useWakeLock(on !== '')
   useEffect(() => stop, [stop])
   useEffect(() => {
     if (!on) return

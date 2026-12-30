@@ -7,11 +7,11 @@ export function Agree({ onDelete, onLeave }: { onDelete: () => void; onLeave: ()
   const { refresh } = useAccount()
   const [adult, setAdult] = useState(false)
   const [read, setRead] = useState(false)
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'old'>('idle')
   const agree = async () => {
     setState('busy')
     const r = await fetch('/api/agree', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version: TERMS_VERSION, adult: true }) }).catch(() => null)
-    if (!r?.ok) return setState('failed')
+    if (!r?.ok) return setState(r?.status === 400 ? 'old' : 'failed')
     await refresh()
   }
   return (
@@ -25,6 +25,7 @@ export function Agree({ onDelete, onLeave }: { onDelete: () => void; onLeave: ()
         <button className="link" onClick={onDelete}>Apagar a conta</button>
       </div>
       {state === 'failed' && <p className="problem" role="alert">Não consegui guardar. Confira a internet e tente de novo.</p>}
+      {state === 'old' && <p className="problem" role="alert">Este aparelho está com uma versão antiga do app. Feche todas as janelas dele, abra de novo e aceite.</p>}
       <p className="hint">Com menos de 18 anos, use o app sem conta: lições, músicas e treinos funcionam igual.</p>
     </div>
   )

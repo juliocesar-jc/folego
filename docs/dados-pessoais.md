@@ -14,7 +14,9 @@ Registro simplificado, como pede o art. 37 da LGPD, no formato reduzido que a Re
 | Resumo do e-mail de quem teve o perfil fechado | Impedir que volte em seguida | Interesse legítimo | Dois anos |
 | Endereço de aviso, horário, fuso, duração, meta, dias treinados, pausas e técnica em foco | Lembretes | Consentimento | Até desligar |
 | Recado e e-mail de resposta | Responder ao pedido | Obrigação legal e interesse legítimo | Até resolver, ou um ano |
-| Resumo do endereço de internet, misturado com o dia e um segredo | Conter abuso do formulário e da busca de vídeos | Interesse legítimo | Até dois dias |
+| Resumo do endereço de internet, misturado com o dia e um segredo | Conter abuso do formulário, dos lembretes, dos avisos de defeito e da busca de vídeos | Interesse legítimo | Até dois dias |
+| Defeitos do app: tela, mensagem técnica e lugar no código, sem ligação com pessoa | Corrigir o app | Interesse legítimo | 30 dias depois da última vez |
+| Cópia do banco feita com `npm run copia` | Recuperar os dados depois de um acidente | Interesse legítimo | 30 dias, no computador de quem cuida do app |
 
 **Quem mais processa:** Cloudflare (hospedagem e banco), Google (login) e o serviço de avisos do navegador da pessoa. YouTube e MusicBrainz só recebem algo quando a pessoa pede.
 
@@ -27,6 +29,10 @@ Registro simplificado, como pede o art. 37 da LGPD, no formato reduzido que a Re
 3. **Obra usada sem permissão:** tire a música ou o vídeo do ar, analise e responda.
 4. **Menor de idade com conta:** apague em "Recados", "Agir na conta de alguém".
 5. Apague o recado quando terminar.
+
+## Se precisar voltar uma cópia do banco
+
+A cópia, ou a volta no tempo da Cloudflare, traz de novo o que foi apagado depois dela: contas, mensagens, músicas e lembretes. **Antes de voltar no tempo, rode `npm run copia`:** a volta substitui o banco na hora. Depois, compare a tabela `user` da cópia com a do banco que voltou e apague de novo as contas que saíram, em "Recados", "Agir na conta de alguém". O resto não dá para reconhecer: avise por e-mail quem tem conta, como Privacidade promete. Os endereços estão na mesma tabela. Os passos estão no README.
 
 ## Se vazar algum dado
 

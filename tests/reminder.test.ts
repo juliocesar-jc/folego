@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { decide, localTime, type PushLog, type PushState } from '../shared/reminder.ts'
-import { validState, validSubscription } from '../worker/validate.ts'
+import { stateOf, validSubscription } from '../worker/validate.ts'
 
 const state: PushState = {
   zone: 'America/Sao_Paulo', time: '19:00', days: [1, 2, 3, 4, 5], goal: 5, minutes: 15, trained: [], pauses: [], focus: 'Nota limpa aspirada',
@@ -58,9 +58,9 @@ describe('o servidor recusa dados estranhos', () => {
     }
   })
   test('estado', () => {
-    expect(validState(state)).toBe(true)
+    expect(stateOf(state)).toEqual(state)
     for (const bad of [{ zone: 'Marte/Base' }, { time: '25:00' }, { days: [9] }, { trained: ['ontem'] }, { focus: 'x'.repeat(100) }, { goal: 0 }]) {
-      expect(validState({ ...state, ...bad }), JSON.stringify(bad)).toBe(false)
+      expect(stateOf({ ...state, ...bad }), JSON.stringify(bad)).toBeNull()
     }
   })
 })

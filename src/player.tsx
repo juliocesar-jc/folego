@@ -11,7 +11,9 @@ import { loadPacked } from './library/acervo.ts'
 import { artOf } from './library/artwork.ts'
 import type { Song } from './music/song.ts'
 import { setPlaying as announce } from './playing.ts'
+import { useWakeLock } from './practice/wakelock.ts'
 import { go, useRoute } from './router.ts'
+import { takeTurn } from './sounding.ts'
 import { useStore } from './store/store.tsx'
 
 interface Player {
@@ -54,6 +56,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setSong(null)
     setQueue([])
   }, [stop])
+  // Com a tela apagada, o navegador para o som: quem está só ouvindo não toca nela.
+  useWakeLock(playing)
   useEffect(() => { if (quiet) close() }, [quiet, close])
   useEffect(() => close, [inst, close])
   useEffect(() => {
@@ -72,12 +76,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const end = arrangement.notes.reduce((n, o) => Math.max(n, o.start + o.beats), 0)
     const from = song?.id === id && guide.current ? guide.current.position : 0
     guide.current?.pause()
+    takeTurn(stop)
     guide.current = new Guide(context, { ...arrangement, ...(next.pulse ? { pulse: next.pulse } : {}) })
     guide.current.mix(mix)
     guide.current.play(from >= end - 0.1 ? 0 : from, end, next.bpm, true)
     setSong(next)
     setPlaying(true)
-  }, [inst, song, mix])
+  }, [inst, song, mix, stop])
 
   const toggle = useCallback((id: string) => {
     if (playing && song?.id === id) return stop()

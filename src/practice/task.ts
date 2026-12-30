@@ -31,6 +31,8 @@ export interface Outcome {
   off?: number
   /** Destas, as iguais que saíram num sopro só. */
   joined?: number
+  /** Tocar livre que não vale como feito: durou pouco ou o microfone quase não ouviu notas. */
+  short?: 'time' | 'quiet'
   recording?: Blob
   /** Segundo da gravação em que a música começa. */
   lead?: number

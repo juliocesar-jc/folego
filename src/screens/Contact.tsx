@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { CONTACT_KINDS, CONTACT_MAX, CONTACT_MIN, EMAIL, type ContactKind, type Letter } from '../../shared/contact.ts'
+import type { StoredError } from '../../shared/errors.ts'
 import { Back } from '../components/Back.tsx'
 import { findSong } from '../content/songs.ts'
 import { useSocial } from '../social/social.tsx'
@@ -134,6 +135,41 @@ function Tools() {
   )
 }
 
+/** O que quebrou no app de alguém. Some sozinho 30 dias depois da última vez. */
+function Failures() {
+  const { refresh } = useAccount()
+  const [list, setList] = useState<StoredError[]>([])
+  const [problem, setProblem] = useState('')
+  useEffect(() => {
+    fetch('/api/errors').then(async (r) => (r.ok ? setList((await r.json()) as StoredError[]) : Promise.reject(new Error()))).catch(() => setProblem('Não consegui buscar os erros do app.'))
+  }, [])
+  const erase = async (id: string) => {
+    const r = await fetch(`/api/errors/${id}`, { method: 'DELETE' }).catch(() => null)
+    if (!r?.ok) return setProblem('Não consegui tirar da lista. Tente de novo.')
+    setProblem('')
+    setList((l) => l.filter((x) => x.id !== id))
+    void refresh()
+  }
+  if (!list.length) return problem ? <p className="problem" role="alert">{problem}</p> : null
+  return (
+    <section>
+      <h2>Erros do app</h2>
+      <p className="hint">Defeitos que aconteceram com alguém, sem dizer com quem. Copie os detalhes para quem for corrigir.</p>
+      {problem && <p className="problem" role="alert">{problem}</p>}
+      <ul className="letters">
+        {list.map((e) => (
+          <li key={e.id}>
+            <h3>{e.screen === 'servidor' || e.screen === 'limpeza' || e.screen === 'lembretes' ? `No servidor: ${e.screen}` : `Na tela “${e.screen}”`}</h3>
+            <p className="hint">{e.times === 1 ? 'Uma vez' : `${e.times} vezes`}, a última em {DATE.format(e.last_at)}</p>
+            <details className="evidence"><summary>Detalhes</summary><pre>{`${e.message}\n${e.stack}`}</pre></details>
+            <div className="actions"><button className="quiet" onClick={() => void erase(e.id)}>Já resolvi</button></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** Os recados que chegaram, só para o dono. */
 export function Letters() {
   const { info, refresh } = useAccount()
@@ -158,6 +194,7 @@ export function Letters() {
       {info && !owner && <p>Esta página é só para quem cuida do app.</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       {owner && <Reports />}
+      {owner && <Failures />}
       {owner && !list && !problem && <p role="status">Buscando os recados.</p>}
       {list?.length === 0 && <p>Nenhum recado por aqui.</p>}
       {list && list.length > 0 && (

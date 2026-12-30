@@ -1,5 +1,6 @@
 import { Back } from './components/Back.tsx'
 import { Blank } from './components/Blank.tsx'
+import { Guard } from './components/Crash.tsx'
 import { loadPages } from './library/pages.ts'
 import { Activity, memo, startTransition, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react'
 import type { Block, Plan } from './coach/plan.ts'
@@ -249,10 +250,10 @@ function Screens() {
     <>
       <Activity mode={full ? 'hidden' : 'visible'}>
         <Shell at={at}>
-          {seen.map((t) => <Activity key={t} mode={t === at ? 'visible' : 'hidden'}><main className="page">{tabs[t]}</main></Activity>)}
+          {seen.map((t) => <Activity key={t} mode={t === at ? 'visible' : 'hidden'}><main className="page"><Guard at={t}>{tabs[t]}</Guard></main></Activity>)}
         </Shell>
       </Activity>
-      {full}
+      {full && <Guard at={route.join('/')} full>{full}</Guard>}
     </>
   )
 }

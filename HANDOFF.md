@@ -2,7 +2,7 @@
 
 Atualizado em 29/12/2026. Serve para retomar o projeto em outra sessão, com outra pessoa ou outra IA, sem perder o que já foi decidido.
 
-**Onde está:** as etapas 0 a 16 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
+**Onde está:** as etapas 0 a 17 da [SPEC.md](SPEC.md) estão construídas. O que falta é provar com instrumento, celular e contas de verdade.
 
 **Leia nesta ordem:** este arquivo, [DESIGN.md](DESIGN.md) (como tem de parecer), [SPEC.md](SPEC.md) (o que foi decidido e por quê) e [README.md](README.md) (como rodar, publicar e configurar).
 
@@ -39,18 +39,23 @@ Atualizado em 29/12/2026. Serve para retomar o projeto em outra sessão, com out
 | Vídeos: os 5.960 links foram conferidos de novo em 29/12/2026 (no ar, mesmo título e canal), mas ninguém assistiu a todos | "Trocar vídeo" na página da música; `scripts/videos/` |
 | Muitas músicas brasileiras novas são curtas, e alguns andamentos são estimados. Há dúvida de ritmo em "Poesia e Amor" (compasso 27) e "O Pica-Pau" | `scripts/acervo/brasileiras.abc` |
 | Nazareth, Callado e Carlos Gomes têm poucas músicas; Anacleto de Medeiros, Patápio Silva e Marcelo Tupinambá, nenhuma | `scripts/acervo/brasileiras.abc` |
+| Lembretes: o plano grátis dá 10 ms de processamento por volta, e cada envio gasta cerca de 1,6 ms medidos neste computador. Se muita gente escolher a mesma hora, parte recebe nas voltas seguintes, de 5 em 5 minutos, ou só no dia seguinte. Não foi medido na Cloudflare | `PER_TURN` em `worker/push.ts` |
+| O som no iPhone em modo silencioso foi corrigido pela documentação, sem aparelho para provar | `soundFor` em `src/audio/context.ts` |
+| A cópia do banco depende de alguém rodar `npm run copia`. Restaurar foi testado só com o banco local | `scripts/copia.mjs` |
 | O iPhone só foi testado no motor do Safari, no GitHub, sem microfone | `tests/e2e/safari.spec.ts` |
 | Depois de um som de aviso, o microfone fica surdo por até um segundo. Código que espera silêncio logo depois pode confundir as duas coisas | `src/audio/cues.ts`, veja como `src/practice/Choices.tsx` resolve |
 
 ## 3. Próximos passos
 
-As etapas 9 a 16 foram construídas e estão descritas na [SPEC.md](SPEC.md). O próximo passo não é mais função: é uso.
+As etapas 9 a 17 foram construídas e estão descritas na [SPEC.md](SPEC.md). O próximo passo não é mais função: é uso.
 
 1. **Uma semana com a gaita.** Anote onde o app disse que você errou e você discorda. Esse é o material mais valioso para o próximo ajuste.
 2. **Publicar e abrir no celular.** Mede de uma vez o 3D, o atraso do som, o lembrete e o iPhone.
 3. **Ajustar com o que aparecer.** Só depois vale criar função nova.
 
 ### Ideias para depois do uso
+
+A lista completa está em [docs/ideias.md](docs/ideias.md). Além dela:
 
 - Base para improvisar em mais estilos, com a banda que já existe.
 - Mais autores brasileiros em domínio público, sempre com fonte conferida.

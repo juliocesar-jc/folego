@@ -3,6 +3,7 @@ import { TERMS_VERSION, type AccountInfo } from '../shared/account.ts'
 import { accountsReady, authFor, dropUnfinished, INVITE_COOKIE, isOpen, whoIs, type Person } from './auth.ts'
 import { contact, countLetters, dropOldLetters, letters } from './contact.ts'
 import { hash, type Env } from './env.ts'
+import { countErrors, dropOldErrors, errors, listErrors, serverError } from './errors.ts'
 import { push, remind } from './push.ts'
 import { dropOldSocial, social, socialErase, socialExport } from './social.ts'
 import { parseSync, sync } from './sync.ts'
@@ -19,6 +20,12 @@ app.use('*', async (c, next) => {
 app.route('/push', push)
 app.route('/videos', videos)
 app.route('/contact', contact)
+app.route('/errors', errors)
+
+app.onError(async (e, c) => {
+  await serverError(c.env, 'servidor', e)
+  return c.json({ error: 'erro no servidor' }, 500)
+})
 
 /** Só os caminhos que o app usa: o resto da biblioteca de login fica fechado. */
 const AUTH = ['POST /api/auth/sign-in/social', 'GET /api/auth/callback/google', 'POST /api/auth/sign-out']
@@ -32,7 +39,7 @@ app.get('/account', async (c) => {
   const person = await whoIs(c.env, c.req.raw, (cookie) => c.header('set-cookie', cookie, { append: true }))
   return c.json({
     ready: true, open: isOpen(c.env), by: c.env.CONTROLLER_NAME?.trim() || null, person,
-    letters: person?.owner ? await countLetters(c.env.DB) : 0,
+    letters: person?.owner ? (await countLetters(c.env.DB)) + (await countErrors(c.env.DB)) : 0,
   } satisfies AccountInfo)
 })
 
@@ -121,6 +128,13 @@ signedIn.post('/invites', async (c) => {
   return c.json({ link: `${new URL(c.req.url).origin}/api/invite/${code}` })
 })
 
+/** O que quebrou no app, só para o dono. */
+signedIn.get('/errors', async (c) => (c.var.person.owner ? c.json(await listErrors(c.env.DB)) : c.json({ error: 'só o dono lê' }, 403)))
+signedIn.delete('/errors/:id', async (c) => {
+  if (!c.var.person.owner) return c.json({ error: 'só o dono' }, 403)
+  await c.env.DB.prepare('DELETE FROM app_errors WHERE id = ?').bind(c.req.param('id')).run()
+  return c.json({ ok: true })
+})
 signedIn.route('/letters', letters)
 signedIn.route('/social', social)
 app.route('/', signedIn)
@@ -130,7 +144,7 @@ export default {
   async scheduled(event, env) {
     const now = new Date(event.scheduledTime)
     // Uma vez por dia, de madrugada. Uma falha aqui não pode segurar os lembretes.
-    if (now.getUTCHours() === 6 && now.getUTCMinutes() < 15) await env.DB.batch([...dropOldSocial(env.DB, now.getTime()), ...dropOldLetters(env.DB, now.getTime()), ...dropOldSearches(env.DB, now), ...dropUnfinished(env, now.getTime())]).catch((e) => console.error('falha na limpeza', e instanceof Error ? e.message : e))
-    if (env.VAPID_PRIVATE_JWK) await remind(env, now)
+    if (now.getUTCHours() === 6 && now.getUTCMinutes() < 5) await env.DB.batch([...dropOldSocial(env.DB, now.getTime()), ...dropOldLetters(env.DB, now.getTime()), ...dropOldSearches(env.DB, now), ...dropUnfinished(env, now.getTime()), ...dropOldErrors(env.DB, now.getTime())]).catch((e) => serverError(env, 'limpeza', e))
+    if (env.VAPID_PRIVATE_JWK) await remind(env, now).catch((e) => serverError(env, 'lembretes', e))
   },
 } satisfies ExportedHandler<Env>

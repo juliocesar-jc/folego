@@ -1,3 +1,5 @@
+import { latencyOf } from '../audio/context.ts'
+
 export const SLOWEST = 30
 export const FASTEST = 240
 export const clampTempo = (bpm: number) => Math.max(SLOWEST, Math.min(FASTEST, Math.round(bpm)))
@@ -81,7 +83,7 @@ export class Pulse {
 
   /** Quantas batidas já soaram, com fração. Negativo antes da primeira. */
   get at(): number {
-    const now = this.clock.currentTime - (this.clock.outputLatency || 0)
+    const now = this.clock.currentTime - latencyOf(this.clock)
     const i = this.marks.findLastIndex((m) => m.time <= now)
     const from = this.marks[i]
     if (!from) return (now - (this.marks[0]?.time ?? now)) / (60 / this.beat.bpm)

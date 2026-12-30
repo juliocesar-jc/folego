@@ -11,7 +11,8 @@ const AHEAD = 0.25
 export class Conductor {
   readonly beat: number
   private start: number
-  private master: GainNode
+  /** Tudo o que sai daqui: contagem, metrônomo e banda. */
+  readonly out: GainNode
   private timer: ReturnType<typeof setInterval>
   private nextBeat: number
   private context: AudioContext
@@ -20,14 +21,15 @@ export class Conductor {
   private band: BandNote[]
   private next = 0
 
-  constructor(context: AudioContext, song: Score, bpm: number, backing: Backing, shift = 0) {
+  constructor(context: AudioContext, song: Score, bpm: number, backing: Backing, shift = 0, volume = 1) {
     this.context = context
     this.song = song
     this.backing = backing
     this.band = backingOf(song, backing === 'band', shift)
     this.beat = 60 / bpm
-    this.master = context.createGain()
-    this.master.connect(room(context))
+    this.out = context.createGain()
+    this.out.gain.value = volume
+    this.out.connect(room(context))
     this.nextBeat = -song.beatsPerBar
     this.start = context.currentTime + 0.15 + song.beatsPerBar * this.beat
     this.timer = setInterval(() => this.schedule(), 60)
@@ -52,17 +54,17 @@ export class Conductor {
       this.nextBeat += step
       const inBar = ((n % bar) + bar) % bar
       // A contagem sempre soa, senão não dá para saber quando entrar.
-      if (n < 0 || this.backing === 'metronome') click(this.context, Math.max(this.context.currentTime, this.start + n * this.beat), inBar < 0.01, this.master)
+      if (n < 0 || this.backing === 'metronome') click(this.context, Math.max(this.context.currentTime, this.start + n * this.beat), inBar < 0.01, this.out)
     }
     for (let n = this.band[this.next]; n && this.start + n.at * this.beat < limit; n = this.band[++this.next]) {
       const when = this.start + n.at * this.beat
       // Aba que voltou do fundo: o que já passou fica para trás, em vez de soar tudo junto.
-      if (when > this.context.currentTime - 0.05) playBand(this.context, n, Math.max(this.context.currentTime, when), this.beat, this.master)
+      if (when > this.context.currentTime - 0.05) playBand(this.context, n, Math.max(this.context.currentTime, when), this.beat, this.out)
     }
   }
 
   stop() {
     clearInterval(this.timer)
-    fadeOut(this.context, this.master)
+    fadeOut(this.context, this.out)
   }
 }

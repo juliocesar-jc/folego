@@ -48,6 +48,9 @@ export interface ExerciseProps {
 
 /** Uma tarefa do começo ao fim: tocar, ver o resultado e escolher o que vem depois. */
 export function Exercise(props: ExerciseProps) {
+  /** Tocar livre também dá certo sem microfone, para quem não tem ou não quer ligar. */
+  const [alone, setAlone] = useState(false)
+  if (props.task.kind === 'jam') return alone ? <Run {...props} mic={null} /> : <MicGate instead={{ label: 'Tocar sem microfone', go: () => setAlone(true) }}>{(mic) => <Run {...props} mic={mic} />}</MicGate>
   return needsMic(props.task) ? <MicGate {...(props.onSkip ? { instead: { label: 'Pular este bloco', go: props.onSkip } } : {})}>{(mic) => <Run {...props} mic={mic} />}</MicGate> : <Run {...props} mic={null} />
 }
 
@@ -113,7 +116,15 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
     const repeat: Choice = { label: 'Repetir', act: again }
     const enough = reps ? round + 1 < reps : (timeLeft?.() ?? 0) > 40
     let options: Choice[]
-    if (ungraded(task)) options = [next]
+    if (result.short) {
+      options = [{ label: 'Tocar de novo', act: again }, { label: timeLeft ? nextLabel : 'Sair sem concluir', act: () => onNext(result) }]
+      // O microfone pode falhar: a palavra da pessoa vale mais.
+      if (result.short === 'quiet') options.splice(1, 0, { label: 'Eu toquei, pode valer', act: () => {
+        const mine = { score: 100, misses: [] }
+        addAttempt(attemptOf(task, mine, ease, inst.id, lesson))
+        onNext(mine)
+      } })
+    } else if (ungraded(task)) options = [next]
     else if (reps && enough) options = [repeat, next]
     else if (low >= 2 && mic) options = [repeat, { label: 'Facilitar', act: easier }, { label: 'Pular por hoje', act: () => onNext(result) }]
     else if (task.kind === 'song' && (ease > 0 || task.bars) && result.score >= 80) {
@@ -134,7 +145,7 @@ function Run({ task: first, header, lesson, nextLabel, onNext, timeLeft, reps, m
     case 'breath': return <BreathStage key={round} {...shared} seconds={task.seconds} />
     case 'read': return task.notes ? <StaffStage key={round} {...shared} inst={inst} notes={task.notes} /> : <ReadStage key={round} {...shared} inst={inst} />
     case 'ear': return <EarStage key={round} {...shared} />
-    case 'jam': return <JamStage key={round} {...shared} inst={inst} jam={jamById(task.ref)} seconds={task.seconds} />
+    case 'jam': return <JamStage key={round} {...shared} mic={mic} phones={settings.headphones} inst={inst} jam={jamById(task.ref)} seconds={task.seconds} />
     case 'tap': return <TapStage key={round} {...shared} song={song!.part} pulse={song!.pulse} bpm={Math.round(song!.bpm * SLOW)} />
     case 'drill': {
       const drill = drillById(task.ref)
@@ -192,16 +203,20 @@ interface ResultProps {
 }
 
 function Result({ task, result, stuck, partial, header, options, mic, auto, song }: ResultProps) {
-  const { instrument: inst } = useStore()
+  const { instrument: inst, settings: { headphones: phones } } = useStore()
   const full = task.kind === 'song' && task.mode === 'play' && task.together?.part !== 'second' && !partial && !(task.speed && task.speed < 1)
   const record = full && result.score > (result.best ?? -1)
   const misses = [...new Set(result.misses)].slice(0, 4).map((m) => m.replace('-', '−'))
   const title = task.kind === 'breath' ? 'Pronto, corpo aquecido'
+    : result.short === 'time' ? 'Ainda foi pouco'
+    : result.short === 'quiet' ? 'Quase não ouvi você'
     : task.kind === 'jam' ? 'Boa sessão'
     : stuck ? 'Este está teimoso'
       : record && result.best !== null ? 'Novo recorde!'
         : result.score >= 95 ? 'Excelente!' : result.score >= PASS ? 'Muito bem!' : result.score >= STUCK_BELOW ? 'Está saindo' : 'Primeiros passos'
   const text = task.kind === 'breath' ? 'Agora o instrumento.'
+    : result.short === 'time' ? 'Improvisar pede um tempo para o ouvido entrar na conversa. Fique mais um pouco com a base.'
+    : result.short === 'quiet' ? `Toque mais perto do microfone${phones ? '' : ', ou use fone: a base pode cobrir o seu som'}.`
     : task.kind === 'jam' ? 'Uma frase que você gostou vale ouro. Repita amanhã.'
     : stuck ? 'Acontece com todo mundo. Como você quer seguir?'
       : misses.length ? `${misses.length === 1 ? 'A nota que mais pediu atenção foi' : 'As notas que mais pediram atenção foram'} ${misses.join(', ')}.`

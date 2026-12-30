@@ -5,6 +5,8 @@ import type { Arrangement } from '../music/arrange.ts'
 import type { Song } from '../music/song.ts'
 import { usePlayer } from '../player.tsx'
 import { setPlaying as announce } from '../playing.ts'
+import { takeTurn } from '../sounding.ts'
+import { useWakeLock } from './wakelock.ts'
 
 /** Ouve só um trecho da música, no andamento dela. Trocar de trecho ou sair da página para o som. */
 export function useExcerpt(song: Song, arrangement: Arrangement, part: [number, number] | null) {
@@ -21,8 +23,7 @@ export function useExcerpt(song: Song, arrangement: Arrangement, part: [number, 
     setPlaying(false)
   }, [])
   useEffect(() => stop, [stop, from, to, arrangement])
-  // O botão da capa toca a música inteira: um som de cada vez.
-  useEffect(() => { if (player.playing) stop() }, [player.playing, stop])
+  useWakeLock(playing)
   useEffect(() => {
     const hide = () => document.visibilityState === 'hidden' && stop()
     document.addEventListener('visibilitychange', hide)
@@ -45,6 +46,7 @@ export function useExcerpt(song: Song, arrangement: Arrangement, part: [number, 
     const context = await getAudio()
     guide.current?.pause()
     const g = new Guide(context, { ...arrangement, ...(song.pulse ? { pulse: song.pulse } : {}) })
+    takeTurn(stop)
     guide.current = g
     g.play(from * song.beatsPerBar, to * song.beatsPerBar, song.bpm, true)
     announce({ song, at: () => g.position })

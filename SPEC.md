@@ -444,6 +444,18 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 - **Contagem inicial:** recomeça sozinha quando trava, quando a tela é escondida e quando o aparelho informa um atraso absurdo.
 - **Cantar:** o app marca as notas em que tem dúvida e deixa ouvir a sua voz ao lado do instrumento, trocar, juntar e dividir.
 
+### Etapa 17: defeitos e proteção
+
+- **Lembretes:** 20 cadastros por rede e 500 por dia, até 3.000 aparelhos. O servidor guarda só os campos que conhece. Quem fica de fora de uma volta vem primeiro na próxima.
+- **Tela que quebra:** o resto do app continua. A pessoa recarrega, volta ao início ou baixa os dados. O dono vê o defeito em "Recados", sem saber de quem veio.
+- **Um som por vez:** YouTube, música, trecho e gravação param uns aos outros. A tela do celular não apaga enquanto toca.
+- **Lições com base:** valem depois de um minuto (ou metade da base, se for curta) e 12 notas. Sem microfone, vale o tempo. Se o app não ouvir, a pessoa pode dizer que tocou.
+- **iPhone no silencioso:** o app se declara tocador de música. Falta provar em um aparelho.
+- **Atraso do som:** valores absurdos informados pelo aparelho são ignorados em todas as telas.
+- **Denúncia e proteção de menores:** avisam o dono sempre, mesmo com outros recados na fila.
+- **Cópia do banco:** `npm run copia`, fora do projeto e com prazo de 30 dias. É feita à mão.
+- **Conta:** até 20 MB por pessoa, para ninguém encher o banco de todos.
+
 ## 9. Riscos
 
 | Risco | Resposta |

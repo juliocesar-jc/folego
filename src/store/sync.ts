@@ -118,7 +118,7 @@ async function apply(changes: Change[]): Promise<{ changed: number; back: boolea
   return { changed, back }
 }
 
-export type SyncResult = { state: 'done'; changed: number; tooBig: number } | { state: 'other' | 'signed-out' | 'offline' | 'full' }
+export type SyncResult = { state: 'done'; changed: number; tooBig: number } | { state: 'other' | 'signed-out' | 'terms' | 'offline' | 'full' }
 
 /** Sobe o que falta e baixa o que mudou. `join` aceita juntar este aparelho a uma conta diferente da anterior. */
 export async function syncNow(user: string, join = false): Promise<SyncResult> {
@@ -141,6 +141,8 @@ export async function syncNow(user: string, join = false): Promise<SyncResult> {
       return { state: 'offline' }
     }
     if (r.status === 401) return { state: 'signed-out' }
+    // Os textos mudaram com o app aberto.
+    if (r.status === 409) return { state: 'terms' }
     if (r.status === 507) return { state: 'full' }
     if (!r.ok) return { state: 'offline' }
     const answer = (await r.json()) as SyncAnswer

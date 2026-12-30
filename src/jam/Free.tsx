@@ -26,7 +26,7 @@ import { useAway, watchCount } from './watch.ts'
 const OPENING = 10_000
 
 /** Sem fone, a banda fica atrás de quem toca, para o microfone ouvir a pessoa. */
-const VOLUME = { phones: 1, speaker: 0.34 }
+export const VOLUME = { phones: 1, speaker: 0.34 }
 
 export interface FreeResult {
   summary: Summary | null

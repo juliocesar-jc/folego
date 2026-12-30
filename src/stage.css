@@ -363,6 +363,7 @@
 .text-page .letters { list-style: none; padding: 0; gap: 0; }
 .contact section { display: grid; gap: 0.8rem; }
 .letters .evidence summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.letters .evidence pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
 .letters .evidence ol { display: grid; gap: 0.5rem; padding: 0.3rem 0 0.6rem; list-style: none; }
 .letters .evidence li { display: block; padding: 0; border: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .owner-tools { padding-top: 1.4rem; border-top: 1px solid var(--line); }
@@ -670,3 +671,6 @@
 @container (max-width: 40px) { .cell small { display: none; } .cell b { justify-self: center; font-size: clamp(0.8rem, 62cqi, 1.3rem); } }
 
 .resume { align-self: center; }
+.jam-count { text-align: center; font-variant-numeric: tabular-nums; margin: 0; }
+/* Deitado, o contador sobe para o topo: embaixo, empurraria as setas para fora da tela. */
+@media (orientation: landscape) and (max-height: 480px) { .jam { position: relative; } .jam-count { position: absolute; top: 1.7rem; right: calc(var(--gutter) + 7.6rem); } }
