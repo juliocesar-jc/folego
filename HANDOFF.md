@@ -143,6 +143,12 @@ Tamanhos obrigatórios: 1440x900, 390x844 e 844x390 (celular deitado), nos três
 
 **Lição:** uma linha em `src/content/mais/{gaita,flauta,escaleta}.ts`, no formato de `make.ts`, com fonte. Técnica sem fonte confiável não entra.
 
+**Exercício de ritmo:** `src/content/temas/ritmo.ts`. A melodia se escreve por grau e duração (`1:1.5 r:.5`) e vale para os três instrumentos. Rode `npx vitest run tests/ritmo*.test.ts`: confere compassos, notas e o som ouvido pelo app.
+
+**Todo som novo** sai por `exit(context)`, de `src/audio/volume.ts`. Ligar direto na saída foge do controle de volume.
+
+**Mudou lição ou frase do coach?** Rode `node scripts/coach/vetores.mjs`, que leva uns 5 minutos.
+
 **Trilha por tema:** `src/content/temas/<instrumento>.ts`, com lições, exercícios e capa. Rode `npx vitest run tests/themes.test.ts`.
 
 **Música transcrita de livro antigo:** `scripts/acervo/brasileiras.abc`, com livro, ano e página. Autor sem data de morte não entra. Aumente `VERSION` em `src/library/acervo.ts`.

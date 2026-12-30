@@ -1,17 +1,13 @@
 # O que dá para melhorar ou criar
 
-Lista de 29/12/2026, conferida no código. Os itens **em negrito** são os que mais mudam o app. O grupo 1, defeitos e proteção, já foi feito: está na etapa 17 da [SPEC.md](../SPEC.md).
+Lista de 29/12/2026, conferida no código. O que já foi feito saiu daqui e está na [SPEC.md](../SPEC.md): defeitos e proteção na etapa 17; volume, ritmo e atalhos na etapa 18.
 
 ## 2. Som
-- **Controle de volume**, com ajuste separado para o metrônomo.
 - Saudação ao trocar de instrumento mais baixa: ainda é mais forte que os exemplos.
 - Gravação do Improvisar com volume acertado.
 - Nota contínua de apoio para treinar afinação.
 
 ## 3. Ensino
-- **Lições de ritmo de verdade:** colcheia, pontuada, síncope e 6/8.
-- **Dizer se você adiantou ou atrasou**, e cobrar a duração da nota longa.
-- **Revisar músicas já aprendidas** no treino do dia.
 - Começar o treino pelo trecho em que você mais erra.
 - Conferir língua, ligado e nota curta, e não só a altura.
 - "Pergunta e resposta" na trilha e no treino do dia.
@@ -20,9 +16,6 @@ Lista de 29/12/2026, conferida no código. Os itens **em negrito** são os que m
 - Mapa das notas que você toca altas ou baixas.
 
 ## 4. Uso no dia a dia
-- **Botão "Próxima lição"** ao terminar uma.
-- **Botão para instalar o app no celular.**
-- **Escolher a velocidade na tela da música.**
 - "Continue de onde parou" em Músicas.
 - Voltar uma nota no modo Aprender.
 - Repetir no 3D o trecho que você escolher.

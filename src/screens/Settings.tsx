@@ -17,6 +17,9 @@ import { importData, type Settings } from '../store/db.ts'
 import { useAccount } from '../store/account.tsx'
 import { downloadCopy } from '../store/copy.ts'
 import { useStore } from '../store/store.tsx'
+import { InstallButton } from '../components/Install.tsx'
+import { useTrial, Volumes } from '../components/Volumes.tsx'
+import { useInstall } from '../install.ts'
 
 const PUSH: Record<PushProblem, string> = {
   unsupported: 'Este navegador não recebe lembretes aqui. No Android, use o Chrome e instale o app na tela inicial.',
@@ -81,6 +84,8 @@ function Day({ value, first, onPick }: { value: string; first: string; onPick: (
 
 export function SettingsScreen() {
   const { settings, set, instrument: { id: inst }, attempts, practice, today, reload } = useStore()
+  const how = useInstall()
+  const trial = useTrial()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [data, setData] = useState('')
@@ -165,10 +170,23 @@ export function SettingsScreen() {
           <label className="field"><span>Sugerir treino silencioso depois das</span>
             <select value={settings.quietAfter} onChange={(e) => set({ quietAfter: Number(e.target.value) })}>{[19, 20, 21, 22, 23, 24].map((h) => <option key={h} value={h}>{h === 24 ? 'Nunca' : `${h}h`}</option>)}</select>
           </label>
-          <Check on={settings.headphones} onChange={(headphones) => set({ headphones })}>Uso fone para treinar</Check>
-          <Check on={settings.cues} onChange={(cues) => set({ cues })}>Sons do app, como o de uma estrela nova</Check>
           <Check on={!settings.flatHarp} onChange={(on) => set({ flatHarp: !on })}>Mostrar os instrumentos em 3D</Check>
         </Panel>
+
+        <Panel of="ear" title="Som" now={settings.headphones ? 'Com fone' : 'Sem fone'}>
+          <Volumes />
+          <button className="quiet" onClick={() => void trial.toggle()}><Icon name={trial.playing ? 'pause' : 'play'} fill />{trial.playing ? 'Parar' : 'Ouvir como fica'}</button>
+          <p className="hint">Vale só para este aparelho. O YouTube tem o volume dele.</p>
+          <Check on={settings.headphones} onChange={(headphones) => set({ headphones })}>Uso fone para treinar</Check>
+          <Check on={settings.cues} onChange={(cues) => set({ cues })}>Sons do app, como o de uma estrela nova</Check>
+        </Panel>
+
+        {how !== 'done' && (
+          <Panel of="novo" title="Na tela inicial" now="Aberto pelo navegador">
+            <p>Instalado, o Fôlego abre em tela cheia, funciona sem internet e recebe os lembretes.</p>
+            <InstallButton />
+          </Panel>
+        )}
 
         <Panel of="lembrete" title="Lembretes" now={reminder.on ? `Ligado, às ${reminder.time}` : 'Desligado'}>
           <Check on={reminder.on} disabled={busy} onChange={(on) => void toggle(on)}>Avisar quando for hora de treinar</Check>

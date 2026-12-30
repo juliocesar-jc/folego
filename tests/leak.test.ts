@@ -73,3 +73,25 @@ it('segurar uma nota que a banda também toca não apaga a nota', () => {
 it('por cima da banda, só as notas da pessoa aparecem', () => {
   expect(hear(6, [{ midi: 74, from: 2, to: 2.9 }, { midi: 72, from: 3.2, to: 4.1 }, { midi: 69, from: 4.5, to: 5.4 }], true)).toEqual([74, 72, 69])
 })
+
+/** Quadros em que uma banda de notas longas passa por alguém tocando, depois de o volume mudar. */
+function mistaken(before: number, after: number, told: boolean, room = 0.3) {
+  const seconds = 12
+  const band = new Float32Array(seconds * RATE)
+  for (let b = 0; b < seconds / 2; b++) put(band, reed([{ midi: [60, 65, 67, 64][b % 4]! }], 2, RATE, TIMBRES.redondo!, b), b * 2 * RATE, 0.3)
+  const [turn, late, noise] = [7 * RATE, Math.round(0.08 * RATE), random(5)]
+  const mic = band.map((_, i) => (i >= late ? band[i - late]! * room * (i - late >= turn ? after : before) : 0) + (noise() - 0.5) * 0.002)
+  const l = new Listener(buildInstrument('escaleta', { harp: 'C', flute: 'german', keys: 32 }), 0.001)
+  l.leak = new Leak()
+  let wrong = 0
+  for (let e = WINDOW; e <= mic.length; e += HOP) {
+    l.leak.play(band.subarray(e - WINDOW, e), (e / RATE) * 1000, told ? (e >= turn ? after : before) : 1)
+    const r = l.push(mic.subarray(e - WINDOW, e), RATE, (e / RATE) * 1000)
+    if (e > turn && midiOf(r.heard) !== null) wrong++
+  }
+  return wrong
+}
+it.each([[0.09, 1], [1, 0.09], [0.04, 0.64], [0, 1]])('mexer no volume de %d para %d não faz a banda virar a pessoa', (before, after) => {
+  // Uma caixa longe do microfone e outra colada nele. O pouco que escapa sem mexer em nada não é culpa do volume.
+  for (const room of [0.3, 1.5]) expect(mistaken(before, after, true, room), `sala ${room}`).toBeLessThanOrEqual(mistaken(after, after, true, room) + 10)
+}, 30_000)

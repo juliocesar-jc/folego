@@ -64,8 +64,9 @@ describe('trilhas por tema', () => {
     for (const inst of INSTRUMENT_IDS) for (const l of allLessonsOf(inst)) for (const c of l.cards) if (c.staff) {
       const notes = demoOf(build(inst), c.demo!)
       expect(demoAbc(build(inst), notes, c.staff), `${l.id} ${c.title}`).toBeTruthy()
-      const last = notes.at(-1)!
-      expect((Math.round(((last.from + last.seconds) / 0.6) * 100) / 100) % Number(c.staff[0]), `${l.id} ${c.title}`).toBeCloseTo(0, 5)
+      const [count, unit] = c.staff.split(' ')[0]!.split('/').map(Number) as [number, number]
+      const beats = c.demo!.split(' ').reduce((n, t) => n + (Number(t.split('*')[1]) || 600) / 600, 0)
+      expect((Math.round(beats * 100) / 100) % ((count * 4) / unit), `${l.id} ${c.title}`).toBeCloseTo(0, 5)
     }
   })
   test('a flauta é escrita uma oitava abaixo do que soa', () => {

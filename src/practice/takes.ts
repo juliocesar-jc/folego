@@ -1,5 +1,6 @@
 /** Duas gravações na mesma linha do tempo. Fora do React: quem manda no tempo é o relógio do áudio. */
 import { latencyOf } from '../audio/context.ts'
+import { exit } from '../audio/volume.ts'
 
 /** Trecho que se ouve antes da primeira nota, para o começo não vir cortado. */
 export const RUN_UP = 0.4
@@ -98,7 +99,7 @@ export class Together {
       source.buffer = t.sound
       const volume = this.context.createGain()
       volume.gain.value = i === heard ? t.gain : 0
-      source.connect(volume).connect(this.context.destination)
+      source.connect(volume).connect(exit(this.context))
       const at = t.lead + this.from
       // Gravação que começou tarde demais entra no lugar dela, e não adiantada.
       if (at >= 0) source.start(start, at)

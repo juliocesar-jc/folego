@@ -16,6 +16,8 @@ export interface Drill {
   notes: string
   /** Desvio máximo de afinação, em centésimos de semitom. */
   tolerance?: number
+  /** O exercício é de ritmo e só existe no tempo. `beats` dá a duração de cada nota, com "r1" nas pausas. */
+  rhythm?: { beats: string; bar: number; pulse?: number }
 }
 
 export interface Card {
@@ -23,7 +25,7 @@ export interface Card {
   text: string
   /** Notas que o desenho toca para mostrar a ideia. "*300" é a duração em ms (600 é uma batida) e "z*300" é silêncio. */
   demo?: string
-  /** Desenha a demonstração na pauta, com compasso e tom: "4/4 C". */
+  /** Desenha a demonstração na pauta, com compasso e tom: "4/4 C" ou "6/8 C". */
   staff?: string
 }
 

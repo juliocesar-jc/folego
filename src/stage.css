@@ -136,7 +136,7 @@
 .cell.now { box-shadow: 0 0 0 3px var(--deep), 0 0 0 6px #fff; z-index: 1; }
 .cell > i { position: absolute; right: 8px; top: 3px; font: 600 expanded 0.874rem/1.2 var(--display); }
 .cell.ok > i { color: var(--ok); }
-.cell:is(.off, .wrong, .missed) > i { color: #ffcf5e; }
+.cell:is(.off, .wrong, .missed, .half) > i { color: #ffcf5e; }
 
 /* Treinar */
 .follow { gap: clamp(0.35rem, 1.6vh, 1rem); }
@@ -668,7 +668,14 @@
 .paused { opacity: 0.45; }
 
 /* Nota curtíssima: só o número, inteiro. */
-@container (max-width: 40px) { .cell small { display: none; } .cell b { justify-self: center; font-size: clamp(0.8rem, 62cqi, 1.3rem); } }
+/* O recuo da célula some nas estreitas, para o nome ficar no meio. */
+@container (max-width: 40px) {
+  .cell small { display: none; }
+  .cell :is(b, small) { width: calc(100% + 0.75rem); margin-left: -0.75rem; text-align: center; }
+  .cell b { font-size: clamp(0.8rem, 62cqi, 1.3rem); }
+  /* No exercício de ritmo a contagem é o assunto: nunca some. */
+  .counted .cell small { display: block; font-size: 0.85rem; }
+}
 
 .resume { align-self: center; }
 .jam-count { text-align: center; font-variant-numeric: tabular-nums; margin: 0; }

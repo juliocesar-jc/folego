@@ -24,7 +24,7 @@
 .fader-track::before, .fader-track::after { content: ''; position: absolute; top: 50%; left: 0; height: 8px; margin-top: -4px; border-radius: 8px; pointer-events: none; }
 .fader-track::before { right: 0; background: var(--fill-2); }
 .fader-track::after { width: calc(11px + (100% - 22px) * var(--part)); background: var(--accent); }
-.fader-track input { appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.fader .fader-track input[type='range'] { appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
 .fader-track input::-webkit-slider-runnable-track { height: 26px; background: none; }
 .fader-track input::-webkit-slider-thumb { appearance: none; width: 22px; height: 26px; border: 3px solid var(--wall-up); border-radius: 7px; background: var(--ink); }
 .fader-track input::-moz-range-track { height: 26px; background: none; }
@@ -63,3 +63,14 @@
 @media (min-width: 1000px) { .together { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
 @media (max-width: 420px) { .cast small { font-size: 0.82rem; } .together-play { padding: 1rem; } .cast { min-height: 9.6rem; } }
 @media (prefers-reduced-motion: reduce) { .cast span, .encore-stage { transition: none; } }
+
+/* Os volumes do aparelho, onde quer que apareçam. */
+.volumes { display: grid; gap: 0.4rem; width: 100%; }
+.volumes .fader { grid-template-columns: 6.2em minmax(0, 1fr); }
+.metro-face .volumes .fader { grid-template-columns: 4.6em minmax(0, 1fr); color: var(--ink-2); }
+.pause-sound { flex: none; width: min(100%, 30rem); margin-inline: auto; }
+@media (max-height: 460px) {
+  .metro-face .volumes { display: none; }
+  /* Deitado não cabem os dois: na pausa, quem fica é o volume. */
+  .play:has(.pause-sound) .harp-holder { display: none; }
+}

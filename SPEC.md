@@ -456,6 +456,17 @@ Comparação com apps de gaita, flauta e estudo, feita em 28/12/2026 por página
 - **Cópia do banco:** `npm run copia`, fora do projeto e com prazo de 30 dias. É feita à mão.
 - **Conta:** até 20 MB por pessoa, para ninguém encher o banco de todos.
 
+### Etapa 18: ritmo, volume e atalhos
+
+- **Volume:** um controle para tudo e outro para o metrônomo, em Ajustes, no Metrônomo e na pausa do modo com ritmo. Vale só para o aparelho. O YouTube tem o volume dele.
+- **Ritmo de verdade:** uma trilha por instrumento, com 8 lições: duração, colcheia, pausa, pontuada, semicolcheia, síncope, 6/8 e mistura. Só cinco notas, para o relógio ser o único desafio. Sempre no metrônomo, a partir de 50, com a contagem escrita em cada nota. Agora são 307 lições.
+- **Adiantou ou atrasou:** cada nota ganha uma seta, e o resultado diz para que lado o tempo fugiu e o que fazer.
+- **Duração:** a nota longa que acaba cedo perde 30% dos pontos dela, do nível 2 em diante e nos exercícios com metrônomo. Respirar no fim não conta como erro. O som que invade a pausa só é cobrado nos exercícios de ritmo.
+- **Repertório:** música com 80 ou mais volta ao treino do dia depois de 3, 7, 14, 30 e 60 dias. A partir de 10 minutos de treino.
+- **Próxima lição:** o botão aparece quando a pessoa passa. Quem foi mal continua vendo "tentar de novo" primeiro.
+- **Instalar:** um botão quando o navegador deixa, e o passo a passo quando não deixa. O convite em Hoje só aparece no celular, depois do primeiro treino, e some com "Agora não".
+- **Velocidade:** de 50% a 100% no Ritmo lento, lembrada por música. Abaixo de 60% vale como estudo.
+
 ## 9. Riscos
 
 | Risco | Resposta |

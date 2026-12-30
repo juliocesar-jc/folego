@@ -1,3 +1,5 @@
+import { exit } from './volume.ts'
+
 const rooms = new WeakMap<BaseAudioContext, { input: GainNode; wet: GainNode }>()
 
 /** Uma sala pequena de madeira: primeiras reflexões e uma cauda curta que escurece. */
@@ -40,7 +42,7 @@ export function room(context: BaseAudioContext): AudioNode {
     limit.release.value = 0.16
     input.connect(limit)
     input.connect(hall).connect(wet).connect(limit)
-    limit.connect(context.destination)
+    limit.connect(exit(context))
     r = { input, wet }
     rooms.set(context, r)
   }

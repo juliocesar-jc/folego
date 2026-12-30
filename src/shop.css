@@ -257,3 +257,13 @@ body:has(.mini) :is(.screen > .page, .page) { padding-bottom: calc(9.5rem + env(
 .crate-now .surprise { justify-self: center; }
 .songs section > .back { margin-bottom: 0.9rem; }
 @media (orientation: landscape) and (max-height: 480px) { .crate-now .surprise { justify-self: start; margin-top: 0; } }
+
+/* A velocidade fala do modo do meio, por isso fica colada nos três. */
+.pace { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.2rem; min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; font-weight: 500; }
+.pace legend { float: left; padding: 0; }
+.pace .segmented label { position: relative; flex: 1; cursor: pointer; }
+.pace .segmented label > span { width: 100%; min-width: 3.6rem; padding: 0 0.5rem; text-align: center; }
+.pace .segmented input { position: absolute; inset: 0; width: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+.pace .segmented label:has(:focus-visible) > span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pace .hint { flex-basis: 100%; }
+@media (max-width: 620px) { .pace .segmented { width: 100%; } .pace .segmented label > span { min-width: 0; padding: 0; } }

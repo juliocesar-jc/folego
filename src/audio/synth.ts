@@ -2,6 +2,7 @@ import type { InstrumentId } from '../music/instrument.ts'
 import { midiToFreq } from '../music/notes.ts'
 import { bank, loadBank, named, nearest, timbre, type BankId, type Piece } from './bank.ts'
 import { fadeOut, room } from './room.ts'
+import { clickGain } from './volume.ts'
 
 const waves = new WeakMap<BaseAudioContext, PeriodicWave>()
 
@@ -190,12 +191,14 @@ export function chime(context: BaseAudioContext, midi: number, { when, gain, to 
 
 /** Batida do metrônomo em madeira. Seca e curta: não dura o bastante para o app confundir com nota. */
 export function click(context: BaseAudioContext, when: number, strong: boolean, to?: AudioNode) {
-  if (hit(context, 'sinais', strong ? 'tempo-forte' : 'tempo', { when, gain: strong ? 0.75 : 0.5, ...(to ? { to } : {}) })) return
+  const level = clickGain()
+  if (level <= 0) return
+  if (hit(context, 'sinais', strong ? 'tempo-forte' : 'tempo', { when, gain: (strong ? 0.75 : 0.5) * level, ...(to ? { to } : {}) })) return
   const osc = context.createOscillator()
   osc.type = 'square'
   osc.frequency.value = strong ? 1900 : 1300
   const amp = context.createGain()
-  amp.gain.setValueAtTime(strong ? 0.22 : 0.13, when)
+  amp.gain.setValueAtTime((strong ? 0.22 : 0.13) * level, when)
   amp.gain.exponentialRampToValueAtTime(0.0001, when + 0.03)
   osc.connect(amp).connect(to ?? room(context))
   osc.start(when)

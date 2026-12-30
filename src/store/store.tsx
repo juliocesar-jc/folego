@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { setTimbre, warmUp } from '../audio/bank.ts'
 import { setCues } from '../audio/cues.ts'
+import { setLevels, type Levels } from '../audio/volume.ts'
 import { dayKey } from '../coach/days.ts'
 import type { Attempt, Practice } from '../coach/progress.ts'
 import type { Context as CoachContext } from '../coach/plan.ts'
@@ -68,8 +69,9 @@ function useField(inst: string | undefined) {
 }
 
 /** O som do instrumento chega com o app já aberto e parado, sem disputar com a primeira tela. */
-function useSounds(inst: InstrumentId | undefined, cues: boolean | undefined) {
+function useSounds(inst: InstrumentId | undefined, cues: boolean | undefined, levels: Levels | undefined) {
   useEffect(() => setCues(cues ?? true), [cues])
+  useEffect(() => { if (levels) setLevels(levels) }, [levels])
   useEffect(() => {
     if (!inst) return
     setTimbre(inst)
@@ -98,7 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [broken, setBroken] = useState(false)
   const today = useToday()
   useField(data?.settings.instrument)
-  useSounds(data?.settings.instrument, data?.settings.cues)
+  useSounds(data?.settings.instrument, data?.settings.cues, data?.settings.sound)
 
   /** Gravações em andamento: reler o banco no meio delas apagaria da tela o que acabou de entrar. */
   const writing = useRef<Promise<unknown>>(Promise.resolve())

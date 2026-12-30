@@ -5,6 +5,7 @@ import { playNotes, type Player } from '../audio/synth.ts'
 import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { Notation } from '../components/Notation.tsx'
+import { lessonAfter } from '../coach/progress.ts'
 import { labOf } from '../content/lab.ts'
 import { cardIn, checkIn, isBaroque, nameIn, sourceIn } from '../content/barroca.ts'
 import type { Lesson } from '../content/lessons.ts'
@@ -15,7 +16,7 @@ import { Exercise } from '../practice/Exercise.tsx'
 import { MicGate } from '../practice/mic.tsx'
 import type { Outcome, Task } from '../practice/task.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
-import { back, go, useRoute } from '../router.ts'
+import { back, go, leap, useRoute } from '../router.ts'
 import { usePracticeClock, useStore } from '../store/store.tsx'
 
 function taskFor({ exercise: e }: Lesson): Task {
@@ -36,10 +37,11 @@ interface FlowProps {
   onNext: (o: Outcome | null) => void
   /** Quem guarda o passo no endereço faz o voltar do aparelho voltar um cartão. */
   walk?: { step: number; to: (step: number) => void }
+  onward?: { label: string; say: string; go: () => void } | null
 }
 
 /** Explicação em passos curtos, conferência do corpo e exercício. */
-export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProps) {
+export function LessonFlow({ lesson, header, nextLabel, onNext, walk, onward }: FlowProps) {
   const [own, setOwn] = useState(0)
   const { step, to: setStep } = walk ?? { step: own, to: setOwn }
   const [checked, setChecked] = useState<number[]>([])
@@ -61,7 +63,7 @@ export function LessonFlow({ lesson, header, nextLabel, onNext, walk }: FlowProp
       </main>
     )}</MicGate>
   )
-  if (step >= steps) return <Exercise task={task} lesson={lesson.id} header={header} nextLabel={nextLabel} onNext={onNext} />
+  if (step >= steps) return <Exercise task={task} lesson={lesson.id} header={header} nextLabel={nextLabel} onNext={onNext} {...(onward ? { onward } : {})} />
 
   const baroque = isBaroque(inst)
   const source = sourceIn(lesson.source, baroque)
@@ -169,7 +171,7 @@ function climbed(lesson: string, step: number): number[] {
 }
 
 export function LessonPage({ lesson }: { lesson: Lesson }) {
-  const { settings, set } = useStore()
+  const { settings, set, attempts } = useStore()
   const [, , at] = useRoute()
   const step = Math.max(0, Number(at) || 0)
   const stairs = climbed(lesson.id, step)
@@ -178,6 +180,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
     to: (n: number) => (stairs.includes(n) ? back(stairs.length - 1 - stairs.indexOf(n)) : go(`licao/${lesson.id}/${n}`)),
   }
   const leave = () => back(stairs.length)
+  const after = lessonAfter(lesson, attempts, settings.themes[lesson.instrument])
   // Abrir a lição de um instrumento é pegar esse instrumento.
   useEffect(() => {
     if (settings.instrument !== lesson.instrument) set({ instrument: lesson.instrument })
@@ -192,6 +195,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
       nextLabel="Concluir"
       onNext={leave}
       walk={walk}
+      onward={after && { label: 'Próxima lição', say: `Em seguida: ${after.title}.`, go: () => leap(`licao/${after.id}`, stairs.length) }}
     />
   )
 }

@@ -132,7 +132,7 @@ Para continuar o projeto, comece pelo [HANDOFF.md](HANDOFF.md): o que falta, as 
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/content` | 283 lições, 15 trilhas por tema, exercícios e músicas |
+| `src/content` | 307 lições, 18 trilhas por tema, exercícios e músicas |
 | `src/coach` | Montagem do treino, revisão, progresso e correções |
 | `src/practice` | Exercícios: seguir a tablatura, ritmo e treino silencioso |
 | `src/audio` | Microfone, reconhecimento das notas, som dos instrumentos, banda e avisos |

@@ -1,5 +1,5 @@
 /** Feito por scripts/coach/vetores.mjs. */
-export const LINES = 'c4de27da94a40cd5cf7171976396aa5dd06b67025a1f2d269a0e9c0462f45f69'
+export const LINES = '86ef88791035d27052db3dcebc067a6ef975d04397fd7de2941e3c298c5c4a2f'
 export const WASM_SIZE = 14848852
 export const FILES = {
   "modelo-1.bin": {
@@ -15,7 +15,7 @@ export const FILES = {
     "sha": "6c774e08ed025e4a5a5053c2a8d3aa96b7b967a6780eabf40f43b219977dbc48"
   },
   "frases.bin": {
-    "size": 1099008,
-    "sha": "3819f47e75dcd5df4e0bccc1f84d6b08706b67d2655d7d8d2465215098fa6492"
+    "size": 1179648,
+    "sha": "468058e9ab9ec4dbf279b1e15d267847f545ba018a590f38565dedc0aa8cf863"
   }
 } as const

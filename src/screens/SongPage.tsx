@@ -22,6 +22,7 @@ import { INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
 import { barsOf, type Song } from '../music/song.ts'
 import { Exercise } from '../practice/Exercise.tsx'
 import { MODE_NAME, partFrom, togetherFrom, type Task } from '../practice/task.ts'
+import { percent, rememberSpeed, speedFrom, speedOf, SPEEDS, USUAL } from '../practice/speeds.ts'
 import { useWakeLock } from '../practice/wakelock.ts'
 import { dropDraft } from '../library/unfinished.ts'
 import { Listen } from '../player.tsx'
@@ -33,7 +34,7 @@ export { Recordings }
 
 const MODES: { mode: SongMode; text: string }[] = [
   { mode: 'learn', text: 'A tablatura espera a nota certa' },
-  { mode: 'slow', text: 'No metrônomo, a 60% da velocidade' },
+  { mode: 'slow', text: 'No metrônomo, na velocidade que você escolher' },
   { mode: 'play', text: 'No andamento normal, valendo recorde' },
 ]
 
@@ -57,6 +58,8 @@ export function SongPage({ song }: { song: Song }) {
   const { attempts, coach, settings, set, today, instrument: inst, removeSong } = useStore()
   const [bars, setBars] = useState<[number, number] | null>(null)
   const [record, setRecord] = useState(false)
+  const pace = `${inst.id}/${song.id}`
+  const [speed, setSpeed] = useState(() => speedOf(pace))
   const { arrangement, needs } = fitOf(song, inst)
   const report = songReport(song.id, attempts, inst.id)
   const suggested = nextMode(song.id, attempts, inst.id)
@@ -69,7 +72,7 @@ export function SongPage({ song }: { song: Song }) {
   const lessonFor = (skill: string) => lessonsOf(inst.id).find((l) => l.exercise.kind === 'drill' && drillById(l.exercise.drill).skill === skill)
 
   const start = (mode: SongMode | 'subir', part = bars) => {
-    const query = new URLSearchParams({ ...(part ? { de: String(part[0]), ate: String(part[1]) } : {}), ...(record && mode === 'play' && !part ? { gravar: '1' } : {}) })
+    const query = new URLSearchParams({ ...(part ? { de: String(part[0]), ate: String(part[1]) } : {}), ...(record && mode === 'play' && !part ? { gravar: '1' } : {}), ...(mode === 'slow' && speed !== USUAL ? { vel: String(speed) } : {}) })
     go(`musica/${song.id}/${mode}${query.size ? `/${query}` : ''}`)
   }
 
@@ -99,11 +102,18 @@ export function SongPage({ song }: { song: Song }) {
           <button key={mode} className={`option ${mode === suggested ? 'suggested' : ''}`} onClick={() => start(mode)}>
             <span className="mode-ring" style={{ '--score': `${best[mode] ?? 0}%` } as React.CSSProperties} aria-hidden="true">{best[mode] ?? i + 1}</span>
             <strong>{MODE_NAME[mode]}</strong>
-            <span>{text}</span>
+            <span>{mode === 'slow' ? `No metrônomo, a ${percent(speed)}: ${Math.round((song.bpm * speed) / (song.pulse ?? 1))} batidas por minuto` : text}</span>
             <small>{bars ? `Só ${bars[1] - bars[0] === 1 ? 'o' : 'os'} ${barsName(bars)}` : best[mode] !== null ? `Melhor nota: ${best[mode]}` : mode === suggested ? 'Comece por aqui' : 'Ainda não tentou'}</small>
           </button>
         ))}
       </section>
+      <fieldset className="pace">
+        <legend>Velocidade do Ritmo lento</legend>
+        <div className="segmented">
+          {SPEEDS.map((s) => <label key={s}><input type="radio" name="velocidade" checked={s === speed} onChange={() => { setSpeed(s); rememberSpeed(pace, s) }} /><span>{percent(s)}</span></label>)}
+        </div>
+        {speed < USUAL && <p className="hint">Abaixo de {percent(USUAL)}, vale como estudo e não entra na melhor nota.</p>}
+      </fieldset>
       <div className="see-hear">
         <section><h2>{INSTRUMENTS[inst.id].name} em 3D</h2><Theater song={song} inst={inst.id} /></section>
         <Video song={{ title: song.title, artist: song.author }} instrument={inst.id} art={art} />
@@ -167,7 +177,8 @@ export function SongPractice({ song, mode, options }: { song: Song; mode: SongMo
   const [task] = useState<Task>(() => {
     const bars = partFrom(options, barsOf(song))
     const together = togetherFrom(options)
-    return { kind: 'song', ref: song.id, mode, ...(bars ? { bars } : {}), ...(together ? { together } : {}), record: new URLSearchParams(options).has('gravar') }
+    const speed = mode === 'slow' ? speedFrom(options) : undefined
+    return { kind: 'song', ref: song.id, mode, ...(speed ? { speed } : {}), ...(bars ? { bars } : {}), ...(together ? { together } : {}), record: new URLSearchParams(options).has('gravar') }
   })
   return (
     <Exercise

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getAudio } from '../audio/context.ts'
 import { playNotes, type Player } from '../audio/synth.ts'
+import { exit } from '../audio/volume.ts'
 import { Icon } from '../components/Icon.tsx'
 import { playOf, usesFlats, type Instrument } from '../music/instrument.ts'
 import { noteName } from '../music/notes.ts'
@@ -75,10 +76,22 @@ function Recorded({ audio, name }: { audio: Blob; name: string }) {
   const [on, setOn] = useState(false)
   const sound = useRef<HTMLAudioElement>(null)
   useEffect(() => () => URL.revokeObjectURL(url), [url])
+  /** O tocador do navegador tem saída própria: ligado aqui, ele obedece ao volume do app. */
+  const wired = useRef(false)
+  const play = async () => {
+    const context = await getAudio()
+    const player = sound.current
+    if (!player) return
+    if (!wired.current) {
+      wired.current = true
+      context.createMediaElementSource(player).connect(exit(context))
+    }
+    await player.play().catch(() => setOn(false))
+  }
   return (
     <section className="ending-tape" aria-label="Sua gravação">
       <audio ref={sound} src={url} onPlay={() => setOn(true)} onPause={() => setOn(false)} onEnded={() => setOn(false)} />
-      <button className="quiet" onClick={() => (on ? sound.current?.pause() : void sound.current?.play())}><Icon name={on ? 'pause' : 'play'} fill />{on ? 'Pausar' : 'Ouvir a gravação'}</button>
+      <button className="quiet" onClick={() => (on ? sound.current?.pause() : void play())}><Icon name={on ? 'pause' : 'play'} fill />{on ? 'Pausar' : 'Ouvir a gravação'}</button>
       <button className="quiet" onClick={() => download(audio, name)}><Icon name="download" />Baixar</button>
       <p className="hint">Ela some quando você sair desta tela.</p>
     </section>

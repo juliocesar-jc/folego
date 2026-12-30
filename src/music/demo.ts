@@ -31,11 +31,15 @@ const TONIC: Record<string, number> = { C: 0, G: 7, D: 2, F: 5, Bb: 10 }
 /** A demonstração na pauta. `staff` é o compasso e o tom, como "3/4 G". */
 export function demoAbc(inst: Instrument, notes: DemoNote[], staff: string): string | null {
   const [meter = '4/4', key = 'C'] = staff.split(' ')
+  const [count, unit] = meter.split('/').map(Number) as [number, number]
   const beats = (s: number) => (s * 1000) / BEAT
   const last = notes.at(-1)
   if (!last) return null
   const line = notes.map(({ play, from, seconds }) => ({ ...play, start: beats(from), beats: beats(seconds) }))
-  return drawAbc({ notes: line, beats: beats(last.from + last.seconds), beatsPerBar: Number(meter.split('/')[0]) }, inst.id, TONIC[key] ?? 0)
+  // O silêncio do fim também se escreve: o compasso fecha com a pausa.
+  const bar = (count * 4) / unit
+  const total = Math.ceil(beats(last.from + last.seconds) / bar - 0.01) * bar
+  return drawAbc({ notes: line, beats: total, beatsPerBar: bar }, inst.id, TONIC[key] ?? 0, unit === 8)
 }
 
 /** Uma nota só, para perguntar o nome. Sem compasso nem barra: nada disputa o olhar com ela. */

@@ -2,6 +2,7 @@ import { drillById, jamName, type SkillId } from '../content/lessons.ts'
 import { songById } from '../content/songs.ts'
 import type { Attempt, BarMarks, SongMode } from '../coach/progress.ts'
 import type { Block } from '../coach/plan.ts'
+import { percent } from './speeds.ts'
 import { tab } from '../music/harmonica.ts'
 import type { Together } from '../music/duet.ts'
 import type { InstrumentId, Play } from '../music/instrument.ts'
@@ -29,8 +30,13 @@ export interface Outcome {
   bars?: BarMarks
   /** Notas certas que entraram antes ou depois da hora. */
   off?: number
-  /** Destas, as iguais que saíram num sopro só. */
+  /** Destas, as que entraram antes, as que entraram depois e as iguais que saíram num sopro só. */
+  early?: number
+  late?: number
   joined?: number
+  /** Notas longas que acabaram cedo, e notas que seguiram soando na pausa. */
+  cut?: number
+  over?: number
   /** Tocar livre que não vale como feito: durou pouco ou o microfone quase não ouviu notas. */
   short?: 'time' | 'quiet'
   recording?: Blob
@@ -75,7 +81,7 @@ export const MODE_NAME: Record<SongMode, string> = { learn: 'Aprender', slow: 'R
 export function taskTitle(t: Task): string {
   switch (t.kind) {
     case 'drill': return `${drillById(t.ref).title}${t.tempo ? `, a ${t.tempo} bpm` : ''}`
-    case 'song': return `${songById(t.ref).title}, ${t.together?.part === 'second' ? 'segunda voz, ' : ''}${MODE_NAME[t.mode].toLowerCase()}`
+    case 'song': return `${songById(t.ref).title}, ${t.together?.part === 'second' ? 'segunda voz, ' : ''}${MODE_NAME[t.mode].toLowerCase()}${t.mode === 'slow' && t.speed ? `, a ${percent(t.speed)}` : ''}`
     case 'tap': return `Ritmo: ${songById(t.ref).title}`
     case 'breath': return 'Respiração'
     case 'read': return t.notes ? 'Ler a nota na pauta' : 'Ler e encontrar a nota'

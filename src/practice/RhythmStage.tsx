@@ -9,12 +9,13 @@ import { Icon } from '../components/Icon.tsx'
 import { InstrumentView } from '../components/InstrumentView.tsx'
 import { Stopped } from '../jam/Stopped.tsx'
 import { useAway, watchCount } from '../jam/watch.ts'
+import { Volumes } from '../components/Volumes.tsx'
 import { TabStrip } from '../components/TabStrip.tsx'
 import type { Arrangement } from '../music/arrange.ts'
 import type { Instrument } from '../music/instrument.ts'
 import { barsOf, type Level } from '../music/song.ts'
 import { heardKey, heardPlays } from './heard.ts'
-import { hardestBars, pointsOf, RhythmGrader, rhythmScore, type Verdict } from './rhythm.ts'
+import { hardestBars, pointsOf, RhythmGrader, rhythmScore, type Detail, type Verdict } from './rhythm.ts'
 import { missOf, type Outcome } from './task.ts'
 
 interface Props {
@@ -39,6 +40,8 @@ interface Props {
   recital?: boolean
   /** Folga para a entrada da nota, em segundos. Sem valor, a das músicas. */
   window?: number
+  /** O exercício é de ritmo: o silêncio das pausas também conta. */
+  rests?: boolean
   /** Desenho ao lado do instrumento. */
   side?: ReactNode
 }
@@ -62,10 +65,11 @@ export function RhythmStage(props: Props) {
 }
 
 /** Cada nota ganha um sinal logo depois de passar. */
-function Take({ onRestart, tries, mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone, cue, side, window, recital = false }: Props & { onRestart: () => void; tries: RefObject<number> }) {
+function Take({ onRestart, tries, mic, inst, song, bpm, pulse = 1, level, backing, record, lag, onLag, header, onDone, cue, side, window, rests = false, recital = false }: Props & { onRestart: () => void; tries: RefObject<number> }) {
   const [heard, setHeard] = useState<Heard>({ kind: 'silence' })
   const [index, setIndex] = useState(0)
   const [verdicts, setVerdicts] = useState<(Verdict | null)[]>(() => song.notes.map(() => null))
+  const [details, setDetails] = useState<(Detail | null)[]>([])
   const [count, setCount] = useState<number | null>(song.beatsPerBar / pulse)
   /** Tocando, em pausa, ou os tempos que faltam para voltar. */
   const [still, setStill] = useState<'pause' | number | null>(null)
@@ -145,7 +149,7 @@ function Take({ onRestart, tries, mic, inst, song, bpm, pulse = 1, level, backin
     recorder?.start()
 
     let shown = ''
-    let judged = 0
+    let judged = ''
     let over = false
     let drawn = conductor.position
     let frameAt = performance.now()
@@ -184,23 +188,28 @@ function Take({ onRestart, tries, mic, inst, song, bpm, pulse = 1, level, backin
       setIndex(current < 0 ? timed.length : current)
       setCount(now < 0 ? Math.ceil(-now / (beat * pulse)) : null)
       const all = grader.verdicts
-      const total = all.filter(Boolean).length
-      if (total !== judged) {
-        judged = total
+      let ways = grader.details(rests)
+      // Uma nota já conferida ainda pode invadir a pausa: por isso não basta contar quantas saíram.
+      const state = `${all.filter(Boolean).length} ${ways.filter(Boolean).length}`
+      if (state !== judged) {
+        judged = state
         setVerdicts(all)
+        setDetails(ways)
       }
       if (now < conductor.length + 0.4) return
       over = true
       conductor.stop()
       const result = grader.finish()
+      ways = grader.details(rests, true)
+      const of = (d: Detail) => ways.filter((w) => w === d).length
       if (grader.lag !== delay.current.lag) delay.current.onLag(grader.lag)
       const outcome: Outcome = {
-        score: rhythmScore(result, level >= 2, level >= 4 ? grader.cleanliness : 1),
+        score: rhythmScore(result, level >= 2, level >= 4 ? grader.cleanliness : 1, ways),
         misses: result.flatMap((v, i) => (v === 'wrong' || v === 'missed' ? [missOf(notes[i]!)] : [])),
         off: result.filter((v) => v === 'off').length,
-        joined: grader.joined,
+        early: of('early'), late: of('late'), joined: grader.joined, cut: of('cut'), over: of('over'),
         hard: hardestBars(notes.map((n) => n.start), result, song.beatsPerBar, barsOf(song)),
-        bars: markBars(notes.map((n) => n.start), result.map((v) => pointsOf(v, level >= 2)), song.beatsPerBar, barsOf(song)),
+        bars: markBars(notes.map((n) => n.start), result.map((v, i) => pointsOf(v, level >= 2, ways[i])), song.beatsPerBar, barsOf(song)),
       }
       if (!recorder) return finish.current(outcome)
       recorder.addEventListener('stop', () => finish.current({ ...outcome, lead, recording: new Blob(chunks, { type: recorder.mimeType }) }))
@@ -214,7 +223,7 @@ function Take({ onRestart, tries, mic, inst, song, bpm, pulse = 1, level, backin
       conductor.stop()
       if (recorder?.state === 'recording') recorder.stop()
     }
-  }, [mic, inst, song, notes, bpm, pulse, level, backing, record, window, tries, failed])
+  }, [mic, inst, song, notes, bpm, pulse, level, backing, record, window, rests, tries, failed])
 
   const retry = () => {
     tries.current = 0
@@ -233,10 +242,11 @@ function Take({ onRestart, tries, mic, inst, song, bpm, pulse = 1, level, backin
         {record && <span className="rec">Gravando</span>}
         {!recital && <span className="count">{Math.round(bpm / pulse)} bpm</span>}
       </header>
-      <TabStrip notes={notes} index={index} {...(recital ? {} : { verdicts })} beatsPerBar={song.beatsPerBar} bars={barsOf(song)} track={track} />
+      <TabStrip notes={notes} index={index} {...(recital ? {} : { verdicts, details })} beatsPerBar={song.beatsPerBar} bars={barsOf(song)} track={track} />
       {failed ? <div className="say"><Stopped onRetry={retry} /></div> : <p className="say" role="status">
-        {still === 'pause' ? 'Pausado. Quando voltar, conto três tempos antes.' : still !== null ? <strong className="countin" key={`v${still}`}>{still}</strong> : count !== null ? <><strong className="countin" key={count}>{count}</strong>{cue}</> : recital ? null : <span className="legend-line">✓ certa <i>~ fora do tempo</i> <i>× outra nota</i> <i>– não ouvi</i></span>}
+        {still === 'pause' ? 'Pausado. Quando voltar, conto três tempos antes.' : still !== null ? <strong className="countin" key={`v${still}`}>{still}</strong> : count !== null ? <><strong className="countin" key={count}>{count}</strong>{cue}</> : recital ? null : <span className="legend-line">✓ certa <i>← adiantou</i> <i>→ atrasou</i> <i>× outra nota</i> <i>– não ouvi</i></span>}
       </p>}
+      {still === 'pause' && <div className="pause-sound"><Volumes /></div>}
       <div className="harp-holder">
         <InstrumentView inst={inst} lit={lit} target={now} />
       </div>

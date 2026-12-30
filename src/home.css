@@ -281,3 +281,12 @@
 @media (orientation: landscape) and (max-height: 480px) { .hello-enter { position: absolute; top: 0.8rem; right: var(--gutter); margin: 0; } }
 
 .study-go { scroll-margin-block: 1.2rem; }
+
+/* Convite para instalar: o estojo de um lado, o pedido do outro. */
+.install-card { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); align-items: center; gap: 1rem; }
+.install-card .prop { width: 6.2rem; max-width: none; height: 6.2rem; margin: -0.4rem; }
+.install-card > div { display: grid; gap: 0.6rem; }
+.install-steps { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.install-steps li { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: 0.6rem; counter-increment: passo; line-height: 1.45; }
+.install-steps li::before { content: counter(passo); font: 600 expanded 1.3rem/1.15 var(--display); }
+.install-steps .icon { vertical-align: -0.2em; }

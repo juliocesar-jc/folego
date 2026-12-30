@@ -23,6 +23,7 @@ import { groundOf, levelName, makePhrase, TOP, type Flavour, type Phrase } from 
 import { Stopped } from './Stopped.tsx'
 import { headline, Talk, verdict, type Phase, type Result } from './Talk.tsx'
 import { useAway, watchCount } from './watch.ts'
+import { exit } from '../audio/volume.ts'
 
 const BAR = 4
 /** Depois do último tempo, a última nota ainda está chegando no ouvido do app. */
@@ -102,7 +103,7 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
     const g = game.current
     const jam = new JamBand(context, { beats: BAR * 4, beatsPerBar: BAR, chords: Array.from({ length: 4 }, (_, i) => ({ name: ground.chord, start: i * BAR, beats: BAR })), style: ground.style }, ground.tonic, ground.bpm, { volume: latest.current.phones ? VOLUME : 0 })
     let voice = context.createGain()
-    voice.connect(context.destination)
+    voice.connect(exit(context))
     /** A pergunta sai por um canal só dela, para calar junto quando a rodada recomeça. */
     let asking = context.createGain()
     asking.connect(room(context))
@@ -218,7 +219,7 @@ export function Echo({ mic, inst, flavour, own, bends, phones, lag, level: from,
         asking.connect(room(context))
         fadeOut(context, voice)
         voice = context.createGain()
-        voice.connect(context.destination)
+        voice.connect(exit(context))
         mic.mute(0)
         setLive([])
       }

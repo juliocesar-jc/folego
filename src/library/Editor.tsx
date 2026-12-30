@@ -13,6 +13,7 @@ import { clip, recordingOf } from './recording.ts'
 import { confirmNote, doubtful, merge, nextDoubt, retune, split } from './review.ts'
 import { keepDraft } from './unfinished.ts'
 import './cantar.css'
+import { exit } from '../audio/volume.ts'
 
 const LENGTHS = [[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, '1'], [1.5, '1½'], [2, '2'], [3, '3'], [4, '4']] as const
 const METERS = [{ name: '2 por 4', per: 2 }, { name: '3 por 4', per: 3 }, { name: '4 por 4', per: 4 }, { name: '6 por 8', per: 3, pulse: 1.5 }]
@@ -106,7 +107,7 @@ export function Editor({ inst, draft: first, onSave, onCancel }: Props) {
     voice.current?.stop()
     const source = context.createBufferSource()
     source.buffer = buffer
-    source.connect(context.destination)
+    source.connect(exit(context))
     source.start()
     voice.current = source
   }

@@ -25,6 +25,8 @@ export function drawAbc(a: Pick<Arrangement, 'notes' | 'beats' | 'beatsPerBar'>,
   const written = inst === 'flauta' ? -12 : 0
 
   const head = `X:1\nL:1/16\nM:${compound ? `${a.beatsPerBar * 2}/8` : `${a.beatsPerBar}/4`}\nK:${MAJOR[tonic]}\n`
+  /** As barras das colcheias juntam uma batida por vez: no compasso composto, três delas. */
+  const group = compound ? 1.5 : 1
   const bars: string[] = []
   let bar = ''
   /** O que vai embaixo de cada nota, compasso a compasso. */
@@ -73,7 +75,7 @@ export function drawAbc(a: Pick<Arrangement, 'notes' | 'beats' | 'beatsPerBar'>,
       if (close(at % a.beatsPerBar, 0) || close(at % a.beatsPerBar, a.beatsPerBar)) {
         at = Math.round(at)
         closeBar()
-      } else if (close(at, Math.round(at))) bar += ' '
+      } else if (close((at % a.beatsPerBar) / group, Math.round((at % a.beatsPerBar) / group))) bar += ' '
     }
     return true
   }

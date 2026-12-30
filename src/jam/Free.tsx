@@ -20,6 +20,7 @@ import { Tape } from './tape.ts'
 import { Stopped } from './Stopped.tsx'
 import { Tempo } from './Tempo.tsx'
 import { Trail, type Lane } from './trail.ts'
+import { Volumes } from '../components/Volumes.tsx'
 import { useAway, watchCount } from './watch.ts'
 
 /** Ligar o som e trazer a banda tem prazo próprio; além disto, algo ficou pelo caminho. Em milissegundos. */
@@ -260,6 +261,7 @@ export function Free({ mic, inst, clima, tuning, bpm, bends, phones, lag, onTemp
           <div className="band-who">
             {PLAYERS.map((p) => <button key={p.id} aria-pressed={!muted.includes(p.id)} onClick={() => toggle(p.id)}>{p.name}</button>)}
           </div>
+          <Volumes />
           <Tempo bpm={bpm} pulse={clima.pulse ?? 1} onChange={tempo} />
         </div>
       )}

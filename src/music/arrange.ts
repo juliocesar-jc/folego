@@ -7,6 +7,8 @@ import { noteName } from './notes.ts'
 import type { Chord, Song, Style } from './song.ts'
 
 export interface PlayNote extends Play {
+  /** A contagem do ritmo, que na fita entra no lugar do segundo nome. */
+  count?: string
   /** Em tempos. */
   start: number
   beats: number

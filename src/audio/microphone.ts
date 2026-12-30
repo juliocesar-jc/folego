@@ -3,6 +3,7 @@ import type { Instrument } from '../music/instrument.ts'
 import { getAudio, isHeld, soundFor } from './context.ts'
 import { CHORD_WINDOW } from './chord.ts'
 import { Leak } from './leak.ts'
+import { loudness } from './volume.ts'
 import { Listener, rms, WINDOW, type Reading, type Wanted } from './listener.ts'
 
 export type MicProblem = 'denied' | 'missing' | 'insecure' | 'busy'
@@ -154,7 +155,7 @@ export class Microphone {
       else node.getFloatTimeDomainData(samples)
       if (tap) {
         tap.getFloatTimeDomainData(played)
-        listener.leak!.play(played, now)
+        listener.leak!.play(played, now, loudness())
       }
       const reading = listener.push(samples, this.sampleRate, now)
       if (this.keepSounds && reading.heard.kind !== 'silence' && now - this.lastSnap > 300) {

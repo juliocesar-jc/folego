@@ -27,6 +27,9 @@ export class Leak {
   private edges: number[] = []
   private heardFor = 0
   private last = NaN
+  /** O volume da caixa em que o app aprendeu, e o que vem aí. */
+  private level = NaN
+  private quieter = Infinity
   /** De 0 a 1: quanta força do som sobrou depois de apagar a banda. */
   share = 1
 
@@ -36,7 +39,8 @@ export class Leak {
   }
 
   /** O que a banda está tocando neste instante. */
-  play(samples: Float32Array, now: number) {
+  play(samples: Float32Array, now: number, level = 1) {
+    this.follow(level, now)
     // Antes da primeira nota da banda, tudo o que se ouve é da pessoa.
     if (!this.expected && samples.every((v) => v === 0)) return
     if (!Number.isNaN(this.last)) this.heardFor += Math.min(100, now - this.last)
@@ -51,6 +55,27 @@ export class Leak {
       if (v > top[i]!) top[i] = v
     }
     this.expected = top
+  }
+
+  /** Mexeram no volume da caixa: o que volta muda na mesma medida, sem reaprender do zero. */
+  private follow(level: number, now: number) {
+    if (Number.isNaN(this.level)) this.level = level
+    if (level === this.level) {
+      this.quieter = Infinity
+      return
+    }
+    if (level < this.level) {
+      // O som mais alto ainda está chegando ao microfone.
+      this.quieter = Math.min(this.quieter, now + LINGER)
+      if (now < this.quieter) return
+    }
+    this.quieter = Infinity
+    // Do mudo, ou tão baixo que a banda nem chegava ao microfone, não há o que ajustar: aprende de novo.
+    if (this.level === 0 || level === 0 || (level > this.level && this.gain.every(Number.isNaN))) {
+      this.gain.fill(NaN)
+      this.heardFor = 0
+    } else this.gain = this.gain.map((g) => g + 20 * Math.log10(level / this.level))
+    this.level = level
   }
 
   /** Apaga do som ouvido o que a banda explica. Altera e devolve o mesmo espectro. */

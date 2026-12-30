@@ -3,7 +3,7 @@ import { isBlock } from '../coach/blocks.ts'
 import { addDays, dayKey, daysBetween, fromKey, weekDays, weekStart } from '../coach/days.ts'
 import type { Note } from '../store/db.ts'
 import {
-  CLOSING, dailyPlan, describeBlock, dueLesson, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Plan,
+  CLOSING, dailyPlan, describeBlock, dueLesson, focusPlan, goalOf, silentPlan, swapBlock, TEMPLATES, type Block, type Plan, whyOf,
 } from '../coach/plan.ts'
 import { picks, type Source } from '../coach/picks.ts'
 import { DAY_SECONDS, songReport, trainedDays, weeks } from '../coach/progress.ts'
@@ -30,6 +30,8 @@ import { teamWeek } from '../social/milestones.ts'
 import { useSocial } from '../social/social.tsx'
 import { useAccount } from '../store/account.tsx'
 import { useStore } from '../store/store.tsx'
+import { InstallCard } from '../components/Install.tsx'
+import { useInviting } from '../install.ts'
 import { planOf } from './Workout.tsx'
 import './tools.css'
 
@@ -70,6 +72,7 @@ export function Today({ onStart, onEdit }: Props) {
   const inst = instrument.id
   const { social, unread } = useSocial()
   const { info } = useAccount()
+  const inviting = useInviting()
   const late = new Date().getHours() >= settings.quietAfter
   const [kept] = useState(() => picks.get(inst + today))
   const [source, setSource] = useState<Source>(kept?.source ?? { kind: late ? 'silent' : 'daily' })
@@ -149,7 +152,7 @@ export function Today({ onStart, onEdit }: Props) {
           <header>
             <p>{left ? `Você parou no bloco ${past + 1} de ${plan.blocks.length}.` : doneToday ? `O treino de hoje já valeu${week.met ? ' e a meta da semana está cumprida' : ''}. O que vier agora é bônus.` : late && source.kind === 'silent' ? 'Já é tarde, então sugiro treinar sem barulho.' : greeting()}</p>
             <h1 className={title.length > 18 ? 'long' : ''}>{daily && <small>Hoje tem </small>}{title}</h1>
-            <p className="why">{plan.why}</p>
+            <p className="why">{whyOf(plan)}</p>
             {reminder && !left && !doneToday && <p className="last-note">{reminder.when}, você anotou: <q>{reminder.text}</q></p>}
           </header>
           <div className="opening-go">
@@ -237,7 +240,8 @@ export function Today({ onStart, onEdit }: Props) {
         </section>
       )}
 
-      {(social?.profile && team || !settings.reminder.on && trained.size > 0) && <div className="notices">
+      {(social?.profile && team || trained.size > 0 && (!settings.reminder.on || inviting)) && <div className="notices">
+        {trained.size > 0 && <InstallCard />}
         {social?.profile && team && (
           <section className="card tint friends-card">
             <h2>{social.friends.length ? 'A semana da turma' : 'Treinar com amigos'}</h2>

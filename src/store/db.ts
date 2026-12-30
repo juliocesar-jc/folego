@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Kind } from '../../shared/sync.ts'
 import type { Mix } from '../audio/guide.ts'
+import { LEVELS, type Levels } from '../audio/volume.ts'
 import type { Block } from '../coach/plan.ts'
 import type { Attempt, Pause, Practice } from '../coach/progress.ts'
 import type { Choice } from '../jam/choice.ts'
@@ -78,6 +79,8 @@ export interface Settings {
   stageName: string
   /** Volume da melodia e da banda em "Ver tocando" e no tocador. */
   mix: Mix
+  /** Volume de tudo e do metrônomo, neste aparelho. */
+  sound: Levels
   /** Atraso extra do som neste aparelho, em segundos. */
   lag: number
   minutes: number
@@ -110,14 +113,14 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, cues: true, stageName: '', mix: { melody: 1, band: 0.85 }, lag: 0, minutes: 15, goal: 5,
+  welcomed: false, instrument: 'gaita', harp: 'C', flute: 'german', keys: 32, headphones: false, cues: true, stageName: '', mix: { melody: 1, band: 0.85 }, sound: LEVELS, lag: 0, minutes: 15, goal: 5,
   goalSong: null, themes: {}, goalSince: null, quietAfter: 22, pauses: [], reminder: { on: false, time: '19:00', days: [1, 2, 3, 4, 5] },
   flatHarp: false, staff: false, wishes: [], favorites: null, videos: {},
   lab: null, reading: null, jam: null,
 }
 
 /** Dependem do aparelho, então não acompanham a conta. */
-export const LOCAL_SETTINGS: (keyof Settings)[] = ['cues', 'flatHarp', 'headphones', 'lag', 'mix', 'reminder', 'stageName', 'welcomed']
+export const LOCAL_SETTINGS: (keyof Settings)[] = ['cues', 'flatHarp', 'headphones', 'lag', 'mix', 'reminder', 'sound', 'stageName', 'welcomed']
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const oneOf = (...list: unknown[]) => (v: unknown) => list.includes(v)
@@ -132,6 +135,7 @@ const CONTENT: Partial<Record<keyof Settings, (v: unknown) => boolean>> = {
   minutes: between(1, 180), goal: between(1, 7), quietAfter: between(0, 24), goalSong: orNull(text), goalSince: orNull(text), themes: every(text),
   pauses: every((p) => object(p) && DAY.test(String(p.from)) && DAY.test(String(p.to))),
   wishes: every(named), favorites: orNull((v) => Array.isArray(v) && v.every(isFavorite)), videos: every(isVideo),
+  sound: every(between(0, 1)),
   lab: orNull(object), reading: orNull(object), jam: orNull(object),
 }
 

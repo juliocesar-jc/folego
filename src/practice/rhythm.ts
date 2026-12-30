@@ -10,6 +10,18 @@ const EARLY = 0.2
 const IN_TUNE = 30
 
 export type Verdict = 'ok' | 'off' | 'wrong' | 'missed'
+/** O que houve com uma nota que saiu na altura certa. `over`: continuou soando dentro da pausa. */
+export type Detail = 'early' | 'late' | 'joined' | 'cut' | 'over'
+
+/** Só se cobra a duração de quem dura: abaixo disto, soltar antes é articulação. Em segundos. */
+const LONG = 0.9
+/** A nota longa vale até aqui: o resto é o ar da próxima frase. */
+const KEPT = 0.6
+/** Silêncio curto demais para conferir, e quanto o som pode avançar sobre ele. Em segundos. */
+const REST = 0.45
+const SPILL = 0.3
+/** Quanto sobra da nota cortada, ou que invadiu a pausa. */
+const SHORT = 0.7
 
 export interface Timed {
   midi: number
@@ -20,6 +32,10 @@ export interface Timed {
 
 interface Track extends Timed {
   first: number | null
+  /** Até quando a nota certa soou. */
+  last: number
+  /** Até quando algum som seguiu na pausa depois dela. */
+  spill: number
   held: number
   other: boolean
   /** Soou no mesmo sopro da nota igual anterior, sem separar. */
@@ -47,7 +63,7 @@ class Pass {
   constructor(notes: Timed[], lag: number, window: number) {
     this.lag = lag
     this.window = window
-    this.tracks = notes.map((n) => ({ ...n, first: null, held: 0, other: false, joined: false, breath: null, clean: 0, rough: 0, verdict: null }))
+    this.tracks = notes.map((n) => ({ ...n, first: null, last: 0, spill: 0, held: 0, other: false, joined: false, breath: null, clean: 0, rough: 0, verdict: null }))
   }
 
   push(now: number, heard: Heard, attack: boolean): void {
@@ -59,6 +75,12 @@ class Pass {
       // Um quadro perdido no meio da nota não é uma entrada nova.
       if (attack || midi !== this.run.midi || t - this.run.seen > 0.05) this.run = { midi, since: t, seen: t }
       this.run.seen = t
+    }
+    // O mesmo sopro que segue soando depois da hora, onde estava escrito silêncio.
+    const past = this.tracks[this.open - 1]
+    if (past && midi === past.midi && this.run.since < past.to) {
+      const next = this.tracks[this.open]?.from ?? Infinity
+      if (next - past.to >= REST && t < next - EARLY) past.spill = t - past.to
     }
     for (let i = this.open; i < this.tracks.length; i++) {
       const n = this.tracks[i]!
@@ -73,6 +95,7 @@ class Pass {
           else n.first ??= this.run.since
           n.breath ??= this.run.since
           n.held += step
+          n.last = t
           if (Math.abs((heard as { cents: number }).cents) <= IN_TUNE) n.clean += step
           else n.rough += step
         } else if (heard.kind !== 'silence' && heard.kind !== 'unclear' && t > n.from + 0.1 && t < n.to) {
@@ -84,6 +107,17 @@ class Pass {
         if (i === this.open) this.open++
       }
     }
+  }
+
+  /** Como a nota de altura certa saiu, quando não foi do jeito escrito. */
+  detail(i: number, rests: boolean): Detail | null {
+    const n = this.tracks[i]!
+    const verdict = n.verdict ?? this.judge(n)
+    if (verdict === 'off') return n.first === null ? 'joined' : n.first < n.from ? 'early' : 'late'
+    if (verdict !== 'ok') return null
+    const long = n.to - n.from
+    if (long >= LONG && n.last - n.from < long * KEPT) return 'cut'
+    return rests && n.spill > SPILL ? 'over' : null
   }
 
   private judge(n: Track): Verdict {
@@ -104,6 +138,11 @@ class Pass {
     const sum = (key: 'clean' | 'rough') => this.tracks.reduce((n, t) => n + t[key], 0)
     const total = sum('clean') + sum('rough')
     return total ? sum('clean') / total : 1
+  }
+
+  /** `ended`: a música acabou, e a última nota vale mesmo sem ter dado tempo de passar por ela. */
+  details(rests: boolean, ended: boolean): (Detail | null)[] {
+    return this.tracks.map((t, i) => (ended || t.verdict ? this.detail(i, rests) : null))
   }
 
   finish(): Verdict[] {
@@ -165,6 +204,11 @@ export class RhythmGrader {
     return this.pass.verdicts
   }
 
+  /** O que houve com cada nota já conferida. `rests`: cobrar também o silêncio das pausas. */
+  details(rests = false, ended = false): (Detail | null)[] {
+    return this.pass.details(rests, ended)
+  }
+
   /** Quantas notas iguais saíram emendadas na anterior. */
   get joined(): number {
     return this.pass.joined
@@ -205,12 +249,12 @@ export function judgeTaps(offsets: (number | null)[], tolerance: number): Verdic
 }
 
 /** Quanto vale cada nota, de 0 a 1. */
-export const pointsOf = (v: Verdict, strict: boolean) => (v === 'ok' ? 1 : v === 'off' ? (strict ? 0.5 : 1) : 0)
+export const pointsOf = (v: Verdict, strict: boolean, detail?: Detail | null) => (v === 'ok' ? (strict && (detail === 'cut' || detail === 'over') ? SHORT : 1) : v === 'off' ? (strict ? 0.5 : 1) : 0)
 
 /** Nos níveis 0 e 1 o tempo aparece, mas não tira pontos. Do 4 em diante, a limpeza vale um quinto da nota. */
-export function rhythmScore(verdicts: Verdict[], strict: boolean, cleanliness = 1): number {
+export function rhythmScore(verdicts: Verdict[], strict: boolean, cleanliness = 1, details: (Detail | null)[] = []): number {
   if (verdicts.length === 0) return 0
-  const points = verdicts.reduce((n, v) => n + pointsOf(v, strict), 0)
+  const points = verdicts.reduce((n, v, i) => n + pointsOf(v, strict, details[i]), 0)
   return Math.round((100 * points * (0.8 + 0.2 * cleanliness)) / verdicts.length)
 }
 

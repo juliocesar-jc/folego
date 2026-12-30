@@ -283,4 +283,14 @@ export const PHRASES_OF: Record<string, string> = {
   "te-vista": "ler de primeira uma música nova|travo quando a partitura é desconhecida|fico olhando pra mão e perco a leitura|o que conferir antes de começar ler|demoro muito pra decifrar a folha|tocar sem ter ensaiado antes|como praticar leitura rápida|leio uma nota de cada vez devagar|escolher música fácil pra treinar leitura|onde abro a partitura inteira|olho no papel ou no teclado|sight reading, como melhorar",
   "te-acidentes": "o que é aquele jogo da velha|símbolo parecido com b minúsculo|sinal de sustenido na partitura|o que é armadura de clave|bemol vai pra qual lado|a mesma tecla preta tem dois nomes|sinal ao lado da clave vale sempre|hashtag antes da nota significa o quê|quando a nota escrita vira tecla preta|como ler música com bemóis|esqueço do fá sustenido no papel|diferença entre sustenido e bemol escritos",
   "te-fora": "nota com tracinhos acima das linhas|ler notas muito agudas na partitura|notas abaixo do dó no papel|o que são linhas suplementares|notinha pendurada lá embaixo da pauta|bolinha voando em cima das cinco linhas|contar risquinhos extras pra achar a nota|ler as pontas do teclado escritas|o lá grave escrito como é|dó agudo com dois traços|não sei nota que sai da pauta|partitura com nota lá no alto",
+  ...Object.fromEntries(['tg', 'tf', 'te'].flatMap((inst) => Object.entries({
+    segurar: "solto a nota antes da hora|quanto tempo segurar uma nota|nota longa acaba cedo|o app diz que cortei a nota|segurar quatro tempos|minha nota longa não dura",
+    colcheias: "o que é colcheia|contar um e dois e|duas notas por batida|dividir a batida no meio|corro nas notas rápidas em dupla",
+    pausas: "o que é pausa na música|contar o silêncio|volto antes da hora depois da pausa|parar o som na hora certa|esqueço de esperar o tempo vazio",
+    pontuada: "semínima pontuada com colcheia|nota de um tempo e meio|o que faz o pontinho do lado da nota|longa e curta no ritmo",
+    quatro: "o que é semicolcheia|quatro notas em uma batida|tacatá no ritmo|me embolo nas notas muito rápidas|contar semicolcheias",
+    fora: "o que é síncope|nota no contratempo|meu pé tropeça quando a nota cai fora|tocar entre as batidas|colcheia semínima colcheia",
+    seis: "como contar seis por oito|o que é compasso composto|ritmo de jiga|diferença entre 6/8 e valsa|três notas por batida",
+    mistura: "me perco no meio do ritmo|ler ritmo de primeira|misturar colcheia, pausa e ponto|como voltar pra música depois de errar o tempo",
+  }).map(([id, said]) => [`${inst}-r-${id}-li`, said]))),
 }

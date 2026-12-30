@@ -1,4 +1,4 @@
-import { drillsOf, lessonsOf, skillsOf, themeLessons, type Lesson, type SkillId, type Theme } from '../content/lessons.ts'
+import { drillsOf, lessonsOf, skillsOf, themeLessons, themesOf, type Lesson, type SkillId, type Theme } from '../content/lessons.ts'
 import { GOAL_SONGS } from '../content/songs.ts'
 import type { InstrumentId } from '../music/instrument.ts'
 import type { Level } from '../music/song.ts'
@@ -132,6 +132,16 @@ function nextOf(list: Lesson[], attempts: Attempt[], near: (l: Lesson, first: Le
   return missing.filter((l) => near(l, first)).toSorted((a, b) => Math.floor(tried(a) / PATIENCE) - Math.floor(tried(b) / PATIENCE))[0]!
 }
 
+/** A lição que vem depois desta, pulando as que já foram feitas. Dentro de um tema, continua nele. */
+export function lessonAfter(lesson: Lesson, attempts: Attempt[], following?: string): Lesson | null {
+  const themes = themesOf(lesson.instrument).filter((t) => t.lessons.includes(lesson.id))
+  const main = lessonsOf(lesson.instrument)
+  const theme = themes.find((t) => t.id === following) ?? (main.includes(lesson) ? undefined : themes[0])
+  const list = theme ? themeLessons(theme) : main
+  const rest = list.slice(list.indexOf(lesson) + 1)
+  return rest.find((l) => passDays(l, attempts) === 0) ?? null
+}
+
 export const playerLevel = (attempts: Attempt[], inst: InstrumentId = 'gaita'): Level => {
   const missing = lessonsOf(inst).find((l) => passDays(l, attempts) === 0)
   return missing ? missing.level : 5
@@ -148,13 +158,39 @@ export interface SongReport {
 
 export const starsFor = (score: number) => (score >= 95 ? 3 : score >= 80 ? 2 : score >= 60 ? 1 : 0)
 
+/** A nota que põe a música no repertório. */
+export const LEARNED = 80
+
 export function songReport(id: string, attempts: Attempt[], inst: InstrumentId = 'gaita'): SongReport {
   const best = (mode: SongMode) => {
     const scores = attempts.filter((a) => a.kind === 'song' && a.ref === id && a.mode === mode && !a.partial && playedOn(a) === inst).map((a) => a.score)
     return scores.length ? Math.max(...scores) : null
   }
   const record = best('play')
-  return { record, stars: starsFor(record ?? 0), learned: (record ?? 0) >= 80, slow: best('slow'), learn: best('learn') }
+  return { record, stars: starsFor(record ?? 0), learned: (record ?? 0) >= LEARNED, slow: best('slow'), learn: best('learn') }
+}
+
+/** Dias até ouvir de novo uma música aprendida: cada volta bem tocada abre o espaço. */
+const KEEP = [3, 7, 14, 30, 60]
+
+/** Músicas já aprendidas, da mais esquecida para a mais fresca, com o dia em que vale voltar a cada uma. */
+export function keptSongs(attempts: Attempt[], inst: InstrumentId): { id: string; due: string }[] {
+  const days = new Map<string, Map<string, number>>()
+  for (const a of attempts.toSorted((x, y) => x.at - y.at)) {
+    if (a.kind !== 'song' || a.mode !== 'play' || a.partial || playedOn(a) !== inst) continue
+    const own = days.get(a.ref) ?? new Map<string, number>()
+    days.set(a.ref, own.set(a.day, Math.max(own.get(a.day) ?? 0, a.score)))
+  }
+  return [...days].flatMap(([id, own]) => {
+    if (Math.max(...own.values()) < LEARNED) return []
+    let step = 0
+    let last = ''
+    for (const [day, best] of own) {
+      step = best >= LEARNED ? Math.min(step + 1, KEEP.length) : Math.max(0, step - 2)
+      last = day
+    }
+    return [{ id, due: addDays(last, KEEP[Math.max(0, step - 1)]!) }]
+  }).toSorted((a, b) => a.due.localeCompare(b.due))
 }
 
 /** Primeira música da meta que ainda não foi aprendida. */

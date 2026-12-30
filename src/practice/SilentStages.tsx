@@ -10,7 +10,7 @@ import { buildHarp, tab, type HarpNote } from '../music/harmonica.ts'
 import { playOf, type Instrument } from '../music/instrument.ts'
 import { noteName } from '../music/notes.ts'
 import { barsOf } from '../music/song.ts'
-import { hardestBars, judgeTaps, rhythmScore, type Verdict } from './rhythm.ts'
+import { hardestBars, judgeTaps, rhythmScore, type Detail, type Verdict } from './rhythm.ts'
 import type { Outcome } from './task.ts'
 
 interface Base {
@@ -194,9 +194,12 @@ function ReadTab({ header, onDone }: Base) {
 const TAP_OK = 0.13
 const TAP_NEAR = 0.24
 
+const sideOf = (offset: number): Detail => (offset < 0 ? 'early' : 'late')
+
 /** Bater o ritmo da melodia na tela ou na barra de espaço. */
 export function TapStage({ song, bpm, pulse: unit = 1, header, onDone }: Base & { song: Arrangement; bpm: number; pulse?: number }) {
   const [verdicts, setVerdicts] = useState<(Verdict | null)[]>(() => song.notes.map(() => null))
+  const [details, setDetails] = useState<(Detail | null)[]>([])
   const [index, setIndex] = useState(0)
   const [count, setCount] = useState<number | null>(song.beatsPerBar / unit)
   const [pulse, setPulse] = useState(0)
@@ -212,6 +215,7 @@ export function TapStage({ song, bpm, pulse: unit = 1, header, onDone }: Base & 
     const beat = 60 / bpm
     const starts = song.notes.map((n) => n.start * beat)
     const marks: (Verdict | null)[] = starts.map(() => null)
+    const ways: (Detail | null)[] = starts.map(() => null)
     const offsets: (number | null)[] = starts.map(() => null)
     void getAudio().then((context) => {
       if (!live) return
@@ -226,6 +230,8 @@ export function TapStage({ song, bpm, pulse: unit = 1, header, onDone }: Base & 
         if (best < 0) return
         offsets[best] = now - starts[best]!
         marks[best] = Math.abs(offsets[best]!) <= TAP_OK ? 'ok' : 'off'
+        ways[best] = marks[best] === 'off' ? sideOf(offsets[best]!) : null
+        setDetails([...ways])
         setVerdicts([...marks])
       }
       const loop = () => {
@@ -242,8 +248,10 @@ export function TapStage({ song, bpm, pulse: unit = 1, header, onDone }: Base & 
         if (now > clock.length) {
           clock.stop()
           const result = judgeTaps(offsets, TAP_OK)
+          const sides = (d: Detail) => result.filter((v, i) => v === 'off' && sideOf(offsets[i]!) === d).length
           return finish.current({
-            score: rhythmScore(result, true), misses: [],
+            score: rhythmScore(result, true), misses: [], off: result.filter((v) => v === 'off').length,
+            early: sides('early'), late: sides('late'),
             hard: hardestBars(song.notes.map((n) => n.start), result, song.beatsPerBar, barsOf(song)),
           })
         }
@@ -269,7 +277,7 @@ export function TapStage({ song, bpm, pulse: unit = 1, header, onDone }: Base & 
   return (
     <main className="play rhythm">
       <header className="bar">{header}<span className="grow" /><span className="count">{Math.round(bpm / unit)} bpm</span></header>
-      <TabStrip notes={song.notes} index={index} verdicts={verdicts} beatsPerBar={song.beatsPerBar} bars={barsOf(song)} track={track} />
+      <TabStrip notes={song.notes} index={index} verdicts={verdicts} details={details} beatsPerBar={song.beatsPerBar} bars={barsOf(song)} track={track} />
       <button
         className="pad"
         onPointerDown={() => {

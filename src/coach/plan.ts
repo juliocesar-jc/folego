@@ -1,10 +1,10 @@
 import {
   drillById, drillsOf, jamName, lessonById, lessonsOf, SKILLS, themeById, themeLessons, themesOf, type Lesson, type SkillId, type Theme,
 } from '../content/lessons.ts'
-import { allSongs, everySong, songById } from '../content/songs.ts'
+import { allSongs, everySong, findSong, songById } from '../content/songs.ts'
 import type { Instrument, InstrumentId } from '../music/instrument.ts'
 import {
-  allSkills, daysAway, nextGoal, nextInTheme, nextLesson, nextMode, playerLevel, songReport, trainedDays, type Attempt, type Practice, type SongMode,
+  allSkills, daysAway, nextGoal, nextInTheme, nextLesson, keptSongs, nextMode, playerLevel, songReport, trainedDays, type Attempt, type Practice, type SongMode,
 } from './progress.ts'
 import { dueTempo } from '../practice/tempo.ts'
 import { distance, fitOf, knownSkills } from './reach.ts'
@@ -20,7 +20,8 @@ export type Block =
   /** Com `tempo`, corre com o metrônomo, em batidas por minuto. */
   | ({ kind: 'drill'; ref: string; seconds: number; review?: boolean; tempo?: number } & Custom)
   /** `speed` é a fração do andamento original; sem ela, vale a do modo. */
-  | ({ kind: 'song'; ref: string; mode: SongMode; seconds: number; speed?: number } & Custom)
+  /** `review`: já é do repertório e volta para não ser esquecida. */
+  | ({ kind: 'song'; ref: string; mode: SongMode; seconds: number; speed?: number; review?: boolean } & Custom)
   | { kind: 'read'; seconds: number }
   | { kind: 'tap'; ref: string; seconds: number }
   | { kind: 'ear'; seconds: number }
@@ -66,7 +67,8 @@ const timed = (minutes: number, items: [number, (seconds: number) => Block][]): 
 /** Exercícios da técnica, do que foi menos treinado para o mais treinado. */
 function drillsFor(skill: SkillId, attempts: Attempt[], inst: InstrumentId): string[] {
   const times = (id: string) => attempts.filter((a) => a.ref === id).length
-  return drillsOf(inst).filter((d) => d.skill === skill).map((d) => d.id).toSorted((a, b) => times(a) - times(b))
+  // Rever um ritmo que ninguém ensinou não é revisão: os de ritmo só voltam depois da lição.
+  return drillsOf(inst).filter((d) => d.skill === skill && (!d.rhythm || times(d.id) > 0)).map((d) => d.id).toSorted((a, b) => times(a) - times(b))
 }
 
 /** Técnicas para revisar, misturadas: vencidas primeiro, depois as mais fracas. */
@@ -77,8 +79,18 @@ export function reviewSkills({ attempts, today, instrument: { id } }: Context): 
     .map((s) => s.id)
 }
 
+/** A música aprendida que mais precisa voltar hoje. A da meta já está no treino. */
+export function dueSong(ctx: Context): string | null {
+  const goal = goalOf(ctx)
+  return keptSongs(ctx.attempts, ctx.instrument.id).find((s) => s.due <= ctx.today && s.id !== goal && findSong(s.id))?.id ?? null
+}
 const songBlock = (id: string, ctx: Context) => (seconds: number): Block =>
   ({ kind: 'song', ref: id, mode: nextMode(id, ctx.attempts, ctx.instrument.id), seconds })
+/** O texto do treino como ele está agora: trocar a música do repertório muda a frase. */
+export function whyOf(plan: Plan): string {
+  const old = plan.blocks.find((b) => b.kind === 'song' && b.review)
+  return old?.kind === 'song' ? `${plan.why} Do seu repertório volta ${songById(old.ref).title}, para não esquecer.` : plan.why
+}
 const drillBlock = (id: string) => (seconds: number): Block => ({ kind: 'drill', ref: id, seconds })
 /** Do nível 2 em diante, revisar o que já sai bem é tocar no tempo. */
 const reviewBlock = (id: string, { attempts, instrument }: Context) => (seconds: number): Block => {
@@ -154,7 +166,10 @@ export function dailyPlan(ctx: Context, minutes: number): Plan {
   const items: [number, (s: number) => Block][] = lesson?.exercise.kind === 'breath' ? [] : [[2, breath]]
   // A revisão varia do que a lição do dia já vai treinar.
   const fresh = lesson?.exercise.kind === 'drill' ? drillById(lesson.exercise.drill).skill : null
-  const picks = review.filter((s) => s !== fresh).slice(0, minutes >= 20 ? 2 : 1)
+  const old = minutes >= 10 ? dueSong(ctx) : null
+  // Em dez minutos não cabem as duas revisões: a música que venceu passa na frente da técnica.
+  const picks = old && minutes < 15 ? [] : review.filter((s) => s !== fresh).slice(0, minutes >= 20 ? 2 : 1)
+  if (old) items.push([3, (seconds) => ({ kind: 'song', ref: old, mode: 'play', seconds, review: true })])
   for (const skill of picks) items.push([3 / picks.length, reviewBlock(drillsFor(skill, ctx.attempts, inst)[0]!, ctx)])
   const weakest = review.find((s) => !picks.includes(s)) ?? WEAK[inst]
   items.push(
@@ -190,7 +205,7 @@ export function focusPlan(ctx: Context, focus: Focus, minutes: number): Plan {
   return {
     title: `Foco: ${SKILLS[focus.skill].name}`, silent: false, why: SKILLS[focus.skill].tip,
     blocks: focus.skill === 'ritmo'
-      ? timed(minutes, [[1, breath], [2, (seconds) => ({ kind: 'tap', ref: goalOf(ctx), seconds })],
+      ? timed(minutes, [[1, breath], [3, ids[0] ? reviewBlock(ids[0], ctx) : drillBlock(drillsOf(inst).find((d) => d.rhythm)!.id)], [2, (seconds) => ({ kind: 'tap', ref: goalOf(ctx), seconds })],
           [5, (seconds) => ({ kind: 'song', ref: goalOf(ctx), mode: 'slow', seconds })]])
       : jam && !ids.length
         ? timed(minutes, [[1, breath], [5, (seconds) => ({ kind: 'jam', ref: jam, seconds })]])
@@ -243,7 +258,12 @@ export function swapBlock(block: Block, ctx: Context): Block {
   const inst = ctx.instrument.id
   const next = <T extends { id: string }>(list: T[], id: string) => list[(list.findIndex((x) => x.id === id) + 1) % list.length]!.id
   switch (block.kind) {
-    case 'song':
+    case 'song': {
+      if (!block.review) return { ...block, ref: next(byReach(ctx), block.ref) }
+      // Troca por outra que a pessoa já sabe. Sem outra, vira a música da meta.
+      const known = keptSongs(ctx.attempts, inst).filter((s) => findSong(s.id))
+      return known.length > 1 ? { ...block, ref: next(known, block.ref) } : songBlock(goalOf(ctx), ctx)(block.seconds)
+    }
     case 'tap': return { ...block, ref: next(byReach(ctx), block.ref) }
     case 'drill': {
       // O andamento era daquele exercício: o outro começa no passo da pessoa.
@@ -271,7 +291,7 @@ export function describeBlock(b: Block): { label: string; title: string } {
     case 'breath': return { label: 'Aquecimento', title: 'Respiração' }
     case 'lesson': return { label: 'Técnica', title: lessonById(b.ref)?.title ?? 'Lição' }
     case 'drill': return { label: b.review ? 'Revisão' : 'Técnica', title: `${drillById(b.ref).title}${b.tempo ? `, a ${b.tempo} bpm` : ''}` }
-    case 'song': return { label: `Música, ${MODE[b.mode]}`, title: songById(b.ref).title }
+    case 'song': return { label: b.review ? 'Do seu repertório' : `Música, ${MODE[b.mode]}`, title: songById(b.ref).title }
     case 'read': return { label: 'Leitura', title: 'Ler e encontrar a nota' }
     case 'tap': return { label: 'Ritmo', title: `Bater ${songById(b.ref).title}` }
     case 'jam': return { label: 'Tocar livre', title: jamName(b.ref) }

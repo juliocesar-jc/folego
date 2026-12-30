@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Mix } from '../audio/guide.ts'
 import { partnersOf } from '../music/duet.ts'
 import { INSTRUMENTS, type InstrumentId } from '../music/instrument.ts'
+import { Fader } from './Fader.tsx'
 import { Icon } from './Icon.tsx'
 import { Photo } from './Photo.tsx'
 import { Prop } from './Prop.tsx'
@@ -70,16 +71,5 @@ export function Ensemble({ inst, value, mix, chords, round, onChange, onMix }: P
         </div>
       )}
     </div>
-  )
-}
-
-function Fader({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
-  return (
-    <label className="fader">
-      <span>{label}</span>
-      <span className="fader-track" style={{ '--part': value } as React.CSSProperties}>
-        <input type="range" min={0} max={1} step={0.05} value={value} aria-valuetext={`${Math.round(value * 100)}%`} onChange={(e) => onChange(Number(e.target.value))} />
-      </span>
-    </label>
   )
 }

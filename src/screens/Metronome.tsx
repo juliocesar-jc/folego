@@ -1,4 +1,5 @@
 import { Back } from '../components/Back.tsx'
+import { Volumes } from '../components/Volumes.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAudio } from '../audio/context.ts'
 import { fadeOut, room } from '../audio/room.ts'
@@ -212,6 +213,7 @@ export function Metronome() {
             <Tip text="Bata no ritmo da música"><button className="quiet big" onPointerDown={(e) => { if (e.button === 0) tap() }} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tap() } }}>
               <Icon name="tap" />{tapped === 1 ? 'De novo' : tapped > 1 ? `${tapped} toques` : 'Achar batendo'}</button></Tip>
           </div>
+          <Volumes only="click" />
           <div className="metro-set">
             <div role="group" aria-label="Compasso"><span aria-hidden="true">Compasso</span><div className="segmented">
               {METERS.map((n) => <button key={n} aria-pressed={n === accents.length} aria-label={n === 1 ? '1 tempo, sem acento' : `${n} tempos`} onClick={() => setSetup({ ...setup, accents: accentsFor(n) })}>{n}</button>)}

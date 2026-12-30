@@ -154,6 +154,15 @@ export function swap(path: string) {
   })
 }
 
+/** Fecha os `steps` passos da tela atual e abre outra no lugar: voltar dali não passa por eles de novo. */
+export function leap(path: string, steps: number) {
+  if (steps < 2 || moves < steps - 1) return swap(path)
+  count(1 - steps)
+  going = 'back'
+  addEventListener('hashchange', () => swap(path), { once: true })
+  history.go(1 - steps)
+}
+
 /** A tela de cima, para quem chegou por um link direto. */
 export function above([page = '', id = '', mode]: string[]): string {
   if (page === 'musica') return mode ? `musica/${id}` : 'musicas'

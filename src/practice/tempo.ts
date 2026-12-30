@@ -1,12 +1,17 @@
 import type { Attempt } from '../coach/progress.ts'
 import { playedOn, PASS } from '../coach/progress.ts'
 import type { Arrangement } from '../music/arrange.ts'
-import { drillById } from '../content/lessons.ts'
+import { drillById, type Drill } from '../content/lessons.ts'
 import type { Instrument, InstrumentId } from '../music/instrument.ts'
 import { playsOf, type DrillNote } from '../music/plays.ts'
 
 /** Andamentos do exercício no tempo. Uma nota por batida: já é bastante para pensar na boca e nos dedos. */
 export const TEMPOS = [60, 72, 84, 96, 108, 120] as const
+
+/** Os de ritmo começam mais devagar: ali cabe mais de uma nota por batida. */
+const SLOWER = [50, ...TEMPOS]
+/** Nota mais curta que isto, em segundos, ninguém confere com justiça. */
+const SHORTEST = 0.2
 
 const BAR = 4
 /** Com menos notas que isto não dá para separar o atraso do aparelho do ritmo de quem toca. */
@@ -36,6 +41,36 @@ export function inTempo(notes: DrillNote[]): Arrangement | null {
   return { notes: out, chords: [], beats: Math.ceil(at / BAR) * BAR, beatsPerBar: BAR, chordShift: 0, transposed: 0, missing: 0 }
 }
 
+/** "1", "e", "2"…: a contagem escrita embaixo de cada nota. */
+function countOf(start: number, bar: number, pulse?: number): string {
+  const at = start % bar
+  if (pulse) return String(Math.round(at * 2) + 1)
+  return at % 1 < 0.01 ? String(Math.round(at) + 1) : Math.abs((at % 1) - 0.5) < 0.01 ? 'e' : '·'
+}
+
+/** O exercício no tempo: com o ritmo escrito, se for de ritmo, ou com uma nota por batida. */
+export function pacedOf(drill: Drill, inst: Instrument): (Arrangement & { pulse?: number }) | null {
+  const notes = playsOf(inst, drill.notes)
+  const { rhythm } = drill
+  if (!rhythm) return inTempo(notes)
+  const out: Arrangement['notes'] = []
+  let at = 0
+  for (const t of rhythm.beats.split(' ')) {
+    const beats = Number(t.replace('r', ''))
+    if (!t.startsWith('r')) out.push({ ...notes[out.length]!, start: at, beats, count: countOf(at, rhythm.bar, rhythm.pulse) })
+    at += beats
+  }
+  return { notes: out, chords: [], beats: at, beatsPerBar: rhythm.bar, chordShift: 0, transposed: 0, missing: 0, ...(rhythm.pulse ? { pulse: rhythm.pulse } : {}) }
+}
+
+/** Os degraus de andamento deste exercício, em batidas do pé por minuto. */
+export function temposOf(drill: Drill): readonly number[] {
+  if (!drill.rhythm) return TEMPOS
+  const { beats, pulse = 1 } = drill.rhythm
+  const least = Math.min(...beats.split(' ').filter((t) => !t.startsWith('r')).map(Number))
+  return SLOWER.filter((t) => (least * 60) / (t * pulse) >= SHORTEST)
+}
+
 /** O andamento mais rápido em que este exercício já saiu bem. */
 export function bestTempo(drill: string, attempts: Attempt[], inst: InstrumentId): number | null {
   const passed = attempts.filter((a) => a.kind === 'drill' && a.ref === drill && a.tempo && !a.partial && a.score >= PASS && playedOn(a) === inst).map((a) => a.tempo!)
@@ -44,11 +79,14 @@ export function bestTempo(drill: string, attempts: Attempt[], inst: InstrumentId
 
 /** Andamento do próximo treino, ou null enquanto as notas ainda não saem bem no passo da pessoa. */
 export function dueTempo(drill: string, attempts: Attempt[], inst: Instrument): number | null {
+  const own = drillById(drill)
+  // O de ritmo só existe no tempo: não há o que esperar.
+  if (own.rhythm) return nextTempo(bestTempo(drill, attempts, inst.id), temposOf(own))
   const ready = attempts.some((a) => a.kind === 'drill' && a.ref === drill && !a.partial && a.score >= PASS && playedOn(a) === inst.id)
   return ready && canPace(drill, inst) ? nextTempo(bestTempo(drill, attempts, inst.id)) : null
 }
 
-export const canPace = (drill: string, inst: Instrument) => inTempo(playsOf(inst, drillById(drill).notes)) !== null
+export const canPace = (drill: string, inst: Instrument) => pacedOf(drillById(drill), inst) !== null
 
 /** O próximo degrau. Quem chegou ao último fica nele. */
-export const nextTempo = (best: number | null): number => TEMPOS.find((t) => t > (best ?? 0)) ?? TEMPOS.at(-1)!
+export const nextTempo = (best: number | null, steps: readonly number[] = TEMPOS): number => steps.find((t) => t > (best ?? 0)) ?? steps.at(-1)!

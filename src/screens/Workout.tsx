@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { isBlock } from '../coach/blocks.ts'
 import { dropWorkout, keepWorkout, readDraft } from '../coach/drafts.ts'
 import { KIND_NAME, KINDS, MAX_BLOCKS, newBlock, type BlockKind } from '../coach/blocks.ts'
-import { canPace, TEMPOS } from '../practice/tempo.ts'
+import { canPace, temposOf } from '../practice/tempo.ts'
 import { byReach, describeBlock, goalOf, type Block, type Plan } from '../coach/plan.ts'
-import { SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf, themeLessons, themesOf, type Lesson } from '../content/lessons.ts'
+import { drillById, SKILLS, drillsOf, jamsOf, lessonsOf, skillsOf, themeLessons, themesOf, type Lesson } from '../content/lessons.ts'
 import { BlockArt, Timeline } from '../components/BlockArt.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Prop } from '../components/Prop.tsx'
@@ -62,7 +62,8 @@ export function WorkoutEditor({ from: asked, onStart }: Props) {
   const [songs] = useState(() => byReach(coach))
   const total = blocks.reduce((n, b) => n + b.seconds, 0)
 
-  const patch = (i: number, change: object) => setBlocks(blocks.map((b, n) => (n === i ? ({ ...b, ...change } as Block) : b)))
+  // Outra música ou outro modo já não é a revisão que o coach sugeriu.
+  const patch = (i: number, change: object) => setBlocks(blocks.map((b, n) => (n === i ? ({ ...b, ...change, ...('ref' in change || 'mode' in change ? { review: undefined } : {}) } as Block) : b)))
   const add = (kind: BlockKind) => {
     added.current = true
     setGone(null)
@@ -158,8 +159,8 @@ export function WorkoutEditor({ from: asked, onStart }: Props) {
                   {b.kind === 'drill' && canPace(b.ref, instrument) && (
                     <label className="field"><span>Como tocar</span>
                       <select value={b.tempo ?? 0} onChange={(e) => patch(i, { tempo: Number(e.target.value) || undefined })}>
-                        <option value={0}>No meu passo</option>
-                        {TEMPOS.map((t) => <option key={t} value={t}>{`Com metrônomo, a ${t} bpm`}</option>)}
+                        <option value={0}>{drillById(b.ref).rhythm ? 'No meu degrau de andamento' : 'No meu passo'}</option>
+                        {temposOf(drillById(b.ref)).map((t) => <option key={t} value={t}>{`Com metrônomo, a ${t} bpm`}</option>)}
                       </select>
                     </label>
                   )}
